@@ -24,6 +24,52 @@ MAXU = 204          # 卷首＋第01篇的記文單位上限
 CHAO_MAX = 110      # 卷首＋第01篇的鈔文 key 上限
 FILESIZE = 80000    # 每個 md 檔字元上限
 
+PROMPT = '''## 提示詞（把本檔整份交給 AI，照下面做）
+
+【任務】
+
+這份材料是《行事鈔資持記》卷首＋第01篇（標宗顯德篇）的原文，分成兩部分：
+- 一、記文分段（資持記）：CBETA 段落 P1–P204；每段原文再按「長段切碎的舊段」切成〔舊N〕片段。
+- 二、鈔文（行事鈔）：鈔1–鈔110。
+
+請把記文重編成「合編的翻譯單元」，並把每個單元對到它所解釋的鈔文。
+
+【重編規則】
+
+1. 記文片段照原順序，不可打亂、不可改字；一個單元可含多個連續片段。
+2. 原本一個 P 段若太大或含不同主題，可切成多個單元；切點只能落在〔舊N〕片段之間，不可切斷片段內文。
+3. 每個單元標明對應鈔文（可 0～多筆）：記文放在它所解釋的鈔文之後；卷首序文、釋篇名的記文放最前面。
+4. 鈔文照鈔編號由小到大排；記文片段照原順序，不得回頭。
+5. 每一筆鈔文（1–110）與每一個片段都必須正好出現一次，不可漏、不可重複。
+6. 不翻譯、不改字，只決定分段與對位。
+
+【輸出格式】
+
+只輸出一個 JSON 區塊（```json ... ```），不要其他說明：
+
+```json
+{
+  "scope": "卷首+第01篇",
+  "units": [
+    {"id": "u001", "chao": ["1", "2"], "pieces": ["舊1", "舊2"], "note": ""},
+    {"id": "u002", "chao": ["3"], "pieces": ["舊5·1", "舊5·2"], "note": ""},
+    ...
+  ]
+}
+```
+
+- id：依輸出順序 u001、u002…
+- chao：此單元對應的鈔文編號（可空陣列）
+- pieces：此單元包含的片段代號（照原文順序，如「舊15」「舊19·2」；可空陣列）
+- 一個單元至少要有一個 chao 或 pieces；沒有要說明時 note 寫空字串。
+
+【輸出前自我檢查】
+
+- 片段共 NP 個、鈔文共 110 筆，全部都要出現且各只出現一次。
+- 鈔文照編號遞增、記文片段照原文順序，都沒有回頭。
+- 最後補一行：`units 共 N 個；片段 NP/NP；鈔文 110/110`
+'''
+
 HAN = re.compile(r'[\u4e00-\u9fff]')
 
 
@@ -122,6 +168,7 @@ def main():
         for p in u['pieces']:
             lines += ['〔%s〕%s' % (label(p), p['text']), '']
     ji_files = write_chunks('記文_分段材料', lines, head)
+    ji_body = lines[:]
     print('ji files', ji_files)
 
     # 二、記文長段切碎原文（平地清單）
@@ -138,7 +185,24 @@ def main():
         lines += ['### 鈔%s　%s／%s' % (r['key'], r.get('vol') or '', r.get('chunk') or ''), '',
                   '【鈔文】' + (r.get('source') or '').strip(), '']
     chao_files = write_chunks('鈔文_原文', lines, head)
+    chao_body = lines[:]
     print('chao files', chao_files)
+
+    # 四、AI 重編材料（提示詞＋記文分段＋鈔文原文，單檔即可整份貼給 AI）
+    npieces = sum(len(u['pieces']) for u in units)
+    prompt = PROMPT.replace('NP', str(npieces))
+    io.open(os.path.join(OUT, '提示詞_重編.md'), 'w', encoding='utf-8', newline='\n').write(
+        prompt + '\n')
+    comb = ['# 行事鈔資持記 卷首＋第01篇 重編材料（給 AI）', '', prompt, '---', '',
+            '## 材料說明（勿輸出）', '',
+            '- 本檔＝提示詞＋記文分段＋鈔文原文；整份貼給 AI 即可做重編。',
+            '- 記文 P1–P%d（%d 段、%d 字、%d 個〔舊N〕片段）；鈔文 鈔1–鈔%d。'
+            % (MAXU, len(units), total_h, npieces, CHAO_MAX),
+            '- 只有原文，沒有白話；不改字。', '', '---', '']
+    comb += ji_body + [''] + ['## 二、鈔文原文（行事鈔 卷首＋第01篇）', ''] + chao_body[1:]
+    io.open(os.path.join(OUT, 'AI重編材料_卷首第01篇.md'), 'w', encoding='utf-8',
+            newline='\n').write('\n'.join(comb).rstrip() + '\n')
+    print('AI material written')
 
     data = dict(book='行事鈔資持記', scope='卷首＋第01篇',
                 ji=[dict(p=u['key'], chao=u.get('chao') or [], source=u['source'],
@@ -158,7 +222,11 @@ def main():
               '- `記文_分段材料_*.md`：照現行 CBETA 段落（P）列，段內再切成〔舊N〕片段。',
               '- `記文_長段切碎原文_*.md`：全部片段依原文順序平列，方便自己重編、重切。',
               '- `鈔文_原文.md`：鈔文 1–110 原文，可和記文對照。',
-              '- `分段對照.json`：同一份資料的機器可讀版（P 段、片段、對應舊 row、鈔文）。']
+              '- `分段對照.json`：同一份資料的機器可讀版（P 段、片段、對應舊 row、鈔文）。',
+              '',
+              '## 給 AI 重編', '',
+              '- `AI重編材料_卷首第01篇.md`：提示詞＋記文分段＋鈔文原文，整份貼給 AI 就能重編。',
+              '- `提示詞_重編.md`：單獨的提示詞（要自己配材料時用）。']
     io.open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8', newline='\n').write(
         '\n'.join(readme) + '\n')
     print('WROTE', OUT, 'units', len(units), 'pieces', sum(len(u['pieces']) for u in units))

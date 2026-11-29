@@ -44,6 +44,55 @@ HEAD_BOUNDARY = ('敘意中', '敘來意', '來意中', '敘意', '科判', '標
 # 已人工核定的例外：某些段雖無標記，卻屬「釋鈔正文」，不得提前到鈔文前。
 CHAIN_EXCLUDE = {2: {'450'}}
 
+# ── 手動段落切分（CBETA <p> 對齊；只影響合編顯示，不改定稿）────────────
+# 定稿 row 以「鈔文對位」切段，常跨 CBETA 段落；下列 row 於合編再切，
+# 讓記文落在正確的鈔文段落旁。值為 [(原文切點, 譯文切點), …]。
+JI_SPLITS = {
+    '450': [('敘意中', '在「敘意」一科中')],
+    '451': [('示前後中。', '在「示前後」一科中')],
+    '452': [('制法中', '制法這一段中')],
+    '453': [('上明布薩時', '上面說明布薩時'),
+            ('明俗打中', '在說明俗人打犍槌這一科中')],
+}
+
+# (記文 key, 第幾段（0 起）) → (鈔文 key, 掛在該鈔段第幾句段（1 起；None=整段最後））。
+# 未列者沿用整 row 的對位；第一段若要進篇頭釋鏈，見 build_head_chains()。
+PART_TARGETS = {
+    ('451', 1): ('114', 1),
+    ('452', 0): ('114', 1),
+    ('452', 1): ('114', 2),
+    ('453', 0): ('114', 2),
+    ('453', 1): ('114', 3),
+    ('453', 2): ('114', 4),
+}
+
+
+def split_ji_rows(ji):
+    """把 JI_SPLITS 指定的記文 unit 依原文／譯文切點再切成 parts。"""
+    out = []
+    for u in ji:
+        marks = JI_SPLITS.get(str(u.get('key')))
+        if not marks:
+            out.append(u)
+            continue
+        src = u.get('source') or ''
+        tr = u.get('translation') or ''
+        spos = [src.find(m[0]) for m in marks]
+        tpos = [tr.find(m[1]) for m in marks]
+        if any(p <= 0 for p in spos) or any(p <= 0 for p in tpos):
+            print('WARN split fail', u.get('key'), spos, tpos)
+            out.append(u)
+            continue
+        sb = [0] + spos + [len(src)]
+        tb = [0] + tpos + [len(tr)]
+        for pi in range(len(sb) - 1):
+            v = dict(u)
+            v['source'] = src[sb[pi]:sb[pi + 1]].strip()
+            v['translation'] = tr[tb[pi]:tb[pi + 1]].strip()
+            v['pi'] = pi
+            out.append(v)
+    return out
+
 
 def build_head_chains(ji, ji2c, chao_chapter):
     """回傳 {ch: [ji 索引, ...]}：每一篇「篇題釋」記文鏈（head 起）。
@@ -65,6 +114,11 @@ def build_head_chains(ji, ji2c, chao_chapter):
             if u['ch'] != ch:
                 break
             src = u['source']
+            # 手動切段的記文：只有第一段仍屬篇題釋，納入後停止（其餘段屬釋文）
+            if str(u['key']) in JI_SPLITS:
+                if u.get('pi') == 0:
+                    chain.append(i)
+                break
             # 已知屬「釋鈔正文」的段（不由字面推測）：目前只有第2篇記文 450
             # （「用彼決此…故今科判」），必須留在鈔文之後。
             if str(u['key']) in CHAIN_EXCLUDE.get(ch, set()):
@@ -91,6 +145,7 @@ def main():
     zc = SH.load_jsonl('zhichi')
     chao, titles = SH.build_chao(xs, hraw, bounds)
     ji, _anchors = SH.build_ji(zc)
+    ji = split_ji_rows(ji)
 
     idx = json.load(io.open(PAIRS, encoding='utf-8'))
     c2j = idx['chao2ji']
@@ -169,6 +224,13 @@ def main():
         if not ch:
             continue
         cur = ji_target.get(i)
+        # 前篇尾巴（part=tail）：掛到本篇「最後一個鈔段」，不能掛到篇首
+        if u.get('part') == 'tail':
+            cks = [k for k, c in chao_chapter.items() if c == ch]
+            if cks:
+                ck = max(cks, key=lambda k: key_pos.get(k, -1))
+                ji_target[i] = (ck, None)
+            continue
         if u.get('part') != 'head' and cur and chao_chapter.get(cur[0]) == ch:
             continue
         cks = [k for k, c in chao_chapter.items() if c == ch]
@@ -176,6 +238,18 @@ def main():
             continue
         ck = min(cks, key=lambda k: key_pos.get(k, 1 << 30))
         ji_target[i] = (ck, None)
+
+    # 手動切段的掛點：指定每段掛到哪個鈔文的第幾句段（覆蓋 row 級對位與 segmap）
+    for i, u in enumerate(ji):
+        pi = u.get('pi')
+        if pi is None:
+            continue
+        tgt = PART_TARGETS.get((str(u['key']), pi))
+        if not tgt:
+            continue
+        ck, seq = tgt
+        if ck in chao_unit_keys:
+            ji_target[i] = (ck, seq)
 
     target_ji = collections.defaultdict(list)
     for jidx, tgt in ji_target.items():

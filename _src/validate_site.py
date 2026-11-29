@@ -63,8 +63,8 @@ BOOKS = {
 STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
                 'download.html', 'prompt.html']
 # 一篇一頁改版前後都必須成立的兩個全站總數（不得退步）
-EXPECT_PAIRS = 29937
-EXPECT_SEARCH = 29913
+EXPECT_PAIRS = 29942
+EXPECT_SEARCH = 29918
 
 BOX = re.compile(r'[┌┐└┘│─├┤┬┴┼]')
 SIZE_WARN = 1.0 * 1024 * 1024

@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""docs/prompt.html：校閱／翻譯提示詞（共用主體只列一次，附差異區與複製鈕）。
+"""docs/prompt.html：校閱（審閱）／翻譯提示詞（公開純文字版）。
 
-網站只放公開純文字版；內部 JSONL 版不上站。
+兩版共用同一核心（_src/prompt_modules.py）；網站只放公開純文字版，
+含 JSONL 的內部批次版不上站。複製鈕固定在頁面頂部，整份複製。
 """
 import html
 import io
@@ -13,80 +14,93 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 SRC = os.path.join(B, '_src')
 
+TOOLBAR_CSS = '''<style>
+body.page-prompt .prompt-toolbar {
+  position: sticky; top: var(--chrome-h); z-index: 85;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .7rem;
+  margin: 0 0 1rem; padding: .6rem 0 .55rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+body.page-prompt .prompt-toolbar .copy-btn { font-size: 14.5px; }
+body.page-prompt .prompt-toolbar .copy-msg { font-size: 13px; color: var(--fg2); }
+body.page-prompt .prompt-wrap { margin: 0 0 2.2rem; }
+body.page-prompt .prompt-wrap h2 { margin-bottom: .35rem; }
+</style>'''
+
 COPY_JS = '''<script>
 (function () {
-  document.querySelectorAll('.prompt-wrap').forEach(function (box) {
-    var btn = box.querySelector('.copy-btn');
-    var pre = box.querySelector('.prompt-box');
-    var msg = box.querySelector('.copy-msg');
-    if (!btn || !pre) return;
-    function done(ok) {
-      if (msg) { msg.textContent = ok ? '已複製到剪貼簿' : '複製失敗，請手動全選複製'; }
-      setTimeout(function () { if (msg) msg.textContent = ''; }, 2200);
-    }
+  var msg = document.getElementById('copyMsg');
+  function flash(text) {
+    if (!msg) return;
+    msg.textContent = text;
+    setTimeout(function () { msg.textContent = ''; }, 2400);
+  }
+  function done(ok, label) {
+    flash(ok ? ('已複製「' + label + '」整份提示詞' ) : '複製失敗，請手動全選複製');
+  }
+  function fallback(text, label) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta); done(ok, label);
+    } catch (e) { done(false, label); }
+  }
+  document.querySelectorAll('.prompt-toolbar .copy-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
+      var pre = document.getElementById(btn.getAttribute('data-target'));
+      if (!pre) return;
       var text = pre.textContent;
+      var label = btn.getAttribute('data-label') || '提示詞';
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
-      } else { fallback(); }
-      function fallback() {
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = text; ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select();
-          var ok = document.execCommand('copy');
-          document.body.removeChild(ta); done(ok);
-        } catch (e) { done(false); }
-      }
+        navigator.clipboard.writeText(text).then(function () { done(true, label); },
+                                                 function () { fallback(text, label); });
+      } else { fallback(text, label); }
     });
   });
 })();
 </script>'''
 
 
-def split_prompt(text):
-    i = text.find('【體裁與檢索原則】')
-    j = text.find('【輸出格式】')
-    return text[:i].strip(), text[i:j].strip(), text[j:].strip()
-
-
-def block(anchor, title, desc, text, copy_label):
+def section(anchor, title, desc, pre_id, text):
     return ('<section class="prompt-wrap" id="%s">'
             '<h2>%s</h2><p class="byline">%s</p>'
-            '<div class="prompt-actions">'
-            '<button class="copy-btn" type="button">⧉ %s</button>'
-            '<span class="copy-msg" role="status" aria-live="polite"></span></div>'
-            '<pre class="prompt-box">%s</pre></section>' %
-            (anchor, title, desc, copy_label, html.escape(text)))
+            '<pre class="prompt-box" id="%s">%s</pre></section>' %
+            (anchor, title, desc, pre_id, html.escape(text)))
 
 
 def build():
-    rv = io.open(os.path.join(SRC, 'review_prompt_public.md'), encoding='utf-8').read()
-    tv = io.open(os.path.join(SRC, 'translate_prompt_public.md'), encoding='utf-8').read()
-    r_open, r_core, r_end = split_prompt(rv)
-    t_open, t_core, t_end = split_prompt(tv)
+    rv = io.open(os.path.join(SRC, 'review_prompt_public.md'), encoding='utf-8').read().strip()
+    tv = io.open(os.path.join(SRC, 'translate_prompt_public.md'), encoding='utf-8').read().strip()
 
     body = [
-        '<h1>校閱／翻譯提示詞</h1>',
-        '<p class="byline">兩版約 85% 相同：共用主體只列一次，下面再列各自的開頭與輸出格式差異。'
-        '網站只放公開純文字版；JSONL 版不上站。</p>',
-        '<p class="prompt-nav"><a href="#shared">共用主體</a> · '
-        '<a href="#review">校閱差異</a> · <a href="#translate">翻譯差異</a></p>',
-        block('shared', '一、共用主體（兩版相同）',
-              '校閱與翻譯都使用同一個核心規範；貼提示詞時先貼這段。', t_core, '複製共用主體'),
-        block('review', '二、校閱版：開頭＋輸出格式差異',
-              '把這段接在共用主體前面與後面，即為完整的校閱提示詞。',
-              r_open + '\n\n' + r_end, '複製校閱差異'),
-        block('translate', '三、翻譯版：開頭＋輸出格式差異',
-              '把這段接在共用主體前面與後面，即為完整的翻譯提示詞。',
-              t_open + '\n\n' + t_end, '複製翻譯差異'),
+        '<h1>提示詞</h1>',
+        '<p class="byline">「校閱」與「翻譯」兩份提示詞共用同一核心（體裁與檢索原則、共同標準與體例），'
+        '只差任務開頭與輸出格式。用下面的按鈕整份複製即可；網站只放公開純文字版，'
+        '含 JSONL 的內部批次版不上站。</p>',
+        '<div class="prompt-toolbar" role="group" aria-label="複製提示詞">'
+        '<button class="copy-btn" type="button" data-target="review-box" '
+        'data-label="校閱提示詞">⧉ 複製校閱提示詞</button>'
+        '<button class="copy-btn" type="button" data-target="translate-box" '
+        'data-label="翻譯提示詞">⧉ 複製翻譯提示詞</button>'
+        '<span class="copy-msg" id="copyMsg" role="status" aria-live="polite"></span></div>',
+        section('review', '一、校閱提示詞',
+                '檢查既有白話：抓錯譯、漏譯、不當增譯與錯誤括註，提出修正或標記「存疑待查」。',
+                'review-box', rv),
+        section('translate', '二、翻譯提示詞',
+                '原文直接翻成白話：附考據說明、語言覆核與定稿譯文。',
+                'translate-box', tv),
+        '<p class="byline">兩份提示詞由同一組積木組裝；日後調整標準只要改共用核心，兩份同步生效。</p>',
         COPY_JS,
     ]
-    out = SA.page('校閱／翻譯提示詞｜南山律典', '\n'.join(body), prefix='',
+    out = SA.page('提示詞｜南山律典', '\n'.join(body), prefix='',
                   book_label='提示詞', book_short='提示詞',
                   body_class='page-prompt',
-                  description='南山律典白話提示詞：共用主體、校閱差異、翻譯差異，可分別複製。')
+                  extra_head=TOOLBAR_CSS,
+                  description='南山律典白話提示詞：校閱與翻譯兩份，共用同一核心，可整份複製。')
     io.open(os.path.join(DOCS, 'prompt.html'), 'w', encoding='utf-8', newline='\n').write(out)
     print('prompt.html')
 

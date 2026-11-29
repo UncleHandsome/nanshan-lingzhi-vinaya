@@ -28,4 +28,3 @@
 <<<JSONL_START>>>
 {"key":"僅填##後的純代號（若含「書名/」則去除書名與斜線；未附##時留空）","status":"ok|uncertain","note":"ok留空；uncertain時簡述存疑之處","translation":"status為ok時填完整白話譯文；uncertain時留空"}
 <<<JSONL_END>>>
-

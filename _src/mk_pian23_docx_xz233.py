@@ -31,8 +31,10 @@ def parse(path):
             note = body[mm.end():].strip()
             body = body[:mm.start()]
         body = re.sub(r'\n{3,}', '\n\n', body).strip()
-        out[key] = dict(translation=strip_orig_notes(apply_fixes(clean_md(body))),
-                        note=apply_fixes(clean_md(note)))
+        tr = strip_orig_notes(apply_fixes(clean_md(body)))
+        tr = re.sub(r'^\s*(?:【(?:鈔文|記文)】\s*)+', '', tr)
+        out[key] = dict(translation=norm_codes(tr),
+                        note=norm_codes(apply_fixes(clean_md(note))))
     return out
 
 
@@ -96,6 +98,21 @@ FIXES = [
     ('前文（P311）', '前文'),
     ('（見 P321）', '（見下文）'),
     ('（P321）', '（下文）'),
+    # ---- 第3篇校閱：義理與翻譯修訂 ----
+    ('又怎麼可能一整個僧團大眾裡面竟然找不出一個懂得念誦的人（竟無解者）？律文與《行事鈔》在這裡特地標明',
+     '可見律文所說的「竟無解者」，是指整個僧團裡竟然找不到真正通曉律法（緣起、開遮持犯）的人，而不是說連會照本念誦的人都沒有！律文與《行事鈔》特地標明'),
+    ('（亦即唯獨被治罰者除外、不許坐下）', '（亦即被治罰者依律不許就坐，站著亦不算別眾）'),
+    ('（即自恣和僧一白，以及受戒召入、對問二白）',
+     '（即自恣時的五德白和僧，以及邊方受戒的教授師白召入眾、戒師對眾問難白和）'),
+    ('（在受戒一開始一次問和，後面就不再逐條分問）',
+     '（差教授師時先總問一次「受戒羯磨」，其餘三法──包含威儀師入眾白召──都不再另行問和）'),
+    ('」（等語）', '」'),
+    ('如授戒時戒師向僧白和請任問難，以及捨墮罪中受懺主向僧白和請求受懺。',
+     '如授戒時戒師在僧中先作單白，問僧是否和合聽許其主持羯磨（問難另由教授師負責）；以及捨墮罪中懺主自己單白和僧，請求大眾受其懺悔並還財。'),
+    ('（如戒師對眾問遮難、或受懺主向僧作白等）', '（如戒師向僧白和、或懺主向僧作白等）'),
+    ('（原文作「若言：『我是白衣……』」）', '（原文作「若言：『我白衣……』」）'),
+    ('這或許是後人因為錯解文意而妄加改動，也或許是傳抄時脫漏了文字。',
+     '這或許是後人因為錯解文意而妄加改動，也或許是傳抄時脫漏了文字。只是如此一來，元照同時也留下一個疑問：為何現存傳本只見〈淫戒〉文，而沒有〈受戒〉中多出的「醉人」一項？究竟是祖師原本只引〈淫戒〉，還是後人也把「醉人」誤改、傳寫脫漏了？'),
 ]
 
 
@@ -110,6 +127,27 @@ def strip_orig_notes(s):
     s = re.sub(r'〔(?:元照律師夾註：)?([^〕]*)〕', r'\1', s)
     return s.replace('〔', '').replace('〕', '')
 
+
+
+# 原文顯示修補：校閱指出《行事鈔》原書夾注漏錄／漏右括號
+SOURCE_FIXES = {
+    '鈔170': [('次明別眾。有二：初明別相，後明成不。',
+               '次明別眾。有二：初明別相，後明成不。（謂同一界住，相中有乖〔大正藏舊作「華」〕，不同僧法，故云別眾也）')],
+    '鈔172': [('唯據清淨一色。', '唯據清淨一色。（淨僧睡定，身不至僧，亦不足也）')],
+    '鈔179': [('自餘一切皆須坐秉。', '自餘一切皆須坐秉（必有餘緣，行臥亦得）。')],
+    'P270': [('二不乞直與〔如諸差人及治諫等。', '二不乞直與〔如諸差人及治諫等。〕')],
+    'P296': [('〔殘蘭等同此說。', '〔殘蘭等同此說。〕')],
+}
+
+
+def norm_codes(s):
+    return (s or '').replace('T1804', 'T40n1804').replace('T1428', 'T22n1428')
+
+
+def apply_source_fixes(key, src):
+    for a, b in SOURCE_FIXES.get(key, []):
+        src = src.replace(a, b)
+    return src
 
 def add_section(doc, kind, src, entry):
     label = '【鈔文】' if kind == '鈔' else '【記文】'
@@ -167,7 +205,6 @@ def add_title_page(doc, ch):
 def build(ch, mat, trans):
     doc = m.new_doc()
     add_title_page(doc, ch)
-    m.para(doc, ch['title'], size=16, color=m.C_ACCENT, bold=True, after=3)
     m.para(doc, ch['name'], size=12.5, color=m.C_SRC, bold=True, before=8, after=3)
 
     ch_data = [c for c in mat['chapters'] if c['no'] == ch['no']][0]
@@ -179,13 +216,13 @@ def build(ch, mat, trans):
     for u in align['units']:
         for k in u['chao']:
             e = trans.get('鈔' + k, {})
-            add_section(doc, '鈔', cmap[k], e)
+            add_section(doc, '鈔', apply_source_fixes('鈔' + k, cmap[k]), e)
             n_sec += 1
             n_note += 1 if e.get('note') else 0
             n_missing += 0 if (e.get('translation') or '').strip() else 1
         for p in u['ji']:
             e = trans.get('P' + p, {})
-            add_section(doc, '記', jmap[p]['source'], e)
+            add_section(doc, '記', apply_source_fixes('P' + p, jmap[p]['source']), e)
             n_sec += 1
             n_note += 1 if e.get('note') else 0
             n_missing += 0 if (e.get('translation') or '').strip() else 1

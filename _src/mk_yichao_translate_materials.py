@@ -2,8 +2,10 @@
 """義鈔 翻譯材料（批次腳本 JSONL 版，重翻用）。
 
 * 來源：定稿/yichao.jsonl（274 個單位，依定稿順序）
+* 超過 1000 字的 4 個大段，照舊 509 段版（_舊_yichao_before_dispfix_20261124.jsonl）
+  的原本段界切回小段（標點歸屬用 zhichi_cut，重組後與現行原文逐字相同）。
 * 每檔：提示詞＋原文；每段 `## <key>`，正文用 display_source（有句讀）
-* 上限 1000 漢字/檔，小段合併；單段本身超過 1000 就單獨一檔（不切斷段落）
+* 上限 1000 漢字/檔
 """
 import io
 import json
@@ -14,8 +16,10 @@ import sys
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(B, '_src'))
 from mk_pian_translate_materials import PROMPT  # noqa: E402
+from zhichi_cut import cut_source  # noqa: E402
 
 SRC = os.path.join(B, '定稿', 'yichao.jsonl')
+OLDF = os.path.join(B, '定稿', '_舊_yichao_before_dispfix_20261124.jsonl')
 OUT = os.path.join(B, '義鈔_翻譯材料_20261129')
 LIMIT = 1000
 
@@ -26,36 +30,84 @@ def han(s):
     return len(HAN.findall(s or ''))
 
 
-def main():
-    rows = [json.loads(x) for x in io.open(SRC, encoding='utf-8') if x.strip()]
-    secs = []
+def hz(s):
+    return ''.join(HAN.findall(s or ''))
+
+
+def build_sections(rows, old, limit):
+    curkeys = set(str(r['key']) for r in rows)
+
+    def split_big(r):
+        text = (r.get('display_source') or r.get('source') or '').strip()
+        k = str(r['key'])
+        c = hz(text)
+        if len(c) <= limit:
+            return None
+        started, acc, parts = False, '', []
+        for o in old:
+            ok = str(o['key'])
+            if not started:
+                if ok == k:
+                    started = True
+                else:
+                    continue
+            t = hz(o.get('display_source') or o['source'])
+            acc += t
+            parts.append((ok, t))
+            if acc == c:
+                break
+            if len(acc) > len(c):
+                return None
+        if acc != c or len(parts) < 2:
+            return None
+        if any(ok != k and ok in curkeys for ok, _ in parts):
+            return None
+        if any(len(t) > limit for _, t in parts):
+            return None
+        out, start = [], 0
+        for ok, t in parts:
+            end = start + len(t)
+            out.append((ok, cut_source(text, start, end)))
+            start = end
+        if ''.join(x[1] for x in out) != text:
+            return None
+        return out
+
+    secs, splits = [], []
     for r in rows:
         text = (r.get('display_source') or r.get('source') or '').strip()
-        secs.append(dict(key=str(r['key']), text=text, h=han(text),
-                         vol=r.get('vol') or '', chunk=r.get('chunk') or ''))
+        parts = split_big(r)
+        if parts:
+            for ok, txt in parts:
+                secs.append(dict(key=ok, text=txt, h=han(txt),
+                                 vol=r.get('vol') or '', chunk=r.get('chunk') or ''))
+            splits.append((str(r['key']), [ok for ok, _ in parts]))
+        else:
+            secs.append(dict(key=str(r['key']), text=text, h=han(text),
+                             vol=r.get('vol') or '', chunk=r.get('chunk') or ''))
+    return secs, splits
 
-    files = []
-    cur = []
 
-    def flush():
-        nonlocal cur
-        if cur:
-            files.append(cur)
-            cur = []
+def main():
+    rows = [json.loads(x) for x in io.open(SRC, encoding='utf-8') if x.strip()]
+    old = [json.loads(x) for x in io.open(OLDF, encoding='utf-8') if x.strip()]
+    secs, splits = build_sections(rows, old, LIMIT)
 
-    curh = 0
+    files, cur, curh = [], [], 0
     for s in secs:
         if s['h'] > LIMIT:
-            flush()
-            curh = 0
+            if cur:
+                files.append(cur)
+                cur, curh = [], 0
             files.append([s])
             continue
         if curh + s['h'] > LIMIT:
-            flush()
-            curh = 0
+            files.append(cur)
+            cur, curh = [], 0
         cur.append(s)
         curh += s['h']
-    flush()
+    if cur:
+        files.append(cur)
 
     if os.path.isdir(OUT):
         for fn in os.listdir(OUT):
@@ -84,8 +136,7 @@ def main():
         lines += ['', '---', '']
         for s in f:
             lines += ['## %s' % s['key'], '', '【鈔文】' + s['text'], '']
-        fname = '義鈔_%02d.md' % i
-        io.open(os.path.join(OUT, fname), 'w', encoding='utf-8',
+        io.open(os.path.join(OUT, '義鈔_%02d.md' % i), 'w', encoding='utf-8',
                 newline='\n').write('\n'.join(lines).rstrip() + '\n')
         for s in f:
             k = (s['vol'], s['chunk'])
@@ -103,21 +154,25 @@ def main():
             newline='\n').write(step2)
 
     readme = ['# 義鈔 翻譯材料（重翻用）', '',
-              '- 依 `定稿/yichao.jsonl` 順序；274 個單位（含 GAP 補段），全部都是要翻的原文。',
-              '- 每檔上限 **1000 漢字**：小段合併到接近 1000；單段本身超過 1000（4 段）就單獨一檔，不切斷段落。',
+              '- 依 `定稿/yichao.jsonl` 順序；原本 274 個單位（含 GAP 補段），其中 4 個超過 1000 字的大段'
+              '**照舊 509 段版切回小段**，共 %d 段。' % len(secs),
+              '- 每檔上限 **1000 漢字**：小段合併到接近 1000；現在已沒有單段超過 1000。',
               '- 每檔開頭都有提示詞（直接翻譯＋共用核心＋批次 JSONL 輸出）；`## <key>` 的 key 就是 JSONL 的 key。',
               '- 原文用 `display_source`（有句讀）；原典自注照錄，照提示詞一併譯出。',
               '',
-              '| 卷 | 單位 | 原文漢字 |', '|:--|--:|--:|']
+              '## 大段切回舊版段界（4 段）', '',
+              '| 原段 | 切回 | 段數 |', '|:--|:--|--:|']
+    for k, ks in splits:
+        readme.append('| %s | %s–%s | %d |' % (k, ks[0], ks[-1], len(ks)))
+    readme += ['', '| 卷 | 單位 | 原文漢字 |', '|:--|--:|--:|']
     for (v, ch), (n, h) in stats.items():
         readme.append('| %s／%s | %d | %d |' % (v, ch, n, h))
-    readme += ['| **合計** | **%d** | **%d** |' % (len(rows), sum(s['h'] for s in secs)), '',
+    readme += ['| **合計** | **%d** | **%d** |' % (len(secs), sum(s['h'] for s in secs)), '',
                '共 %d 檔。' % total]
     io.open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8', newline='\n').write(
         '\n'.join(readme) + '\n')
-    print('files', total, 'rows', len(rows), 'total_han', sum(s['h'] for s in secs))
-    for i, f in enumerate(files, 1):
-        print('義鈔_%02d.md' % i, 'secs', len(f), 'han', sum(s['h'] for s in f))
+    print('files', total, 'units', len(secs), 'total_han', sum(s['h'] for s in secs))
+    print('splits:', [(k, len(ks), ks[0], ks[-1]) for k, ks in splits])
 
 
 if __name__ == '__main__':

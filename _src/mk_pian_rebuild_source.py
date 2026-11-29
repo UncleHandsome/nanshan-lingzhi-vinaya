@@ -21,6 +21,8 @@ def prompt(no, title, ckeys, jkeys):
     """放在材料最前面的提示詞：叫 AI 把鈔文＋記文編成合編翻譯單元。"""
     cn, jn = len(ckeys), len(jkeys)
     c1, c2, c3, cend = ckeys[0], ckeys[1], ckeys[2], ckeys[-1]
+    gaps = [k for k in ckeys if not k.isdigit()]
+    crange_txt = '%s–%s' % (c1, cend) + ('＋' + '、'.join(gaps) if gaps else '')
     j1, jend = jkeys[0], jkeys[-1]
     return [
         '## 提示詞（把本檔整份交給 AI，照下面做）', '',
@@ -61,7 +63,7 @@ def prompt(no, title, ckeys, jkeys):
         '- 一個單元至少要有一個 chao 或 ji；沒有要說明的話 note 寫空字串。',
         '',
         '【輸出前自我檢查】', '',
-        '- 鈔文共 %d 筆（%s–%s）、記文共 %d 段（%s–%s），全部都要出現且各只出現一次。' % (cn, c1, cend, jn, j1, jend),
+        '- 鈔文共 %d 筆（%s）、記文共 %d 段（%s–%s），全部都要出現且各只出現一次。' % (cn, crange_txt, jn, j1, jend),
         '- 鈔文與記文都各自照編號遞增，沒有回頭。',
         '- 記文段落完整，沒有被切開。',
         '- 最後補一行：`units 共 N 個；鈔文 %d/%d；記文 %d/%d`' % (cn, cn, jn, jn),
@@ -73,8 +75,8 @@ def load(path):
 
 
 def main():
-    chao = [r for r in load(CHAO)
-            if (r.get('source') or '').strip() and str(r.get('key', '')).isdigit()]
+    allrows = [r for r in load(CHAO) if (r.get('source') or '').strip()]
+    chao = [r for r in allrows if str(r.get('key', '')).isdigit()]
     chao.sort(key=lambda r: int(r['key']))
     ji = load(JI)
 
@@ -102,11 +104,23 @@ def main():
     if not os.path.isdir(OUT):
         os.makedirs(OUT)
 
+    def crange(ckeys):
+        nums = [k for k in ckeys if k.isdigit()]
+        gaps = [k for k in ckeys if not k.isdigit()]
+        out = '鈔%s–鈔%s' % (nums[0], nums[-1])
+        if gaps:
+            out += '＋' + '、'.join('鈔' + g for g in gaps)
+        return out
+
     chapters = []
     for no, name, title, ci, cj, ji_units in (
             (2, '集僧通局', '〈集僧通局〉', c2, c3, ji[j2:j3]),
             (3, '足數眾相', '〈足數眾相〉', c3, c4, ji[j3:j4])):
-        cs = chao[ci:cj]
+        base = chao[ci:cj]
+        lo, hi = base[0]['raw_start'], base[-1]['raw_end']
+        extra = [r for r in allrows
+                 if not str(r.get('key', '')).isdigit() and lo <= r['raw_start'] < hi]
+        cs = sorted(base + extra, key=lambda r: r['raw_start'])
 
         # 記文：篇題（科文）從第一段抽出，另列一行
         head = ''
@@ -124,7 +138,7 @@ def main():
                               full=u.get('source') or ''))
 
         lines = ['# 第0%d篇%s：行事鈔＋資持記 原文重編材料' % (no, title), '',
-                 '- 鈔文：%d 筆（鈔%s–鈔%s，含科文、篇題）' % (len(cs), cs[0]['key'], cs[-1]['key']),
+                 '- 鈔文：%d 筆（%s，含科文、篇題、補段）' % (len(cs), crange([r['key'] for r in cs])),
                  '- 記文：%d 段（P%s–P%s；CBETA 段落，一段一單位）' % (len(units), units[0]['p'], units[-1]['p']),
                  '- 全檔只有原文。`鈔…`、`P…` 是座標，之後切翻譯單元直接用。',
                  '']

@@ -36,11 +36,8 @@ def strip_label(t):
 
 
 def cut_source(source, k1, k2):
-    pos = [i for i, ch in enumerate(source) if '\u4e00' <= ch <= '\u9fff']
-    n = len(pos)
-    s = 0 if k1 <= 0 else pos[k1]
-    e = len(source) if k2 >= n else pos[k2]
-    return source[s:e]
+    import zhichi_cut
+    return zhichi_cut.cut_source(source, k1, k2)
 
 
 class ChaoIndex:

@@ -56,17 +56,9 @@ def source_slices(source):
 
 
 def cut_source(source, k1, k2):
-    """取 source 第 k1..k2 個漢字（含其間標點）的字串。"""
-    n, pos = source_slices(source)
-    if k1 <= 0:
-        s = 0
-    else:
-        s = pos[k1]
-    if k2 >= n:
-        e = len(source)
-    else:
-        e = pos[k2]
-    return source[s:e]
+    """取 source 第 k1..k2 個漢字（含其間標點）的字串；標點歸屬見 zhichi_cut。"""
+    import zhichi_cut
+    return zhichi_cut.cut_source(source, k1, k2)
 
 
 def seg_ranges(row):

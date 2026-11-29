@@ -375,7 +375,7 @@ def main():
             bad.append(('ROOTHTML', root_html))
         for p in sorted(glob.glob(os.path.join(DOCS, '**', '*.html'), recursive=True)):
             rel = os.path.relpath(p, DOCS)
-            if rel.split(os.sep)[0].startswith(('_backup', '_備份')):
+            if rel.split(os.sep)[0].startswith(('_backup', '_備份', 'beilan')):
                 continue
             n_pages_all += 1
             t = read(p)

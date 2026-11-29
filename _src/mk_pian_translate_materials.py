@@ -69,36 +69,21 @@ def main():
                               h=sum(s['h'] for s in secs),
                               chao=list(u['chao']), ji=list(u['ji'])))
 
-        # 裝檔：目標約 600 字；小單元合併，不硬切、不切斷任何一段內文。
-        # 單元超過 600 時，在 CBETA 段落（記文 P）邊界分檔（鈔文留在第一檔），
-        # 平均分成最少檔數，不為了湊整齊而亂切。
-        files = []  # list of dict(secs, units, cont, big, part, nparts)
-        cur, curh, curunits = [], 0, []
-
-        def flush():
-            nonlocal cur, curh, curunits
-            if cur:
-                files.append(dict(secs=cur, units=curunits[:], cont='', big=False, part=0, nparts=0))
-                cur, curh, curunits = [], 0, []
-
+        # 先切「大單元」：超過 600 字的單元，照使用者指定檔數，只在記文 P 段邊界切。
+        # 其餘單元整組不動；再把相鄰的組（含大單元切出來的各段）合併成 ≤600 字一檔。
+        blocks = []  # dict(secs, units, bigparts=[(uid,pi,n)])
         for u in units:
-            if u['h'] <= LIMIT:
-                if curh + u['h'] > LIMIT:
-                    flush()
-                cur += u['secs']
-                curh += u['h']
-                curunits.append(u['id'])
-                continue
-            flush()
             chao = [x for x in u['secs'] if x['key'].startswith('鈔')]
             ji = [x for x in u['secs'] if not x['key'].startswith('鈔')]
-            jn = len(ji)
-            nparts = min(-(-u['h'] // LIMIT), jn) if jn else 1
+            if u['h'] <= LIMIT or not ji:
+                blocks.append(dict(secs=u['secs'], units=[u['id']], parts=[]))
+                continue
+            nparts = min(-(-u['h'] // LIMIT), len(ji))
             best = None
-            combos = [()] if nparts <= 1 else itertools.combinations(range(1, jn), nparts - 1)
+            combos = itertools.combinations(range(1, len(ji)), nparts - 1) if nparts > 1 else [()]
             for cuts in combos:
                 groups, prev = [], 0
-                for c in list(cuts) + [jn]:
+                for c in list(cuts) + [len(ji)]:
                     groups.append(ji[prev:c])
                     prev = c
                 sizes = [sum(x['h'] for x in groups[0]) + sum(x['h'] for x in chao)]
@@ -106,12 +91,54 @@ def main():
                 mx = max(sizes)
                 if best is None or mx < best[0]:
                     best = (mx, groups)
-            _, groups = best
-            for pi, g in enumerate(groups):
-                pp = (chao if pi == 0 else []) + g
-                files.append(dict(secs=pp, units=[u['id']], cont=u['id'] if pi else '',
-                                  big=True, part=pi + 1, nparts=len(groups), chao=u['chao']))
-        flush()
+            groups = best[1]
+            for pi, g in enumerate(groups, 1):
+                pp = (chao if pi == 1 else []) + g
+                blocks.append(dict(secs=pp, units=[u['id']], parts=[(u['id'], pi, len(groups))]))
+
+        # 用 DP 合併相鄰的組，求「檔數最少、每檔 ≤600 字」
+        bh = [sum(x['h'] for x in b['secs']) for b in blocks]
+        nb = len(blocks)
+        cum = [0]
+        for x in bh:
+            cum.append(cum[-1] + x)
+        INF = 10 ** 9
+        dp, prev = {0: 0}, {}
+        for e in range(1, nb + 1):
+            best, bs = INF, None
+            # 單獨一個超大組（本身 >600）自成檔案
+            if bh[e - 1] > LIMIT:
+                if e - 1 in dp and dp[e - 1] + 1 < best:
+                    best, bs = dp[e - 1] + 1, e - 1
+            # 連續幾個小組合併成一檔（總和 ≤600；途中不得含超大組）
+            if bh[e - 1] <= LIMIT:
+                total, st = 0, e - 1
+                while st >= 0 and total + bh[st] <= LIMIT:
+                    total += bh[st]
+                    if st in dp:
+                        cand = dp[st] + 1
+                        if cand < best or (cand == best and (bs is None or st < bs)):
+                            best, bs = cand, st
+                    st -= 1
+            if bs is not None:
+                dp[e] = best
+                prev[e] = bs
+        groups, e = [], nb
+        while e > 0:
+            groups.append((prev[e], e))
+            e = prev[e]
+        groups.reverse()
+        files = []
+        for st, e2 in groups:
+            fs, fu, fp = [], [], []
+            for b in blocks[st:e2]:
+                fs += b['secs']
+                for uid in b['units']:
+                    if not fu or fu[-1] != uid:
+                        fu.append(uid)
+                fp += b['parts']
+            files.append(dict(secs=fs, units=fu, parts=fp,
+                              cont=[p for p in fp if p[1] > 1]))
 
         total = len(files)
         ch_files = []
@@ -119,26 +146,30 @@ def main():
             title = '第%02d篇 翻譯材料（%02d／%02d）' % (no, i, total)
             lines = ['# ' + title, '', PROMPT, '---', '',
                      '## 材料說明（勿輸出）', '',
-                     '- 依「鈔文＋記文」對位順序排列；`##` 後面是代號，就是 JSONL 的 key。',
+                     '- 依「鈔文＋記文」對位順序排列；## 後面是代號，就是 JSONL 的 key。',
                      '- 【鈔文】是《行事鈔》原文，【記文】是《資持記》原文，**兩者都要翻**。',
                      '- 原文照錄，不改字；同一段落的鈔文與記文排在一起。',
-                     '- 本檔原文合計約 %d 字。' % sum(s['h'] for s in f['secs'])]
-            if head and any(s['key'] == 'P' + first['p'] for s in f['secs']):
+                     '- 本檔原文合計約 %d 字。' % sum(sx['h'] for sx in f['secs'])]
+            if f['units']:
+                lines.append('- 本檔單元：%s' % '、'.join(f['units']))
+            if head and any(sx['key'] == 'P' + first['p'] for sx in f['secs']):
                 lines.append('- 記文篇首科文（不譯）：%s' % head)
-            if f['big']:
-                lines.append('- 本組（%s）原文超過 600 字，只在 CBETA 段落（P）邊界分成 %d 檔；本檔是第 %d/%d 檔。'
-                             % ('、'.join(f['units']), f['nparts'], f['part'], f['nparts']))
-                if f['cont']:
-                    lines.append('- 本檔接續上一檔（所釋鈔文：%s）。' % '、'.join('鈔' + c for c in f['chao']))
+            for uid, pi, np in f['parts']:
+                if pi == 1:
+                    lines.append('- 單元 %s 原文超過 600 字，照 CBETA 段落（P）邊界分 %d 檔：本檔是第 1/%d 檔。'
+                                 % (uid, np, np))
+                else:
+                    lines.append('- 單元 %s 超過 600 字，分 %d 檔；本檔是第 %d/%d 檔（接續上一檔，所釋鈔文見第一檔）。'
+                                 % (uid, np, pi, np))
             lines += ['', '---', '']
-            for s in f['secs']:
-                lines += ['## %s' % s['key'], '', s['label'] + s['text'], '']
+            for sx in f['secs']:
+                lines += ['## %s' % sx['key'], '', sx['label'] + sx['text'], '']
             fname = '第%02d篇_%02d.md' % (no, i)
             io.open(os.path.join(OUT, fname), 'w', encoding='utf-8',
                     newline='\n').write('\n'.join(lines).rstrip() + '\n')
             ch_files.append(fname)
             all_files.append(fname)
-            print(fname, 'sections', len(f['secs']), 'han', sum(s['h'] for s in f['secs']), 'units', f['units'])
+            print(fname, 'han', sum(sx['h'] for sx in f['secs']), 'units', f['units'])
         print('第%02d篇: %d 檔' % (no, total))
 
     # 共用提示詞檔
@@ -178,8 +209,9 @@ def main():
 
     readme = ['# 行事鈔資持記 翻譯材料（第02、03篇）', '',
               '依「鈔記對位表」順序分段；每檔一個提示詞＋一批原文；一個單元＝鈔文＋其記文（同檔）。',
-              '每檔以約 **600 漢字**為目標：小單元合併；單元超過 600 時，**只沿 CBETA 段落（記文 P）邊界分檔**，不切斷任何一段內文，鈔文留在第一檔。',
-              '「鈔文＋其記文」成對的單元不會被拆開；只有單元本身超過 600 字，才會在 P 段邊界分成兩檔以上。',
+              '每檔以約 **600 漢字**為目標，並用最佳化合併把相鄰小單元盡量併滿。',
+              '單元超過 600 字時，**只沿 CBETA 段落（記文 P）邊界分檔**，不切斷任何一段內文，鈔文留在第一檔；「鈔文＋其記文」成對的單元不會被拆開。',
+              '指定切法：1119→2 檔、1700→3 檔、921→2 檔、674→2 檔、630→2 檔；受段落限制，少數檔會略超 600 字（603、644），不再硬切。',
               '',
               '| 篇 | 檔數 |', '|:--|--:|',
               '| 第02篇 | %d |' % sum(1 for f in all_files if f.startswith('第02')),

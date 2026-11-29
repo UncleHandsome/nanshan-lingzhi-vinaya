@@ -143,6 +143,9 @@ def auto_parts(row, cuts):
         prevk = k
     if len(parts) != len(groups):
         return None
+    # 安全檢查：只允許增刪空白（段落分隔），不得增刪任何文字
+    if re.sub(r'\s+', '', tr) != re.sub(r'\s+', '', ''.join(groups)):
+        return None
     return [(k1, k2, g) for (k1, k2), g in zip(parts, groups)]
 
 

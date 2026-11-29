@@ -35,6 +35,38 @@ def han(s):
     return len(HAN.findall(s or ''))
 
 
+def chunk_text(text, limit):
+    """超過上限的單一 CBETA 段落：沿句末標點切成 ≤limit 漢字的片段；切不開才硬切。"""
+    units = [u for u in re.findall(r'[^。！？；…]*[。！？；…]*', text or '') if u]
+    chunks, cur, curh = [], '', 0
+    for u in units:
+        hu = han(u)
+        if hu > limit:
+            if cur:
+                chunks.append(cur)
+                cur, curh = '', 0
+            buf, bh = '', 0
+            for ch in u:
+                is_han = '\u4e00' <= ch <= '\u9fff'
+                inc = 1 if is_han else 0
+                if bh + inc > limit and buf:
+                    chunks.append(buf)
+                    buf, bh = '', 0
+                buf += ch
+                bh += inc
+            if buf:
+                cur, curh = buf, bh
+            continue
+        if curh + hu > limit and cur:
+            chunks.append(cur)
+            cur, curh = '', 0
+        cur += u
+        curh += hu
+    if cur:
+        chunks.append(cur)
+    return [c for c in chunks if han(c)]
+
+
 def load_scope_0001(scope):
     mat = json.load(io.open(os.path.join(SRC01, '%s_分段對照.json' % scope), encoding='utf-8'))
     al = json.load(io.open(os.path.join(SRC01, '%s_對位.json' % scope), encoding='utf-8'))
@@ -53,7 +85,12 @@ def load_scope_0001(scope):
         for k in u['chao']:
             secs.append(dict(key='鈔' + k, kind='鈔', text=cmap[k]))
         for p in u['ji']:
-            secs.append(dict(key='P' + p, kind='記', text=jmap[p]))
+            txt = jmap[p]
+            if han(txt) > LIMIT:
+                for ci, ch in enumerate(chunk_text(txt, LIMIT), 1):
+                    secs.append(dict(key='P%s-%d' % (p, ci), kind='記', text=ch))
+            else:
+                secs.append(dict(key='P' + p, kind='記', text=txt))
         for s in secs:
             s['h'] = han(s['text'])
         units.append(dict(id=u['id'], secs=secs, h=sum(s['h'] for s in secs)))
@@ -83,30 +120,26 @@ def load_scope_0203(no):
 
 
 def make_blocks(units):
+    """步驟2：拆大單元（>1000）成數塊；後半塊前面附上所屬鈔文（勿譯參考）。"""
     blocks = []
     for u in units:
-        if u['h'] <= LIMIT:
-            blocks.append(dict(secs=u['secs'], units=[u['id']]))
-            continue
         chao = [s for s in u['secs'] if s['kind'] == '鈔']
-        ji = [s for s in u['secs'] if s['kind'] == '記']
-        parts, cur, curh = [], list(chao), sum(s['h'] for s in chao)
-        for s in ji:
-            if s['h'] > LIMIT:
-                if cur:
-                    parts.append(cur)
-                    cur, curh = [], 0
-                parts.append([s])
-                continue
-            if curh + s['h'] > LIMIT and any(x['kind'] == '記' for x in cur):
+        if u['h'] <= LIMIT:
+            blocks.append(dict(secs=u['secs'], units=[u['id']], refs=[]))
+            continue
+        parts, cur, curh = [], [], 0
+        for s in u['secs']:
+            if curh + s['h'] > LIMIT and cur:
                 parts.append(cur)
                 cur, curh = [], 0
             cur.append(s)
             curh += s['h']
         if cur:
             parts.append(cur)
-        for p in parts:
-            blocks.append(dict(secs=p, units=[u['id']]))
+        for pi, p in enumerate(parts):
+            need_ref = pi > 0 and not any(x['kind'] == '鈔' for x in p)
+            blocks.append(dict(secs=p, units=[u['id']],
+                               refs=list(chao) if need_ref else []))
     return blocks
 
 
@@ -190,8 +223,8 @@ def main():
 
     readme = ['# 行事鈔資持記 卷首～第03篇 重翻翻譯材料', '',
               '- 依 AI 編排對位；每檔：新提示詞＋該批原文（`## 鈔N`／`## Pxxx`，鈔文在前、記文在後）。',
-              '- 每檔上限 1000 漢字；大單元只沿 CBETA 段落邊界分檔，單一段落過大不切。',
-              '- 若本檔只有記文、而所釋鈔文已分在前檔，檔末會附〔對位參考鈔文（勿譯）〕供 AI 對照，不翻譯、不輸出。',
+              '- 步驟：對位單位 → 拆大單元（>1000；單一 CBETA 段落本身過大時沿句末切成 -1、-2…）→ 照順序合併成單元包 → 不照順序湊成 ≤1000 字一檔。',
+              '- 被拆開的後半，檔前會附〔對位參考鈔文（勿譯）〕，只供對照、不用翻。',
               '']
 
     for sc in scopes:
@@ -214,28 +247,25 @@ def main():
             hsum = sum(s['h'] for s in secs)
             sec_keys = set(s['key'] for s in secs)
 
-            # 對位參考：本檔單元中被拆在前檔（不在本檔）的鈔文
+            # 對位參考：拆大單元時後半塊要附上它所屬的鈔文（前面，勿譯）
             refs, seen = [], set()
             for b in group:
-                for uid in b['units']:
-                    u = [x for x in units if x['id'] == uid][0]
-                    if not any(s['kind'] == '記' and s['key'] in sec_keys for s in u['secs']):
-                        continue  # 本檔沒有這個單元的記文，不用參考
-                    for s in u['secs']:
-                        if s['kind'] == '鈔' and s['key'] not in sec_keys and s['key'] not in seen:
-                            seen.add(s['key'])
-                            refs.append(s)
+                for s in b.get('refs') or []:
+                    if s['key'] not in sec_keys and s['key'] not in seen:
+                        seen.add(s['key'])
+                        refs.append(s)
 
             lines = ['# %s 重翻材料（%02d／%02d）' % (scope, i, total), '', PROMPT, '---', '']
-            for s in secs:
-                label = '【鈔文】' if s['kind'] == '鈔' else '【記文】'
-                lines += ['## %s' % s['key'], '', label + s['text'], '']
             if refs:
-                lines += ['---', '', '〔對位參考鈔文（勿譯）〕',
-                          '', '以下鈔文是本檔記文所解釋、但原文已在前檔的內容，只供對照：',
+                lines += ['〔對位參考鈔文（勿譯）〕', '',
+                          '以下鈔文是上面被拆開的記文所解釋的原文，只供對照：',
                           '請不要翻譯、也不要輸出這幾段；只用在核對用詞與名相。', '']
                 for s in refs:
                     lines += ['〔參考：%s〕' % s['key'], '', '【鈔文】' + s['text'], '']
+                lines += ['---', '']
+            for s in secs:
+                label = '【鈔文】' if s['kind'] == '鈔' else '【記文】'
+                lines += ['## %s' % s['key'], '', label + s['text'], '']
             fn = '%s_%02d.md' % (scope, i)
             io.open(os.path.join(OUT, fn), 'w', encoding='utf-8', newline='\n').write(
                 '\n'.join(lines).rstrip() + '\n')

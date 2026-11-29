@@ -90,27 +90,43 @@ def main():
                       '【記文】' + (u.get('source') or '').strip(), '']
         txt = '\n'.join(lines).rstrip() + '\n'
         if len(txt) > 60000:
-            # 過大篇章：依段落切成幾份（檔頭仍附提示詞）
-            head, rest = txt.split('## 一、', 1)
-            rest = '## 一、' + rest
-            secs = re.split(r'(?m)^### ', rest)
-            parts, cur = [], []
-            for s in secs:
-                if not s.strip():
-                    continue
-                cur.append('### ' + s)
-                if sum(len(x) for x in cur) > 45000:
-                    parts.append(''.join(cur))
-                    cur = []
-            if cur:
-                parts.append(''.join(cur))
-            for pi, ptxt in enumerate(parts, 1):
+            # 過大篇章：鈔文、記文各依累積字數切成同數份，每份兩側都保留
+            import bisect
+            N = max(2, (len(txt) + 44999) // 45000)
+            def cut_list(items):
+                tot = sum(len((it.get('source') or '')) for it in items)
+                parts, acc, start = [], 0, 0
+                for idx, it in enumerate(items):
+                    acc += len((it.get('source') or ''))
+                    if acc >= tot * (len(parts) + 1) / N and idx + 1 < len(items):
+                        parts.append(items[start:idx + 1])
+                        start = idx + 1
+                parts.append(items[start:])
+                return parts
+            cp, jp = cut_list(chao), cut_list(ji)
+            while len(jp) < len(cp):
+                jp.append([])
+            while len(cp) < len(jp):
+                cp.append([])
+            for pi, (cs, js) in enumerate(zip(cp, jp), 1):
+                ls = ['# 第%02d篇 對位材料（%d／%d）（舊版鈔文 × CBETA 記文）'
+                      % (p, pi, len(cp)), '', PROMPT, '---', '',
+                      '## 一、鈔文原文（行事鈔・舊版分段）', '']
+                for r in cs:
+                    k = str(r['key'])
+                    label = '鈔' + k + ('（GAP 補段）' if not k.isdigit() else '')
+                    ls += ['### %s' % label, '', '【鈔文】' + (r.get('source') or '').strip(), '']
+                ls += ['## 二、記文分段（資持記・CBETA 段落）', '']
+                for u in js:
+                    cand = '、'.join(str(c) for c in (u.get('chao') or [])) or '—'
+                    ls += ['### P%s　現對鈔：%s' % (u['key'], cand), '',
+                           '【記文】' + (u.get('source') or '').strip(), '']
                 fn = '第%02d篇_對位材料_%d.md' % (p, pi)
                 io.open(os.path.join(OUT, fn), 'w', encoding='utf-8',
-                        newline='\n').write(head + ptxt + '\n')
-            readme += ['- 第%02d篇：鈔 %d 筆、記 %d 段 → 分 %d 檔'
-                       % (p, len(chao), len(ji), len(parts)), '']
-            print(p, len(chao), len(ji), 'split', len(parts))
+                        newline='\n').write('\n'.join(ls).rstrip() + '\n')
+            readme += ['- 第%02d篇：鈔 %d 筆、記 %d 段 → 分 %d 檔（每檔兩側都有）'
+                       % (p, len(chao), len(ji), len(cp)), '']
+            print(p, len(chao), len(ji), 'split', len(cp))
             total += len(txt)
             continue
         fn = '第%02d篇_對位材料.md' % p

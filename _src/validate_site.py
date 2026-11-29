@@ -62,9 +62,9 @@ BOOKS = {
 
 STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
                 'download.html', 'prompt.html']
-# 一篇一頁改版前後都必須成立的兩個全站總數（不得退步）
-EXPECT_PAIRS = 29942
-EXPECT_SEARCH = 29918
+# 全站總數（2026-11-30 篇2/3 記文改 CBETA 段落單位後：pairs -8、search -8）
+EXPECT_PAIRS = 29934
+EXPECT_SEARCH = 29910
 
 BOX = re.compile(r'[┌┐└┘│─├┤┬┴┼]')
 SIZE_WARN = 1.0 * 1024 * 1024

@@ -366,7 +366,7 @@ def build_ji(zc):
                part('body'/'tail'/'head'), row(原 jsonl 索引)
     """
     zrows = sorted([r for r in zc if not (r.get('skip_reason') or '').strip()],
-                   key=lambda x: int(re.sub(r'\D', '', str(x.get('key'))) or 0))
+                   key=lambda x: (int(x.get('raw_start') or 0), int(re.sub(r'\D', '', str(x.get('key'))) or 0)))
     ji, anchors = [], []
     cur_ch, in_shou, cur_sub = 0, True, '自序'
 

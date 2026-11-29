@@ -199,15 +199,7 @@ def main():
                             seen.add(s['key'])
                             refs.append(s)
 
-            lines = ['# %s 重翻材料（%02d／%02d）' % (scope, i, total), '', PROMPT, '---', '',
-                     '## 材料說明（勿輸出）', '',
-                     '- 依《行事鈔資持記》%s 的編排對位順序；`##` 後面是代號（JSONL 的 key）。' % scope,
-                     '- 【鈔文】是《行事鈔》舊分段，【記文】是《資持記》CBETA 段落；都要翻。',
-                     '- 原文照錄，不改字；本檔原文合計約 %d 字。' % hsum,
-                     '- 本檔單元：%s' % '、'.join(uids)]
-            if sc['head_note'] and ('P' + sc['first_p']) in sec_keys:
-                lines.append('- （篇首科文，不譯）' + sc['head_note'])
-            lines += ['', '---', '']
+            lines = ['# %s 重翻材料（%02d／%02d）' % (scope, i, total), '', PROMPT, '---', '']
             for s in secs:
                 label = '【鈔文】' if s['kind'] == '鈔' else '【記文】'
                 lines += ['## %s' % s['key'], '', label + s['text'], '']

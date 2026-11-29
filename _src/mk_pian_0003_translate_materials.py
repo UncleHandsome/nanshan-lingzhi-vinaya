@@ -111,30 +111,63 @@ def make_blocks(units):
 
 
 def pack(blocks):
-    """不再拆單位：把現成的 block 任意合併成 ≤1000 字一檔（可以不照順序）。"""
+    """三段式：
+    1) 先照順序把 block 合併成「單元」(packet，≤1000 字)。
+    2) 再把這些單元不照順序湊成 ≤1000 字一檔（不再拆）。
+    """
     order = {id(b): i for i, b in enumerate(blocks)}
-    bins, normal = [], []
+
+    def bh(b):
+        return sum(s['h'] for s in b['secs'])
+
+    # 1) 照順序合併成單元
+    packets, cur, curh = [], [], 0
     for b in blocks:
-        h = sum(s['h'] for s in b['secs'])
+        h = bh(b)
         if h > LIMIT:
-            bins.append(dict(items=[b], used=h))
+            if cur:
+                packets.append(cur)
+                cur, curh = [], 0
+            packets.append([b])
+            continue
+        if curh + h > LIMIT:
+            packets.append(cur)
+            cur, curh = [], 0
+        cur.append(b)
+        curh += h
+    if cur:
+        packets.append(cur)
+
+    # 2) 不照順序把單元湊成檔
+    bins, normal = [], []
+    for p in packets:
+        h = sum(bh(b) for b in p)
+        if h > LIMIT:
+            bins.append(dict(packets=[p], used=h))
         else:
-            normal.append((h, b))
-    normal.sort(key=lambda x: (-x[0], order[id(x[1])]))
-    for h, b in normal:
+            normal.append((h, p))
+    normal.sort(key=lambda x: (-x[0], order[id(x[1][0])]))
+    for h, p in normal:
         placed = False
         for bn in bins:
             if bn['used'] + h <= LIMIT:
-                bn['items'].append(b)
+                bn['packets'].append(p)
                 bn['used'] += h
                 placed = True
                 break
         if not placed:
-            bins.append(dict(items=[b], used=h))
+            bins.append(dict(packets=[p], used=h))
+
     for bn in bins:
-        bn['items'].sort(key=lambda b: order[id(b)])
-    bins.sort(key=lambda bn: order[id(bn['items'][0])])
-    return [bn['items'] for bn in bins]
+        bn['packets'].sort(key=lambda p: order[id(p[0])])
+    bins.sort(key=lambda bn: order[id(bn['packets'][0][0])])
+    files = []
+    for bn in bins:
+        fs = []
+        for p in bn['packets']:
+            fs += p
+        files.append(fs)
+    return files
 
 
 def main():

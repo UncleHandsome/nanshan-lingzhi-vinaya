@@ -94,15 +94,9 @@ def main():
             import bisect
             N = max(2, (len(txt) + 44999) // 45000)
             def cut_list(items):
-                tot = sum(len((it.get('source') or '')) for it in items)
-                parts, acc, start = [], 0, 0
-                for idx, it in enumerate(items):
-                    acc += len((it.get('source') or ''))
-                    if acc >= tot * (len(parts) + 1) / N and idx + 1 < len(items):
-                        parts.append(items[start:idx + 1])
-                        start = idx + 1
-                parts.append(items[start:])
-                return parts
+                n = len(items)
+                return [items[int(i * n / N):int((i + 1) * n / N)]
+                        for i in range(N)]
             cp, jp = cut_list(chao), cut_list(ji)
             while len(jp) < len(cp):
                 jp.append([])

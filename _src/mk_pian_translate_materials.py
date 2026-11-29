@@ -40,10 +40,13 @@ def han(s):
 
 def main():
     mat = json.load(io.open(os.path.join(SRC, '材料對照.json'), encoding='utf-8'))
-    if os.path.isdir(OUT):
-        import shutil
-        shutil.rmtree(OUT)
-    os.makedirs(OUT)
+    # 只清掉本程式產生的「第0X篇_NN.md」舊檔；資料夾裡其他檔案（例如使用者放的 new2.txt）一律保留
+    if not os.path.isdir(OUT):
+        os.makedirs(OUT)
+    else:
+        for fn in os.listdir(OUT):
+            if re.match(r'^第0\d篇_\d+\.md$', fn):
+                os.remove(os.path.join(OUT, fn))
 
     all_files = []
     for ch in mat['chapters']:

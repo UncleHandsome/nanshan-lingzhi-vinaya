@@ -81,8 +81,13 @@ def main():
                  '---', '', '## 一、鈔文原文（行事鈔・舊版分段）', '']
         for r in chao:
             k = str(r['key'])
-            label = '鈔' + k + ('（GAP 補段）' if not k.isdigit() else '')
-            lines += ['### %s' % label, '', '【鈔文】' + (r.get('source') or '').strip(), '']
+            base = '鈔' + k + ('（GAP 補段）' if not k.isdigit() else '')
+            segs = [x.get('source') or '' for x in (r.get('segments') or [])]
+            segs = [x.strip() for x in segs if x and x.strip()]
+            if not segs:
+                segs = [(r.get('source') or '').strip()]
+            for si, tx in enumerate(segs, 1):
+                lines += ['### %s-%d' % (base, si), '', '【鈔文】' + tx, '']
         lines += ['## 二、記文分段（資持記・CBETA 段落）', '']
         for u in ji:
             cand = '、'.join(str(c) for c in (u.get('chao') or [])) or '—'

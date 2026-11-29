@@ -81,8 +81,7 @@ def main():
             u = cb.get(str(k))
             if not u:
                 continue
-            lines += ['### P%s' % k, '', '【記文】' + (u.get('source') or '').strip(), '',
-                      '新白話：' + (tr.get('P' + str(k)) or '（缺）'), '']
+            lines += ['### P%s' % k, '', '【記文】' + (u.get('source') or '').strip(), '']
         txt = '\n'.join(lines).rstrip() + '\n'
         fn = '%s_切段重編材料.md' % scope
         io.open(os.path.join(OUT, fn), 'w', encoding='utf-8', newline='\n').write(txt)

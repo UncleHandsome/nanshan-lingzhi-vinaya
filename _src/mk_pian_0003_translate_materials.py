@@ -85,12 +85,7 @@ def load_scope_0001(scope):
         for k in u['chao']:
             secs.append(dict(key='鈔' + k, kind='鈔', text=cmap[k]))
         for p in u['ji']:
-            txt = jmap[p]
-            if han(txt) > LIMIT:
-                for ci, ch in enumerate(chunk_text(txt, LIMIT), 1):
-                    secs.append(dict(key='P%s-%d' % (p, ci), kind='記', text=ch))
-            else:
-                secs.append(dict(key='P' + p, kind='記', text=txt))
+            secs.append(dict(key='P' + p, kind='記', text=jmap[p]))
         for s in secs:
             s['h'] = han(s['text'])
         units.append(dict(id=u['id'], secs=secs, h=sum(s['h'] for s in secs)))

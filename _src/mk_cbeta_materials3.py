@@ -73,6 +73,14 @@ class ChaoIndex:
         hi = min(len(self.order) - 1, max(ps) + extra)
         return self.order[lo:hi + 1]
 
+    def candidates_from_chao(self, keys, extra=2):
+        ps = [self.pos[k] for k in keys if k in self.pos]
+        if not ps:
+            return []
+        lo = max(0, min(ps) - extra)
+        hi = min(len(self.order) - 1, max(ps) + extra)
+        return self.order[lo:hi + 1]
+
     def block(self, keys):
         lines = []
         for k in keys:
@@ -121,6 +129,10 @@ PROMPT_B = '''下面是《資持記》重組後的「CBETA 段落單位」（一
 def pack(outdir, prompt, entries, title, notes):
     if not os.path.isdir(outdir):
         os.makedirs(outdir)
+    # 清掉上次產生的舊檔，避免殘檔
+    for f in os.listdir(outdir):
+        if f.endswith('.md') or f == 'keys.txt':
+            os.remove(os.path.join(outdir, f))
     files, cur, curlen, cnt = [], [prompt], len(prompt.encode('utf-8')), 0
     for e in entries:
         n = len(e.encode('utf-8'))
@@ -152,7 +164,9 @@ def main():
     paras = [p for p in json.load(io.open(PARA, encoding='utf-8')) if p['start'] >= 0]
     bounds = sorted({p['end'] for p in paras})
 
-    # A：未切且跨段
+    import rebuild_zhichi_cbeta as RB
+
+    # A：未切、跨段、且白話段落無法自動對上的 row
     entries = []
     keys_a = []
     for r in rows:
@@ -161,6 +175,8 @@ def main():
         cuts = [x for x in bounds if a < x < b]
         if nseg > 1 or not cuts:
             continue
+        if RB.auto_parts(r, cuts):
+            continue  # 白話已有可用段落 → 直接回歸，不用 AI
         src = r.get('source') or ''
         parts = []
         prev = a
@@ -184,26 +200,33 @@ def main():
     io.open(os.path.join(OUT_A, 'keys.txt'), 'w', encoding='utf-8', newline='\n').write(
         '\n'.join(keys_a) + '\n')
 
-    # B：位置材料（已完成單位，chao 0 或多個）
+    # B：位置材料（已完成單位、完全沒有 chao 者；多重 chao 用「排在最後一個鈔文之後」規則）
     sk = [json.loads(x) for x in io.open(SK, encoding='utf-8') if x.strip()]
+    unit_chao = {u['key']: u['chao'] for u in sk}
     b_entries, keys_b = [], []
-    for u in sk:
+    for idx, u in enumerate(sk):
         if u['pending_split']:
             continue
-        n = len(u['chao'])
-        if n == 1:
+        if u['chao']:
             continue
-        cand = chao.candidates(u['old_keys'])
+            cand = chao.candidates(u['old_keys'])
+        if not cand:
+            # 用前後單位的 chao 當候選（序文、卷首等本來就沒有對位的情況）
+            near = []
+            for j in list(range(max(0, idx - 3), idx)) + list(range(idx + 1, min(len(sk), idx + 4))):
+                near.extend(unit_chao.get(sk[j]['key']) or [])
+            cand = chao.candidates_from_chao(near) if near else []
         b_entries.append('## 資持記／%s\n\n### 原文（CBETA 段落）\n\n【記文】\n%s\n\n'
                          '### 現行白話\n\n%s\n\n### 舊對位紀錄\n\n%s\n\n### 鈔文候選\n\n%s\n'
                          % (u['key'], u['source'], strip_label(u['translation']) or '（待切）',
-                            '、'.join(u['old_keys']) + '；chao=' + ('、'.join(u['chao']) or '（無）'),
+                            '、'.join(u['old_keys']) + '；chao=（無）',
                             chao.block(cand)))
         keys_b.append(u['key'])
     names_b = pack(OUT_B, PROMPT_B, b_entries,
-                   '# 資持記 段落位置材料（已完成單位、鈔文對位待確認：%d 筆）' % len(keys_b),
-                   ['這些單位＝一個 CBETA 段落，白話已切好；只缺「排在哪个鈔文之後」。',
-                    '每筆：段落原文＋白話＋舊對位＋鈔文候選（舊對應 ±2 段，含句段）。',
+                   '# 資持記 段落位置材料（已完成單位、完全無鈔文對位：%d 筆）' % len(keys_b),
+                   ['這些單位＝一個 CBETA 段落，白話已好；缺「它解釋哪一段鈔文」。',
+                    '多重鈔文的單位已用規則「排在最後一個鈔文之後」自動處理，不在此批。',
+                    '每筆：段落原文＋白話＋鈔文候選（前後單位的對位 ±2 段，含句段）。',
                     '用法：整檔丟 AI，收回 JSONL（chao／seg／place）；回覆放回來我寫回重組檔。'])
     io.open(os.path.join(OUT_B, 'keys.txt'), 'w', encoding='utf-8', newline='\n').write(
         '\n'.join(keys_b) + '\n')

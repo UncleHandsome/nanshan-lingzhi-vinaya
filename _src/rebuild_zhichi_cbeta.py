@@ -81,6 +81,71 @@ def seg_ranges(row):
     return out, acc == total
 
 
+def auto_parts(row, cuts):
+    """白話本來就有段落時，直接用既有段落切／併回 CBETA 段落。
+
+    回傳 [(k1, k2, translation)] 或 None（需要 AI）。
+    k1/k2 是相對 row 起始的漢字索引。
+    """
+    a, b = row['raw_start'], row['raw_end']
+    tr = strip_label(row.get('translation'))
+    tot = len(tr)
+    if tot == 0:
+        return None
+    paras = [x for x in re.split(r'\n\s*\n', tr) if x.strip()]
+    need = len(cuts) + 1
+    if len(paras) < need:
+        return None
+    # 段落結尾位置（字元）
+    brk = []
+    acc = 0
+    for i, p in enumerate(paras):
+        acc += len(p)
+        if i < len(paras) - 1:
+            brk.append(acc)
+    # 選擇 need-1 個段落結尾
+    if len(paras) == need:
+        # 段數正好：仍要檢查位置是否對得上（避免誤切）
+        for j, c in enumerate(cuts):
+            src_r = (c - a) / (b - a)
+            if abs(brk[j] / tot - src_r) > 0.18:
+                return None
+        chosen = list(range(len(brk)))
+    else:
+        chosen = []
+        prev = -1
+        for c in cuts:
+            src_r = (c - a) / (b - a)
+            best, bi = 9, None
+            for i, x in enumerate(brk):
+                if i <= prev:
+                    continue
+                d = abs(x / tot - src_r)
+                if d < best:
+                    best, bi = d, i
+            if bi is None or best > 0.18:
+                return None
+            chosen.append(bi)
+            prev = bi
+    # 依選定的結尾把段落分組
+    groups = []
+    last = 0
+    for ci in chosen:
+        groups.append(''.join(paras[last:ci + 1]))
+        last = ci + 1
+    groups.append(''.join(paras[last:]))
+    # 對應原文片段
+    parts = []
+    prevk = 0
+    for c in cuts + [b]:
+        k = c - a
+        parts.append((prevk, k))
+        prevk = k
+    if len(parts) != len(groups):
+        return None
+    return [(k1, k2, g) for (k1, k2), g in zip(parts, groups)]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--apply', action='store_true')
@@ -123,15 +188,21 @@ def main():
                 # 未切：本 row 內部有無段落結尾？
                 cuts = [x for x in bounds if a < x < b]
                 if cuts:
-                    # 需要切，白話未知 → pending
-                    pending_rows.append(str(r['key']))
-                    fragments = []
-                    prev = a
-                    for c in cuts + [b]:
-                        k1, k2 = prev - a, c - a
-                        fragments.append((a + k1, a + k2, cut_source(src, k1, k2),
-                                          None, str(r['key']), None, True))
-                        prev = c
+                    auto = auto_parts(r, cuts)
+                    if auto:
+                        fragments = [(a + k1, a + k2, cut_source(src, k1, k2), trx,
+                                      str(r['key']), None, False)
+                                     for (k1, k2, trx) in auto]
+                    else:
+                        # 需要切、白話需 AI → pending
+                        pending_rows.append(str(r['key']))
+                        fragments = []
+                        prev = a
+                        for c in cuts + [b]:
+                            k1, k2 = prev - a, c - a
+                            fragments.append((a + k1, a + k2, cut_source(src, k1, k2),
+                                              None, str(r['key']), None, True))
+                            prev = c
                 else:
                     fragments = [(a, b, src, strip_label(r.get('translation')),
                                   str(r['key']), None, False)]

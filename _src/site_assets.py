@@ -23,6 +23,7 @@ BOOK_OPTIONS = [
     ('尼鈔', 'nicao/卷上.html'),
     ('義鈔', 'yichao/卷上.html'),
     ('合編', 'hebian/卷上之一.html'),
+    ('備覽', 'beilan/持犯篇.html'),
 ]
 
 FOOTER = (

@@ -1,10 +1,7 @@
 # -*- coding: utf-8 -*-
-"""docs/prompt.html：校閱提示詞＋翻譯提示詞（皆有複製鈕）。
+"""docs/prompt.html：校閱／翻譯提示詞（共用主體只列一次，附差異區與複製鈕）。
 
-網站只放公開純文字版：
-  _src/review_prompt_public.md
-  _src/translate_prompt_public.md
-內部 JSONL 版（review_prompt_universal.md／translate_prompt_universal.md）不上網站。
+網站只放公開純文字版；內部 JSONL 版不上站。
 """
 import html
 import io
@@ -18,8 +15,7 @@ SRC = os.path.join(B, '_src')
 
 COPY_JS = '''<script>
 (function () {
-  var boxes = document.querySelectorAll('.prompt-wrap');
-  boxes.forEach(function (box) {
+  document.querySelectorAll('.prompt-wrap').forEach(function (box) {
     var btn = box.querySelector('.copy-btn');
     var pre = box.querySelector('.prompt-box');
     var msg = box.querySelector('.copy-msg');
@@ -31,7 +27,7 @@ COPY_JS = '''<script>
     btn.addEventListener('click', function () {
       var text = pre.textContent;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
+        navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
       } else { fallback(); }
       function fallback() {
         try {
@@ -49,33 +45,48 @@ COPY_JS = '''<script>
 </script>'''
 
 
-def section(anchor, title, desc, path):
-    text = io.open(path, encoding='utf-8').read().rstrip('\n') + '\n'
+def split_prompt(text):
+    i = text.find('【體裁與檢索原則】')
+    j = text.find('【輸出格式】')
+    return text[:i].strip(), text[i:j].strip(), text[j:].strip()
+
+
+def block(anchor, title, desc, text, copy_label):
     return ('<section class="prompt-wrap" id="%s">'
             '<h2>%s</h2><p class="byline">%s</p>'
             '<div class="prompt-actions">'
-            '<button class="copy-btn" type="button">⧉ 複製%s</button>'
+            '<button class="copy-btn" type="button">⧉ %s</button>'
             '<span class="copy-msg" role="status" aria-live="polite"></span></div>'
             '<pre class="prompt-box">%s</pre></section>' %
-            (anchor, html.escape(title), html.escape(desc), html.escape(title), html.escape(text)))
+            (anchor, title, desc, copy_label, html.escape(text)))
 
 
 def build():
+    rv = io.open(os.path.join(SRC, 'review_prompt_public.md'), encoding='utf-8').read()
+    tv = io.open(os.path.join(SRC, 'translate_prompt_public.md'), encoding='utf-8').read()
+    r_open, r_core, r_end = split_prompt(rv)
+    t_open, t_core, t_end = split_prompt(tv)
+
     body = [
-        '<h1>提示詞</h1>',
-        '<p class="byline">公開純文字版；可整份複製給 AI 或他人使用。內部 JSONL 輸出格式版不上網站。</p>',
-        '<p class="prompt-nav"><a href="#review">校閱提示詞</a> · '
-        '<a href="#translate">翻譯提示詞</a></p>',
-        section('review', '校閱提示詞', '檢查已譯白話、提出修正與「存疑待查」；材料格式為每段 '
-                '## 書名／代號＋原文＋白話。', os.path.join(SRC, 'review_prompt_public.md')),
-        section('translate', '翻譯提示詞', '把原文直接翻成白話；材料格式為每段 '
-                '## 書名／代號＋原文。', os.path.join(SRC, 'translate_prompt_public.md')),
+        '<h1>校閱／翻譯提示詞</h1>',
+        '<p class="byline">兩版約 85% 相同：共用主體只列一次，下面再列各自的開頭與輸出格式差異。'
+        '網站只放公開純文字版；JSONL 版不上站。</p>',
+        '<p class="prompt-nav"><a href="#shared">共用主體</a> · '
+        '<a href="#review">校閱差異</a> · <a href="#translate">翻譯差異</a></p>',
+        block('shared', '一、共用主體（兩版相同）',
+              '校閱與翻譯都使用同一個核心規範；貼提示詞時先貼這段。', t_core, '複製共用主體'),
+        block('review', '二、校閱版：開頭＋輸出格式差異',
+              '把這段接在共用主體前面與後面，即為完整的校閱提示詞。',
+              r_open + '\n\n' + r_end, '複製校閱差異'),
+        block('translate', '三、翻譯版：開頭＋輸出格式差異',
+              '把這段接在共用主體前面與後面，即為完整的翻譯提示詞。',
+              t_open + '\n\n' + t_end, '複製翻譯差異'),
         COPY_JS,
     ]
-    out = SA.page('提示詞｜南山律典', '\n'.join(body), prefix='',
+    out = SA.page('校閱／翻譯提示詞｜南山律典', '\n'.join(body), prefix='',
                   book_label='提示詞', book_short='提示詞',
                   body_class='page-prompt',
-                  description='南山律典白話提示詞：校閱提示詞與翻譯提示詞，可查看與複製。')
+                  description='南山律典白話提示詞：共用主體、校閱差異、翻譯差異，可分別複製。')
     io.open(os.path.join(DOCS, 'prompt.html'), 'w', encoding='utf-8', newline='\n').write(out)
     print('prompt.html')
 

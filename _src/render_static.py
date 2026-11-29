@@ -31,6 +31,7 @@ BOOKS = [
     ('nicao', '四分比丘尼鈔', '唐·道宣律師　述'),
     ('yichao', '四分律拾毗尼義鈔', '唐·道宣律師　撰'),
     ('hebian', '四分律行事鈔資持記・句級合編', '鈔文與記文逐段並列'),
+    ('beilan', '南山律在家備覽略編', '民國・弘一撰　述'),
 ]
 TITLES = {b[0]: b[1] for b in BOOKS}
 AUTHORS = {b[0]: b[2] for b in BOOKS}
@@ -75,8 +76,7 @@ def build_index(nav):
         '<button type="submit">全文搜尋</button></form>',
         '<a class="hero-btn primary" href="download.html">⬇ 下載 Word／PDF</a>',
         '<a class="hero-btn" href="appendix.html">附錄</a>',
-        '<a class="hero-btn" href="prompt.html#review">校閱提示詞</a>',
-        '<a class="hero-btn" href="prompt.html#translate">翻譯提示詞</a>',
+        '<a class="hero-btn" href="prompt.html">提示詞</a>',
         '<span class="homehero-hint">站內全文 <code>Ctrl/⌘ K</code>；瀏覽器尋找 '
         '<code>Ctrl/⌘ F</code></span>',
         '</div>',
@@ -97,7 +97,7 @@ def build_index(nav):
                        '<div class="grp">%s</div></section>'
                        % (html.escape(title), by, links))
     left = ''.join(by_out[x] for x in ('xingshichao', 'zhichi', 'hebian') if x in by_out)
-    right = ''.join(by_out[x] for x in ('jieshu', 'yeshu', 'nicao', 'yichao') if x in by_out)
+    right = ''.join(by_out[x] for x in ('jieshu', 'yeshu', 'nicao', 'yichao', 'beilan') if x in by_out)
     parts.append('<div class="home-grid"><div class="home-col">%s</div>'
                  '<div class="home-col">%s</div></div>' % (left, right))
     return SA.page('目錄', ''.join(parts), body_class='page-home',

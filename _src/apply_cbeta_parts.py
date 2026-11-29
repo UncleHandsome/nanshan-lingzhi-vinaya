@@ -44,7 +44,7 @@ def parse_materials():
         txt = io.open(p, encoding='utf-8').read()
         for b in re.split(r'(?m)^## 資持記／', txt)[1:]:
             name = b.split('\n', 1)[0].strip()
-            m = re.search(r'### 原文（切點已標記）\n\n【記文】\n(.*?)\n\n### 現行白話', b, re.S)
+            m = re.search(r'### 原文(?:（CBETA 段落切點已標記）|（切點已標記）)\n\n【記文】\n(.*?)\n\n### 現行白話', b, re.S)
             if not m:
                 continue
             mt = re.search(r'### 現行白話\n\n【記文】\n(.*?)\n\n### 本段切點數', b, re.S)

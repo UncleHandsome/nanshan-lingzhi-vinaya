@@ -111,36 +111,30 @@ def make_blocks(units):
 
 
 def pack(blocks):
-    bh = [sum(s['h'] for s in b['secs']) for b in blocks]
-    nb = len(blocks)
-    cum = [0]
-    for x in bh:
-        cum.append(cum[-1] + x)
-    INF = 10 ** 9
-    dp, prev = {0: 0}, {}
-    for e in range(1, nb + 1):
-        best, bs = INF, None
-        if bh[e - 1] > LIMIT:
-            if e - 1 in dp and dp[e - 1] + 1 < best:
-                best, bs = dp[e - 1] + 1, e - 1
+    """不再拆單位：把現成的 block 任意合併成 ≤1000 字一檔（可以不照順序）。"""
+    order = {id(b): i for i, b in enumerate(blocks)}
+    bins, normal = [], []
+    for b in blocks:
+        h = sum(s['h'] for s in b['secs'])
+        if h > LIMIT:
+            bins.append(dict(items=[b], used=h))
         else:
-            total, st = 0, e - 1
-            while st >= 0 and total + bh[st] <= LIMIT:
-                total += bh[st]
-                if st in dp:
-                    cand = dp[st] + 1
-                    if cand < best or (cand == best and (bs is None or st < bs)):
-                        best, bs = cand, st
-                st -= 1
-        if bs is not None:
-            dp[e] = best
-            prev[e] = bs
-    groups, e = [], nb
-    while e > 0:
-        groups.append((prev[e], e))
-        e = prev[e]
-    groups.reverse()
-    return [blocks[a:b] for a, b in groups]
+            normal.append((h, b))
+    normal.sort(key=lambda x: (-x[0], order[id(x[1])]))
+    for h, b in normal:
+        placed = False
+        for bn in bins:
+            if bn['used'] + h <= LIMIT:
+                bn['items'].append(b)
+                bn['used'] += h
+                placed = True
+                break
+        if not placed:
+            bins.append(dict(items=[b], used=h))
+    for bn in bins:
+        bn['items'].sort(key=lambda b: order[id(b)])
+    bins.sort(key=lambda bn: order[id(bn['items'][0])])
+    return [bn['items'] for bn in bins]
 
 
 def main():

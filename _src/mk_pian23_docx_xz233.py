@@ -31,7 +31,7 @@ def parse(path):
             note = body[mm.end():].strip()
             body = body[:mm.start()]
         body = re.sub(r'\n{3,}', '\n\n', body).strip()
-        out[key] = dict(translation=apply_fixes(clean_md(body)),
+        out[key] = dict(translation=strip_orig_notes(apply_fixes(clean_md(body))),
                         note=apply_fixes(clean_md(note)))
     return out
 
@@ -46,8 +46,39 @@ def clean_md(s):
     return '\n'.join(lines).strip()
 
 
-# 校閱回饋的修訂：內部段號改自然指代、錯字
+# 校閱回饋的修訂：內部段號改自然指代、錯別字、考據與義理修正
 FIXES = [
+    # 鈔114：「稚音地」原註補出，並與下文《資持記》辨正呼應
+    ('將「犍稚」（鈔文原註：「犍」讀作巨寒反；「稚」音「地」）翻譯為漢語',
+     '將「犍稚」（據藏經本《行事鈔》夾注：「犍」音虔，「稚」音地；惟下文《資持記》辨正此「稚」字與「音地」係後人誤改）翻譯為漢語'),
+    # 聚落界、蘭若界：暗補的原書夾注要標明「鈔文省略、據原書補出」
+    ('（原注：《十誦律》下文雖說界限到『行來處』，但這只是外圍的勢分分齊；依《四分律》，聚落界只取聚落四周的院相本身。）',
+     '（原注，鈔文省略未錄，今據藏經本《行事鈔》夾注補出：《十誦律》下文雖說界限到『行來處』，但這只是外圍的勢分分齊；依《四分律》，聚落界只取聚落四周的院相本身。）'),
+    ('（原注：《明了論疏》說是一鼓聲能傳及的距離）',
+     '（原注，鈔文省略未錄，今據藏經本《行事鈔》夾注補出：《明了論疏》說是一鼓聲能傳及的距離）'),
+    # P205：古記名稱
+    ('（如《增輝記》、《會正記》等）', '（如《增暉記》、《鈔批》等）'),
+    # P255：《四分律》引號內不再夾《資持記》夾注
+    ('說：「有四種僧：', '說：「有四種僧。」律文接著明列：'),
+    ('一、四人僧：除了受大戒（包括教授師白召入眾、戒師對眾問難白和這兩個單白羯磨，以及中國受戒的正授一白四羯磨）、自恣（五德和僧的一個單白羯磨）、出罪（懺除僧殘罪的一白四羯磨）之外，其餘一切羯磨都可以作。',
+     '一、四人僧：除了受大戒、自恣、出罪之外，其餘一切羯磨都可以作。（《資持記》註：受大戒中，包括教授師白召入眾、戒師對眾問難白和這兩個單白羯磨，以及中國受戒的正授一白四羯磨；自恣指五德和僧的一個單白羯磨；出罪指懺除僧殘罪的一白四羯磨。）'),
+    ('四、二十人僧：一切羯磨都應當可以作。」', '四、二十人僧：一切羯磨都應當可以作。'),
+    # P238：刪「或依說戒堂」（時間邏輯倒錯）
+    ('（當時佛制須一化盡集，或依說戒堂，不依此六相）',
+     '（當時佛制須一化盡集，不依此六相）'),
+    # P235：戒名
+    ('《四分律》卷二十二〈比丘尼獨入村戒〉',
+     '《四分律》卷二十二〈比丘尼僧殘・獨行戒〉'),
+    # P224：「語冠首題」不可解成篇題之首
+    ('「通局」二字高居本篇篇題（〈集僧通局篇〉）之首',
+     '「通局」二字就標舉在本篇篇首的總題（〈集僧通局篇〉）之中'),
+    # P223：「曲而釋之」是貶義，主詞是《古記》
+    ('此外，由於《古記》對鈔文這段話妄加錯解，所以我拿《羯磨疏》來互相對照，委細周詳地把這段原委解釋清楚。',
+     '此外，《古記》對鈔文這段話妄加錯解；拿《羯磨疏》來對照，就可看出它完全是牽強曲解。'),
+    # P209 補註 3：刪掉誤拼的《十誦律》卷四十八
+    ('檢《十誦律》卷四十八（「與僧作小食中食怛鉢那……打揵搥」）、卷十七',
+     '檢《十誦律》卷十七'),
+    # 白話裡的段號殘留
     ('（鈔134後半「又前四人若據自行……」）', '（上段鈔文後半「又前四人若據自行……」）'),
     ('（鈔136）', '（上一段鈔文）'),
     ('鈔136這段鈔文', '這段鈔文'),
@@ -72,6 +103,12 @@ def apply_fixes(s):
     for a, b in FIXES:
         s = s.replace(a, b)
     return s
+
+
+def strip_orig_notes(s):
+    """白話正文不保留〔原注…〕記號（原文段已顯示），改為一般文句。"""
+    s = re.sub(r'〔(?:元照律師夾註：)?([^〕]*)〕', r'\1', s)
+    return s.replace('〔', '').replace('〕', '')
 
 
 def add_section(doc, kind, src, entry):
@@ -110,9 +147,26 @@ def add_section(doc, kind, src, entry):
             m.set_font(r, 10, m.C_DICT)
 
 
+def add_title_page(doc, ch):
+    """標題頁：補列《資持記》作者宋·元照律師。"""
+    m.para(doc, '', size=12, after=0)
+    m.para(doc, '四分律行事鈔資持記合編', size=24, color=m.C_TITLE, bold=True,
+           align=m.WD_ALIGN_PARAGRAPH.CENTER, before=76, after=4)
+    m.para(doc, '白話對照本', size=16, color=m.C_ACCENT, bold=True,
+           align=m.WD_ALIGN_PARAGRAPH.CENTER, after=8)
+    m.para(doc, '', size=12, after=0)
+    m.para(doc, ch['title'], size=15, color=m.C_SRC, bold=True,
+           align=m.WD_ALIGN_PARAGRAPH.CENTER, after=3)
+    m.para(doc, '南山三大部・句級合編　唐·道宣律師 撰／述　宋·元照律師 撰記', size=10.5,
+           color=m.C_GRAY, align=m.WD_ALIGN_PARAGRAPH.CENTER, after=2)
+    m.para(doc, '標楷體 14pt‧依 2026-11-30 校閱定稿重出', size=9.5,
+           color=m.C_GRAY, align=m.WD_ALIGN_PARAGRAPH.CENTER, after=0)
+    doc.add_page_break()
+
+
 def build(ch, mat, trans):
     doc = m.new_doc()
-    m.add_title_page(doc, ch)
+    add_title_page(doc, ch)
     m.para(doc, ch['title'], size=16, color=m.C_ACCENT, bold=True, after=3)
     m.para(doc, ch['name'], size=12.5, color=m.C_SRC, bold=True, before=8, after=3)
 
@@ -137,12 +191,17 @@ def build(ch, mat, trans):
             n_missing += 0 if (e.get('translation') or '').strip() else 1
 
     fn = os.path.join(m.OUT, '四分律行事鈔資持記合編_%s.docx' % ch['title'].replace('\u3000', ''))
-    try:
-        doc.save(fn)
-    except PermissionError:
-        fn = fn[:-5] + '_校訂.docx'      # 原檔被 Word 開著時改存新檔
-        doc.save(fn)
-        print('（原檔被鎖定，改存 %s）' % os.path.basename(fn))
+    for suffix in ('', '_校訂', '_校訂2'):
+        target = fn if not suffix else fn[:-5] + suffix + '.docx'
+        try:
+            doc.save(target)
+            if suffix:
+                print('（原檔被鎖定，改存 %s）' % os.path.basename(target))
+            break
+        except PermissionError:
+            continue
+    else:
+        raise RuntimeError('所有檔名都被鎖定: ' + fn)
     print('%s paragraphs=%d sections=%d notes=%d missing=%d' %
           (os.path.basename(fn), len(doc.paragraphs), n_sec, n_note, n_missing))
     return fn

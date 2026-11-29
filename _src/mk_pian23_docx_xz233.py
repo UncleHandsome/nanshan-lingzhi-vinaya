@@ -31,18 +31,47 @@ def parse(path):
             note = body[mm.end():].strip()
             body = body[:mm.start()]
         body = re.sub(r'\n{3,}', '\n\n', body).strip()
-        out[key] = dict(translation=clean_md(body), note=clean_md(note))
+        out[key] = dict(translation=apply_fixes(clean_md(body)),
+                        note=apply_fixes(clean_md(note)))
     return out
 
 
 def clean_md(s):
-    """去掉殘留 markdown（粗體星號、行首 >／-、行內 code 反引號）。"""
-    s = (s or '').replace('**', '').replace('`', '')
+    """去掉殘留 markdown（粗體/斜體星號、行首 >／-、行內 code 反引號）。"""
+    s = (s or '').replace('**', '').replace('*', '').replace('`', '')
     lines = []
     for ln in s.split('\n'):
         ln = re.sub(r'^\s*(?:>\s*)?[-–・]?\s*', '', ln)
         lines.append(ln.rstrip())
     return '\n'.join(lines).strip()
+
+
+# 校閱回饋的修訂：內部段號改自然指代、錯字
+FIXES = [
+    ('（鈔134後半「又前四人若據自行……」）', '（上段鈔文後半「又前四人若據自行……」）'),
+    ('（鈔136）', '（上一段鈔文）'),
+    ('鈔136這段鈔文', '這段鈔文'),
+    ('之一一衣', '之一衣'),
+    ('（見下 P208）', '（見下段「二時至」釋）'),
+    ('詳見下 P212 辨明', '詳見下段「七種集法」辨明'),
+    ('詳見 P213 考辨', '詳見下段「梵號」考辨'),
+    ('（見下 P219）', '（見下「長打」一節）'),
+    ('（鈔162）', '（下段問答）'),
+    ('（見下 P305「上句明異界非別，下句言通三業四儀」）',
+     '（見下段「上句明異界非別，下句言通三業四儀」）'),
+    ('（見下 P307）', '（見下段）'),
+    ('（P313）', '（下段）'),
+    ('（P314）', '（下段）'),
+    ('前文（P311）', '前文'),
+    ('（見 P321）', '（見下文）'),
+    ('（P321）', '（下文）'),
+]
+
+
+def apply_fixes(s):
+    for a, b in FIXES:
+        s = s.replace(a, b)
+    return s
 
 
 def add_section(doc, kind, src, entry):
@@ -92,12 +121,6 @@ def build(ch, mat, trans):
     jmap = {u['p']: u for u in ch_data['ji']}
     align = json.load(io.open(os.path.join(m.SRC, ch['align']), encoding='utf-8'))
 
-    first = ch_data['ji'][0]
-    mm = m.HEAD_RE.match(first.get('full') or '')
-    head = mm.group(0).strip() if mm else ''
-    if head:
-        m.para(doc, '（篇首科文，不譯）' + head, size=10, color=m.C_GRAY, after=4)
-
     n_sec = n_note = n_missing = 0
     for u in align['units']:
         for k in u['chao']:
@@ -114,7 +137,12 @@ def build(ch, mat, trans):
             n_missing += 0 if (e.get('translation') or '').strip() else 1
 
     fn = os.path.join(m.OUT, '四分律行事鈔資持記合編_%s.docx' % ch['title'].replace('\u3000', ''))
-    doc.save(fn)
+    try:
+        doc.save(fn)
+    except PermissionError:
+        fn = fn[:-5] + '_校訂.docx'      # 原檔被 Word 開著時改存新檔
+        doc.save(fn)
+        print('（原檔被鎖定，改存 %s）' % os.path.basename(fn))
     print('%s paragraphs=%d sections=%d notes=%d missing=%d' %
           (os.path.basename(fn), len(doc.paragraphs), n_sec, n_note, n_missing))
     return fn

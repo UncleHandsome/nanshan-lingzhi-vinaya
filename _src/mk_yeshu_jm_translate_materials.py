@@ -17,6 +17,8 @@ import mk_yeshu_hebian_materials as H
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RT = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', 'rt.txt')
+SS_NEW = os.path.join(B, '材料', '11_業疏羯磨文補切段材料', 'ss.txt')
+SS_OLD = os.path.join(B, '材料', '11_業疏羯磨文補切段材料', '回覆', 'ss_未完整.txt')
 OUT = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料')
 PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
 SPLIT = {7: 2, 8: 3, 9: 6, 10: 3}
@@ -119,6 +121,47 @@ def main():
         clean = [p for p in paras if len(H.han(p)) >= 4]
         for j, p in enumerate(clean, 1):
             jtext['J%02d%02d' % (pi, j)] = p
+    # 讀 ss 補切段（新檔優先，舊 partial 作 fallback）
+    extra_segs = {}
+    for spp in (SS_NEW,):
+        if not os.path.isfile(spp):
+            continue
+        tt = io.open(spp, encoding='utf-8').read()
+        arrs = []
+        depth = 0
+        start = None
+        instr = esc = False
+        for i, ch in enumerate(tt):
+            if instr:
+                if esc:
+                    esc = False
+                elif ch == '\\':
+                    esc = True
+                elif ch == '"':
+                    instr = False
+                continue
+            if ch == '"':
+                instr = True
+                continue
+            if ch == '[':
+                if depth == 0:
+                    start = i
+                depth += 1
+            elif ch == ']':
+                depth -= 1
+                if depth == 0 and start is not None:
+                    arrs.append(tt[start:i + 1])
+                    start = None
+        for a in arrs:
+            try:
+                os_ = json.loads(a)
+            except Exception:
+                continue
+            for o in (os_ if isinstance(os_, list) else [os_]):
+                if not isinstance(o, dict):
+                    continue
+                for code_, parts_ in (o.get('segs') or {}).items():
+                    extra_segs.setdefault(code_, parts_)
     segs, idx = H.build_ys()
     rows_by_key = {str(json.loads(l)['key']): json.loads(l) for l in io.open('定稿/yeshu.jsonl', encoding='utf-8') if l.strip()}
 
@@ -180,26 +223,28 @@ def main():
                     else:
                         unknown.append(('jm_missing', codejm))
                 else:
-                    if codejm in jtext:
+                    if codejm in extra_segs:
+                        parts = extra_segs[codejm]
+                    elif codejm in jtext:
                         parts = [jtext[codejm]]
                     else:
                         unknown.append(('jm_missing', codejm))
                 if not parts:
                     continue
-                src = '\n'.join(x.strip() for x in parts if x.strip())
-                entries.append(dict(
-                    code='JM' + codejm if not codejm.startswith('J') else codejm,
-                    unit='JM%02d-%02d' % (pi, seq),
-                    jm=[codejm], src=src, shu=shu, note=unote,
-                    scope=scope, pian=pi))
-                mapping.append(dict(code=entries[-1]['code'], pian=pi, pian_name=name,
-                                    unit=entries[-1]['unit'], jm=[codejm],
-                                    shu=[x['s'] for x in shu], note=unote,
-                                    src_han=len(H.han(src))))
+                basecode = 'JM' + codejm if not codejm.startswith('J') else codejm
+                for pi2, piece in enumerate(parts, 1):
+                    code2 = basecode if len(parts) == 1 else '%s-%d' % (basecode, pi2)
+                    entries.append(dict(
+                        code=code2, src=piece.strip(), shu=shu, note=unote,
+                        scope=scope, pian=pi))
+                    mapping.append(dict(code=code2, pian=pi, pian_name=name,
+                                        unit='JM%02d-%02d' % (pi, seq), jm=[codejm],
+                                        shu=[x['s'] for x in shu], note=unote,
+                                        src_han=len(H.han(piece))))
         if not entries:
             continue
-        weights = [len(e['src']) + (90 + min(len(e['shu']), 4) * 30 if e['shu'] else 0) + 110 for e in entries]
-        n = SPLIT.get(pi) or max(1, int(-(-sum(weights) // 2400)))
+        weights = [len(H.han(e['src'])) + 1 for e in entries]
+        n = SPLIT.get(pi) or max(1, int(-(-sum(weights) // 2200)))
         bounds = balance_parts(weights, n)
         for ci in range(len(bounds) - 1):
             chunk = entries[bounds[ci]:bounds[ci + 1]]
@@ -227,15 +272,15 @@ def main():
                     lines.append('')
             data = '\n'.join(lines).rstrip() + '\n'
             io.open(os.path.join(OUT, fn), 'w', encoding='utf-8', newline='\n').write(data)
-            written.append((fn, len(chunk), len(data)))
-            print('→', fn, '段', len(chunk), '字數', len(data), flush=True)
+            written.append((fn, len(chunk), sum(len(H.han(e['src'])) for e in chunk)))
+            print('→', fn, '段', len(chunk), '羯磨文字數', sum(len(H.han(e['src'])) for e in chunk), flush=True)
 
     io.open(os.path.join(OUT, 'mapping.json'), 'w', encoding='utf-8',
             newline='\n').write(json.dumps(mapping, ensure_ascii=False, indent=1) + '\n')
-    readme = ['# 業疏羯磨文 翻譯材料（來自 rt.txt 對位回覆）', '',
+    readme = ['# 業疏羯磨文 翻譯材料（rt 對位回覆＋ss 補切段）', '',
               '由 `_src/mk_yeshu_jm_translate_materials.py` 產生。', '',
-              '- 一段 = rt 的一個羯磨文段（含 rt 已拆的 `J0902-1` 等），不再把整個 unit 併成一大段。',
-              '- 參考疏文只列 S 編號與開頭，避免材料過長。', '',
+              '- 一段 = 羯磨文的一個切段（rt 已有 segs 者照用；07/08 另套 ss.txt 補切段；如 `J0703-1`）。',
+              '- 【參考疏文】附整段疏文；**分檔字數只算要翻譯的羯磨文**，疏文不計。', '',
               '| 檔 | 段數 | 字數 |', '|:--|--:|--:|']
     for fn, n, ln in written:
         readme.append('| `%s` | %d | %d |' % (fn, n, ln))

@@ -73,7 +73,9 @@ def main():
             os.remove(os.path.join(OUT, fn))
 
     rows = []
-    for p in sorted(glob.glob(os.path.join(MAT, '合編_*.md'))):
+    mats = sorted(glob.glob(os.path.join(MAT, '合編_*.md'))) + \
+        sorted(glob.glob(os.path.join(MAT, '已回覆', '合編_*.md')))
+    for p in mats:
         name = os.path.basename(p)
         t = io.open(p, encoding='utf-8').read()
         if OLD_PROMPT not in t:
@@ -121,7 +123,7 @@ def main():
         io.open(fp, 'w', encoding='utf-8', newline='\n').write(new.rstrip() + '\n')
         rows.append((name, n_seg, n_fill, len(HAN.findall(new))))
 
-    all_mat = sorted(os.path.basename(x) for x in glob.glob(os.path.join(MAT, '合編_*.md')))
+    all_mat = sorted(os.path.basename(x) for x in mats)
     made = {r[0] for r in rows}
     missing = [n for n in all_mat if n not in made]
 
@@ -130,6 +132,7 @@ def main():
              '- 每檔＝原翻譯材料：提示詞換成審閱提示詞，每段**原文後面直接接白話**'
              '（`**【鈔文白話】**`／`**【記文白話】**`）。',
              '- 只產生有回覆的材料檔；未回覆的檔不產生。',
+             '- 已回覆的合編材料已收進 `合編材料/已回覆/`；未回覆的留在 `合編材料/`。',
              '- 共 %d 檔。' % len(rows), '',
              '| 檔 | 段數 | 已回覆段 | 漢字 |', '|:--|--:|--:|--:|']
     for n, ns, nf, h in rows:

@@ -1,24 +1,27 @@
 # -*- coding: utf-8 -*-
-"""把合編材料 + tr.txt 白話回覆做成審閱版。
+"""把 tr.txt ＋ tr2.txt 的翻譯回覆做成審閱材料（兩本混合，依 key 分辨）。
 
-做法（使用者定）：
-- 以「翻譯材料」（`合編材料/合編_*.md`）為底：提示詞換成審閱提示詞；
-- 每段在原文後面接上 tr.txt 該段的白話（`**【鈔文白話】**`／`**【記文白話】**`）；
-- 只做「有回覆」的材料檔；沒回覆的檔不產生。
-- tr.txt 依 AAA 分段讀取，段內以 `## 代號` 切段（不切、不跨塊）。
+回覆格式三種都要吃：
+  A. `**【鈔文白話】**` ＋白話（合編）
+  B. `【鈔文】**白話**`（合編，標籤在句首）
+  C. `**【原文】**…**【白話】**…`（業疏）；合併段落為 `**【疏文】**…**【白話】**…**【記文】**…**【白話】**…`
 
-輸出：`材料/03_業疏_自恣法篇第七/審閱版/<原材料檔名>`（同名 .md）＋ README。
+做法：以翻譯材料為底 → 每段原文後面接白話 → 檔頭提示詞換成審閱提示詞；
+只做有回覆的檔，已產審閱版的來源材料收進 `<書>材料/已回覆/`。
+輸出：`審閱版/`（`合編_*.md`、`業疏第X篇_*.md`）＋ README。
 """
 import glob
 import io
 import os
 import re
+import shutil
 
 B = '.'
 D = os.path.join(B, '材料', '03_業疏_自恣法篇第七')
-MAT = os.path.join(D, '合編材料')
+MATH = os.path.join(D, '合編材料')
+MATY = os.path.join(D, '翻譯材料')
 OUT = os.path.join(D, '審閱版')
-SRC = os.path.join(D, 'tr.txt')
+REPLIES = [os.path.join(D, 'tr.txt'), os.path.join(D, 'tr2.txt')]
 
 PROMPT = '''審核校閱 把備註併回各段後直接照此格式輸出：
 
@@ -28,126 +31,174 @@ PROMPT = '''審核校閱 把備註併回各段後直接照此格式輸出：
 
 **補註**：只留必要考證或存疑處（無則略）'''
 OLD_PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
+LABELS = ('疏文', '記文', '鈔文', '註文', '序文', '律文')
+HEAD = re.compile(r'^#{2,4}\s+(.+?)\s*$', re.M)
+KEY_RE = re.compile(
+    r'^(?:P\d+|GAP[0-9\-]+|\d+(?:-\d+)+|\d+[a-z]_卷[一二三四五]之[一二三四五]_\d+(?:-\d+)?'
+    r'|YE-G[0-9\-]+|業疏-G[0-9\-]+)')
+MARK = re.compile(r'【([^】]{1,16})】')
 HAN = re.compile(r'[\u4e00-\u9fff]')
-KEY = re.compile(r'^(?:P\d+|GAP[0-9\-]+|\d+(?:-\d+)+)')
-HEAD = re.compile(r'^#{2,3} (.+?)\s*$', re.M)
 
 
-def parse_reply(text):
-    """tr.txt → key -> (head, label, body)；AAA 分段、段內 ## 切段。"""
-    mp = {}
-    blocks = [b.strip() for b in re.split(r'^AAA[ \t]*$', text, flags=re.M) if b.strip()]
+def split_head(h):
+    m = re.match(r'^(.*?)（(.+?)）$', h)
+    if m:
+        return m.group(1).strip(), m.group(2).strip()
+    m = re.match(r'^(.*?)[ \t]*【(.+?)】[ \t]*$', h)
+    if m:
+        return m.group(1).strip(), m.group(2).strip()
+    return h.strip(), ''
+
+
+def parse_body(body, default_genre=''):
+    """→ [(genre, 白話)]；支援 A/B/C 三種格式。"""
+    norm = body.replace('**', '')
+    norm = re.sub(r'(\n-{3,}\s*)+$', '', norm).strip()
+    marks = list(MARK.finditer(norm))
+    if not marks:
+        return [(default_genre, norm.strip())] if norm.strip() else []
+    cand = []
+    cur = default_genre
+    for i, m in enumerate(marks):
+        name = m.group(1).strip()
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(norm)
+        text = norm[m.end():end].strip()
+        text = re.sub(r'^[-—]+\s*', '', text).strip()
+        if '白話' in name:
+            g = name.replace('白話', '').strip('：:翻譯 ') or cur
+            if text:
+                cand.append((g, text))
+        elif name in LABELS:
+            cur = name
+            nxt = marks[i + 1].group(1).strip() if i + 1 < len(marks) else ''
+            if not ('白話' in nxt or nxt in LABELS or '原文' in nxt):
+                if text:
+                    cand.append((name, text))   # 格式 B：標籤＋白話直接接
+        # 其他（原文、編按…）忽略
+    return cand
+
+
+def parse_replies(path):
+    t = io.open(path, encoding='utf-8').read()
+    blocks = [b for b in re.split(r'^AAA[ \t]*$', t, flags=re.M) if b.strip()]
+    mp, byk = {}, {}
     for b in blocks:
         ms = list(HEAD.finditer(b))
         for i, m in enumerate(ms):
             head = m.group(1).strip()
-            km = KEY.match(head)
-            if not km:
+            key, lab = split_head(head)
+            if not KEY_RE.match(key):
                 continue
-            key = km.group(0)
             end = ms[i + 1].start() if i + 1 < len(ms) else len(b)
-            body = b[m.end():end].strip()
-            body = re.sub(r'(\n-{3,}\s*)+$', '', body).strip()
-            lm = re.match(r'\*\*【(.+?)】\*\*\s*', body)
-            if lm:
-                label = lm.group(1)
-                content = body[lm.end():].strip()
-            else:
-                lm = re.match(r'【(.+?)】\s*', body)
-                if lm:
-                    label = lm.group(1) + '白話'
-                    content = body[lm.end():].strip()
-                else:
-                    label = '白話'
-                    content = body
-            if key not in mp:
-                mp[key] = (head, label, content)
-    return mp
+            body = b[m.end():end]
+            for g, txt in parse_body(body, lab):
+                g = g or lab
+                if not g:
+                    continue
+                mp[(key, g)] = txt
+                byk.setdefault(key, []).append((g, txt))
+    return mp, byk
 
 
-def main():
-    reply = parse_reply(io.open(SRC, encoding='utf-8').read())
-    os.makedirs(OUT, exist_ok=True)
-    for fn in os.listdir(OUT):
-        if fn.endswith('.txt') or fn.endswith('.md'):
-            os.remove(os.path.join(OUT, fn))
+def sec_text(mp, byk, key, lab):
+    if (key, lab) in mp:
+        return mp[(key, lab)]
+    if key in byk:
+        for l, t in byk[key]:
+            if l == lab:
+                return t
+        return byk[key][0][1]
+    return ''
 
+
+def build_book(matdir, pattern, mp, byk):
     rows = []
-    mats = sorted(glob.glob(os.path.join(MAT, '合編_*.md'))) + \
-        sorted(glob.glob(os.path.join(MAT, '已回覆', '合編_*.md')))
-    for p in mats:
+    files = sorted(glob.glob(os.path.join(matdir, pattern))) + \
+        sorted(glob.glob(os.path.join(matdir, '已回覆', pattern)))
+    done_dir = os.path.join(matdir, '已回覆')
+    os.makedirs(done_dir, exist_ok=True)
+    for p in files:
         name = os.path.basename(p)
         t = io.open(p, encoding='utf-8').read()
         if OLD_PROMPT not in t:
             raise SystemExit('%s 找不到原提示詞' % name)
-        # 提示詞換成審閱版；標題「翻譯材料」→「審閱材料」
+        if '**【' in t:
+            # 來源若已是審閱版（含白話），先跳過，避免重複疊加
+            raise SystemExit('%s 內含審閱白話，請確認來源' % name)
         t = t.replace(OLD_PROMPT, PROMPT, 1)
         t = re.sub(r'^(# .+?)翻譯材料', r'\1審閱材料', t, count=1, flags=re.M)
 
-        # 逐段接白話：以 ## 切段，於該段原文後插入
         heads = list(HEAD.finditer(t))
-        out = []
-        last = 0
-        n_fill = n_seg = 0
+        res, nseg, nfill = [], 0, 0
         for i, m in enumerate(heads):
             head = m.group(1).strip()
-            if head == '提示詞':
+            key, lab = split_head(head)
+            if not KEY_RE.match(key):
                 continue
-            km = KEY.match(head)
-            if not km:
-                continue
-            key = km.group(0)
-            n_seg += 1
+            nseg += 1
             end = heads[i + 1].start() if i + 1 < len(heads) else len(t)
             sec = t[m.end():end].rstrip()
-            if key in reply:
-                rh, lab, body = reply[key]
-                lab = lab or '白話'
-                sec = sec + '\n\n**【%s】**\n%s' % (lab, body)
-                n_fill += 1
-            out.append((m.start(), m.end(), end, sec))
-        # 重組
-        res = []
-        pos = 0
-        for s, e, end2, sec in out:
-            res.append(t[pos:e])
-            res.append(sec + '\n\n')
+            if not lab:
+                lm = re.search(r'【(' + '|'.join(LABELS) + r')】', sec)
+                lab = lm.group(1) if lm else ''
+            txt = sec_text(mp, byk, key, lab)
+            if txt:
+                sec = sec + '\n\n**【%s白話】**\n%s' % (lab or '譯文', txt)
+                nfill += 1
+            res.append((m.start(), m.end(), end, sec))
+        new, pos = [], 0
+        for s0, e0, end2, sec in res:
+            new.append(t[pos:e0])
+            new.append(sec + '\n\n')
             pos = end2
-        res.append(t[pos:])
-        new = ''.join(res)
-        new = re.sub(r'\n{3,}', '\n\n', new)
-        # 只保留有回覆的檔
-        if n_fill == 0:
+        new.append(t[pos:])
+        new = re.sub(r'\n{3,}', '\n\n', ''.join(new)).rstrip() + '\n'
+        if nfill == 0:
             continue
-        fp = os.path.join(OUT, name)
-        io.open(fp, 'w', encoding='utf-8', newline='\n').write(new.rstrip() + '\n')
-        rows.append((name, n_seg, n_fill, len(HAN.findall(new))))
+        io.open(os.path.join(OUT, name), 'w', encoding='utf-8',
+                newline='\n').write(new)
+        rows.append((name, nseg, nfill, len(HAN.findall(new))))
+        if os.path.dirname(p) != done_dir:
+            shutil.move(p, os.path.join(done_dir, name))
+    return rows
 
-    all_mat = sorted(os.path.basename(x) for x in mats)
-    made = {r[0] for r in rows}
-    missing = [n for n in all_mat if n not in made]
 
-    lines = ['# 合編材料・審閱版（原文＋白話）', '',
-             '- 來源：`合編材料/` 原文 ＋ `tr.txt` 翻譯回覆（AAA 分段取白話）。',
-             '- 每檔＝原翻譯材料：提示詞換成審閱提示詞，每段**原文後面直接接白話**'
-             '（`**【鈔文白話】**`／`**【記文白話】**`）。',
-             '- 只產生有回覆的材料檔；未回覆的檔不產生。',
-             '- 已回覆的合編材料已收進 `合編材料/已回覆/`；未回覆的留在 `合編材料/`。',
-             '- 共 %d 檔。' % len(rows), '',
-             '| 檔 | 段數 | 已回覆段 | 漢字 |', '|:--|--:|--:|--:|']
-    for n, ns, nf, h in rows:
-        lines.append('| `%s` | %d | %d | %d |' % (n, ns, nf, h))
-    partial = [(n, ns, nf) for n, ns, nf, h in rows if nf < ns]
-    if partial:
-        lines += ['', '## 部分段未回覆（僅原文）', '']
-        lines += ['- `%s`：%d／%d 段有白話' % (n, nf, ns) for n, ns, nf in partial]
-    if missing:
-        lines += ['', '## 未回覆、未產生的材料檔', '']
-        lines += ['- `%s`' % n for n in missing]
-    io.open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8', newline='\n').write(
-        '\n'.join(lines) + '\n')
-    print('審閱檔', len(rows), '未回覆檔', len(missing),
-          '段合計', sum(r[1] for r in rows), '已回覆段', sum(r[2] for r in rows))
+def main():
+    mp, byk = {}, {}
+    for rp in REPLIES:
+        if not os.path.isfile(rp):
+            continue
+        a, b = parse_replies(rp)
+        mp.update(a)
+        for k, v in b.items():
+            byk.setdefault(k, []).extend(v)
+    os.makedirs(OUT, exist_ok=True)
+    for fn in os.listdir(OUT):
+        if fn.endswith('.md') or fn.endswith('.txt'):
+            os.remove(os.path.join(OUT, fn))
+
+    rows_h = build_book(MATH, '合編_*.md', mp, byk)
+    rows_y = build_book(MATY, '業疏第*.md', mp, byk)
+
+    def table(rows):
+        return ['| 檔 | 段數 | 已回覆段 | 漢字 |', '|:--|--:|--:|--:|'] + [
+            '| `%s` | %d | %d | %d |' % r for r in rows]
+
+    lines = ['# 業疏 7–10 篇相關・審閱材料（原文＋白話）', '',
+             '- 來源：`合編材料/`、`翻譯材料/` 原文 ＋ `tr.txt`／`tr2.txt` 翻譯回覆'
+             '（兩本混合，依 key＋段別分辨）。',
+             '- 每檔＝原翻譯材料：提示詞換成審閱提示詞，每段**原文後面直接接白話**。',
+             '- 只產生有回覆的檔；有回覆的原料已收進對應 `已回覆/`，沒回覆的留在原資料夾。', '',
+             '## 合編（行事鈔＋資持記）', '']
+    lines += table(rows_h)
+    lines += ['', '## 業疏第七～十篇', '']
+    lines += table(rows_y)
+    io.open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8',
+            newline='\n').write('\n'.join(lines) + '\n')
+    print('合編審閱檔', len(rows_h), '段', sum(r[1] for r in rows_h),
+          '已回覆', sum(r[2] for r in rows_h))
+    print('業疏審閱檔', len(rows_y), '段', sum(r[1] for r in rows_y),
+          '已回覆', sum(r[2] for r in rows_y))
 
 
 if __name__ == '__main__':

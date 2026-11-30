@@ -9,7 +9,7 @@
 |:--|:--|:--|
 | `01_行事鈔資持記_句級重編/` | 句級重編材料（卷首拆 `_1`／`_2`；第14篇6檔、第17篇2檔）＋已處理結果 JSON（`卷首`、`第01`、`第02`、`第03`）＋`s0.txt`、`s1.txt`（卷首2/2＋第03篇結果） | `_src/mk_ju_rebuild_materials.py`；套用 `_src/apply_s0_units.py` |
 | `02_四書_重翻材料/` | 四書重翻材料（每檔 ≤2000 漢字）：業疏 141、戒疏 213、尼鈔 50、義鈔 35 檔；業疏已排除第七～十篇 | `_src/mk_other_books_translate_materials.py` |
-| `03_業疏_自恣法篇第七/` | 業疏第七～十篇重翻材料（`翻譯材料/` 14 檔）＋合編本材料（`合編材料/` 未回覆18檔、`已回覆/` 50檔）＋對應鈔記篇（`鈔記_第08/09/12/16/17篇_*/`：鈔文、記文、對位）＋第七篇參考檔（疏文/記文/母本/對照表/講記/rows/`ss.txt`） | `_src/mk_yeshu_zizi_material.py`、`_src/mk_yeshu_pian789_materials.py`、`_src/mk_hebian_ss_materials.py` |
+| `03_業疏_自恣法篇第七/` | 業疏第七～十篇重翻材料（`翻譯材料/` 14 檔）＋合編本材料（`合編材料/` 未回覆8檔、`已回覆/` 60檔）＋對應鈔記篇（`鈔記_第08/09/12/16/17篇_*/`：鈔文、記文、對位）＋審閱材料（`審閱版/`：合編60檔、業疏13檔）＋第七篇參考檔（疏文/記文/母本/對照表/講記/rows/`ss.txt`） | `_src/mk_yeshu_zizi_material.py`、`_src/mk_yeshu_pian789_materials.py`、`_src/mk_hebian_ss_materials.py` |
 | `04_業疏_補標點材料_20261130/` | 業疏補句讀**已完成**：110＋2 段全部套用（3 段字異取底本、16 段（疑）剔除）；無待補 | `_src/mk_yeshu_punct_materials.py`、`_src/apply_yeshu_punct_materials.py` |
 | `04_參考/` | 舊參考資料（CBETA 跨段、在家備覽、uncertain 處理） | — |
 

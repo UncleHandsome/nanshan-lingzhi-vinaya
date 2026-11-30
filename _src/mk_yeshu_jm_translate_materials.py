@@ -1,16 +1,10 @@
 # -*- coding: utf-8 -*-
-"""把 rt.txt（AI 的業疏合編對位回覆）轉成「羯磨文翻譯材料」。
+"""把 rt.txt（AI 的業疏合編對位回覆）轉成「羯磨文翻譯材料」（逐 rt 段）。
 
-輸入：
-  材料/09_業疏羯磨文合編重編材料/rt.txt（多個 JSON scope）
-  羯磨文原文：_src/mk_yeshu_hebian_materials.parse_jm()
-  業疏疏文：定稿/yeshu.jsonl（S0001…）
-輸出：
-  材料/10_業疏羯磨文翻譯材料/
-    第NN篇_<名>_翻譯材料.md（一篇一檔）
-    mapping.json
-    README.md
-    rt_來源.txt（原回覆留存）
+特點：
+- 一個材料段 = 一個 rt 羯磨文段（含 rt 已拆的 J0902-1… 這種），不把整個 unit 併成一大段。
+- 參考疏文只列 S 編號與前 40 字（最多 4 條），避免材料過長。
+- 分檔數：07→2、08→3、09→6、10→3（使用者指定），依字數連續均衡切。
 """
 import io
 import json
@@ -25,7 +19,6 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RT = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', 'rt.txt')
 OUT = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料')
 PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
-# 各篇指定分檔數（使用者 2026-12-01 指定）；未指定者依 ~2200 字自動切
 SPLIT = {7: 2, 8: 3, 9: 6, 10: 3}
 
 
@@ -58,18 +51,44 @@ def load_rt():
                 start = None
     out = []
     for a in arrs:
-        try:
-            obj = json.loads(a)
-            out.extend(obj if isinstance(obj, list) else [obj])
-        except Exception as e:
-            raise SystemExit('rt.txt JSON 解析失敗：%s' % e)
+        obj = json.loads(a)
+        out.extend(obj if isinstance(obj, list) else [obj])
     return out
+
+
+def balance_parts(weights, n):
+    """連續分 n 份、最小化最大份字數；回傳切點。"""
+    m = len(weights)
+    n = max(1, min(n, m))
+    pref = [0]
+    for w in weights:
+        pref.append(pref[-1] + w)
+    INF = float('inf')
+    dp = [[INF] * (m + 1) for _ in range(n + 1)]
+    ct = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, m + 1):
+        dp[1][i] = pref[i]
+        ct[1][i] = 0
+    for k in range(2, n + 1):
+        for i in range(k, m + 1):
+            best, bi = INF, k - 1
+            for j in range(k - 1, i):
+                val = max(dp[k - 1][j], pref[i] - pref[j])
+                if val < best:
+                    best, bi = val, j
+            dp[k][i] = best
+            ct[k][i] = bi
+    bounds = [m]
+    pos = m
+    for k in range(n, 0, -1):
+        pos = ct[k][pos]
+        bounds.append(pos)
+    return sorted(bounds)
 
 
 def main():
     scopes = load_rt()
     jm = H.parse_jm()
-    # 篇名 → pi、J 段原文（過濾 <4 漢字，與材料/09 相同編號）
     pi_of = {}
     jtext = {}
     for pi, (name, paras) in enumerate(jm, 1):
@@ -91,10 +110,9 @@ def main():
     written = []
     for obj in scopes:
         scope = obj.get('scope') or ''
-        # 找對應篇（用篇名關鍵字）
         pi = None
         for name, p in pi_of.items():
-            if scope.startswith('第%02d篇' % p) or name[:4] in scope or scope.split('第')[-1][:3] in name:
+            if scope.startswith('第%02d篇' % p) or name[:4] in scope:
                 pi = p
                 break
         if pi is None:
@@ -106,124 +124,98 @@ def main():
         name = jm[pi - 1][0]
         segs_split = obj.get('segs') or {}
         units = obj.get('units') or []
+
         entries = []
         seq = 0
-        for ui, u in enumerate(units):
+        for u in units:
             jml = u.get('jm') or []
             if not jml:
                 continue
             seq += 1
-            code = 'JM%02d-%02d' % (pi, seq)
-            parts = []
+            unote = u.get('note') or ''
+            shu = []
+            for s in u.get('shu') or []:
+                mm = re.match(r'S(\d{4})$', str(s))
+                if not mm:
+                    continue
+                k = int(mm.group(1)) - 1
+                if 0 <= k < len(segs):
+                    key, si, lab, txt = segs[k]
+                    shu.append(dict(s=str(s), key=key, seg=si, label=lab, text=txt))
+            # 展開 unit 內每個 jm 段，一段一個材料段
             for codejm in jml:
+                parts = None
                 if '-' in codejm:
                     base, pn = codejm.rsplit('-', 1)
                     arr = segs_split.get(base)
                     if arr and pn.isdigit() and 1 <= int(pn) <= len(arr):
-                        parts.append(arr[int(pn) - 1])
+                        parts = [arr[int(pn) - 1]]
                     elif base in jtext:
-                        parts.append(jtext[base])
+                        parts = [jtext[base]]
                         unknown.append(('split_missing', codejm))
                     else:
                         unknown.append(('jm_missing', codejm))
                 else:
                     if codejm in jtext:
-                        parts.append(jtext[codejm])
+                        parts = [jtext[codejm]]
                     else:
                         unknown.append(('jm_missing', codejm))
-            if not parts:
+                if not parts:
+                    continue
+                src = '\n'.join(x.strip() for x in parts if x.strip())
+                entries.append(dict(
+                    code='JM' + codejm if not codejm.startswith('J') else codejm,
+                    unit='JM%02d-%02d' % (pi, seq),
+                    jm=[codejm], src=src, shu=shu, note=unote,
+                    scope=scope, pian=pi))
+                mapping.append(dict(code=entries[-1]['code'], pian=pi, pian_name=name,
+                                    unit=entries[-1]['unit'], jm=[codejm],
+                                    shu=[x['s'] for x in shu], note=unote,
+                                    src_han=len(H.han(src))))
+        if not entries:
+            continue
+        weights = [len(e['src']) + (90 + min(len(e['shu']), 4) * 30 if e['shu'] else 0) + 110 for e in entries]
+        n = SPLIT.get(pi) or max(1, int(-(-sum(weights) // 2400)))
+        bounds = balance_parts(weights, n)
+        for ci in range(len(bounds) - 1):
+            chunk = entries[bounds[ci]:bounds[ci + 1]]
+            if not chunk:
                 continue
-            src = '\n'.join(x.strip() for x in parts if x.strip())
-            shu = []
-            for s in u.get('shu') or []:
-                m = re.match(r'S(\d{4})$', str(s))
-                if not m:
-                    continue
-                k = int(m.group(1)) - 1
-                if 0 <= k < len(segs):
-                    key, si, lab, txt = segs[k]
-                    shu.append(dict(s=str(s), key=key, seg=si, label=lab, text=txt))
-            entries.append(dict(code=code, jm=jml, src=src, shu=shu,
-                                note=u.get('note') or '',
-                                scope=scope, pian=pi))
-            mapping.append(dict(code=code, pian=pi, pian_name=name, jm=jml,
-                                shu=[x['s'] for x in shu], note=u.get('note') or '',
-                                src_han=len(H.han(src))))
-        if entries:
-            n = SPLIT.get(pi)
-            if n is None:
-                total = sum(len(e['src']) + sum(len(x['text']) for x in e['shu']) for e in entries)
-                n = max(1, int(-(-total // 2200)))
-            n = max(1, min(n, len(entries)))
-            # 依字數均衡切成 n 份（保持順序）
-            weights = [len(e['src']) + sum(len(x['text']) for x in e['shu']) for e in entries]
-            tot = sum(weights)
-            # 切成恰好 n 份（依累積字數找切點，保證每份非空）
-            cuts = [0]
-            cum = 0
-            for k in range(1, n):
-                target = tot * k / n
-                idx = None
-                acc = 0
-                for i, w in enumerate(weights):
-                    acc += w
-                    if acc >= target and (i + 1) > cuts[-1] and (len(entries) - (i + 1)) >= (n - k):
-                        idx = i + 1
-                        break
-                if idx is None:
-                    idx = len(entries) - (n - k)
-                cuts.append(idx)
-            cuts.append(len(entries))
-            bounds = cuts
-            for ci in range(len(bounds) - 1):
-                chunk = entries[bounds[ci]:bounds[ci + 1]]
-                if not chunk:
-                    continue
-                suffix = '' if len(bounds) == 2 else '_%d' % (ci + 1)
-                fn = '第%02d篇_%s_翻譯材料%s.md' % (pi, re.sub(r'篇第.*$', '', name), suffix)
-                lines = ['# 業疏羯磨文 翻譯材料 — 第%02d篇 %s（%d/%d）' % (pi, name, ci + 1, len(bounds) - 1), '',
-                         '## 提示詞', '', PROMPT, '',
-                         '說明：', '',
-                         '- 本檔是《隨機羯磨》的**羯磨文**（要補進業疏合編的【羯磨文】層）；只譯【羯磨文】。',
-                         '- 【參考疏文】是道宣《業疏》對該段羯磨文的疏解，供理解名相，**不要翻譯它**。',
-                         '- 回覆格式：`## <代號>`＋白話（逐段）；覺得不必譯或無實義者寫「略」。', '',
-                         '---', '']
-                for e in chunk:
-                    head = '## %s' % e['code']
-                    if e['jm']:
-                        head += '（%s）' % '、'.join(e['jm'])
-                    lines += [head, '', '【羯磨文】' + e['src'], '']
-                    if e['shu']:
-                        lines.append('【參考疏文】')
-                        lines.append('')
-                        for x in e['shu']:
-                            lines.append('- %s｜`%s#%s`｜%s'
-                                         % (x['s'], x['key'], x['seg'],
-                                            x['text'][:260].replace('\n', ' ')))
-                        lines.append('')
-                    if e['note']:
-                        lines += ['【對位註記】' + e['note'], '']
-                data = '\n'.join(lines).rstrip() + '\n'
-                io.open(os.path.join(OUT, fn), 'w', encoding='utf-8', newline='\n').write(data)
-                written.append((fn, len(chunk), len(data)))
-                print('→', fn, '單位', len(chunk), '字數', len(data), flush=True)
+            suffix = '' if len(bounds) == 2 else '_%d' % (ci + 1)
+            fn = '第%02d篇_%s_翻譯材料%s.md' % (pi, re.sub(r'篇第.*$', '', name), suffix)
+            lines = ['# 業疏羯磨文 翻譯材料 — 第%02d篇 %s（%d/%d）' % (pi, name, ci + 1, len(bounds) - 1), '',
+                     '## 提示詞', '', PROMPT, '',
+                     '說明：', '',
+                     '- 本檔是《隨機羯磨》的**羯磨文**（要補進業疏合編的【羯磨文】層）；只譯【羯磨文】。',
+                     '- 每段代號即回覆代號（如 `## J0902-1`）；不必譯或無實義者可寫「略」。',
+                     '- 【參考】只列業疏疏文段 S 編號與開頭，供必要時查對，不要翻譯它。', '',
+                     '---', '']
+            for e in chunk:
+                head = '## %s' % e['code']
+                if e['note']:
+                    head += '（%s）' % e['note']
+                lines += [head, '', '【羯磨文】' + e['src'], '']
+                if e['shu']:
+                    lines.append('【參考】' + '、'.join(x['s'] for x in e['shu'][:12])
+                                 + '（業疏疏文；例：%s…）' % e['shu'][0]['text'][:60].replace('\n', ' '))
+                    lines.append('')
+            data = '\n'.join(lines).rstrip() + '\n'
+            io.open(os.path.join(OUT, fn), 'w', encoding='utf-8', newline='\n').write(data)
+            written.append((fn, len(chunk), len(data)))
+            print('→', fn, '段', len(chunk), '字數', len(data), flush=True)
 
     io.open(os.path.join(OUT, 'mapping.json'), 'w', encoding='utf-8',
             newline='\n').write(json.dumps(mapping, ensure_ascii=False, indent=1) + '\n')
     readme = ['# 業疏羯磨文 翻譯材料（來自 rt.txt 對位回覆）', '',
               '由 `_src/mk_yeshu_jm_translate_materials.py` 產生。', '',
-              '- 來源：`材料/09_業疏羯磨文合編重編材料/rt.txt`（AI 對位回覆）。',
-              '- 內容：對位成功的羯磨文單位（JM 代號）＋原文＋參考疏文；只譯羯磨文。', '',
-              '| 檔 | 單位數 | 字數 |', '|:--|--:|--:|']
+              '- 一段 = rt 的一個羯磨文段（含 rt 已拆的 `J0902-1` 等），不再把整個 unit 併成一大段。',
+              '- 參考疏文只列 S 編號與開頭，避免材料過長。', '',
+              '| 檔 | 段數 | 字數 |', '|:--|--:|--:|']
     for fn, n, ln in written:
         readme.append('| `%s` | %d | %d |' % (fn, n, ln))
-    readme += ['', '## 回覆格式', '', '```', '## JM07-01', '白話：…', '```', '',
+    readme += ['', '## 回覆格式', '', '```', '## J0902-1', '白話：…', '```', '',
                '## 未解析/缺段', '']
-    if unknown:
-        for u in unknown[:40]:
-            readme.append('- %s：%s' % (u[0], u[1]))
-    else:
-        readme.append('- 無')
+    readme += (['- %s：%s' % (u[0], u[1]) for u in unknown[:40]] or ['- 無'])
     io.open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8',
             newline='\n').write('\n'.join(readme) + '\n')
     print('缺段/未知', len(unknown))

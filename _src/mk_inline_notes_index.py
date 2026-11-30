@@ -137,6 +137,14 @@ def char_offset(text, han_off):
 
 
 def map_book(name, cfg):
+    old = {}
+    op = os.path.join(OUTDIR, name + '.json')
+    if os.path.isfile(op):
+        try:
+            od = json.load(io.open(op, encoding='utf-8'))
+            old = {e.get('id'): e for e in od.get('entries', [])}
+        except Exception:
+            old = {}
     M, notes = parse_xml_files(cfg['xml'])
     rows, segs, D = build_doc(cfg['jsonl'])
     entries = []
@@ -176,7 +184,7 @@ def map_book(name, cfg):
                     found = h
                     break
             if found is not None:
-                dp = found
+                dp = found + len(prev)
                 method = 'split%d' % w
                 if len(hits) > 1:
                     method += '+multi'
@@ -191,7 +199,7 @@ def map_book(name, cfg):
                     continue
                 i = D.find(ctx)
                 if i >= 0:
-                    dp = i
+                    dp = i + (pos - a)
                     method = 'context%d' % w
                     break
         if dp is None:
@@ -276,6 +284,38 @@ def map_book(name, cfg):
             if found:
                 break
 
+    # 保留 AI／manual 的判定（重跑生成器不覆蓋人工/AI 結果）
+    merged = []
+    for e in entries:
+        o = old.get(e.get('id'))
+        if o and ('ai' in (o.get('method') or '') or 'manual' in (o.get('method') or '')):
+            merged.append(o)
+        else:
+            merged.append(e)
+    entries = merged
+    # in_source 位置校正（含 AI 保留條目）：把 pos_han 指到 note 文字實際所在的那一段位置
+    row_segs = {}
+    for sg in segs:
+        row_segs.setdefault(str(sg['row'].get('key')), []).append(sg)
+    for e in entries:
+        if e['status'] != 'in_source' or e.get('key') is None:
+            continue
+        nt = e['note']
+        nhn = ''.join(c for c in nt if ishan(c))
+        if not nhn:
+            continue
+        rowlist = row_segs.get(str(e['key'])) or []
+        # 目前段優先，其次同 row 其他段
+        ordered = sorted(rowlist, key=lambda sg: 0 if sg['si'] == e.get('seg') else 1)
+        for sg in ordered:
+            seg_han = ''.join(c for c in sg['text'] if ishan(c))
+            k = seg_han.find(nhn)
+            if k >= 0:
+                e['seg'] = sg['si']
+                e['label'] = sg['seg'].get('label') or sg['row'].get('label') or e.get('label') or ''
+                e['pos_han'] = k
+                break
+
     counts = {}
     for e in entries:
         counts[e['status']] = counts.get(e['status'], 0) + 1
@@ -317,6 +357,8 @@ def main():
              '', '## 欄位', '',
              '- `key`：定稿 row key；`seg`：段 index（segments[i]）。',
              '- `pos_han`：夾註應插在該段「第 pos_han 個漢字之前」（0 = 段首）。',
+             '  註：2026-11-30 修正舊版 split/context 對位的 pos_han 偏早（未加前文長度）問題，',
+             '  重跑本生成器時會保留 method 含 `ai`／`manual` 的人工判定。',
              '- `status`：',
              '  - `in_source`：定稿該段文字已含此夾註（不需補）。',
              '  - `mapped`：已定位，材料／網站／txt 可依 key/seg/pos_han 插入。',

@@ -97,8 +97,8 @@ def load_rows():
     rows = [json.loads(x) for x in io.open(DATA, encoding='utf-8') if x.strip()]
     if not rows:
         sys.exit('ERROR: 定稿/zhichi.jsonl 為空')
-    if len(rows) < 4100:
-        sys.exit('ERROR: 定稿筆數異常 %d（預期約 4168）' % len(rows))
+    if len(rows) < 3800:
+        sys.exit('ERROR: 定稿筆數異常 %d（預期約 3924；卷首–第03篇改 CBETA 段落單位後）' % len(rows))
     missing = [r.get('key') for r in rows if r.get('raw_start', -1) < 0]
     if missing:
         sys.exit('ERROR: 未定位 %d 筆：%s' % (len(missing), missing[:10]))

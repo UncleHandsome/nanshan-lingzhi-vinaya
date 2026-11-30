@@ -267,6 +267,17 @@ def main():
         v = chap_vol.get(u['ch']) or HB[0]
         orphan_by_vol[v].append(i)
 
+    # 卷首（ch=0）記文：元照自序／標五例（sub=自序）排在卷首開頭前兩筆鈔文之後；
+    # 其餘無對位的卷首記段（釋卷首題 P144）補在卷首末尾。兩者都不放卷末。
+    shou_head = [i for i, u in enumerate(ji) if u['ch'] == 0 and u['sub'] == '自序']
+    shou_head_done = False
+    shou_orphans = sorted([i for i in orphan_by_vol.get(HB[0], [])
+                           if ji[i]['ch'] == 0 and i not in set(shou_head)],
+                          key=lambda x: ji_order[x])
+    if shou_head or shou_orphans:
+        orphan_by_vol[HB[0]] = [i for i in orphan_by_vol[HB[0]]
+                                if ji[i]['ch'] != 0]
+
     emitted_ji = set()
     stats = dict(vols=0, sections=0, pairs=0, chao=0, ji=0, orphan=0, multi=0)
     nav_vols = []
@@ -276,6 +287,7 @@ def main():
         toc = []
         cur_ch = None
         used_ids = set()
+        shou_chao = 0
 
         def emit_chao(uidx, many=False):
             u = chao[uidx]
@@ -302,6 +314,10 @@ def main():
             u = chao[uidx]
             ch = u['chapter']
             if ch != cur_ch:
+                if cur_ch == 0:
+                    # 卷首末：補無對位的卷首記段（釋卷首題）
+                    for jidx in shou_orphans:
+                        emit_ji(jidx)
                 cur_ch = ch
                 if ch:
                     name = titles.get(ch, (0, '', None))[1]
@@ -341,6 +357,22 @@ def main():
                     stats['pairs'] += 1
                     if len(tkeys) > 1:
                         stats['multi'] += 1
+            if ch == 0:
+                # 卷首開頭：鈔1（書題）、鈔2（底本）之後接元照自序／標五例
+                shou_chao += 1
+                if not shou_head_done and shou_chao == 2:
+                    for jidx in shou_head:
+                        emit_ji(jidx)
+                    shou_head_done = True
+
+        # 卷首若是最後一節（理論上不會）：補篇頭序文與 orphan
+        if vol == HB[0] and cur_ch == 0:
+            if not shou_head_done:
+                for jidx in shou_head:
+                    emit_ji(jidx)
+                shou_head_done = True
+            for jidx in shou_orphans:
+                emit_ji(jidx)
 
         # 本卷 orphan 補在卷末
         for jidx in sorted(orphan_by_vol.get(vol, []), key=lambda x: ji_order[x]):

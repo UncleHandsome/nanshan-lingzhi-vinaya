@@ -77,7 +77,7 @@ def load_vol(vol, pages=None):
                 label = '鈔文' if m.group(2) == 'c' else '記文'
                 src = body
             note = _txt(m.group(5)) if m.group(5) else ''
-            note = re.sub(r'^補註：\s*', '', note)
+            note = re.sub(r'^補註[^：]*：\s*', '', note)
             items.append(('p', label, src, _txt(m.group(4)), note))
     return items
 

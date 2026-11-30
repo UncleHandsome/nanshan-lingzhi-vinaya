@@ -29,6 +29,7 @@ import re
 import sys
 
 import canon_titles as CT
+import note_render as NR
 import site_assets as SA
 
 B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
@@ -95,8 +96,8 @@ def pair_text(row):
 
 
 def note_html(note):
-    """補註：白話 pair 之後的小字區塊。"""
-    return ('<div class="note">補註：%s</div>' % fmt(note)) if note else ''
+    """補註：白話 pair 之後的小字區塊（有標示位置者會標出）。"""
+    return NR.note_html(note)
 
 
 def load_rows():

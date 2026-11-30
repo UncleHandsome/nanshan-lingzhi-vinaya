@@ -19,6 +19,7 @@ import re
 
 import canon_titles as CT
 import site_assets as SA
+import note_render as NR
 
 B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
 C = os.path.join(B, '定稿')
@@ -328,7 +329,7 @@ def main():
                     ld = ('【%s】' % lab) if show_labels else ''
                     pid = make_id(r.get('key'), si)
                     idattr = (' id="%s"' % pid) if pid else ''
-                    note_html = ('<div class="note">補註：%s</div>' % fmt(note)) if note else ''
+                    note_html = NR.note_html(note)
                     if not tr:
                         missing += 1
                         body.append('<div class="pair missing %s"%s>'

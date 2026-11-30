@@ -23,6 +23,7 @@ import re
 
 import site_assets as SA
 import canon_titles as CT
+import note_render as NR
 
 B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
 SITE = os.path.join(B, 'docs')
@@ -615,7 +616,7 @@ def emit_pair(u, kind, sid, used=None):
     idattr = (' id="%s"' % pid) if pid else ''
     pcls = 'pair c' if kind == '鈔' else 'pair j'
     note = (u.get('note') or '').strip()
-    note_html = ('<div class="note">補註：%s</div>' % fmt(note)) if note else ''
+    note_html = NR.note_html(note)
     return ('<div class="%s"%s><div class="%s">【%s】%s</div>'
             '<div class="t">%s</div>%s</div>'
             % (pcls, idattr, cls, esc(label), fmt(u['source']),

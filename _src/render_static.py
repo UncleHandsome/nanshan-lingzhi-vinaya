@@ -29,7 +29,6 @@ BOOKS = [
     ('yeshu', '四分律刪補隨機羯磨疏濟緣記', '唐·道宣律師　疏／宋·元照律師　記'),
     ('nicao', '四分比丘尼鈔', '唐·道宣律師　述'),
     ('yichao', '四分律拾毗尼義鈔', '唐·道宣律師　撰'),
-    ('beilan', '南山律在家備覽略編', '民國・弘一撰　述'),
 ]
 TITLES = {b[0]: b[1] for b in BOOKS}
 AUTHORS = {b[0]: b[2] for b in BOOKS}
@@ -87,22 +86,23 @@ def build_index(nav):
         vols = [v.get('v') for v in b.get('vols', []) if v.get('v')]
         if not out or not (chs or vols):
             continue
+        author = AUTHORS.get(out, '')
         if chs:
-            links = '<a href="%s/index.html">全書目錄（%d 章節）</a>' % (out, len(chs))
+            links = ''.join('<a href="%s/%s.html">%s</a>'
+                            % (out, c[2], html.escape(c[1])) for c in chs)
             nunit = '%d 章節' % len(chs)
         else:
             links = ''.join('<a href="%s/%s.html">%s</a>'
                             % (out, v, html.escape(v)) for v in vols)
             nunit = '%d 卷' % len(vols)
-        author = AUTHORS.get(out, '')
         by = (html.escape(author) + '　·　' if author else '') + nunit
         by_out[out] = ('<section class="card">'
-                       '<div class="cardhead"><h2>%s</h2>'
+                       '<div class="cardhead"><h2><a href="%s/index.html">%s</a></h2>'
                        '<span class="cardmeta">%s</span></div>'
                        '<div class="grp">%s</div></section>'
-                       % (html.escape(title), by, links))
-    left = ''.join(by_out[x] for x in ('hebian',) if x in by_out)
-    right = ''.join(by_out[x] for x in ('jieshu', 'yeshu', 'nicao', 'yichao', 'beilan') if x in by_out)
+                       % (out, html.escape(title), by, links))
+    left = ''.join(by_out[x] for x in ('hebian', 'nicao') if x in by_out)
+    right = ''.join(by_out[x] for x in ('jieshu', 'yeshu', 'yichao') if x in by_out)
     parts.append('<div class="home-grid"><div class="home-col">%s</div>'
                  '<div class="home-col">%s</div></div>' % (left, right))
     return SA.page('目錄', ''.join(parts), body_class='page-home',

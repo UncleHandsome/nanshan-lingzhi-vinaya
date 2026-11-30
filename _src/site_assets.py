@@ -13,15 +13,14 @@
 """
 import html
 
-ASSET_VERSION = '81'
+ASSET_VERSION = '82'
 
 BOOK_OPTIONS = [
-    ('行事鈔資持記', 'hebian/index.html'),
+    ('鈔記', 'hebian/index.html'),
     ('戒疏', 'jieshu/index.html'),
-    ('羯磨疏濟緣記', 'yeshu/index.html'),
+    ('業疏', 'yeshu/index.html'),
     ('尼鈔', 'nicao/index.html'),
     ('義鈔', 'yichao/index.html'),
-    ('備覽', 'beilan/持犯篇.html'),
 ]
 
 FOOTER = (

@@ -1,12 +1,11 @@
 # -*- coding: utf-8 -*-
-"""四書重翻材料（尼鈔、義鈔）的 tr1 回覆 → 審閱材料。
+"""四書重翻材料（業疏、戒疏、尼鈔、義鈔）回覆 → 審閱材料。
 
-* 回覆檔：`材料/02_四書_重翻材料/tr1.txt`（AAA 分段；14 本混合）
-  段格式：`## <key>` ＋（可選 `### 白話翻譯`／`### 【白話翻譯】`／`### 白話文翻譯`、
-  以及 `### 【查考註釋】`／`### 經律與疏記參照說明` 等補註小節）
-* 材料：`材料/02_四書_重翻材料/<書>/<書>_NNN.md`（`## <key>` ＋ 原文）
-* 產出：`材料/02_四書_重翻材料/審閱版/<書>_NNN.md`（原文後接白話；檔頭提示詞換審閱提示詞）
-* 有回覆的材料移入 `材料/02_四書_重翻材料/已回覆/`
+回覆：`材料/02_四書_重翻材料/tr1.txt`、`tr2.txt`（AAA 分段；多書混合，依區塊內書名分辨）
+材料：`材料/02_四書_重翻材料/<書>/<書>_NNN.md`（`## <key>` ＋ 原文）
+產出：`材料/02_四書_重翻材料/審閱版/<書>_NNN.md`
+      原文後接 `**【白話】**`（有考證接 `**【補註】**`）；檔頭提示詞換審閱提示詞。
+      有回覆的材料移入 `已回覆/`；未回覆的留原資料夾。
 """
 import argparse
 import glob
@@ -19,7 +18,14 @@ B = '.'
 D = os.path.join(B, '材料', '02_四書_重翻材料')
 OUT = os.path.join(D, '審閱版')
 DONE = os.path.join(D, '已回覆')
-TR = os.path.join(D, 'tr1.txt')
+REPLIES = [os.path.join(D, 'tr1.txt'), os.path.join(D, 'tr2.txt')]
+BOOKS = ('業疏', '戒疏', '尼鈔', '義鈔')
+BOOK_HINT = {
+    '業疏': ('《四分律刪補隨機羯磨疏》', '業疏'),
+    '戒疏': ('《四分律含注戒本疏》', '戒疏'),
+    '尼鈔': ('比丘尼鈔', '尼鈔'),
+    '義鈔': ('拾毗尼義鈔', '義鈔'),
+}
 PROMPT = '''審核校閱 把備註併回各段後直接照此格式輸出：
 
 ## 代號
@@ -29,10 +35,8 @@ PROMPT = '''審核校閱 把備註併回各段後直接照此格式輸出：
 **補註**：只留必要考證或存疑處（無則略）'''
 OLD_PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
 HEAD = re.compile(r'^#{2,3} (.+?)\s*$', re.M)
-KEY_RE = re.compile(r'^(?:\d+|GAP[0-9]+[A-Za-z]*(?:-\d+)*)$')
-KEY_HEAD = re.compile(r'^(?:(\d+|GAP[0-9]+[A-Za-z]*(?:-\d+)*))')
 WHITE_HEAD = ('白話', '譯文', '翻譯')
-NOTE_HEAD = ('查考', '註釋', '校註', '參照', '說明', '補註', '附註')
+NOTE_HEAD = ('查考', '註釋', '校註', '參照', '說明', '補註', '附註', '難詞', '文獻')
 
 
 def clean(s):
@@ -41,15 +45,13 @@ def clean(s):
     return s.strip()
 
 
-def mat_keys(txt):
-    return [h.strip() for h in HEAD.findall(txt) if KEY_RE.match(h.strip())]
+LABEL_HEAD = re.compile(r'^【(?:序文|疏文|記文|鈔文|註文|律文|原文)】\s*')
 
 
 def split_white_note(body):
-    """回覆段 → (白話, 補註)。支援 ### 白話…／### 查考… 小節。"""
     ms = list(re.finditer(r'(?m)^### (.+?)\s*$', body))
     if not ms:
-        return clean(body), ''
+        return LABEL_HEAD.sub('', clean(body)), ''
     parts = []
     if ms[0].start() > 0:
         parts.append(('', body[:ms[0].start()]))
@@ -64,46 +66,79 @@ def split_white_note(body):
         if any(k in label for k in NOTE_HEAD) and not any(k in label for k in WHITE_HEAD):
             notes.append(text)
         elif any(k in label for k in WHITE_HEAD) or not label:
-            whites.append(text)
+            whites.append(LABEL_HEAD.sub('', text))
         else:
             notes.append(text)
     return '\n\n'.join(whites).strip(), '\n\n'.join(notes).strip()
 
 
-def parse_blocks(path):
-    """→ [(book_hint, [(keys, body)])]"""
-    t = io.open(path, encoding='utf-8').read()
-    blocks = [b for b in re.split(r'(?m)^AAA[ \t]*$', t) if b.strip()]
+def load_materials():
+    """→ {book: [(path, [keys])]}"""
+    out = {}
+    for b in BOOKS:
+        files = sorted(glob.glob(os.path.join(D, b, b + '_*.md'))) + \
+            sorted(glob.glob(os.path.join(D, b, '已回覆', b + '_*.md'))) + \
+            sorted(glob.glob(os.path.join(DONE, b + '_*.md')))
+        rows = []
+        for p in files:
+            t = io.open(p, encoding='utf-8').read()
+            ks = [h.strip() for h in HEAD.findall(t)
+                  if h.strip() != '提示詞' and len(h.strip()) <= 40
+                  and not re.match(r'^#', h.strip())]
+            rows.append((p, ks))
+        out[b] = rows
+    return out
+
+
+def cand_keys(head, keysets):
+    """標題 → 可能是 key 的字串（含 529～530 這種範圍）。"""
+    rng = re.match(r'^(\d+)\s*[～~]\s*(\d+)$', head)
+    if rng:
+        return [rng.group(1), rng.group(2)]
+    toks = [x.strip() for x in re.split(r'[/｜|：:（(]', head)]
+    out = []
+    for tok in toks:
+        if tok and any(tok in keysets[b] for b in BOOKS):
+            out.append(tok)
+    return out
+
+
+def parse_blocks(keysets):
+    """→ [(book_hint, [(keys, body)])]，body 到下一個「帶 key 的標題」為止。"""
+    blocks = []
+    for rp in REPLIES:
+        if not os.path.isfile(rp):
+            continue
+        t = io.open(rp, encoding='utf-8').read()
+        for b in re.split(r'(?m)^AAA[ \t]*$', t):
+            if b.strip():
+                blocks.append(b)
     out = []
     for b in blocks:
-        head_txt = b[:400]
-        if '義鈔' in head_txt or '拾毗尼義鈔' in head_txt:
-            hint = '義鈔'
-        elif '尼鈔' in head_txt or '比丘尼鈔' in head_txt:
-            hint = '尼鈔'
-        else:
-            hint = ''
-        ks = []          # [(start, end_of_head, keys)]
+        # 以「最早出現的書名標記」判書（前言通常先寫本材料所屬書，其後才是參考書）
+        best = None
+        for bk, kws in BOOK_HINT.items():
+            for k in kws:
+                i = b.find(k)
+                if i >= 0 and (best is None or i < best[0]):
+                    best = (i, bk)
+        hint = best[1] if best else ''
+        keyed = []
         for m in HEAD.finditer(b):
             head = m.group(1).strip()
-            m2 = re.match(r'^(\d+)\s*[～~]\s*(\d+)', head)
-            if m2:
-                keys = [m2.group(1), m2.group(2)]
-            else:
-                keys = []
-                for part in re.split(r'[/｜|：:（(]', head):
-                    part = part.strip()
-                    m3 = KEY_HEAD.match(part)
-                    if m3 and m3.group(1) not in keys:
-                        keys.append(m3.group(1))
-                if not keys:
-                    continue
-            ks.append((m.start(), m.end(), keys))
+            ks = cand_keys(head, keysets)
+            if ks:
+                keyed.append((m.start(), m.end(), ks))
         secs = []
-        for i, (st, en, keys) in enumerate(ks):
-            end = ks[i + 1][0] if i + 1 < len(ks) else len(b)
-            secs.append((keys, b[en:end].strip()))
-        out.append((hint, secs))
+        for i, (st, en, ks) in enumerate(keyed):
+            end = keyed[i + 1][0] if i + 1 < len(keyed) else len(b)
+            secs.append((ks, b[en:end].strip()))
+        strong = ''
+        if '隨機羯磨' in b or '羯磨疏' in b:
+            strong = '業疏'
+        elif '含注戒本' in b:
+            strong = '戒疏'
+        out.append((hint, strong, secs))
     return out
 
 
@@ -112,66 +147,73 @@ def main():
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
 
-    blocks = parse_blocks(TR)
-    print('回覆區塊', len(blocks), '段', sum(len(s) for _h, s in blocks))
+    mats = load_materials()
+    keysets = {b: set(k for _p, ks in mats[b] for k in ks) for b in BOOKS}
+    print('材料檔', {b: len(mats[b]) for b in BOOKS},
+          '段', {b: len(keysets[b]) for b in BOOKS})
+    blocks = parse_blocks(keysets)
+    print('回覆區塊', len(blocks), '段', sum(len(s) for _h, _st, s in blocks))
 
-    books = ('義鈔', '尼鈔')
-    files = {b: sorted(glob.glob(os.path.join(D, b, b + '_*.md'))) for b in books}
+    # 每書材料 key 順序（供數字 key 判書）
     seq = {}
-    pos = {}
-    for b in books:
+    for b in BOOKS:
         ks = []
-        for p in files[b]:
-            ks += mat_keys(io.open(p, encoding='utf-8').read())
+        for _p, klist in mats[b]:
+            ks.extend(klist)
         seq[b] = ks
-        pos[b] = {}
-        for i, k in enumerate(ks):
+    pos = {b: {} for b in BOOKS}
+    for b in BOOKS:
+        for i, k in enumerate(seq[b]):
             pos[b].setdefault(k, []).append(i)
-    print({b: (len(files[b]), len(seq[b])) for b in books})
+    ptr = {b: 0 for b in BOOKS}
 
-    keyset = {b: set(seq[b]) for b in books}
+    def take(book, key):
+        lst = pos[book].get(key) or []
+        if lst:
+            ptr[book] = max(ptr[book], lst[0] + 1)
+
     reps = []
-    unmatched = []
     cur = ''
-    seen_rep = set()
-    for hint, secs in blocks:
+    seen = set()
+    for hint, strong, secs in blocks:
         if hint:
             cur = hint
         for keys, body in secs:
             w, n = split_white_note(body)
             if not w:
                 continue
-            key = keys[0]
-            cands = []
-            if hint:
-                cands = [hint]
-            else:
-                order2 = ([cur] if cur else []) + [b for b in books if b != cur]
-                for b in order2:
-                    if key in keyset[b]:
-                        cands.append(b)
-            hit = None
-            for b in cands:
-                if key in keyset[b]:
-                    hit = b
-                    break
-            if hit is None:
-                unmatched.append(key)
-                continue
-            if (hit, key) not in seen_rep:
-                seen_rep.add((hit, key))
-                reps.append((hit, key, w, n))
-            for k2 in keys[1:]:
-                if k2 in keyset[hit] and (hit, k2) not in seen_rep:
-                    seen_rep.add((hit, k2))
-                    reps.append((hit, k2, w, n))
+            for key in keys:
+                here = [b for b in BOOKS if key in keysets[b]]
+                if not here:
+                    continue
+                if len(here) > 1:
+                    if set(here) == {'業疏', '戒疏'}:
+                        book = (strong if strong in here else
+                                (cur if cur in here else here[0]))
+                    else:
+                        # 數字 key：看哪本書的材料順序即將走到這個 key
+                        near = [b for b in here
+                                if key in seq[b][ptr[b]:ptr[b] + 6]]
+                        if near:
+                            book = near[0]
+                        elif hint in here:
+                            book = hint
+                        elif cur in here:
+                            book = cur
+                        else:
+                            book = here[0]
+                else:
+                    book = here[0]
+                take(book, key)
+                if (book, key) in seen:
+                    continue
+                seen.add((book, key))
+                reps.append((book, key, w, n))
 
-    cnt = {b: sum(1 for r in reps if r[0] == b) for b in books}
-    got = {b: {r[1] for r in reps if r[0] == b} for b in books}
-    print('分書結果', cnt, '未對上', len(unmatched), unmatched[:8])
-    for b in books:
-        miss = [k for k in seq[b] if k not in got[b]]
-        print(' ', b, '材料', len(seq[b]), '有回', len(got[b]), '缺', len(miss), miss[:8])
+    got = {b: {r[1] for r in reps if r[0] == b} for b in BOOKS}
+    for b in BOOKS:
+        print(' %s：材料 %d 段、有回 %d、缺 %d'
+              % (b, len(keysets[b]), len(got[b]), len(keysets[b] - got[b])))
 
     rep_by = {}
     for b, key, w, n in reps:
@@ -182,8 +224,8 @@ def main():
             rep_by[(b, key)]['note'].append(n)
 
     rows = []
-    for b in books:
-        for p in files[b]:
+    for b in BOOKS:
+        for p, ks in mats[b]:
             t = io.open(p, encoding='utf-8').read()
             if OLD_PROMPT not in t:
                 print('SKIP 無提示詞', p)
@@ -194,7 +236,7 @@ def main():
             res, nseg, nfill = [], 0, 0
             for i, m in enumerate(heads):
                 head = m.group(1).strip()
-                if not KEY_RE.match(head):
+                if head not in keysets[b]:
                     continue
                 nseg += 1
                 end = heads[i + 1].start() if i + 1 < len(heads) else len(t)
@@ -203,20 +245,19 @@ def main():
                 if v and v['white']:
                     white = '\n\n'.join(v['white'])
                     note = '\n\n'.join(v['note'])
-                    add = '\n\n**【白話】**\n' + white
+                    sec = sec + '\n\n**【白話】**\n' + white
                     if note:
-                        add += '\n\n**【補註】**\n' + note
-                    sec = sec + add
+                        sec += '\n\n**【補註】**\n' + note
                     nfill += 1
                 res.append((m.start(), m.end(), end, sec))
             if nfill == 0:
                 continue
-            new, posi = [], 0
+            new, pos = [], 0
             for s0, e0, end2, sec2 in res:
-                new.append(t[posi:e0])
+                new.append(t[pos:e0])
                 new.append(sec2 + '\n\n')
-                posi = end2
-            new.append(t[posi:])
+                pos = end2
+            new.append(t[pos:])
             new = re.sub(r'\n{3,}', '\n\n', ''.join(new)).rstrip() + '\n'
             name = os.path.basename(p)
             rows.append((b, name, nseg, nfill))
@@ -225,11 +266,13 @@ def main():
                 io.open(os.path.join(OUT, name), 'w', encoding='utf-8',
                         newline='\n').write(new)
                 os.makedirs(DONE, exist_ok=True)
-                shutil.move(p, os.path.join(DONE, name))
+                if os.path.dirname(p) != DONE:
+                    shutil.move(p, os.path.join(DONE, name))
     print('審閱檔', len(rows))
-    for b in books:
+    for b in BOOKS:
         rs = [r for r in rows if r[0] == b]
-        print(' ', b, '檔', len(rs), '段', sum(r[2] for r in rs), '已回', sum(r[3] for r in rs))
+        print(' ', b, '檔', len(rs), '段', sum(r[2] for r in rs),
+              '已回', sum(r[3] for r in rs))
     if args.dry_run:
         print('DRY-RUN：未寫檔')
 

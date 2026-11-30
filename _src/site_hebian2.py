@@ -222,6 +222,30 @@ def main():
     ji, _anchors = SH.build_ji(zc)
     ji = split_ji_rows(ji)
 
+    # ── 補註（2026-11-30）：定稿 row 的 note 只掛在該 row 的最後一個句段 pair ──
+    # 多句段 row（鈔文逐段切）不重複顯示；記文若被切段，掛在該 key 最後一段。
+    chao_note = {str(r.get('key')): (r.get('note') or '').strip() for r in xs}
+    ji_note = {str(r.get('key')): (r.get('note') or '').strip() for r in zc}
+    if any(chao_note.values()) or any(ji_note.values()):
+        last_seq = {}
+        for u in chao:
+            k = str(u['key'])
+            last_seq[k] = max(last_seq.get(k, -1), u['seq'])
+        n_chao = n_ji = 0
+        for u in chao:
+            k = str(u['key'])
+            if chao_note.get(k) and u['seq'] == last_seq[k]:
+                u['note'] = chao_note[k]
+                n_chao += 1
+        last_ji = {}
+        for i, u in enumerate(ji):
+            last_ji[str(u['key'])] = i
+        for k, i in last_ji.items():
+            if ji_note.get(k):
+                ji[i]['note'] = ji_note[k]
+                n_ji += 1
+        print('補註掛載：鈔 %d 段、記 %d 段' % (n_chao, n_ji), flush=True)
+
     idx = json.load(io.open(PAIRS, encoding='utf-8'))
     c2j = idx['chao2ji']
     ji2c = idx['ji2chao']

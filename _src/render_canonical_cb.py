@@ -97,12 +97,16 @@ def clean_tr(tr):
 def pairs(row):
     segs = row.get('segments') or []
     if segs:
-        return [((s.get('label') or '疏文').strip(),
-                 pick(s.get('source', ''), s.get('display_source')),
-                 clean_tr(s.get('translation'))) for s in segs]
-    return [((row.get('label') or '疏文').strip(),
-             pick(row.get('source', ''), row.get('display_source')),
-             clean_tr(row.get('translation')))]
+        res = [((s.get('label') or '疏文').strip(),
+                pick(s.get('source', ''), s.get('display_source')),
+                clean_tr(s.get('translation'))) for s in segs]
+    else:
+        res = [((row.get('label') or '疏文').strip(),
+                pick(row.get('source', ''), row.get('display_source')),
+                clean_tr(row.get('translation')))]
+    # 補註（2026-11-30）：row 級 note 只掛在該 row 最後一個句段 pair 之後
+    note = (row.get('note') or '').strip()
+    return [r + (note if i == len(res) - 1 else '',) for i, r in enumerate(res)]
 
 
 def section_label(book, mark, occ, total):
@@ -278,7 +282,7 @@ def main():
             sel = vol_rows[v]
             labels = set()
             for r in sel:
-                for lab, _s, _t in pairs(r):
+                for lab, _s, _t, _n in pairs(r):
                     labels.add(lab if lab in LABELS else '疏文')
             show_labels = len(labels) > 1
             body = ['<h1>%s・%s</h1>' % (html.escape(name), html.escape(v))]
@@ -315,7 +319,7 @@ def main():
                         body.append('<h2 class="sec" id="p%d">%s</h2>'
                                     % (sec_no, html.escape(vol_display[v].get(ck, ck))))
                     last_ck = ck
-                for si, (lab, s, tr) in enumerate(pairs(r)):
+                for si, (lab, s, tr, note) in enumerate(pairs(r)):
                     lab = lab if lab in LABELS else '疏文'
                     if not s:
                         empty_src += 1
@@ -324,16 +328,17 @@ def main():
                     ld = ('【%s】' % lab) if show_labels else ''
                     pid = make_id(r.get('key'), si)
                     idattr = (' id="%s"' % pid) if pid else ''
+                    note_html = ('<div class="note">補註：%s</div>' % fmt(note)) if note else ''
                     if not tr:
                         missing += 1
                         body.append('<div class="pair missing %s"%s>'
                                     '<div class="o %s">%s%s</div>'
-                                    '<div class="t">（本段尚未白話）</div></div>'
-                                    % (pc, idattr, oc, ld, fmt(s)))
+                                    '<div class="t">（本段尚未白話）</div>%s</div>'
+                                    % (pc, idattr, oc, ld, fmt(s), note_html))
                         continue
                     body.append('<div class="pair %s"%s><div class="o %s">%s%s</div>'
-                                '<div class="t">%s</div></div>'
-                                % (pc, idattr, oc, ld, fmt(s), fmt(tr)))
+                                '<div class="t">%s</div>%s</div>'
+                                % (pc, idattr, oc, ld, fmt(s), fmt(tr), note_html))
                     pairs_n += 1
             pairs_n += missing
             body[1] = '<p class="byline">%s｜共 %d 段</p>' % (byline, pairs_n)

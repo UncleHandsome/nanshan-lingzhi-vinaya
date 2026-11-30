@@ -90,7 +90,13 @@ def pair_text(row):
     shown = disp if disp and PUNCT.search(disp) else src
     tr = seg.get('translation') or row.get('translation') or ''
     tr = re.sub(r'^\s*(?:【(?:疏文|記文|鈔文|律文|註文|序文)】\s*)+', '', tr.strip())
-    return label, src, shown, tr
+    note = (row.get('note') or '').strip()
+    return label, src, shown, tr, note
+
+
+def note_html(note):
+    """補註：白話 pair 之後的小字區塊。"""
+    return ('<div class="note">補註：%s</div>' % fmt(note)) if note else ''
 
 
 def load_rows():
@@ -158,7 +164,7 @@ def main():
     for p in PAGES:
         found = []
         for i, r in enumerate(by_page[p]):
-            _lab, _src, shown, tr = pair_text(r)
+            _lab, _src, shown, tr, _note = pair_text(r)
             if not tr.strip():
                 continue
             h = find_heading(shown, p)
@@ -233,7 +239,7 @@ def main():
         skipped = []
         used = set()
         for i, r in enumerate(rows_p):
-            label, src, shown, tr = pair_text(r)
+            label, src, shown, tr, note = pair_text(r)
             if not tr.strip():
                 skipped.append(r.get('key'))
                 continue
@@ -254,6 +260,7 @@ def main():
             idattr = (' id="%s"' % pid) if pid else ''
             body_esc = fmt(shown)
             tr_esc = fmt(tr)
+            note_esc = note_html(note)
             if BOX.search(src):
                 diagrams += 1
                 out.append(
@@ -261,12 +268,12 @@ def main():
                     'margin:0 0 .45rem;padding:.45rem .8rem;background:var(--ji-bg,#eef5f8);'
                     'border-left:3px solid var(--ji-border,#3f6f8f);color:var(--ji-fg,#1f4e6b);'
                     'font-size:13px;line-height:1.45;border-radius:0 4px 4px 0">'
-                    '%s</pre><div class="t">%s</div></div>'
-                    % (idattr, fmt_pre(shown), tr_esc))
+                    '%s</pre><div class="t">%s</div>%s</div>'
+                    % (idattr, fmt_pre(shown), tr_esc, note_esc))
             else:
                 out.append('<div class="pair j"%s><div class="o ji">%s</div>'
-                           '<div class="t">%s</div></div>'
-                           % (idattr, body_esc, tr_esc))
+                           '<div class="t">%s</div>%s</div>'
+                           % (idattr, body_esc, tr_esc, note_esc))
             pairs += 1
         out[1] = ('<p class="byline">%s｜本卷：記文｜共 %d 段</p>'
                   % (BYLINE, pairs))

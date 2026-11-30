@@ -38,7 +38,11 @@ VOLS = ['卷上之一', '卷上之二', '卷上之三', '卷上之四',
 ITEM_RE = re.compile(
     r'<h2 class="sec"[^>]*>(.*?)</h2>'
     r'|<div class="pair ([cj])[^"]*"[^>]*>'
-    r'<div class="(?:o|o2)">(.*?)</div><div class="t">(.*?)</div></div>', re.S)
+    r'<div class="(?:o|o2)">(.*?)</div><div class="t">(.*?)</div>'
+    r'(?:<div class="note">(.*?)</div>)?</div>', re.S)
+
+NOTE_LABEL_COLOR = RGBColor(0x8B, 0x5E, 0x3C)
+NOTE_COLOR = RGBColor(0x6B, 0x5B, 0x4A)
 
 
 def _txt(s):
@@ -48,7 +52,7 @@ def _txt(s):
 
 
 def load_vol(vol, pages=None):
-    """回傳 [('h', 章名) 或 ('p', label, source, translation), ...]
+    """回傳 [('h', 章名) 或 ('p', label, source, translation, note), ...]
 
     合編頁已一篇一頁，依 `卷__p1, __p2…` 順序串接。
     pages 可指定只取某些篇頁（如 ['卷上之一__p2']）。
@@ -72,7 +76,9 @@ def load_vol(vol, pages=None):
             else:
                 label = '鈔文' if m.group(2) == 'c' else '記文'
                 src = body
-            items.append(('p', label, src, _txt(m.group(4))))
+            note = _txt(m.group(5)) if m.group(5) else ''
+            note = re.sub(r'^補註：\s*', '', note)
+            items.append(('p', label, src, _txt(m.group(4)), note))
     return items
 
 
@@ -105,12 +111,16 @@ def _chapter(doc, text):
     EK.set_run(p.add_run(text), 12.5, True, RGBColor(0x6B, 0x5B, 0x4A))
 
 
+def _note_lines(note):
+    return [x.strip() for x in (note or '').split('\n') if x.strip()]
+
+
 def _single_body(doc, items):
     for it in items:
         if it[0] == 'h':
             _chapter(doc, it[1])
             continue
-        _h, label, src, tr = it
+        _h, label, src, tr, note = it
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.space_before = Pt(1)
@@ -127,6 +137,18 @@ def _single_body(doc, items):
             p2.paragraph_format.space_after = Pt(4)
             p2.paragraph_format.line_spacing = 1.15
             EK.set_run(p2.add_run(tr), EK.BODY_PT, False, EK.TR_COLOR)
+        if note:
+            p3 = doc.add_paragraph()
+            p3.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p3.paragraph_format.left_indent = Cm(0.45)
+            p3.paragraph_format.space_before = Pt(1)
+            p3.paragraph_format.space_after = Pt(5)
+            p3.paragraph_format.line_spacing = 1.15
+            EK.set_run(p3.add_run('補註：'), 9.5, True, NOTE_LABEL_COLOR)
+            for li, line in enumerate(_note_lines(note)):
+                if li:
+                    p3.add_run().add_break()
+                EK.set_run(p3.add_run(line), 10, False, NOTE_COLOR)
 
 
 def _flush_two_col(doc, pairs):
@@ -136,7 +158,7 @@ def _flush_two_col(doc, pairs):
     tbl.autofit = False
     for i, w in enumerate((7.2, 10.8)):
         tbl.columns[i].width = Cm(w)
-    for label, src, tr in pairs:
+    for label, src, tr, note in pairs:
         row = tbl.add_row()
         EK.no_row_split(row)
         left, right = row.cells[0], row.cells[1]
@@ -149,6 +171,16 @@ def _flush_two_col(doc, pairs):
         if tr:
             p2 = EK._cell_para(right, first_r)
             EK.set_run(p2.add_run(tr), EK.BODY_PT, False, EK.TR_COLOR)
+        if note:
+            p3 = EK._cell_para(right, False)
+            p3.paragraph_format.left_indent = Cm(0.15)
+            p3.paragraph_format.space_before = Pt(1)
+            p3.paragraph_format.space_after = Pt(2)
+            EK.set_run(p3.add_run('補註：'), 9, True, NOTE_LABEL_COLOR)
+            for li, line in enumerate(_note_lines(note)):
+                if li:
+                    p3.add_run().add_break()
+                EK.set_run(p3.add_run(line), 9.5, False, NOTE_COLOR)
         EK._cell_bottom_border(left)
         EK._cell_bottom_border(right)
 
@@ -161,7 +193,7 @@ def _two_col_body(doc, items):
             cur = []
             _chapter(doc, it[1])
         else:
-            cur.append((it[1], it[2], it[3]))
+            cur.append((it[1], it[2], it[3], it[4]))
     _flush_two_col(doc, cur)
 
 

@@ -9,6 +9,17 @@
   逐條鈔段 → 先出鈔（含白話）→ 再出所有對到它的記段（可多段）
   沒有對到任何鈔段的記段（orphan）→ 補在該篇／該卷末，並標示「無對應鈔段」
 
+句級 units 交錯（2026-11-30）
+---------------------------
+pairs_v2_index.json 另存 `units`：{"卷首": [...], "第01篇": [...], ...}，
+每 unit 為 {"chao": ["114-1", ...], "ji": [6207, ...]}（chao 代號＝鈔<key>-<段號>，
+ji 為 zhichi 新 row key）。有 units 資料的篇章改依 units 順序渲染：
+  每個 unit → 先輸出該 unit 的每個鈔段 pair（原文＋白話），
+              再輸出該 unit 的每個記文 pair；
+  一個記文 row 只出現一次；篇頭（chao 空）unit 排該篇最前。
+沒有 units 資料的篇章維持原邏輯（head 鏈、seg_groups、orphan 補位）不變。
+卷首目前只重編前段（鈔1–47、P1–53）：units 只渲染該段，其餘仍走舊邏輯。
+
 篇題釋鏈（2026-11-27）
 ---------------------
 每一篇的「釋○篇」記文（part='head'）及其後續仍屬釋篇名的記段，必須整串排在
@@ -91,6 +102,70 @@ def split_ji_rows(ji):
             v['translation'] = tr[tb[pi]:tb[pi + 1]].strip()
             v['pi'] = pi
             out.append(v)
+    return out
+
+
+def build_units(raw_units, chao, ji, ch_by_key, ji_by_key, chao_chapter):
+    """把 pairs_v2_index.json 的 `units` 解析成 {篇: [unit 索引]}。
+
+    * scope（卷首／第01篇…）屬於哪一篇，由該 scope 內可解析的鈔段 key 決定
+      （其次看記文 row 的 ch）；
+    * 鈔段代號 `<key>-<段號>` 對到該 key 的第 <段號> 段（1 起；GAP key 如
+      `GAP01-1-1` 為 GAP01-1 的第 1 段）；
+    * 篇名／目次這類不進合編頁的鈔文（如鈔95、96、111、112）解析不到，略過
+      （它們已由 <h2> 篇題呈現）；
+    * 記文 row key 若因「釋○篇」切段而有 tail／head 兩筆，取與該篇同章者。
+    """
+    out = {}
+    for scope, ulist in (raw_units or {}).items():
+        votes = collections.Counter()
+        for unit in ulist:
+            for code in unit.get('chao') or []:
+                ch = chao_chapter.get(str(code).rsplit('-', 1)[0])
+                if ch is not None:
+                    votes[ch] += 1
+            for code in unit.get('ji') or []:
+                for i in ji_by_key.get(str(code), []):
+                    votes[ji[i]['ch']] += 1
+        if not votes:
+            print('WARN units %s 無法判定篇，略過' % scope)
+            continue
+        ch = votes.most_common(1)[0][0]
+        specs = []
+        for unit in ulist:
+            cidx = []
+            for code in unit.get('chao') or []:
+                code = str(code)
+                base, _sep, seg = code.rpartition('-')
+                if not (base and seg.isdigit()):
+                    print('WARN units %s 鈔段代號異常：%s' % (scope, code))
+                    continue
+                seq = int(seg) - 1
+                for i in ch_by_key.get(base, []):
+                    if chao[i]['chapter'] == ch and chao[i]['seq'] == seq:
+                        cidx.append(i)
+            jidx = []
+            for code in unit.get('ji') or []:
+                cand = [i for i in ji_by_key.get(str(code), [])
+                        if ji[i]['ch'] == ch]
+                if not cand:
+                    cand = ji_by_key.get(str(code), [])
+                if not cand:
+                    print('WARN units %s 記文不存在：%s' % (scope, code))
+                    continue
+                if len(cand) > 1:
+                    # 同章多筆（tail／head 同章）：head／body 優先，其次取先者
+                    cand = sorted(cand, key=lambda i: (ji[i].get('part') == 'tail', i))
+                jidx.append(cand[0])
+            specs.append(dict(chao=cidx, ji=jidx))
+        # 同一 scope：每段鈔文、每筆記文只能出現一次
+        seen_c = [i for s in specs for i in s['chao']]
+        seen_j = [i for s in specs for i in s['ji']]
+        if len(seen_c) != len(set(seen_c)):
+            raise SystemExit('units %s 鈔段重複' % scope)
+        if len(seen_j) != len(set(seen_j)):
+            raise SystemExit('units %s 記文重複' % scope)
+        out[ch] = specs
     return out
 
 
@@ -217,6 +292,13 @@ def main():
     # 同時，若某記段的章（ch）與對位到的鈔段章不同（跨篇切段，如 448 尾段之後的 449），
     # 一律改掛到該章第一個鈔段，確保整段篇頭與其後文都在同一篇頁、順序連續。
     chao_chapter = {str(x['key']): x.get('chapter') for x in chao}
+    # 句級 units（2026-11-30）：有 units 的篇改依 units 交錯渲染（先鈔段、再記文）；
+    # 沒有 units 的篇（含卷首尚未重編的後半）仍走下面的舊邏輯。
+    units_by_ch = build_units(idx.get('units') or {}, chao, ji,
+                              ch_by_key, ji_by_key, chao_chapter)
+    if units_by_ch:
+        print('units 篇：%s' % {k: len(v) for k, v in sorted(units_by_ch.items())},
+              flush=True)
     # 篇題釋鏈：每篇從「釋○篇」head 起，到敘意／釋文之前的記段（通用判定）
     head_chains = build_head_chains(ji, ji2c, chao_chapter)
     for i, u in enumerate(ji):
@@ -279,7 +361,9 @@ def main():
                                 if ji[i]['ch'] != 0]
 
     emitted_ji = set()
-    stats = dict(vols=0, sections=0, pairs=0, chao=0, ji=0, orphan=0, multi=0)
+    emitted_chao = set()
+    stats = dict(vols=0, sections=0, pairs=0, chao=0, ji=0, orphan=0, multi=0,
+                 units=0)
     nav_vols = []
 
     for vi, vol in enumerate(HB):
@@ -288,6 +372,7 @@ def main():
         cur_ch = None
         used_ids = set()
         shou_chao = 0
+        covered_chao = set()   # 已由 units 交錯輸出的鈔段
 
         def emit_chao(uidx, many=False):
             u = chao[uidx]
@@ -295,6 +380,7 @@ def main():
             if many:
                 h = h.replace('class="pair c"', 'class="pair c has-many"', 1)
             body.append(h)
+            emitted_chao.add(uidx)
             stats['chao'] += 1
 
         def emit_ji(jidx, note='', tie=False):
@@ -309,6 +395,29 @@ def main():
             stats['ji'] += 1
             if note:
                 body.append('<div class="pair j"><div class="t">（%s）</div></div>' % note)
+
+        def emit_units(ch):
+            """依 units 交錯輸出該篇：每個 unit 先出全部鈔段，再出全部記文段。"""
+            specs = units_by_ch.get(ch)
+            if not specs:
+                return False
+            for spec in specs:
+                cidx = [i for i in spec['chao'] if i not in covered_chao]
+                jidx = [i for i in spec['ji'] if i not in emitted_ji]
+                if not cidx and not jidx:
+                    continue
+                many = len(jidx) > 1
+                for i in cidx:
+                    covered_chao.add(i)
+                    emit_chao(i, many=many)
+                for i in jidx:
+                    # 有同 unit 鈔段的記文才上 tie（篇頭 chao 空的 unit 與舊版一樣不上）
+                    emit_ji(i, tie=bool(cidx))
+                stats['pairs'] += 1
+                if many:
+                    stats['multi'] += 1
+            stats['units'] += 1
+            return True
 
         for uidx in by_vol[vol]:
             u = chao[uidx]
@@ -325,10 +434,16 @@ def main():
                     toc.append(['p%d' % ch, label])
                     body.append('<h2 class="sec" id="p%d">%s</h2>' % (ch, SH.esc(label)))
                     stats['sections'] += 1
+                if emit_units(ch):
+                    # units 已交錯輸出（篇頭 chao 空的 unit 排最前），不走 head 鏈
+                    pass
+                elif ch:
                     # 篇題釋鏈（head→續段…）整串排在該篇第一個鈔段之前，
                     # 續段判定見 build_head_chains()（不再硬編碼 EXTRA_HEAD）。
                     for jidx in head_chains.get(ch, []):
                         emit_ji(jidx)
+            if uidx in covered_chao:
+                continue
             k = str(u['key'])
             spec = segmap.get(k)
             # 這一句段之下要掛的記段
@@ -411,6 +526,9 @@ def main():
     left = [i for i in range(len(ji)) if i not in emitted_ji]
     if left:
         print('WARN 未輸出記段 %d：%s' % (len(left), left[:10]))
+    left_c = [i for i in range(len(chao)) if i not in emitted_chao]
+    if left_c:
+        print('WARN 未輸出鈔段 %d：%s' % (len(left_c), left_c[:10]))
 
     # 先更新 nav.json（合編卷條目＝剛重繪的完整卷頁，secs 暫不帶篇頁 stem），
     # 再重建合編搜尋索引：book_volumes() 才不會拿上一次切篇留下的舊篇頁來索引。

@@ -8,8 +8,8 @@ B = '.'
 SRC = os.path.join(B, '原文材料', '01_句讀', 'yeshu.txt')
 OUT = os.path.join(B, '材料', '04_業疏_補標點材料_20261130')
 LIMIT_BYTES = 30000
-HAN = re.compile(r'[\u4e00-\u9fff]')
-RUN = re.compile(r'[\u4e00-\u9fff]{80,}')
+HAN = re.compile(r'[\u3400-\u4dbf\u4e00-\u9fff\U00020000-\U0002ebef]')
+RUN = re.compile(r'[\u3400-\u4dbf\u4e00-\u9fff\U00020000-\U0002ebef]{80,}')
 PROMPT = '''## 提示詞
 
 請為下面每一段的「待補句讀」補上新式標點（，。！？；：、（）「」『』等）。

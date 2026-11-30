@@ -1807,3 +1807,26 @@ details.vol li a { font-size: 14px; }
 @media (max-width: 900px) {
   .home-grid .card .grp a { font-size: 13px; }
 }
+
+/* 2026-12-01：首頁書卡章節格線化，每一格等寬等高 */
+.home-grid .card .grp {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.2em, 1fr));
+  gap: .3rem;
+}
+.home-grid .card .grp a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 2.7em;
+  padding: .1rem .35rem;
+  line-height: 1.25;
+  white-space: normal;
+  word-break: break-word;
+  overflow: hidden;
+  font-size: 12.5px;
+}
+@media (min-width: 1101px) {
+  .home-grid .card .grp a { font-size: clamp(12.5px, 1.6vh, 14px); }
+}

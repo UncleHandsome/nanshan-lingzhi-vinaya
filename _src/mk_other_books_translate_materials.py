@@ -38,7 +38,6 @@ OUT_ROOT = os.path.join(B, '材料', '02_四書_重翻材料')
 
 LIMIT = 2000
 PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
-EXTRA_UNIT = '原文不可改、標籤照錄。'
 
 BOOKS = [
     dict(name='業疏', src='yeshu', mode='unit'),
@@ -508,8 +507,6 @@ def process(cfg):
     for i, group in enumerate(files, 1):
         lines = ['# %s 重翻材料（%03d／%03d）' % (name, i, total), '',
                  '## 提示詞', '', PROMPT]
-        if mode == 'unit':
-            lines.append(EXTRA_UNIT)
         lines += ['', '---', '']
         for it in group:
             if it['cont']:

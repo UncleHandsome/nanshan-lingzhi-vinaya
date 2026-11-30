@@ -21,7 +21,7 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 NAV = os.path.join(DOCS, 'nav.json')
 
-FLAT_BOOKS = ['xingshichao', 'jieshu', 'yeshu', 'zhichi', 'nicao', 'yichao']
+FLAT_BOOKS = ['jieshu', 'yeshu', 'nicao', 'yichao']
 BOOK_TITLES = {
     'xingshichao': '四分律刪繁補闕行事鈔',
     'jieshu': '四分律含注戒本疏',
@@ -123,6 +123,14 @@ def main():
             for s in v.get('secs') or []:
                 if isinstance(s, (list, tuple)) and len(s) == 3 and s[2]:
                     entries.append((vol, s[0], s[1], s[2]))
+        if entries:
+            _first = os.path.join(DOCS, book, entries[0][3] + '.html')
+            if os.path.isfile(_first):
+                _m = re.search(r'<h1>(.*?)</h1>', read(_first), re.S)
+                if _m:
+                    _t = html.unescape(re.sub(r'<[^>]+>', '', _m.group(1))).split('・')[0].strip()
+                    if _t:
+                        title = _t
         rows = build_rows(entries)
         d = os.path.join(DOCS, book)
         old_files = sorted(f for f in os.listdir(d) if f.endswith('.html'))
@@ -203,6 +211,7 @@ def main():
                 os.remove(os.path.join(d, f))
 
         nb.pop('vols', None)
+        nb['title'] = title
         nb['chapters'] = [[r['sid'], r['label'], r['stem']] for r in rows]
         print('%s：%d 章節頁、%d 段（原 %d 篇頁）'
               % (book, len(rows), total_pairs, len(entries)))

@@ -538,7 +538,7 @@ def main():
                       prev_label=prev, next_label=nxt, current_label=vol,
                       book_label='四分律行事鈔資持記・句級合編', book_short='合編',
                       pager=True, tools=True,
-                      description='四分律行事鈔資持記・句級合編　%s：鈔文、記文與白話逐段對照。' % vol)
+                      description='四分律行事鈔資持記　%s：鈔文、記文與白話逐段對照。' % vol)
         if '<br><br>' in out:
             raise SystemExit('出現 <br><br>')
         io.open(os.path.join(OUT, vol + '.html'), 'w', encoding='utf-8', newline='\n').write(out)
@@ -562,7 +562,7 @@ def main():
     for b in nav.get('books', []):
         if b.get('out') == 'hebian':
             b['vols'] = nav_vols
-            b['title'] = '四分律行事鈔資持記・句級合編'
+            b['title'] = '四分律行事鈔資持記'
             break
     tmp = np + '.tmp'
     io.open(tmp, 'w', encoding='utf-8').write(json.dumps(nav, ensure_ascii=False, indent=1) + '\n')

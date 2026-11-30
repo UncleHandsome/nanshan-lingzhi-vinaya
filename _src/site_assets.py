@@ -13,16 +13,14 @@
 """
 import html
 
-ASSET_VERSION = '80'
+ASSET_VERSION = '81'
 
 BOOK_OPTIONS = [
-    ('行事鈔', 'xingshichao/卷上.html'),
-    ('戒疏', 'jieshu/卷一.html'),
-    ('業疏', 'yeshu/卷一.html'),
-    ('資持記', 'zhichi/上一上.html'),
-    ('尼鈔', 'nicao/卷上.html'),
-    ('義鈔', 'yichao/卷上.html'),
-    ('合編', 'hebian/卷上之一.html'),
+    ('行事鈔資持記', 'hebian/index.html'),
+    ('戒疏', 'jieshu/index.html'),
+    ('羯磨疏濟緣記', 'yeshu/index.html'),
+    ('尼鈔', 'nicao/index.html'),
+    ('義鈔', 'yichao/index.html'),
     ('備覽', 'beilan/持犯篇.html'),
 ]
 

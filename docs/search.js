@@ -113,7 +113,7 @@
   function includeBook(b) {
     var id = bookId(b);
     if (bookFilter && bookFilter.value) return bookFilter.value === id;
-    if (id === 'hebian') return !!(withHebian && withHebian.checked);
+    // 2026-11-30：行事鈔／資持記單書已移除，合編本就是主文，一律納入。
     return true;
   }
 

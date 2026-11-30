@@ -47,25 +47,19 @@ MAIN_CLOSE = '</main>'
 PAIR_OPEN = '<div class="pair'
 
 BOOKS = {
-    'xingshichao': ['卷上', '卷中', '卷下'],
-    'jieshu': ['卷一', '卷二', '卷三', '卷四'],
-    'yeshu': ['卷一', '卷二', '卷三', '卷四'],
-    'nicao': ['卷上', '卷中', '卷下'],
-    'yichao': ['卷上', '卷中'],
-    'zhichi': ['上一上', '上一下', '上二', '上三', '上四',
-               '中一上', '中一下', '中二', '中三上', '中三下', '中四上', '中四下',
-               '下一', '下二', '下三', '下四'],
-    'hebian': ['卷上之一', '卷上之二', '卷上之三', '卷上之四',
-               '卷中之一', '卷中之二', '卷中之三', '卷中之四',
-               '卷下之一', '卷下之二', '卷下之三', '卷下之四'],
+    'hebian': ['_flat'],
+    'jieshu': ['_flat'],
+    'yeshu': ['_flat'],
+    'nicao': ['_flat'],
+    'yichao': ['_flat'],
 }
 
 STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
                 'download.html', 'prompt.html']
 # 全站總數（2026-11-30 卷首～第03篇記文改 CBETA 段落單位：zhichi pairs -244、
 # 合編 -247；pairs 29443、search 29419）
-EXPECT_PAIRS = 30512  # 卷首～第03篇 s0/s1，加上第08/09/12/16/17篇 final 套用（+759）
-EXPECT_SEARCH = 30485  # 同上
+EXPECT_PAIRS = 23036  # 移除行事鈔／資持記單書、合編改章節後
+EXPECT_SEARCH = 23036  # 同上
 
 BOX = re.compile(r'[┌┐└┘│─├┤┬┴┼]')
 SIZE_WARN = 1.0 * 1024 * 1024
@@ -74,7 +68,7 @@ H2_RE = re.compile(r'<h2 class="sec"([^>]*)>(.*?)</h2>', re.S)
 ID_RE = re.compile(r'\bid="([^"]+)"')
 STEM_RE = re.compile(r'^.+__p\d+\.html$')
 H1_RE = re.compile(r'<h1[^>]*>')
-FLAT_BOOKS = {'xingshichao', 'jieshu', 'yeshu', 'zhichi', 'nicao', 'yichao'}
+FLAT_BOOKS = {'hebian', 'jieshu', 'yeshu', 'nicao', 'yichao'}
 
 
 def han(s):
@@ -194,7 +188,6 @@ def main():
     page_pairs = {}                # (book, stem) -> 實際 pair 數
 
     for book in books:
-        vols_expected = BOOKS[book]
         nb = bookmap.get(book)
         if not nb:
             bad.append(('NOBOOK', book))
@@ -333,6 +326,7 @@ def main():
                 bad.append(('EXTRAHTML' if not STEM_RE.match(f) else 'STALE',
                             '%s/%s' % (book, f)))
             continue
+        vols_expected = BOOKS[book]
         navy = [v.get('v') for v in nb.get('vols') or []]
         if navy != vols_expected:
             bad.append(('VOLS', book, navy, vols_expected))

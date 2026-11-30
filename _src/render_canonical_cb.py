@@ -38,7 +38,7 @@ BOOKS = {
         vols=('卷一', '卷二', '卷三', '卷四'),
         pat=r'【四分律含注戒本疏(?:行宗記)?(卷[一二三四](?:[上下])?之?[一二三四]?)】'),
     'yeshu': dict(
-        name='四分律刪補隨機羯磨疏', short='業疏',
+        name='四分律刪補隨機羯磨疏濟緣記', short='羯磨疏濟緣記',
         author='唐·道宣律師　疏／宋·元照律師　記',
         raw='TXT/03_四分律刪補隨機羯磨疏.txt',
         vols=('卷一', '卷二', '卷三', '卷四'),
@@ -334,11 +334,11 @@ def main():
                         missing += 1
                         body.append('<div class="pair missing %s"%s>'
                                     '<div class="o %s">%s%s</div>'
-                                    '<div class="t">（本段尚未白話）</div>%s</div>'
+                                    '<div class="t">（本段尚未白話）%s</div></div>'
                                     % (pc, idattr, oc, ld, fmt(s), note_html))
                         continue
                     body.append('<div class="pair %s"%s><div class="o %s">%s%s</div>'
-                                '<div class="t">%s</div>%s</div>'
+                                '<div class="t">%s%s</div></div>'
                                 % (pc, idattr, oc, ld, fmt(s), fmt(tr), note_html))
                     pairs_n += 1
             pairs_n += missing

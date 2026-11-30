@@ -210,7 +210,7 @@ def build_from_manifest(man):
 
     L = ['<div class="dl-title-row"><h1>下載・白話對照本</h1>'
          + zip_chip('全部', ' dl-zip-all') + '</div>',
-         '<p class="dl-note">六書與句級合編本，標楷體 14pt。單欄適合手機與平板，雙欄適合列印與對讀；'
+         '<p class="dl-note">五部白話對照本，標楷體 14pt。單欄適合手機與平板，雙欄適合列印與對讀；'
          'DOCX 可自行編輯，PDF 為排版完成版。檔案存放於 GitHub Releases。<br>'
          '版本：<b>%s</b>　定稿 commit <code>%s</code>　產生 %s　'
          '<a href="%s" target="_blank" rel="noopener">在 GitHub 檢視此版本</a></p>'

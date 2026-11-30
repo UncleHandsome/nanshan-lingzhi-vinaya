@@ -38,8 +38,8 @@ VOLS = ['卷上之一', '卷上之二', '卷上之三', '卷上之四',
 ITEM_RE = re.compile(
     r'<h2 class="sec"[^>]*>(.*?)</h2>'
     r'|<div class="pair ([cj])[^"]*"[^>]*>'
-    r'<div class="(?:o|o2)">(.*?)</div><div class="t">(.*?)</div>'
-    r'(?:<div class="note">(.*?)</div>)?</div>', re.S)
+    r'<div class="(?:o|o2)">(.*?)</div><div class="t">(.*?)'
+    r'(?:<div class="note">(.*?)</div>)?</div></div>', re.S)
 
 NOTE_LABEL_COLOR = RGBColor(0x8B, 0x5E, 0x3C)
 NOTE_COLOR = RGBColor(0x6B, 0x5B, 0x4A)

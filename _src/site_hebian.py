@@ -618,7 +618,7 @@ def emit_pair(u, kind, sid, used=None):
     note = (u.get('note') or '').strip()
     note_html = NR.note_html(note)
     return ('<div class="%s"%s><div class="%s">【%s】%s</div>'
-            '<div class="t">%s</div>%s</div>'
+            '<div class="t">%s%s</div></div>'
             % (pcls, idattr, cls, esc(label), fmt(u['source']),
                fmt(u['translation']), note_html))
 

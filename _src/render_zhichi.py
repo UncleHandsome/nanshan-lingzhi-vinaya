@@ -269,11 +269,11 @@ def main():
                     'margin:0 0 .45rem;padding:.45rem .8rem;background:var(--ji-bg,#eef5f8);'
                     'border-left:3px solid var(--ji-border,#3f6f8f);color:var(--ji-fg,#1f4e6b);'
                     'font-size:13px;line-height:1.45;border-radius:0 4px 4px 0">'
-                    '%s</pre><div class="t">%s</div>%s</div>'
+                    '%s</pre><div class="t">%s%s</div></div>'
                     % (idattr, fmt_pre(shown), tr_esc, note_esc))
             else:
                 out.append('<div class="pair j"%s><div class="o ji">%s</div>'
-                           '<div class="t">%s</div>%s</div>'
+                           '<div class="t">%s%s</div></div>'
                            % (idattr, body_esc, tr_esc, note_esc))
             pairs += 1
         out[1] = ('<p class="byline">%s｜本卷：記文｜共 %d 段</p>'

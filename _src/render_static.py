@@ -24,13 +24,11 @@ SITE = os.path.join(B, 'docs')
 SRC = os.path.join(B, '_src')
 
 BOOKS = [
-    ('xingshichao', '四分律刪繁補闕行事鈔', '唐·道宣律師　撰'),
+    ('hebian', '四分律行事鈔資持記', '唐·道宣律師　鈔／宋·元照律師　記'),
     ('jieshu', '四分律含注戒本疏行宗記', '唐·道宣律師　疏／宋·元照律師　記'),
-    ('yeshu', '四分律刪補隨機羯磨疏', '唐·道宣律師　疏／宋·元照律師　記'),
-    ('zhichi', '四分律行事鈔資持記', '宋·元照律師　·　行事鈔之註'),
+    ('yeshu', '四分律刪補隨機羯磨疏濟緣記', '唐·道宣律師　疏／宋·元照律師　記'),
     ('nicao', '四分比丘尼鈔', '唐·道宣律師　述'),
     ('yichao', '四分律拾毗尼義鈔', '唐·道宣律師　撰'),
-    ('hebian', '四分律行事鈔資持記・句級合編', '鈔文與記文逐段並列'),
     ('beilan', '南山律在家備覽略編', '民國・弘一撰　述'),
 ]
 TITLES = {b[0]: b[1] for b in BOOKS}
@@ -66,7 +64,7 @@ def build_index(nav):
         '<section class="homehero">',
         '<div class="homehero-head">',
         '<h1>南山律典<span class="hh-sep">・</span>白話對照</h1>',
-        '<p class="homehero-sub">道宣律師三大部與相關鈔疏的白話對照本，逐段原文與白話並列；'
+        '<p class="homehero-sub">南山律典（行事鈔資持記、戒疏、羯磨疏濟緣記、尼鈔、義鈔）的白話對照本，逐段原文與白話並列；'
         '原文採 CBETA 電子佛典（大正藏／卍續藏）。</p>',
         '</div>',
         '<div class="homehero-bar">',
@@ -103,13 +101,13 @@ def build_index(nav):
                        '<span class="cardmeta">%s</span></div>'
                        '<div class="grp">%s</div></section>'
                        % (html.escape(title), by, links))
-    left = ''.join(by_out[x] for x in ('xingshichao', 'zhichi', 'hebian') if x in by_out)
+    left = ''.join(by_out[x] for x in ('hebian',) if x in by_out)
     right = ''.join(by_out[x] for x in ('jieshu', 'yeshu', 'nicao', 'yichao', 'beilan') if x in by_out)
     parts.append('<div class="home-grid"><div class="home-col">%s</div>'
                  '<div class="home-col">%s</div></div>' % (left, right))
     return SA.page('目錄', ''.join(parts), body_class='page-home',
                    book_short='目錄', book_label='南山律典・白話對照',
-                   description='南山律典白話對照：行事鈔、戒疏、業疏、資持記、尼鈔、義鈔與句級合編。')
+                   description='南山律典白話對照：行事鈔資持記、戒疏、羯磨疏濟緣記、尼鈔、義鈔。')
 
 
 # ── 搜尋 ────────────────────────────────────────────────────
@@ -127,8 +125,6 @@ def build_search(nav):
             'autocomplete="off" autofocus aria-label="全文搜尋">'
             '<select id="bookfilter" aria-label="限定書籍"><option value="">全部書籍</option>'
             + opts + '</select></div>'
-            '<label class="searchopt"><input type="checkbox" id="withhebian" checked> '
-            '包含合編（對讀本；預設載入，會與單書重複）</label>'
             '<p class="byline" id="count"></p>'
             '<p id="searchstatus" class="sr-only" role="status" aria-live="polite"></p>'
             '<div id="searcherror" role="alert" hidden></div>'

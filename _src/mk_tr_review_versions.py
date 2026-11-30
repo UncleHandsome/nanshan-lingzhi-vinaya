@@ -52,30 +52,51 @@ def split_head(h):
 
 
 def parse_body(body, default_genre=''):
-    """→ [(genre, 白話)]；支援 A/B/C 三種格式。"""
+    """→ [(genre, 白話)]；支援 A/B/C 三種格式。
+
+    重點：白話後面可能接 `> **【校勘參考】**` 之類的註腳區塊，
+    這些也屬於該段白話內容，不能切掉（切掉會只剩一個 `>`）。
+    只有「段別標記」（疏文/記文/鈔文…）、【原文】、下一個白話標記才算切點。
+    """
     norm = body.replace('**', '')
     norm = re.sub(r'(\n-{3,}\s*)+$', '', norm).strip()
     marks = list(MARK.finditer(norm))
     if not marks:
         return [(default_genre, norm.strip())] if norm.strip() else []
+
+    def primary(name):
+        return name in LABELS or name == '原文' or '白話' in name
+
     cand = []
     cur = default_genre
     for i, m in enumerate(marks):
         name = m.group(1).strip()
-        end = marks[i + 1].start() if i + 1 < len(marks) else len(norm)
-        text = norm[m.end():end].strip()
-        text = re.sub(r'^[-—]+\s*', '', text).strip()
-        if '白話' in name:
-            g = name.replace('白話', '').strip('：:翻譯 ') or cur
-            if text:
-                cand.append((g, text))
-        elif name in LABELS:
+        if not primary(name):
+            continue                      # 註腳標題等，留給前面白話區塊一併帶走
+        if name == '原文':
+            continue
+        if name in LABELS:
             cur = name
-            nxt = marks[i + 1].group(1).strip() if i + 1 < len(marks) else ''
-            if not ('白話' in nxt or nxt in LABELS or '原文' in nxt):
+            nxt = next((marks[j].group(1).strip() for j in range(i + 1, len(marks))
+                        if primary(marks[j].group(1).strip())), '')
+            if not ('白話' in nxt or nxt in LABELS or nxt == '原文'):
+                text = norm[m.end():].strip()          # 格式 B：標籤＋白話直接接
+                text = re.sub(r'(\n-{3,}\s*)+$', '', text).strip()
                 if text:
-                    cand.append((name, text))   # 格式 B：標籤＋白話直接接
-        # 其他（原文、編按…）忽略
+                    cand.append((name, text))
+            continue
+        # 白話標記：內容一路收到下一個「段別標記／原文／白話標記」，註腳區塊保留
+        end = len(norm)
+        for j in range(i + 1, len(marks)):
+            n2 = marks[j].group(1).strip()
+            if primary(n2):
+                end = marks[j].start()
+                break
+        text = norm[m.end():end].strip()
+        text = re.sub(r'(\n-{3,}\s*)+$', '', text).strip()
+        g = name.replace('白話', '').strip('：:翻譯 ') or cur
+        if text:
+            cand.append((g, text))
     return cand
 
 

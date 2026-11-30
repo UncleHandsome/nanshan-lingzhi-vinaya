@@ -75,6 +75,9 @@ def build_ys():
 def main():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, '回覆'), exist_ok=True)
+    for f in os.listdir(OUT):
+        if f.endswith('.md') and f not in ('README.md',):
+            os.remove(os.path.join(OUT, f))
     jm = parse_jm()
     segs, idx = build_ys()
     print('羯磨文篇', len(jm), '｜業疏疏文段', len(segs), flush=True)

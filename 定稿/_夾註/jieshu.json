@@ -6,10 +6,10 @@
  ],
  "total_inline": 1063,
  "counts": {
-  "unmapped": 200,
+  "unmapped": 198,
   "mapped": 851,
-  "skipped_structural": 10,
-  "in_source": 2
+  "in_source": 4,
+  "skipped_structural": 10
  },
  "schema": {
   "pos_han": "夾註插入位置前、該段已有的漢字數",
@@ -319,13 +319,13 @@
   {
    "id": "X39n0714:26",
    "note": "四上之一",
-   "key": null,
-   "seg": null,
-   "label": null,
-   "pos_han": null,
-   "status": "unmapped",
-   "method": "",
-   "reason": "找不到上下文",
+   "key": "10a_卷三上之一_0055",
+   "seg": 0,
+   "label": "疏文",
+   "pos_han": 24,
+   "status": "in_source",
+   "method": "text_unique",
+   "reason": "定稿全文唯一出現（文字救援）",
    "xml_ctx": "卷十四月望戒已下卷十五自販賣戒至竟卷十六九十單提卷十七九十單提之餘卷十八九十單提"
   },
   {
@@ -7435,13 +7435,13 @@
   {
    "id": "X40n0714:178",
    "note": "真實施",
-   "key": null,
-   "seg": null,
-   "label": null,
-   "pos_han": null,
-   "status": "unmapped",
-   "method": "",
-   "reason": "找不到上下文",
+   "key": "19b_卷四下之一_0018",
+   "seg": 0,
+   "label": "註文",
+   "pos_han": 3,
+   "status": "in_source",
+   "method": "text_unique",
+   "reason": "定稿全文唯一出現（文字救援）",
    "xml_ctx": "法由口不作身違成犯故也偈中覆背足非時家真不與欲疏覆藏一戒諸解不定伽母云意業成犯此"
   },
   {

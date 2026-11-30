@@ -219,6 +219,35 @@ def map_book(name, cfg):
             e['status'] = 'mapped'
         entries.append(e)
 
+    # 文字救援：定稿全文唯一出現該夾註文字 → in_source_text
+    for e in entries:
+        if e['status'] != 'unmapped':
+            continue
+        nt = e['note']
+        hn = hanlen(nt)
+        if hn < 2:
+            continue
+        dp = None
+        if D.count(nt) == 1:
+            dp = D.find(nt)
+            method = 'text_unique'
+        else:
+            for form in ('〔%s〕' % nt, '（%s）' % nt, '(%s)' % nt):
+                if D.count(form) == 1:
+                    dp = D.find(form) + (1 if form.startswith('〔') else 0)
+                    method = 'text_bracket_unique'
+                    break
+        if dp is None:
+            continue
+        got = row_of(segs, dp)
+        if not got:
+            continue
+        s2, hoff = got
+        e.update(dict(key=str(s2['row'].get('key')), seg=s2['si'],
+                      label=s2['seg'].get('label') or s2['row'].get('label') or '',
+                      pos_han=hoff, status='in_source',
+                      method=method, reason='定稿全文唯一出現（文字救援）'))
+
     # 人工定位
     by_note = {}
     for i, e in enumerate(entries):

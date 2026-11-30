@@ -129,6 +129,8 @@ def main():
                     notes = [reps[base]['note']] if reps[base]['note'] else []
                 white = '\n'.join(x for x in ws if x.strip())
                 note = '\n'.join(x for x in notes if x.strip())
+                white = white.replace('**', '').replace('`', '')
+                note = note.replace('**', '').replace('`', '')
                 bases.append(dict(pi=pi, base=base, original=jtext[base],
                                   white=white, note=note, anchor=anchor))
 

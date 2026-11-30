@@ -9,7 +9,8 @@ import os
 import re
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT1 = os.path.join(B, '行事鈔資持記_第17篇_二衣總別.txt')
+OUT1 = os.path.join(B, '行事鈔資持記_第17篇_二衣總別_1.txt')
+OUT1B = os.path.join(B, '行事鈔資持記_第17篇_二衣總別_2.txt')
 OUT2 = os.path.join(B, '業疏_第08篇_諸分衣法.txt')
 
 
@@ -49,57 +50,100 @@ def main():
         ordered.append((order, ui, u))
     ordered.sort(key=lambda x: (x[0], x[1]))
     units = [u for _o, _i, u in ordered]
-    lines = ['行事鈔資持記　第17篇　二衣總別', '（段號依原文段序）', '']
-    n = 0
-    n1 = n2 = 0
+    # 先算每 unit 段數，於 unit 邊界切成兩檔
+    rows = []
+    total = 0
     for u in units:
-        note = (u.get('note') or '').strip()
-        if note:
-            lines.append('（%s）' % note)
+        n_u = 0
         for code in u.get('chao') or []:
-            base, _, i = str(code).rpartition('-')
-            r = xs.get(base)
-            segs = (r or {}).get('segments') or []
-            si = int(i) - 1 if i.isdigit() else -1
-            if not r or not (0 <= si < len(segs)):
-                lines.append('（缺鈔段：%s）' % code)
-                continue
-            s = segs[si]
-            src = (s.get('display_source') or s.get('source') or '').strip()
-            tr = clean(s.get('translation'))
-            n += 1
-            lines.append('%d. 【鈔文】%s' % (n, src))
-            if tr:
-                lines.append('白話：' + tr)
-            note2 = clean(s.get('note'))
-            if note2:
-                lines.append('補註：' + note2)
-            lines.append('')
-            n1 += 1
+            n_u += 1
         for j in u.get('ji') or []:
             r = zc.get(str(j))
-            if not r:
-                lines.append('（缺記文：P%s）' % j)
-                continue
-            segs = r.get('segments') or []
-            items = segs if segs else [dict(source=r.get('source'),
-                                            display_source=r.get('display_source'),
-                                            translation=r.get('translation'),
-                                            note=r.get('note'))]
-            for s in items:
-                src = (s.get('display_source') or s.get('source') or '').strip()
-                tr = clean(s.get('translation'))
+            segs = (r or {}).get('segments') or []
+            n_u += max(1, len(segs))
+        rows.append((u, n_u))
+        total += n_u
+    half = total // 2
+    acc = 0
+    cut = 0
+    for i, (_u, n_u) in enumerate(rows):
+        if acc + n_u > half and i > 0:
+            cut = i
+            break
+        acc += n_u
+    if cut == 0:
+        cut = len(rows) // 2
+
+    def count_segs(chunk):
+        t = 0
+        for u in chunk:
+            t += len(u.get('chao') or [])
+            for j in u.get('ji') or []:
+                r = zc.get(str(j))
+                segs = (r or {}).get('segments') or []
+                t += max(1, len(segs))
+        return t
+
+    def write_part(chunk, part, start_no, fname):
+        end_no = start_no + count_segs(chunk) - 1
+        head = ['行事鈔資持記　第17篇　二衣總別（%s）' % part,
+                '（段號 %d–%d；依原文段序）' % (start_no, end_no), '']
+        out = list(head)
+        n = start_no - 1
+        c1 = c2 = 0
+        for u in chunk:
+            note = (u.get('note') or '').strip()
+            if note:
+                out.append('（%s）' % note)
+            for code in u.get('chao') or []:
+                base, _, i = str(code).rpartition('-')
+                r = xs.get(base)
+                segs = (r or {}).get('segments') or []
+                si = int(i) - 1 if i.isdigit() else -1
+                if not r or not (0 <= si < len(segs)):
+                    out.append('（缺鈔段：%s）' % code)
+                    continue
+                s2 = segs[si]
+                src = (s2.get('display_source') or s2.get('source') or '').strip()
+                tr = clean(s2.get('translation'))
                 n += 1
-                lines.append('%d. 【記文】%s' % (n, src))
+                out.append('%d. 【鈔文】%s' % (n, src))
                 if tr:
-                    lines.append('白話：' + tr)
-                note2 = clean(s.get('note'))
+                    out.append('白話：' + tr)
+                note2 = clean(s2.get('note'))
                 if note2:
-                    lines.append('補註：' + note2)
-                lines.append('')
-                n2 += 1
-    io.open(OUT1, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines).rstrip() + '\n')
-    print(OUT1, 'units', len(units), '段', n, '（鈔', n1, '記', n2, '）')
+                    out.append('補註：' + note2)
+                out.append('')
+                c1 += 1
+            for j in u.get('ji') or []:
+                r = zc.get(str(j))
+                if not r:
+                    out.append('（缺記文：P%s）' % j)
+                    continue
+                segs = r.get('segments') or []
+                items = segs if segs else [dict(source=r.get('source'),
+                                                display_source=r.get('display_source'),
+                                                translation=r.get('translation'),
+                                                note=r.get('note'))]
+                for s2 in items:
+                    src = (s2.get('display_source') or s2.get('source') or '').strip()
+                    tr = clean(s2.get('translation'))
+                    n += 1
+                    out.append('%d. 【記文】%s' % (n, src))
+                    if tr:
+                        out.append('白話：' + tr)
+                    note2 = clean(s2.get('note'))
+                    if note2:
+                        out.append('補註：' + note2)
+                    out.append('')
+                    c2 += 1
+        io.open(fname, 'w', encoding='utf-8', newline='\n').write('\n'.join(out).rstrip() + '\n')
+        print(fname, '段', n - start_no + 1, '（鈔', c1, '記', c2, '）')
+        return n
+
+    part_units = [u for u, _n in rows]
+    last = write_part(part_units[:cut], '一', 1, OUT1)
+    write_part(part_units[cut:], '二', last + 1, OUT1B)
 
     # ── 2) 業疏第08篇 ────────────────────────────────────
     ys = load('定稿/yeshu.jsonl')

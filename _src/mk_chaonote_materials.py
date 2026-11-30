@@ -23,7 +23,7 @@ XS = os.path.join(B, '定稿', 'xingshichao.jsonl')
 PAIRS = os.path.join(B, '定稿', '對位結果_20261125', 'pairs_v2_index.json')
 OUT = os.path.join(B, '材料', '05_鈔文夾註補譯材料_20261130')
 MAP_OUT = os.path.join(B, '_tmp_ju_materials_note_map.json')
-PROMPT = '審核校閱'
+PROMPT = '審核校閱　沒把握的地方去查母本經律與南山宗疏記'
 LIMIT = 2000
 HAN = re.compile(r'[\u3400-\u4dbf\u4e00-\u9fff\U00020000-\U0002ebef]')
 RECENT_SCOPES = ['卷首', '第01篇', '第02篇', '第03篇',
@@ -292,7 +292,7 @@ def main():
              '原 TXT 轉檔時被濾掉，定稿鈔文沒有它。' % len(notes),
              '- 對位：XML 正文→TXT 漢字序列（difflib）→定稿 row／段／字元位置；'
              '該範圍可補 %d 條。' % tot,
-             '- 提示詞：`審核校閱`。',
+             '- 提示詞：`審核校閱　沒把握的地方去查母本經律與南山宗疏記`。',
              '- 格式：`## <rowkey>`（同段多註加（夾註N））＋`【鈔文】`（夾註位置以〔夾註：…〕標出）'
              '＋`【夾註】`原文＋`【現行白話】`（對照用，勿改）。',
              '- 每檔原文（段文＋夾註）≤%d 漢字。' % LIMIT, '',

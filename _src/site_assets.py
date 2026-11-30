@@ -13,7 +13,7 @@
 """
 import html
 
-ASSET_VERSION = '86'
+ASSET_VERSION = '87'
 
 BOOK_OPTIONS = [
     ('鈔記', 'hebian/index.html'),
@@ -109,6 +109,7 @@ def tools_html():
         '<button type="button" data-hide-label="x" aria-pressed="false" title="隱藏序文">序文</button>'
         '<button type="button" data-hide-label="s" aria-pressed="false" title="隱藏疏文">疏文</button>'
         '<button type="button" data-hide-label="c" aria-pressed="false" title="隱藏鈔文">鈔文</button>'
+        '<button type="button" data-hide-label="jm" aria-pressed="false" title="隱藏羯磨文">羯磨</button>'
         '</span>'
         '</div>'
     )

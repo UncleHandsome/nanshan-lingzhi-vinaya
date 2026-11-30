@@ -28,6 +28,9 @@
   --shu-bg: #f4efe2;
   --shu-border: #a98b4f;
   --shu-fg: #5a3a18;
+  --jm-bg: #e8f3ec;
+  --jm-border: #4f8a63;
+  --jm-fg: #1f5b3a;
   /* 註文／律文／序文（原文欄淺底，深色模式另有深底） */
   --zhu-bg: #f3f8e8;
   --zhu-border: #6b8e23;
@@ -284,7 +287,8 @@ html.hide-z .pair.z,
 html.hide-lv .pair.lv,
 html.hide-x .pair.x,
 html.hide-s .pair.s,
-html.hide-c .pair.c { display: none !important; }
+html.hide-c .pair.c,
+html.hide-jm .pair.jm { display: none !important; }
 .iconbtn {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 36px; min-height: 36px; padding: 0 .5rem;
@@ -795,6 +799,7 @@ body.par main::after { content: ""; display: block; clear: both; }
 }
 .pair .o.ji { background: var(--ji-bg); border-left-color: var(--ji-border); color: var(--ji-fg); }
 .pair .o.shu { background: var(--shu-bg); border-left-color: var(--shu-border); color: var(--shu-fg); }
+.pair .o.jm { background: var(--jm-bg); border-left-color: var(--jm-border); color: var(--jm-fg); }
 /* 合編本式：只來源欄上色（原文欄），白話欄不上色 */
 .pair .o.zhu { background: var(--zhu-bg); border-left-color: var(--zhu-border); color: var(--zhu-fg); }
 .pair .o.lv { background: var(--lv-bg); border-left-color: var(--lv-border); color: var(--lv-fg); }

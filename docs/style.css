@@ -1794,3 +1794,16 @@ body.page-download .dl-head .dl-zip { flex: 0 0 auto; }
 }
 .card details.homechaps[open] > summary::before { content: '▾'; }
 .card details.homechaps .grp { margin-top: .45rem; }
+
+/* 2026-11-30：首頁卡片章節、側欄章節名稱字級放大 */
+.home-grid .card .grp a { font-size: 13.5px; padding: .14rem .55rem; }
+details.vol li a { font-size: 14px; }
+.navhometree details.navvol > ul.secs a { font-size: 13.5px; }
+@media (min-width: 1101px) {
+  .home-grid .card .grp a { font-size: clamp(14px, 2.05vh, 16px); }
+  details.vol li a { font-size: 14.5px; }
+  .navhometree details.navvol > ul.secs a { font-size: 14px; }
+}
+@media (max-width: 900px) {
+  .home-grid .card .grp a { font-size: 13px; }
+}

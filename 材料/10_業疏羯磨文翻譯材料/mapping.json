@@ -1,80 +1,62 @@
 [
  {
-  "code": "J0901",
+  "base": "J0901",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-01",
-  "jm": [
-   "J0901"
-  ],
+  "unit": "01",
   "shu": [],
-  "note": "屬其他檔（篇題）",
+  "parts": 1,
   "src_han": 4
  },
  {
-  "code": "J0902-1",
+  "base": "J0902",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-02",
-  "jm": [
-   "J0902-1"
-  ],
+  "unit": "02",
   "shu": [],
-  "note": "屬其他檔（前段懺悔通義及鈍根事懺，對應疏文在前檔）",
-  "src_han": 331
+  "parts": 1,
+  "src_han": 407
  },
  {
-  "code": "J0902-2",
+  "base": "J0902",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-03",
-  "jm": [
-   "J0902-2"
-  ],
+  "unit": "03",
   "shu": [
    "S2669"
   ],
-  "note": "",
-  "src_han": 16
+  "parts": 1,
+  "src_han": 407
  },
  {
-  "code": "J0902-3",
+  "base": "J0902",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-04",
-  "jm": [
-   "J0902-3"
-  ],
+  "unit": "04",
   "shu": [
    "S2670",
    "S2671",
    "S2672"
   ],
-  "note": "",
-  "src_han": 18
+  "parts": 1,
+  "src_han": 407
  },
  {
-  "code": "J0902-4",
+  "base": "J0902",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-05",
-  "jm": [
-   "J0902-4"
-  ],
+  "unit": "05",
   "shu": [
    "S2673"
   ],
-  "note": "",
-  "src_han": 42
+  "parts": 1,
+  "src_han": 407
  },
  {
-  "code": "J0903",
+  "base": "J0903",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-06",
-  "jm": [
-   "J0903"
-  ],
+  "unit": "08",
   "shu": [
    "S2674",
    "S2675",
@@ -89,17 +71,14 @@
    "S2684",
    "S2685"
   ],
-  "note": "",
+  "parts": 3,
   "src_han": 228
  },
  {
-  "code": "J0904",
+  "base": "J0904",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-07",
-  "jm": [
-   "J0904"
-  ],
+  "unit": "11",
   "shu": [
    "S2686",
    "S2687",
@@ -107,45 +86,36 @@
    "S2689",
    "S2690"
   ],
-  "note": "",
+  "parts": 3,
   "src_han": 158
  },
  {
-  "code": "J0905-1",
+  "base": "J0905",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-08",
-  "jm": [
-   "J0905-1"
-  ],
+  "unit": "12",
   "shu": [
    "S2691"
   ],
-  "note": "",
-  "src_han": 154
+  "parts": 1,
+  "src_han": 232
  },
  {
-  "code": "J0905-2",
+  "base": "J0905",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-09",
-  "jm": [
-   "J0905-2"
-  ],
+  "unit": "13",
   "shu": [
    "S2692"
   ],
-  "note": "",
-  "src_han": 78
+  "parts": 1,
+  "src_han": 232
  },
  {
-  "code": "J0906",
+  "base": "J0906",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-10",
-  "jm": [
-   "J0906"
-  ],
+  "unit": "14",
   "shu": [
    "S2693",
    "S2694",
@@ -153,17 +123,14 @@
    "S2696",
    "S2697"
   ],
-  "note": "",
+  "parts": 1,
   "src_han": 128
  },
  {
-  "code": "J0907-1",
+  "base": "J0907",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-11",
-  "jm": [
-   "J0907-1"
-  ],
+  "unit": "15",
   "shu": [
    "S2698",
    "S2699",
@@ -174,45 +141,36 @@
    "S2704",
    "S2705"
   ],
-  "note": "",
-  "src_han": 14
+  "parts": 1,
+  "src_han": 58
  },
  {
-  "code": "J0907-2",
+  "base": "J0907",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-12",
-  "jm": [
-   "J0907-2"
-  ],
+  "unit": "16",
   "shu": [
    "S2719"
   ],
-  "note": "",
-  "src_han": 44
+  "parts": 1,
+  "src_han": 58
  },
  {
-  "code": "J0908",
+  "base": "J0908",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-13",
-  "jm": [
-   "J0908"
-  ],
+  "unit": "18",
   "shu": [
    "S2720"
   ],
-  "note": "",
+  "parts": 2,
   "src_han": 213
  },
  {
-  "code": "J0909",
+  "base": "J0909",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-14",
-  "jm": [
-   "J0909"
-  ],
+  "unit": "21",
   "shu": [
    "S2721",
    "S2722",
@@ -220,77 +178,62 @@
    "S2724",
    "S2725"
   ],
-  "note": "",
+  "parts": 3,
   "src_han": 196
  },
  {
-  "code": "J0910",
+  "base": "J0910",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-15",
-  "jm": [
-   "J0910"
-  ],
+  "unit": "22",
   "shu": [
    "S2726"
   ],
-  "note": "",
+  "parts": 1,
   "src_han": 15
  },
  {
-  "code": "J0911",
+  "base": "J0911",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-16",
-  "jm": [
-   "J0911"
-  ],
+  "unit": "23",
   "shu": [
    "S2727",
    "S2728",
    "S2729"
   ],
-  "note": "",
+  "parts": 1,
   "src_han": 70
  },
  {
-  "code": "J0912",
+  "base": "J0912",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-17",
-  "jm": [
-   "J0912"
-  ],
+  "unit": "26",
   "shu": [
    "S2730",
    "S2731",
    "S2732"
   ],
-  "note": "",
+  "parts": 3,
   "src_han": 194
  },
  {
-  "code": "J0913",
+  "base": "J0913",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-18",
-  "jm": [
-   "J0913"
-  ],
+  "unit": "27",
   "shu": [
    "S2733"
   ],
-  "note": "",
+  "parts": 1,
   "src_han": 92
  },
  {
-  "code": "J0914",
+  "base": "J0914",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-19",
-  "jm": [
-   "J0914"
-  ],
+  "unit": "29",
   "shu": [
    "S2736",
    "S2737",
@@ -299,230 +242,182 @@
    "S2740",
    "S2741"
   ],
-  "note": "",
+  "parts": 2,
   "src_han": 140
  },
  {
-  "code": "J0915",
+  "base": "J0915",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-20",
-  "jm": [
-   "J0915"
-  ],
+  "unit": "30",
   "shu": [
    "S2742"
   ],
-  "note": "還衣法總緣（S2743 亦兼釋「前緣列三」）",
+  "parts": 1,
   "src_han": 63
  },
  {
-  "code": "J0916",
+  "base": "J0916",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-21",
-  "jm": [
-   "J0916"
-  ],
+  "unit": "32",
   "shu": [
    "S2743",
    "S2744",
    "S2745",
    "S2746"
   ],
-  "note": "",
+  "parts": 2,
   "src_han": 251
  },
  {
-  "code": "J0917",
+  "base": "J0917",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-22",
-  "jm": [
-   "J0917"
-  ],
+  "unit": "34",
   "shu": [
    "S2747"
   ],
-  "note": "",
+  "parts": 2,
   "src_han": 156
  },
  {
-  "code": "J0918",
+  "base": "J0918",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-23",
-  "jm": [
-   "J0918"
-  ],
+  "unit": "36",
   "shu": [
    "S2748"
   ],
-  "note": "",
+  "parts": 2,
   "src_han": 178
  },
  {
-  "code": "J0919",
+  "base": "J0919",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-24",
-  "jm": [
-   "J0919"
-  ],
+  "unit": "37",
   "shu": [
    "S2749"
   ],
-  "note": "總釋對一人對首諸法",
+  "parts": 1,
   "src_han": 50
  },
  {
-  "code": "J0920",
+  "base": "J0920",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-24",
-  "jm": [
-   "J0920"
-  ],
+  "unit": "38",
   "shu": [
    "S2749"
   ],
-  "note": "總釋對一人對首諸法",
+  "parts": 1,
   "src_han": 71
  },
  {
-  "code": "J0921",
+  "base": "J0921",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-24",
-  "jm": [
-   "J0921"
-  ],
+  "unit": "39",
   "shu": [
    "S2749"
   ],
-  "note": "總釋對一人對首諸法",
+  "parts": 1,
   "src_han": 98
  },
  {
-  "code": "J0922",
+  "base": "J0922",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-24",
-  "jm": [
-   "J0922"
-  ],
+  "unit": "41",
   "shu": [
    "S2749"
   ],
-  "note": "總釋對一人對首諸法",
+  "parts": 2,
   "src_han": 221
  },
  {
-  "code": "J0923",
+  "base": "J0923",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-24",
-  "jm": [
-   "J0923"
-  ],
+  "unit": "43",
   "shu": [
    "S2749"
   ],
-  "note": "總釋對一人對首諸法",
+  "parts": 2,
   "src_han": 144
  },
  {
-  "code": "J0924",
+  "base": "J0924",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-24",
-  "jm": [
-   "J0924"
-  ],
+  "unit": "44",
   "shu": [
    "S2749"
   ],
-  "note": "總釋對一人對首諸法",
+  "parts": 1,
   "src_han": 97
  },
  {
-  "code": "J0925",
+  "base": "J0925",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-25",
-  "jm": [
-   "J0925"
-  ],
+  "unit": "46",
   "shu": [
    "S2750"
   ],
-  "note": "",
+  "parts": 2,
   "src_han": 175
  },
  {
-  "code": "J0926",
+  "base": "J0926",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-26",
-  "jm": [
-   "J0926"
-  ],
+  "unit": "47",
   "shu": [
    "S2751"
   ],
-  "note": "合釋第五、六聚懺儀",
+  "parts": 1,
   "src_han": 121
  },
  {
-  "code": "J0927",
+  "base": "J0927",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-26",
-  "jm": [
-   "J0927"
-  ],
+  "unit": "50",
   "shu": [
    "S2751"
   ],
-  "note": "合釋第五、六聚懺儀",
+  "parts": 3,
   "src_han": 241
  },
  {
-  "code": "J0928",
+  "base": "J0928",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-26",
-  "jm": [
-   "J0928"
-  ],
+  "unit": "51",
   "shu": [
    "S2751"
   ],
-  "note": "合釋第五、六聚懺儀",
+  "parts": 1,
   "src_han": 79
  },
  {
-  "code": "J0929",
+  "base": "J0929",
   "pian": 9,
   "pian_name": "懺六聚法篇第九",
-  "unit": "JM09-26",
-  "jm": [
-   "J0929"
-  ],
+  "unit": "52",
   "shu": [
    "S2751"
   ],
-  "note": "合釋第五、六聚懺儀",
+  "parts": 1,
   "src_han": 42
  },
  {
-  "code": "J0701",
+  "base": "J0701",
   "pian": 7,
   "pian_name": "諸眾自恣法篇第七",
-  "unit": "JM07-01",
-  "jm": [
-   "J0701"
-  ],
+  "unit": "01",
   "shu": [
    "S2555",
    "S2556",
@@ -530,64 +425,52 @@
    "S2558",
    "S2559"
   ],
-  "note": "",
+  "parts": 1,
   "src_han": 54
  },
  {
-  "code": "J0702",
+  "base": "J0702",
   "pian": 7,
   "pian_name": "諸眾自恣法篇第七",
-  "unit": "JM07-02",
-  "jm": [
-   "J0702"
-  ],
+  "unit": "02",
   "shu": [
    "S2561",
    "S2562",
    "S2563"
   ],
-  "note": "",
+  "parts": 1,
   "src_han": 68
  },
  {
-  "code": "J0703",
+  "base": "J0703",
   "pian": 7,
   "pian_name": "諸眾自恣法篇第七",
-  "unit": "JM07-03",
-  "jm": [
-   "J0703"
-  ],
+  "unit": "04",
   "shu": [
    "S2564",
    "S2565",
    "S2566",
    "S2567"
   ],
-  "note": "",
+  "parts": 2,
   "src_han": 235
  },
  {
-  "code": "J0704",
+  "base": "J0704",
   "pian": 7,
   "pian_name": "諸眾自恣法篇第七",
-  "unit": "JM07-04",
-  "jm": [
-   "J0704"
-  ],
+  "unit": "05",
   "shu": [
    "S2568"
   ],
-  "note": "",
+  "parts": 1,
   "src_han": 94
  },
  {
-  "code": "J0705",
+  "base": "J0705",
   "pian": 7,
   "pian_name": "諸眾自恣法篇第七",
-  "unit": "JM07-05",
-  "jm": [
-   "J0705"
-  ],
+  "unit": "07",
   "shu": [
    "S2569",
    "S2570",
@@ -597,884 +480,689 @@
    "S2574",
    "S2575"
   ],
-  "note": "",
+  "parts": 2,
   "src_han": 164
  },
  {
-  "code": "J0706",
+  "base": "J0706",
   "pian": 7,
   "pian_name": "諸眾自恣法篇第七",
-  "unit": "JM07-06",
-  "jm": [
-   "J0706"
-  ],
+  "unit": "08",
   "shu": [
    "S2576"
   ],
-  "note": "",
+  "parts": 1,
   "src_han": 62
  },
  {
-  "code": "J0707",
+  "base": "J0707",
   "pian": 7,
   "pian_name": "諸眾自恣法篇第七",
-  "unit": "JM07-07",
-  "jm": [
-   "J0707"
-  ],
+  "unit": "09",
   "shu": [
    "S2577"
   ],
-  "note": "",
+  "parts": 1,
   "src_han": 96
  },
  {
-  "code": "J0708",
+  "base": "J0708",
   "pian": 7,
   "pian_name": "諸眾自恣法篇第七",
-  "unit": "JM07-08",
-  "jm": [
-   "J0708"
-  ],
+  "unit": "10",
   "shu": [
    "S2578"
   ],
-  "note": "",
+  "parts": 1,
   "src_han": 61
  },
  {
-  "code": "J0709",
+  "base": "J0709",
   "pian": 7,
   "pian_name": "諸眾自恣法篇第七",
-  "unit": "JM07-09",
-  "jm": [
-   "J0709"
-  ],
+  "unit": "12",
   "shu": [
    "S2579",
    "S2580",
    "S2581"
   ],
-  "note": "",
+  "parts": 2,
   "src_han": 428
  },
  {
-  "code": "J0801",
+  "base": "J0801",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-01",
-  "jm": [
-   "J0801"
-  ],
+  "unit": "01",
   "shu": [
    "S2584"
   ],
-  "note": "初標緣點注兼科分",
+  "parts": 1,
   "src_han": 34
  },
  {
-  "code": "J0802-1",
+  "base": "J0802",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-02",
-  "jm": [
-   "J0802-1"
-  ],
+  "unit": "02",
   "shu": [
    "S2597",
    "S2598"
   ],
-  "note": "一二部僧得施法：分部與二眾互受",
-  "src_han": 107
+  "parts": 1,
+  "src_han": 162
  },
  {
-  "code": "J0802-2",
+  "base": "J0802",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-03",
-  "jm": [
-   "J0802-2"
-  ],
+  "unit": "03",
   "shu": [
    "S2599"
   ],
-  "note": "一二部僧得施法：釋僧相",
-  "src_han": 55
+  "parts": 1,
+  "src_han": 162
  },
  {
-  "code": "J0803-1",
+  "base": "J0803",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-04",
-  "jm": [
-   "J0803-1"
-  ],
+  "unit": "04",
   "shu": [
    "S2600"
   ],
-  "note": "二二部現前得施法：緣起總標",
-  "src_han": 60
+  "parts": 1,
+  "src_han": 135
  },
  {
-  "code": "J0803-2",
+  "base": "J0803",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-05",
-  "jm": [
-   "J0803-2"
-  ],
+  "unit": "05",
   "shu": [
    "S2601"
   ],
-  "note": "二二部現前得施法：與尼非衣",
-  "src_han": 7
+  "parts": 1,
+  "src_han": 135
  },
  {
-  "code": "J0803-3",
+  "base": "J0803",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-06",
-  "jm": [
-   "J0803-3"
-  ],
+  "unit": "06",
   "shu": [
    "S2602"
   ],
-  "note": "二二部現前得施法：行殘法及七羯磨人",
-  "src_han": 26
+  "parts": 1,
+  "src_han": 135
  },
  {
-  "code": "J0803-4",
+  "base": "J0803",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-07",
-  "jm": [
-   "J0803-4"
-  ],
+  "unit": "07",
   "shu": [
    "S2603"
   ],
-  "note": "二二部現前得施法：與沙彌",
-  "src_han": 14
+  "parts": 1,
+  "src_han": 135
  },
  {
-  "code": "J0803-5",
+  "base": "J0803",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-08",
-  "jm": [
-   "J0803-5"
-  ],
+  "unit": "08",
   "shu": [
    "S2604"
   ],
-  "note": "二二部現前得施法：與守寺淨人及不與過",
-  "src_han": 28
+  "parts": 1,
+  "src_han": 135
  },
  {
-  "code": "J0804",
+  "base": "J0804",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-09",
-  "jm": [
-   "J0804"
-  ],
+  "unit": "09",
   "shu": [
    "S2605"
   ],
-  "note": "",
+  "parts": 1,
   "src_han": 75
  },
  {
-  "code": "J0805",
+  "base": "J0805",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-10",
-  "jm": [
-   "J0805"
-  ],
+  "unit": "10",
   "shu": [
    "S2606"
   ],
-  "note": "",
+  "parts": 1,
   "src_han": 56
  },
  {
-  "code": "J0806",
+  "base": "J0806",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-11",
-  "jm": [
-   "J0806"
-  ],
+  "unit": "11",
   "shu": [
    "S2607"
   ],
-  "note": "",
+  "parts": 1,
   "src_han": 102
  },
  {
-  "code": "J0807",
+  "base": "J0807",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-12",
-  "jm": [
-   "J0807"
-  ],
+  "unit": "13",
   "shu": [
    "S2608"
   ],
-  "note": "六非時僧得施法：標緣分二",
+  "parts": 2,
   "src_han": 136
  },
  {
-  "code": "J0808",
+  "base": "J0808",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-13",
-  "jm": [
-   "J0808"
-  ],
+  "unit": "14",
   "shu": [
    "S2609"
   ],
-  "note": "六非時僧得施法：亡人物十段總結指廣",
+  "parts": 1,
   "src_han": 66
  },
  {
-  "code": "J0809",
+  "base": "J0809",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-13",
-  "jm": [
-   "J0809"
-  ],
+  "unit": "17",
   "shu": [
    "S2609"
   ],
-  "note": "六非時僧得施法：亡人物十段總結指廣",
+  "parts": 3,
   "src_han": 156
  },
  {
-  "code": "J0810",
+  "base": "J0810",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-13",
-  "jm": [
-   "J0810"
-  ],
+  "unit": "18",
   "shu": [
    "S2609"
   ],
-  "note": "六非時僧得施法：亡人物十段總結指廣",
+  "parts": 1,
   "src_han": 60
  },
  {
-  "code": "J0811",
+  "base": "J0811",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-13",
-  "jm": [
-   "J0811"
-  ],
+  "unit": "19",
   "shu": [
    "S2609"
   ],
-  "note": "六非時僧得施法：亡人物十段總結指廣",
+  "parts": 1,
   "src_han": 65
  },
  {
-  "code": "J0812",
+  "base": "J0812",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-13",
-  "jm": [
-   "J0812"
-  ],
+  "unit": "20",
   "shu": [
    "S2609"
   ],
-  "note": "六非時僧得施法：亡人物十段總結指廣",
+  "parts": 1,
   "src_han": 72
  },
  {
-  "code": "J0813",
+  "base": "J0813",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-13",
-  "jm": [
-   "J0813"
-  ],
+  "unit": "21",
   "shu": [
    "S2609"
   ],
-  "note": "六非時僧得施法：亡人物十段總結指廣",
+  "parts": 1,
   "src_han": 63
  },
  {
-  "code": "J0814",
+  "base": "J0814",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-13",
-  "jm": [
-   "J0814"
-  ],
+  "unit": "23",
   "shu": [
    "S2609"
   ],
-  "note": "六非時僧得施法：亡人物十段總結指廣",
+  "parts": 2,
   "src_han": 290
  },
  {
-  "code": "J0815",
+  "base": "J0815",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-13",
-  "jm": [
-   "J0815"
-  ],
+  "unit": "25",
   "shu": [
    "S2609"
   ],
-  "note": "六非時僧得施法：亡人物十段總結指廣",
+  "parts": 2,
   "src_han": 464
  },
  {
-  "code": "J0816",
+  "base": "J0816",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-13",
-  "jm": [
-   "J0816"
-  ],
+  "unit": "29",
   "shu": [
    "S2609"
   ],
-  "note": "六非時僧得施法：亡人物十段總結指廣",
+  "parts": 4,
   "src_han": 688
  },
  {
-  "code": "J0817",
+  "base": "J0817",
   "pian": 8,
   "pian_name": "諸分衣法篇第八",
-  "unit": "JM08-13",
-  "jm": [
-   "J0817"
-  ],
+  "unit": "32",
   "shu": [
    "S2609"
   ],
-  "note": "六非時僧得施法：亡人物十段總結指廣",
+  "parts": 3,
   "src_han": 166
  },
  {
-  "code": "J1001",
+  "base": "J1001",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-01",
-  "jm": [
-   "J1001"
-  ],
+  "unit": "01",
   "shu": [
    "S2756"
   ],
-  "note": "初明六念法",
+  "parts": 1,
   "src_han": 36
  },
  {
-  "code": "J1002",
+  "base": "J1002",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-01",
-  "jm": [
-   "J1002"
-  ],
+  "unit": "02",
   "shu": [
    "S2756"
   ],
-  "note": "初明六念法",
+  "parts": 1,
   "src_han": 122
  },
  {
-  "code": "J1003",
+  "base": "J1003",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-01",
-  "jm": [
-   "J1003"
-  ],
+  "unit": "04",
   "shu": [
    "S2756"
   ],
-  "note": "初明六念法",
+  "parts": 2,
   "src_han": 238
  },
  {
-  "code": "J1004",
+  "base": "J1004",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-01",
-  "jm": [
-   "J1004"
-  ],
+  "unit": "05",
   "shu": [
    "S2756"
   ],
-  "note": "初明六念法",
+  "parts": 1,
   "src_han": 54
  },
  {
-  "code": "J1005",
+  "base": "J1005",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-01",
-  "jm": [
-   "J1005"
-  ],
+  "unit": "06",
   "shu": [
    "S2756"
   ],
-  "note": "初明六念法",
+  "parts": 1,
   "src_han": 58
  },
  {
-  "code": "J1006",
+  "base": "J1006",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-01",
-  "jm": [
-   "J1006"
-  ],
+  "unit": "07",
   "shu": [
    "S2756"
   ],
-  "note": "初明六念法",
+  "parts": 1,
   "src_han": 64
  },
  {
-  "code": "J1007",
+  "base": "J1007",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-01",
-  "jm": [
-   "J1007"
-  ],
+  "unit": "08",
   "shu": [
    "S2756"
   ],
-  "note": "初明六念法",
+  "parts": 1,
   "src_han": 36
  },
  {
-  "code": "J1008",
+  "base": "J1008",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-02",
-  "jm": [
-   "J1008"
-  ],
+  "unit": "10",
   "shu": [
    "S2757"
   ],
-  "note": "二明兩白法",
+  "parts": 2,
   "src_han": 174
  },
  {
-  "code": "J1009",
+  "base": "J1009",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-02",
-  "jm": [
-   "J1009"
-  ],
+  "unit": "11",
   "shu": [
    "S2757"
   ],
-  "note": "二明兩白法",
+  "parts": 1,
   "src_han": 75
  },
  {
-  "code": "J1010",
+  "base": "J1010",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-03",
-  "jm": [
-   "J1010"
-  ],
+  "unit": "14",
   "shu": [
    "S2758"
   ],
-  "note": "三作餘食法",
+  "parts": 3,
   "src_han": 259
  },
  {
-  "code": "J1011",
+  "base": "J1011",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-04",
-  "jm": [
-   "J1011"
-  ],
+  "unit": "19",
   "shu": [
    "S2759"
   ],
-  "note": "四師資相攝法",
+  "parts": 5,
   "src_han": 420
  },
  {
-  "code": "J1012",
+  "base": "J1012",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-04",
-  "jm": [
-   "J1012"
-  ],
+  "unit": "22",
   "shu": [
    "S2759"
   ],
-  "note": "四師資相攝法",
+  "parts": 3,
   "src_han": 229
  },
  {
-  "code": "J1013",
+  "base": "J1013",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-05",
-  "jm": [
-   "J1013"
-  ],
+  "unit": "25",
   "shu": [
    "S2760"
   ],
-  "note": "五諫作止兩犯法",
+  "parts": 3,
   "src_han": 322
  },
  {
-  "code": "J1014",
+  "base": "J1014",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-05",
-  "jm": [
-   "J1014"
-  ],
+  "unit": "27",
   "shu": [
    "S2760"
   ],
-  "note": "五諫作止兩犯法",
+  "parts": 2,
   "src_han": 180
  },
  {
-  "code": "J1015",
+  "base": "J1015",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-06",
-  "jm": [
-   "J1015"
-  ],
+  "unit": "29",
   "shu": [
    "S2761"
   ],
-  "note": "後明教詮相（總略不解）",
+  "parts": 2,
   "src_han": 140
  },
  {
-  "code": "J1016",
+  "base": "J1016",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-06",
-  "jm": [
-   "J1016"
-  ],
+  "unit": "31",
   "shu": [
    "S2761"
   ],
-  "note": "後明教詮相（總略不解）",
+  "parts": 2,
   "src_han": 191
  },
  {
-  "code": "J1017",
+  "base": "J1017",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-06",
-  "jm": [
-   "J1017"
-  ],
+  "unit": "32",
   "shu": [
    "S2761"
   ],
-  "note": "後明教詮相（總略不解）",
+  "parts": 1,
   "src_han": 110
  },
  {
-  "code": "J1018",
+  "base": "J1018",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-06",
-  "jm": [
-   "J1018"
-  ],
+  "unit": "33",
   "shu": [
    "S2761"
   ],
-  "note": "後明教詮相（總略不解）",
+  "parts": 1,
   "src_han": 96
  },
  {
-  "code": "J1019",
+  "base": "J1019",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-06",
-  "jm": [
-   "J1019"
-  ],
+  "unit": "36",
   "shu": [
    "S2761"
   ],
-  "note": "後明教詮相（總略不解）",
+  "parts": 3,
   "src_han": 349
  },
  {
-  "code": "J1020",
+  "base": "J1020",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-06",
-  "jm": [
-   "J1020"
-  ],
+  "unit": "38",
   "shu": [
    "S2761"
   ],
-  "note": "後明教詮相（總略不解）",
+  "parts": 2,
   "src_han": 229
  },
  {
-  "code": "J1021",
+  "base": "J1021",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-06",
-  "jm": [
-   "J1021"
-  ],
+  "unit": "39",
   "shu": [
    "S2761"
   ],
-  "note": "後明教詮相（總略不解）",
+  "parts": 1,
   "src_han": 43
  },
  {
-  "code": "J1022",
+  "base": "J1022",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-07",
-  "jm": [
-   "J1022"
-  ],
+  "unit": "40",
   "shu": [],
-  "note": "卷尾題（無疏文）",
+  "parts": 1,
   "src_han": 11
  },
  {
-  "code": "J1023",
+  "base": "J1023",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-08",
-  "jm": [
-   "J1023"
-  ],
+  "unit": "41",
   "shu": [],
-  "note": "卷末附錄：老病比丘畜杖絡囊乞與羯磨（無疏文）",
+  "parts": 1,
   "src_han": 12
  },
  {
-  "code": "J1024",
+  "base": "J1024",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-08",
-  "jm": [
-   "J1024"
-  ],
+  "unit": "42",
   "shu": [],
-  "note": "卷末附錄：老病比丘畜杖絡囊乞與羯磨（無疏文）",
+  "parts": 1,
   "src_han": 45
  },
  {
-  "code": "J1025",
+  "base": "J1025",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-08",
-  "jm": [
-   "J1025"
-  ],
+  "unit": "43",
   "shu": [],
-  "note": "卷末附錄：老病比丘畜杖絡囊乞與羯磨（無疏文）",
+  "parts": 1,
   "src_han": 13
  },
  {
-  "code": "J1026",
+  "base": "J1026",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-08",
-  "jm": [
-   "J1026"
-  ],
+  "unit": "44",
   "shu": [],
-  "note": "卷末附錄：老病比丘畜杖絡囊乞與羯磨（無疏文）",
+  "parts": 1,
   "src_han": 126
  },
  {
-  "code": "J1027",
+  "base": "J1027",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-09",
-  "jm": [
-   "J1027"
-  ],
+  "unit": "45",
   "shu": [],
-  "note": "隨機羯磨後跋（無疏文）",
+  "parts": 1,
   "src_han": 78
  },
  {
-  "code": "J1028",
+  "base": "J1028",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-10",
-  "jm": [
-   "J1028"
-  ],
+  "unit": "46",
   "shu": [],
-  "note": "卷末附錄：十誦僧祇受日法（無疏文）",
+  "parts": 1,
   "src_han": 11
  },
  {
-  "code": "J1029",
+  "base": "J1029",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-10",
-  "jm": [
-   "J1029"
-  ],
+  "unit": "48",
   "shu": [],
-  "note": "卷末附錄：十誦僧祇受日法（無疏文）",
+  "parts": 2,
   "src_han": 159
  },
  {
-  "code": "J1030",
+  "base": "J1030",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-10",
-  "jm": [
-   "J1030"
-  ],
+  "unit": "49",
   "shu": [],
-  "note": "卷末附錄：十誦僧祇受日法（無疏文）",
+  "parts": 1,
   "src_han": 27
  },
  {
-  "code": "J1031",
+  "base": "J1031",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-10",
-  "jm": [
-   "J1031"
-  ],
+  "unit": "50",
   "shu": [],
-  "note": "卷末附錄：十誦僧祇受日法（無疏文）",
+  "parts": 1,
   "src_han": 14
  },
  {
-  "code": "J1032",
+  "base": "J1032",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-10",
-  "jm": [
-   "J1032"
-  ],
+  "unit": "51",
   "shu": [],
-  "note": "卷末附錄：十誦僧祇受日法（無疏文）",
+  "parts": 1,
   "src_han": 24
  },
  {
-  "code": "J1033",
+  "base": "J1033",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-10",
-  "jm": [
-   "J1033"
-  ],
+  "unit": "54",
   "shu": [],
-  "note": "卷末附錄：十誦僧祇受日法（無疏文）",
+  "parts": 3,
   "src_han": 286
  },
  {
-  "code": "J1034",
+  "base": "J1034",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-11",
-  "jm": [
-   "J1034"
-  ],
+  "unit": "55",
   "shu": [],
-  "note": "卷末附錄：結小界法（無疏文）",
+  "parts": 1,
   "src_han": 22
  },
  {
-  "code": "J1035",
+  "base": "J1035",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-11",
-  "jm": [
-   "J1035"
-  ],
+  "unit": "56",
   "shu": [],
-  "note": "卷末附錄：結小界法（無疏文）",
+  "parts": 1,
   "src_han": 55
  },
  {
-  "code": "J1036",
+  "base": "J1036",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-11",
-  "jm": [
-   "J1036"
-  ],
+  "unit": "57",
   "shu": [],
-  "note": "卷末附錄：結小界法（無疏文）",
+  "parts": 1,
   "src_han": 20
  },
  {
-  "code": "J1037",
+  "base": "J1037",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-11",
-  "jm": [
-   "J1037"
-  ],
+  "unit": "58",
   "shu": [],
-  "note": "卷末附錄：結小界法（無疏文）",
+  "parts": 1,
   "src_han": 31
  },
  {
-  "code": "J1038",
+  "base": "J1038",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-11",
-  "jm": [
-   "J1038"
-  ],
+  "unit": "59",
   "shu": [],
-  "note": "卷末附錄：結小界法（無疏文）",
+  "parts": 1,
   "src_han": 64
  },
  {
-  "code": "J1039",
+  "base": "J1039",
   "pian": 10,
   "pian_name": "雜法住持篇第十",
-  "unit": "JM10-12",
-  "jm": [
-   "J1039"
-  ],
+  "unit": "60",
   "shu": [],
-  "note": "卷末重出卷題（無疏文）",
+  "parts": 1,
   "src_han": 15
  }
 ]

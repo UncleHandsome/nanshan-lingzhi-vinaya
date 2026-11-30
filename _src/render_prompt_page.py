@@ -11,6 +11,7 @@ import os
 
 import prompt_modules as M
 import site_assets as SA
+import mk_ju_rebuild_materials as RB
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
@@ -94,6 +95,37 @@ def section(anchor, title, desc, inner):
             (anchor, title, desc, inner))
 
 
+FLOW_HTML = '''<ol class="flow-list">
+<li><b>唯一來源</b>：原文與譯文只讀 <code>定稿/*.jsonl</code>；鈔文用舊版切分（<code>xingshichao.jsonl</code> 的
+<code>segments</code>），記文用 CBETA 段落單位（<code>zhichi_cbeta.jsonl</code>），鈔↔記對位讀
+<code>對位結果_20261125/pairs_v2_index.json</code>。網站 <code>docs/**/*.html</code> 只是輸出，禁止手改。</li>
+<li><b>翻譯材料</b>：依對位或整篇，把原文＋提示詞做成材料（每段 <code>## 鈔N</code>／<code>## Pxxx</code>，
+鈔文在前、記文在後），整份交給 AI 翻譯；回覆存檔（<code>xz*.txt</code>）。</li>
+<li><b>校閱材料</b>：把翻譯回覆前接校閱提示詞（審核校閱、把備註併回各段、必要考證留補註），
+再交 AI 校閱；回覆與原回覆合併成定稿候選（<code>*_合併定稿候選.jsonl</code>）。</li>
+<li><b>句級重編材料</b>：把「新白話＋原文」與記文原文做成材料，請 AI 依「記文所解釋的文意邊界」
+切分鈔文（不逐句硬切、也不整筆不動），並輸出 unit 模型 JSON：<code>segs</code>（每筆鈔文的原文段／白話段）
+＋<code>units</code>（連續鈔段群×連續記文群；1:1、m:1、1:m、m:n 都用同一種表示；沒有記文的鈔文
+<code>ji</code> 留空；篇首「釋○篇」記文自成 unit）。</li>
+<li><b>套用</b>：把 <code>segs</code> 寫回鈔文 <code>segments</code>（原文＋白話），依 <code>units</code> 重配段級對位
+（<code>chao2ji</code>／<code>ji2chao</code>），記文用 CBETA 單位置換舊 row；每次套用前先備份。套用腳本：
+<code>_src/apply_s0_units.py</code>（同類流程可參照）。</li>
+<li><b>網站重建（固定順序）</b>：<code>render_canonical_cb.py --book xingshichao --apply</code> →
+<code>render_zhichi.py --nav</code> 再 <code>--apply</code> → <code>site_hebian2.py</code> →
+<code>split_by_section.py hebian zhichi xingshichao</code> → <code>build_search_index.py</code> →
+<code>render_static.py</code> → <code>validate_site.py</code>。驗收必須 <b>errors 0</b>；若 pairs／search 條數因切段改變，
+同步更新 <code>validate_site.py</code> 的 EXPECT 常數並註明原因。</li>
+<li><b>出書</b>：<code>export_hebian_books.py --vol 卷上之一</code>（單欄＋雙欄 DOCX／PDF）；
+需要單篇 Word 時加 <code>--page 卷上之一__pN --label …</code>；產物放
+<code>白話對照本_標楷_{單欄,雙欄}_{DOCX,PDF}/</code>。</li>
+<li><b>Release</b>：用 <code>_src/gh_release.py --upload-release &lt;tag&gt; --file …</code>（token 讀
+<code>.gh_token</code>，勿外印），同檔名刪舊上傳新，再回查大小。</li>
+<li><b>記錄與清理</b>：材料與結果放同一資料夾；用畢的階段材料標作廢或移入
+<code>三大部_ARCHIVE_*</code>；commit 只 add 本次真正改的檔案，不 <code>git add -A</code>，備份檔不進版控。</li>
+</ol>'''
+
+
+
 def sub_block(title, pre_id, text):
     return ('<div class="prompt-sub"><h3>%s</h3>'
             '<pre class="prompt-box" id="%s">%s</pre></div>' %
@@ -130,6 +162,13 @@ def build():
                 + sub_block('輸出格式', 'p-tf', TRANSLATE_OUT)),
         '<p class="byline">兩份提示詞由同一組積木組裝（任務開頭＋共用核心＋輸出格式）；'
         '改共用核心，校閱與翻譯同步生效。</p>',
+        section('flow', '四、現行流程（2026-11-30）',
+                '從原典到網站、Word/PDF 的完整處理順序；資料一律以定稿 jsonl 為唯一來源，網站只由生成器重建。',
+                FLOW_HTML),
+        section('seg', '五、句級重編提示詞（切鈔文＋句級對位）',
+                '把已譯好的鈔文依記文文意邊界切段，並將 CBETA 記文配到鈔段；輸出 unit 模型 JSON。'
+                '此檔可用「卷首～第30篇 句級重編材料」整份執行。',
+                '<pre class="prompt-box" id="p-seg">%s</pre>' % html.escape(RB.P03.strip())),
         COPY_JS,
     ]
     out = SA.page('提示詞｜南山律典', '\n'.join(body), prefix='',

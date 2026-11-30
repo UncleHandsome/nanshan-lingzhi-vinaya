@@ -48,6 +48,57 @@ body.page-prompt .prompt-sub h3 { font-size: .95rem; color: var(--fg2); margin: 
 （二）語言與定稿覆核：輸出最終譯文前，逐段快速覆核：(1)有無漏譯、誤斷、白話錯別字、指代／修飾範圍偏差，或逾越標準的繁瑣增譯；(2)助讀展開與「（）」夾註是否簡短準確、有據可查且不重複上下文，整段主賓語明確、語句通順自然。若有修正須同步更新定稿；確無問題則註記「覆核無誤」。
 （三）最終白話譯文：在文末逐段輸出經覆核定稿後的完整白話譯文（保留原文標記與段落結構）。</pre></div></section>
 <p class="byline">兩份提示詞由同一組積木組裝（任務開頭＋共用核心＋輸出格式）；改共用核心，校閱與翻譯同步生效。</p>
+<section class="prompt-wrap" id="flow"><h2>四、現行流程（2026-11-30）</h2><p class="byline">從原典到網站、Word/PDF 的完整處理順序；資料一律以定稿 jsonl 為唯一來源，網站只由生成器重建。</p><ol class="flow-list">
+<li><b>唯一來源</b>：原文與譯文只讀 <code>定稿/*.jsonl</code>；鈔文用舊版切分（<code>xingshichao.jsonl</code> 的
+<code>segments</code>），記文用 CBETA 段落單位（<code>zhichi_cbeta.jsonl</code>），鈔↔記對位讀
+<code>對位結果_20261125/pairs_v2_index.json</code>。網站 <code>docs/**/*.html</code> 只是輸出，禁止手改。</li>
+<li><b>翻譯材料</b>：依對位或整篇，把原文＋提示詞做成材料（每段 <code>## 鈔N</code>／<code>## Pxxx</code>，
+鈔文在前、記文在後），整份交給 AI 翻譯；回覆存檔（<code>xz*.txt</code>）。</li>
+<li><b>校閱材料</b>：把翻譯回覆前接校閱提示詞（審核校閱、把備註併回各段、必要考證留補註），
+再交 AI 校閱；回覆與原回覆合併成定稿候選（<code>*_合併定稿候選.jsonl</code>）。</li>
+<li><b>句級重編材料</b>：把「新白話＋原文」與記文原文做成材料，請 AI 依「記文所解釋的文意邊界」
+切分鈔文（不逐句硬切、也不整筆不動），並輸出 unit 模型 JSON：<code>segs</code>（每筆鈔文的原文段／白話段）
+＋<code>units</code>（連續鈔段群×連續記文群；1:1、m:1、1:m、m:n 都用同一種表示；沒有記文的鈔文
+<code>ji</code> 留空；篇首「釋○篇」記文自成 unit）。</li>
+<li><b>套用</b>：把 <code>segs</code> 寫回鈔文 <code>segments</code>（原文＋白話），依 <code>units</code> 重配段級對位
+（<code>chao2ji</code>／<code>ji2chao</code>），記文用 CBETA 單位置換舊 row；每次套用前先備份。套用腳本：
+<code>_src/apply_s0_units.py</code>（同類流程可參照）。</li>
+<li><b>網站重建（固定順序）</b>：<code>render_canonical_cb.py --book xingshichao --apply</code> →
+<code>render_zhichi.py --nav</code> 再 <code>--apply</code> → <code>site_hebian2.py</code> →
+<code>split_by_section.py hebian zhichi xingshichao</code> → <code>build_search_index.py</code> →
+<code>render_static.py</code> → <code>validate_site.py</code>。驗收必須 <b>errors 0</b>；若 pairs／search 條數因切段改變，
+同步更新 <code>validate_site.py</code> 的 EXPECT 常數並註明原因。</li>
+<li><b>出書</b>：<code>export_hebian_books.py --vol 卷上之一</code>（單欄＋雙欄 DOCX／PDF）；
+需要單篇 Word 時加 <code>--page 卷上之一__pN --label …</code>；產物放
+<code>白話對照本_標楷_{單欄,雙欄}_{DOCX,PDF}/</code>。</li>
+<li><b>Release</b>：用 <code>_src/gh_release.py --upload-release &lt;tag&gt; --file …</code>（token 讀
+<code>.gh_token</code>，勿外印），同檔名刪舊上傳新，再回查大小。</li>
+<li><b>記錄與清理</b>：材料與結果放同一資料夾；用畢的階段材料標作廢或移入
+<code>三大部_ARCHIVE_*</code>；commit 只 add 本次真正改的檔案，不 <code>git add -A</code>，備份檔不進版控。</li>
+</ol></section>
+<section class="prompt-wrap" id="seg"><h2>五、句級重編提示詞（切鈔文＋句級對位）</h2><p class="byline">把已譯好的鈔文依記文文意邊界切段，並將 CBETA 記文配到鈔段；輸出 unit 模型 JSON。此檔可用「卷首～第30篇 句級重編材料」整份執行。</p><pre class="prompt-box" id="p-seg">## 提示詞（把本檔整份交給 AI，照下面做）
+
+任務：
+1. 先看記文，依「記文所解釋的文意邊界」把每一筆鈔文切成段落（切點以記文換段、換義處為準；
+   不要逐句硬切，也不要整筆不動）。每段給「原文段」與「對應白話段」（白話依同一切點切開，
+   不可改字、不可增刪）。
+2. 把鈔段與記文編成「單位（unit）」：每個 unit＝「連續的鈔段群＋連續的記文群」，
+   照書序排列。1:1、m:1（多鈔段對一記）、1:m（一鈔段對多記）、m:n（多對多）都用同一個 unit 表示；
+   不要用兩兩配對清單。
+3. 鈔段代號用 `鈔&lt;key&gt;-&lt;段號&gt;`（如 `鈔114-1`、`鈔GAP02-1`），記文用 `P` 編號。
+
+規則：
+- unit 內兩邊都必須是連續區間、各自遞增；unit 之間順序也遞增；同一鈔段／P 只能出現一次。
+- 不是每筆鈔文都有記文：篇名、目次、題名、科文等 `ji` 留空，`note` 說明（如「目次無記文」），不要硬配。
+- 篇首「釋○篇」記文自成 unit（`chao` 空、`note` 寫「篇頭」）。
+- 一段記文若整體解釋整筆鈔文，該筆鈔文就不切（該 key 只有一段）。
+- 原文、白話都不可改字或增刪。
+
+只輸出 JSON（勿加 code fence）：
+{&quot;scope&quot;:&quot;...&quot;,
+ &quot;segs&quot;:{&quot;114&quot;:[{&quot;o&quot;:&quot;原文段1&quot;,&quot;t&quot;:&quot;白話段1&quot;},{&quot;o&quot;:&quot;原文段2&quot;,&quot;t&quot;:&quot;白話段2&quot;}]},
+ &quot;units&quot;:[{&quot;chao&quot;:[&quot;114-1&quot;,&quot;114-2&quot;],&quot;ji&quot;:[&quot;P207&quot;],&quot;note&quot;:&quot;&quot;},
+          {&quot;chao&quot;:[],&quot;ji&quot;:[&quot;P205&quot;],&quot;note&quot;:&quot;篇頭&quot;}]}</pre></section>
 <script>
 (function () {
   var msg = document.getElementById('copyMsg');

@@ -244,7 +244,7 @@ def main():
         if not entries:
             continue
         weights = [len(H.han(e['src'])) + 1 for e in entries]
-        n = SPLIT.get(pi) or max(1, int(-(-sum(weights) // 2200)))
+        n = max(1, int(-(-sum(weights) // 2000)))
         bounds = balance_parts(weights, n)
         for ci in range(len(bounds) - 1):
             chunk = entries[bounds[ci]:bounds[ci + 1]]

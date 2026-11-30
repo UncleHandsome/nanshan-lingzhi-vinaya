@@ -1,0 +1,107 @@
+{
+  "_說明": "PUA 缺字對應表；basis 為判定依據，status=fixed 者已套用到 定稿/*.jsonl，pending 者保留原字待考。",
+  "U+F0068": {
+    "char": "媲",
+    "cbeta_id": "CB00104",
+    "unicode": "",
+    "composition": "[女*((奐-大)/比)]",
+    "basis": "CBETA XML charDecl「normalized form」＝媲（T40n1805）；大正藏 CB00104，或作「嫓」。語境「白衣則華屋媲偶」＝匹配配偶。",
+    "status": "fixed"
+  },
+  "U+F01A0": {
+    "char": "帚",
+    "cbeta_id": "CB00416",
+    "unicode": "",
+    "composition": "[竺-二+帚]",
+    "basis": "CBETA XML charDecl「normalized form」＝帚（T40n1805）；大正藏 CB00416（亦作箒）。語境「明帚拂」「老母掃帚」。",
+    "status": "fixed"
+  },
+  "U+F0237": {
+    "char": "𨄔",
+    "cbeta_id": "CB00567",
+    "unicode": "U+28114",
+    "composition": "[跳-兆+專]",
+    "basis": "CBETA 外字資料庫 norm_unicode＝𨄔（U+28114）；原夾註云「市兗反，亦作腨，脚脛也」，既有註記考為「𨄔」（同腨）。",
+    "status": "fixed"
+  },
+  "U+F0253": {
+    "char": "麨",
+    "cbeta_id": "CB00595",
+    "unicode": "U+9EA8",
+    "composition": "[麩-夫+少]",
+    "basis": "CBETA 外字資料庫 norm_unicode＝麨（U+9EA8）；語境「麨飯麥飯魚肉」「乳酪器盛麨」「麨囊」皆指炒麥粉。",
+    "status": "fixed"
+  },
+  "U+F028B": {
+    "char": "羈",
+    "cbeta_id": "CB00651",
+    "unicode": "",
+    "composition": "[襾/(革*馬)]",
+    "basis": "CBETA XML charDecl「normalized form」＝羈（T40n1805）；語境「絆即羈束」＝拴綁羈絆。",
+    "status": "fixed"
+  },
+  "U+F034D": {
+    "char": "𨖼",
+    "cbeta_id": "CB00845",
+    "unicode": "U+285BC",
+    "composition": "[這-言+(血/(豕-一))]",
+    "basis": "CBETA 外字資料庫 norm_unicode＝𨖼（U+285BC）；CB00845。",
+    "status": "fixed"
+  },
+  "U+F03A3": {
+    "char": "𪍿",
+    "cbeta_id": "CB00931",
+    "unicode": "U+2A37F",
+    "composition": "[麩-夫+廣]",
+    "basis": "CBETA 外字資料庫 norm_unicode＝𪍿（U+2A37F）；即「穬」之異體，大麥類；語境「𪍿麥，通名大小諸麥」。",
+    "status": "fixed"
+  },
+  "U+F077F": {
+    "char": "穀",
+    "cbeta_id": "CB01919",
+    "unicode": "",
+    "composition": "[穀-(一/禾)+釆]",
+    "basis": "CBETA XML charDecl「normalized form」＝穀（T40n1805）；CB01919（或作糓）。語境「時世穀貴」「十七穀者」「除錢穀者」。",
+    "status": "fixed"
+  },
+  "U+F0EA2": {
+    "char": "臈",
+    "cbeta_id": "CB03746",
+    "unicode": "",
+    "composition": "[萉-巴+(日/(句-口+匕))]",
+    "basis": "CBETA 外字資料庫無 Unicode 對應；上下文「碩，大也。臈高德重」及同書〈尊者〉「臘高德重」可判定為「臈/臘」之缺字（既有註記亦云）。",
+    "status": "fixed"
+  },
+  "U+F12FE": {
+    "char": "㷈",
+    "cbeta_id": "CB04862",
+    "unicode": "U+3DC8",
+    "composition": "[火*(電-雨+大)]",
+    "basis": "CBETA 外字資料庫 norm_unicode＝㷈（U+3DC8）；語境「釜飯謂釜中㷈熟者」。",
+    "status": "fixed"
+  },
+  "U+F1301": {
+    "char": "眄",
+    "cbeta_id": "CB04865",
+    "unicode": "",
+    "composition": "[目*丐]",
+    "basis": "CBETA XML charDecl「normalized form」＝眄（T40n1805）；原夾註「迴觀曰顧，斜視曰眄，音麵」。",
+    "status": "fixed"
+  },
+  "U+F1332": {
+    "char": "𡩴",
+    "cbeta_id": "CB04914",
+    "unicode": "U+21A74",
+    "composition": "[宋-木+(徭-彳)]",
+    "basis": "CBETA 外字資料庫 norm_unicode＝𡩴（U+21A74）；直音注「音𡩴」。",
+    "status": "fixed"
+  },
+  "U+F136B": {
+    "char": "",
+    "cbeta_id": "CB04971",
+    "unicode": "",
+    "composition": "[(竺-二+一)/韋]",
+    "basis": "CBETA 外字資料庫無 Unicode 對應，上下文「空中杖，如竹□等」亦不足以判定，暫不修（待考）。",
+    "status": "pending"
+  }
+}

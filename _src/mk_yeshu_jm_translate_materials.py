@@ -22,6 +22,29 @@ PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏�
 SPLIT = {7: 2, 8: 3, 9: 6, 10: 3}
 
 
+
+def shu_full_texts(shu_codes, rows_by_key, segs):
+    """S 編號 → 該 row 的整段疏文（同 row 疏文 segments 串接；若無疏文則用 row.source）。"""
+    key_of = {}
+    for k, (key, si, lab, txt) in enumerate(segs):
+        key_of['S%04d' % (k + 1)] = key
+    out = []
+    seen = set()
+    for sc in shu_codes:
+        key = key_of.get(str(sc))
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        r = rows_by_key.get(str(key))
+        if not r:
+            continue
+        sl = r.get('segments') or []
+        txt = ''.join((s.get('source') or '') for s in sl if (s.get('label') or '') == '疏文')
+        if not txt:
+            txt = r.get('source') or ''
+        out.append((sc, key, txt.replace('\n', ' ')))
+    return out
+
 def load_rt():
     t = io.open(RT, encoding='utf-8').read()
     arrs = []
@@ -97,6 +120,7 @@ def main():
         for j, p in enumerate(clean, 1):
             jtext['J%02d%02d' % (pi, j)] = p
     segs, idx = H.build_ys()
+    rows_by_key = {str(json.loads(l)['key']): json.loads(l) for l in io.open('定稿/yeshu.jsonl', encoding='utf-8') if l.strip()}
 
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
@@ -196,12 +220,10 @@ def main():
                     head += '（%s）' % e['note']
                 lines += [head, '', '【羯磨文】' + e['src'], '']
                 if e['shu']:
-                    lines.append('【參考疏文】業疏疏文全文：')
+                    lines.append('【參考疏文】業疏疏文（整段）：')
                     lines.append('')
-                    for x in e['shu']:
-                        lines.append('- %s｜`%s#%s`｜%s'
-                                     % (x['s'], x['key'], x['seg'],
-                                        x['text'].replace('\n', ' ')))
+                    for sc, key, ftxt in shu_full_texts([x['s'] for x in e['shu']], rows_by_key, segs):
+                        lines.append('- %s｜`%s`｜%s' % (sc, key, ftxt))
                     lines.append('')
             data = '\n'.join(lines).rstrip() + '\n'
             io.open(os.path.join(OUT, fn), 'w', encoding='utf-8', newline='\n').write(data)

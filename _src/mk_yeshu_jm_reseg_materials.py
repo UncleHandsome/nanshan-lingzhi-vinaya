@@ -53,6 +53,29 @@ def load_rt():
     return out
 
 
+
+def shu_full_texts(shu_codes, rows_by_key, segs):
+    """S 編號 → 該 row 的整段疏文（同 row 疏文 segments 串接；若無疏文則用 row.source）。"""
+    key_of = {}
+    for k, (key, si, lab, txt) in enumerate(segs):
+        key_of['S%04d' % (k + 1)] = key
+    out = []
+    seen = set()
+    for sc in shu_codes:
+        key = key_of.get(str(sc))
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        r = rows_by_key.get(str(key))
+        if not r:
+            continue
+        sl = r.get('segments') or []
+        txt = ''.join((s.get('source') or '') for s in sl if (s.get('label') or '') == '疏文')
+        if not txt:
+            txt = r.get('source') or ''
+        out.append((sc, key, txt.replace('\n', ' ')))
+    return out
+
 def main():
     scopes = load_rt()
     jm = H.parse_jm()
@@ -63,6 +86,7 @@ def main():
         for j, p in enumerate(clean, 1):
             jtext['J%02d%02d' % (pi, j)] = p
     segs, idx = H.build_ys()
+    rows_by_key = {str(json.loads(l)['key']): json.loads(l) for l in io.open('定稿/yeshu.jsonl', encoding='utf-8') if l.strip()}
     shu_text = {}
     for k, (key, si, lab, txt) in enumerate(segs):
         shu_text['S%04d' % (k + 1)] = (key, si, lab, txt)
@@ -132,16 +156,10 @@ def main():
             lines += ['## %s（%d 漢字）' % (rec['code'], len(H.han(rec['text']))), '',
                       '【羯磨文】' + rec['text'], '']
             if rec['shu']:
-                lines.append('【疏文對應】業疏疏文原文（依序；切點請依這些科的換義處）：')
+                lines.append('【疏文對應】業疏疏文（整段；切點請依這些段的換義處）：')
                 lines.append('')
-                for sc in rec['shu']:
-                    v = shu_text.get(sc)
-                    if v:
-                        import re as _re
-                        vtxt = _re.sub(r'\s*\n+\s*', ' ', v[3]).strip()
-                        lines.append('- %s｜`%s#%s`（%s）｜%s' % (sc, v[0], v[1], v[2], vtxt))
-                    else:
-                        lines.append('- %s｜（找不到原文）' % sc)
+                for sc, key, ftxt in shu_full_texts(rec['shu'], rows_by_key, segs):
+                    lines.append('- %s｜`%s`｜%s' % (sc, key, ftxt))
                 lines.append('')
             if rec['notes']:
                 lines.append('【原對位註記】' + '；'.join(sorted(rec['notes'])))

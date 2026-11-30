@@ -7,7 +7,7 @@ import re
 B = '.'
 SRC = os.path.join(B, '原文材料', '01_句讀', 'yeshu.txt')
 OUT = os.path.join(B, '材料', '04_業疏_補標點材料_20261130')
-LIMIT = 2000
+LIMIT_BYTES = 30000
 HAN = re.compile(r'[\u4e00-\u9fff]')
 RUN = re.compile(r'[\u4e00-\u9fff]{80,}')
 PROMPT = '''## 提示詞
@@ -51,8 +51,8 @@ def main():
                '【前文】' + it['pre'].strip(), '',
                '【待補句讀】' + it['run'], '',
                '【後文】' + it['post'].strip(), '']
-        bh = han(''.join(blk))
-        if cur and curh + bh > LIMIT:
+        bh = len('\n'.join(blk).encode('utf-8'))
+        if cur and curh + bh > LIMIT_BYTES:
             files.append(cur)
             cur, curh = [], 0
         cur += blk
@@ -64,7 +64,7 @@ def main():
               '- 來源：`原文材料/01_句讀/yeshu.txt`（已對齊底本，業疏 99.9993%）',
               '- 對象：>80 字連續無句讀的正文段（%d 段、%d 漢字）' % (
                   len(items), sum(han(x['run']) for x in items)),
-              '- 每檔 ≤2000 漢字；每段附前文／待補／後文，方便判斷文意',
+              '- 每檔約 30KB（UTF-8 bytes）；每段附前文／待補／後文，方便判斷文意',
               '- 只補標點、不可改字；回覆格式 `## 段NNN` ＋補好標點的整段。', '']
     for i, blk in enumerate(files, 1):
         lines = ['# 業疏 補標點材料（%02d／%02d）' % (i, len(files)), '', PROMPT, '---', ''] + blk

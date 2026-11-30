@@ -399,6 +399,8 @@ def main():
         covered_chao = set()   # 已由 units 交錯輸出的鈔段
 
         def emit_chao(uidx, many=False):
+            if uidx in emitted_chao:
+                return
             u = chao[uidx]
             h = SH.emit_pair(u, '鈔', 0, used_ids)
             if many:

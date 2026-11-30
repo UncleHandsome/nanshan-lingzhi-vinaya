@@ -188,7 +188,7 @@ def main():
                      '說明：', '',
                      '- 本檔是《隨機羯磨》的**羯磨文**（要補進業疏合編的【羯磨文】層）；只譯【羯磨文】。',
                      '- 每段代號即回覆代號（如 `## J0902-1`）；不必譯或無實義者可寫「略」。',
-                     '- 【參考】只列業疏疏文段 S 編號與開頭，供必要時查對，不要翻譯它。', '',
+                     '- 【參考疏文】附業疏疏文全文，供理解名相，不要翻譯它。', '',
                      '---', '']
             for e in chunk:
                 head = '## %s' % e['code']
@@ -196,8 +196,12 @@ def main():
                     head += '（%s）' % e['note']
                 lines += [head, '', '【羯磨文】' + e['src'], '']
                 if e['shu']:
-                    lines.append('【參考】' + '、'.join(x['s'] for x in e['shu'][:12])
-                                 + '（業疏疏文；例：%s…）' % e['shu'][0]['text'][:60].replace('\n', ' '))
+                    lines.append('【參考疏文】業疏疏文全文：')
+                    lines.append('')
+                    for x in e['shu']:
+                        lines.append('- %s｜`%s#%s`｜%s'
+                                     % (x['s'], x['key'], x['seg'],
+                                        x['text'].replace('\n', ' ')))
                     lines.append('')
             data = '\n'.join(lines).rstrip() + '\n'
             io.open(os.path.join(OUT, fn), 'w', encoding='utf-8', newline='\n').write(data)

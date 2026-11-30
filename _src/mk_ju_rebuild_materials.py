@@ -11,8 +11,8 @@ import re
 B = '.'
 XS = os.path.join(B, '定稿', 'xingshichao.jsonl')
 CB = os.path.join(B, '定稿', 'zhichi_cbeta.jsonl')
-OUT03 = os.path.join(B, '行事鈔資持記_句級重編材料_卷首_第03篇_20261130')
-OUT30 = os.path.join(B, '行事鈔資持記_句級重編材料_第04_30篇_20261130')
+OUT03 = os.path.join(B, '材料', '01_行事鈔資持記_句級重編')
+OUT30 = os.path.join(B, '材料', '01_行事鈔資持記_句級重編')
 
 P03 = '''## 提示詞（把本檔整份交給 AI，照下面做）
 

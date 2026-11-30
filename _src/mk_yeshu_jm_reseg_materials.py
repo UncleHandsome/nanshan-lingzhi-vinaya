@@ -63,6 +63,9 @@ def main():
         for j, p in enumerate(clean, 1):
             jtext['J%02d%02d' % (pi, j)] = p
     segs, idx = H.build_ys()
+    shu_text = {}
+    for k, (key, si, lab, txt) in enumerate(segs):
+        shu_text['S%04d' % (k + 1)] = (key, si, lab, txt)
 
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
@@ -108,9 +111,11 @@ def main():
     readme = ['# 業疏羯磨文「補切段」材料', '',
               '用途：`材料/09` 的 rt.txt 回覆中，08/09 有些羯磨文段已用 `segs` 再切，',
               '但 07/10（及其他未切的段）只給了 units、沒有切段，導致翻譯材料一段太長。',
-              '本材料只請 AI **補切段**（不重做 units、不改字）。', '',
+              '本材料只請 AI **補切段**（不重做 units、不改字）；每段附上【疏文對應】的**疏文原文**，',
+              '切點請依疏文的換科／換義處。', '',
               '## 提示詞', '',
-              '切段：把下列每段【羯磨文】依【疏文對應】的換科／換義處切成數段（原文不可改字增刪）；',
+              '切段：把下列每段【羯磨文】依【疏文對應】的換科／換義處切成數段（原文不可改字增刪）。',
+              '**每一段都要回（不可漏）**；每段切成 2～6 小段，**每個小段 ≤200 漢字**（超過就再切在句號／夾注邊界）。',
               '只輸出 JSON：`{"scope":"第07篇 諸眾自恣法","segs":{"J0709":["段1","段2"]}}`。', '',
               '回覆放 `回覆/`。', '',
               '| 檔 | 段數 |', '|:--|--:|']
@@ -119,17 +124,28 @@ def main():
         total += len(recs)
         name = jm[pi - 1][0]
         fn = '第%02d篇_%s_補切段材料.md' % (pi, re.sub(r'篇第.*$', '', name))
-        lines = ['# 第%02d篇 %s — 補切段材料（只回 segs）' % (pi, name), '',
+        lines = ['# 第%02d篇 %s — 補切段材料（本檔共 %d 段，只回 segs）' % (pi, name, len(recs)), '',
                  '## 提示詞', '',
-                 '切段：把下列每段【羯磨文】依【疏文對應】的換科／換義處切成數段（原文不可改字增刪）；',
+                 '切段：把下列每段【羯磨文】依【疏文對應】的換科／換義處切成數段（原文不可改字增刪）。',
+                 '**本檔共 %d 段，每一段都要回（不可漏）**；每段切成 2～6 小段，**每個小段 ≤200 漢字**；' % len(recs),
+                 '優先切點：法名後、夾注（…）邊界、羯磨正文起訖、句號後。',
                  '只輸出 JSON：`{"scope":"%s","segs":{"J0709":["段1","段2"]}}`。' % name, '',
-                 '不要重做 units；覺得不需切者該 J 不要放進 segs。', '',
+                 '不要重做 units；不需切者該 J 也要照原樣放一整段進 segs。', '',
                  '---', '']
         for rec in sorted(recs, key=lambda x: x['code']):
             lines += ['## %s（%d 漢字）' % (rec['code'], len(H.han(rec['text']))), '',
                       '【羯磨文】' + rec['text'], '']
             if rec['shu']:
-                lines.append('【疏文對應】' + '、'.join(rec['shu']))
+                lines.append('【疏文對應】業疏疏文原文（依序；切點請依這些科的換義處）：')
+                lines.append('')
+                for sc in rec['shu']:
+                    v = shu_text.get(sc)
+                    if v:
+                        import re as _re
+                        vtxt = _re.sub(r'\s*\n+\s*', ' ', v[3]).strip()
+                        lines.append('- %s｜`%s#%s`（%s）｜%s' % (sc, v[0], v[1], v[2], vtxt))
+                    else:
+                        lines.append('- %s｜（找不到原文）' % sc)
                 lines.append('')
             if rec['notes']:
                 lines.append('【原對位註記】' + '；'.join(sorted(rec['notes'])))

@@ -29,6 +29,9 @@ S2 = os.path.join(D, 's2.txt')
 OUT = os.path.join(D, '重翻材料')
 PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
 LIMIT = 2200
+NOTE_MAP = os.path.join(B, '_tmp_ju_materials_note_map.json')
+NOTES = (json.load(io.open(NOTE_MAP, encoding='utf-8'))
+         if os.path.isfile(NOTE_MAP) else {})
 HAN = re.compile(r'[\u4e00-\u9fff]')
 SCOPE_RE = re.compile(r'^第(\d+)篇')
 
@@ -114,7 +117,20 @@ def unit_blocks(units, segs, chao_txt, ji_txt, notes):
             arr = segs.get(base)
             if not arr or not idx.isdigit() or not (1 <= int(idx) <= len(arr)):
                 raise SystemExit('鈔段代號無對應：%s' % code)
-            blocks.append(('鈔', str(code), arr[int(idx) - 1]))
+            si = int(idx) - 1
+            txt = arr[si]
+            if base in NOTES:
+                start = sum(han(x) for x in arr[:si])
+                seglen = han(txt)
+                picks = [n for n in NOTES[base]
+                         if start <= n['han'] <= start + seglen]
+                if picks:
+                    hpos = [i for i, c in enumerate(txt) if HAN.match(c)]
+                    for n in sorted(picks, key=lambda x: -x['han']):
+                        off = n['han'] - start
+                        pos = hpos[off] if off < len(hpos) else len(txt)
+                        txt = txt[:pos] + '（%s）' % n['note'] + txt[pos:]
+            blocks.append(('鈔', str(code), txt))
         for p in u.get('ji') or []:
             pn = str(p).lstrip('P')
             if pn not in ji_txt:
@@ -151,8 +167,14 @@ def main():
         if miss or extra:
             raise SystemExit('%s 鈔 key 不符：缺 %s／多 %s' % (obj['scope'], sorted(miss)[:5], sorted(extra)[:5]))
         for k, arr in segs.items():
-            if norm(''.join(arr)) != norm(chao_txt[k]):
-                raise SystemExit('%s 鈔 %s 句段串接≠原文' % (obj['scope'], k))
+            want = norm(''.join(arr))
+            body = norm(chao_txt[k])
+            if body != want:
+                body2 = body
+                for n in NOTES.get(k, []):
+                    body2 = body2.replace(norm('（%s）' % n['note']), '')
+                if body2 != want:
+                    raise SystemExit('%s 鈔 %s 句段串接≠原文' % (obj['scope'], k))
         # units 檢查
         codes = []
         for k, arr in segs.items():

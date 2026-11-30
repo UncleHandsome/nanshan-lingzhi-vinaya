@@ -30,7 +30,7 @@ BOOKS = [
     ('nicao', '尼鈔'),
     ('yichao', '義鈔'),
 ]
-LABELS = {'疏文', '記文', '鈔文', '律文', '註文', '序文'}
+LABELS = {'疏文', '記文', '鈔文', '律文', '註文', '序文', '羯磨文'}
 HAN = re.compile(r'[\u3400-\u4dbf\u4e00-\u9fff\U00020000-\U0002ebef]')
 PUA = re.compile(r'[\ue000-\uf8ff\U000f0000-\U000ffffd]')
 RESIDUE = [('**', 'markdown **'), ('<br', '<br>'), ('*(', '*(註')]

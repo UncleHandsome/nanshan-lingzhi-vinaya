@@ -13,7 +13,7 @@
 """
 import html
 
-ASSET_VERSION = '84'
+ASSET_VERSION = '85'
 
 BOOK_OPTIONS = [
     ('鈔記', 'hebian/index.html'),

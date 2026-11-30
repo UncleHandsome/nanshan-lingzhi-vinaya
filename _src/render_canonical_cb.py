@@ -57,9 +57,9 @@ BOOKS = {
         pat=r'【四分律拾毗尼義鈔(卷[上中下](?:之[一二三四])?)】'),
 }
 
-LABELS = ('疏文', '記文', '鈔文', '律文', '註文', '序文')
-PC = {'疏文': 's', '記文': 'j', '註文': 'z', '律文': 'lv', '序文': 'x', '鈔文': 'c'}
-OC = {'疏文': 'shu', '記文': 'ji', '註文': 'zhu', '律文': 'lv', '序文': 'xu'}
+LABELS = ('疏文', '記文', '鈔文', '律文', '註文', '序文', '羯磨文')
+PC = {'疏文': 's', '記文': 'j', '註文': 'z', '律文': 'lv', '序文': 'x', '鈔文': 'c', '羯磨文': 'jm'}
+OC = {'疏文': 'shu', '記文': 'ji', '註文': 'zhu', '律文': 'lv', '序文': 'xu', '羯磨文': 'jm'}
 PUNCT = re.compile(r'[，。；：！？、]')
 
 
@@ -92,7 +92,7 @@ def pick(src, disp):
 
 def clean_tr(tr):
     """定稿譯文有時帶「【鈔文】」前綴；那是段別 metadata，不是譯文內容。"""
-    return re.sub(r'^\s*(?:【(?:疏文|記文|鈔文|律文|註文|序文)】\s*)+', '', tr or '')
+    return re.sub(r'^\s*(?:【(?:疏文|記文|鈔文|律文|註文|序文|羯磨文)】\s*)+', '', tr or '')
 
 
 def pairs(row):
@@ -100,14 +100,19 @@ def pairs(row):
     if segs:
         res = [((s.get('label') or '疏文').strip(),
                 pick(s.get('source', ''), s.get('display_source')),
-                clean_tr(s.get('translation'))) for s in segs]
+                clean_tr(s.get('translation')),
+                (s.get('note') or '').strip()) for s in segs]
     else:
         res = [((row.get('label') or '疏文').strip(),
                 pick(row.get('source', ''), row.get('display_source')),
-                clean_tr(row.get('translation')))]
-    # 補註（2026-11-30）：row 級 note 只掛在該 row 最後一個句段 pair 之後
+                clean_tr(row.get('translation')), '')]
+    # row 級 note 只掛在該 row 最後一個 pair 之後；段級 note 各自掛
     note = (row.get('note') or '').strip()
-    return [r + (note if i == len(res) - 1 else '',) for i, r in enumerate(res)]
+    out = []
+    for i, (lab, src, tr, snote) in enumerate(res):
+        parts = [x for x in (snote, note if i == len(res) - 1 else '') if x]
+        out.append((lab, src, tr, '\n'.join(parts)))
+    return out
 
 
 def section_label(book, mark, occ, total):

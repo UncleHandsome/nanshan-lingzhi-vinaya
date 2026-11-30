@@ -122,6 +122,22 @@
     });
     var html = '<p class="navgrouplabel">書目</p><div class="navhometree">';
     books.forEach(function (b) {
+      var chs = b.chapters || [];
+      if (chs.length) {
+        html += '<details class="navbookhome" data-book="' + esc(b.out) + '">' +
+          '<summary><span class="bk">' + esc(b.title) + '</span>' +
+          '<span class="bcount">' + chs.length + ' 章節</span></summary>' +
+          '<ul class="secs">' +
+          '<li class="wholevol"><a href="' + root + b.out + '/index.html">全書目錄</a></li>';
+        chs.forEach(function (c) {
+          var p = secParts(c[1]);
+          html += '<li><a href="' + root + b.out + '/' + c[2] + '.html" title="' + esc(c[1]) + '">' +
+            (p.num ? '<span class="secnum">' + esc(p.num) + '</span>' : '<span class="secdots">·</span>') +
+            '<span class="secname">' + esc(p.name) + '</span></a></li>';
+        });
+        html += '</ul></details>';
+        return;
+      }
       var vols = b.vols || [];
       if (!vols.length) return;
       html += '<details class="navbookhome" data-book="' + esc(b.out) + '">' +
@@ -182,6 +198,27 @@
     writeStr(BOOK_KEY, b.out);
 
     var html = '<div class="navvols">';
+    if ((b.chapters || []).length) {
+      html += '<details class="vol" open data-v=""><summary>' +
+        '<span class="vname">' + esc(b.title) + '</span>' +
+        '<span class="vcount">' + b.chapters.length + ' 章節</span></summary><ul>' +
+        '<li class="wholevol"><a href="' + root + b.out + '/index.html">全書目錄</a></li>';
+      b.chapters.forEach(function (c) {
+        var here = !!(c[2] && c[2] === curStem);
+        html += '<li><a href="' + root + b.out + '/' + c[2] + '.html' +
+          '" title="' + esc(c[1]) + '"' +
+          (here ? ' class="cursec" aria-current="page"' : '') + '>' + esc(c[1]) + '</a></li>';
+      });
+      html += '</ul></details></div>';
+      bodyEl = document.createElement('div');
+      bodyEl.className = 'navbody';
+      bodyEl.innerHTML = html;
+      box.innerHTML = '';
+      box.appendChild(bodyEl);
+      bindVols();
+      revealCurrent();
+      return;
+    }
     (b.vols || []).forEach(function (v) {
       var isCurVolPage = curStem === v.v;
       var curSecInVol = false;

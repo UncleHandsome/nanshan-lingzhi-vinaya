@@ -151,6 +151,11 @@ def book_volumes(site=SITE):
             if not out:
                 continue
             pages = []
+            for ch in b.get('chapters') or []:
+                if not (isinstance(ch, (list, tuple)) and len(ch) == 3 and ch[2]):
+                    continue
+                if os.path.exists(os.path.join(site, out, ch[2] + '.html')):
+                    pages.append((ch[2], ''))
             for vol in b.get('vols', []):
                 pages.extend(_nav_pages(vol, site, out))
             if pages:

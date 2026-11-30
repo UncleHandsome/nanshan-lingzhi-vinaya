@@ -1,0 +1,215 @@
+# -*- coding: utf-8 -*-
+"""把六書網站改成「章節制」：去掉卷層，一章一頁；被卷切開的章節照切（如資持記第17篇分兩頁）。
+
+輸入：目前 docs/<book>/ 的卷目錄頁＋篇頁＋docs/nav.json（books → vols → secs）。
+輸出：
+  docs/<book>/index.html      書目錄（全書章節清單）
+  docs/<book>/pNNN.html       章節頁（一章一頁；跨卷章節每段各一頁，標題加（一）（二）…）
+  docs/nav.json               books[book] = {out,title,chapters:[[sid,label,stem],…]}（移除 vols）
+  舊的 <卷>.html／<卷>__pN.html 全刪。
+
+六書 = 行事鈔、戒疏、業疏、資持記、尼鈔、義鈔；合編（hebian）維持卷制。
+"""
+import argparse
+import html
+import io
+import json
+import os
+import re
+
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOCS = os.path.join(B, 'docs')
+NAV = os.path.join(DOCS, 'nav.json')
+
+FLAT_BOOKS = ['xingshichao', 'jieshu', 'yeshu', 'zhichi', 'nicao', 'yichao']
+BOOK_TITLES = {
+    'xingshichao': '四分律刪繁補闕行事鈔',
+    'jieshu': '四分律含注戒本疏',
+    'yeshu': '四分律刪補隨機羯磨疏',
+    'zhichi': '四分律行事鈔資持記',
+    'nicao': '四分律比丘尼鈔',
+    'yichao': '四分律拾毗尼義鈔',
+}
+MAIN_OPEN = '<main id="main" tabindex="-1">'
+PAGER_RE = re.compile(r'<nav class="pager"[^>]*>.*?</nav>', re.S)
+H1_RE = re.compile(r'<h1>.*?</h1>', re.S)
+TITLE_RE = re.compile(r'<title>.*?</title>', re.S)
+DESC_RE = re.compile(r'<meta name="description" content="[^"]*">')
+BYLINE_RE = re.compile(r'<p class="byline">.*?</p>', re.S)
+NUM = '一二三四五六七八九十'
+H2_RE = re.compile(r'(<h2 class="sec"[^>]*>)(.*?)(</h2>)', re.S)
+
+
+def read(p):
+    return io.open(p, encoding='utf-8').read()
+
+
+def write(p, s):
+    io.open(p, 'w', encoding='utf-8', newline='\n').write(s)
+
+
+def esc(s):
+    return html.escape(s or '', quote=True)
+
+
+def pager_html(prev, nxt):
+    parts = ['<nav class="pager" aria-label="篇導覽">']
+    if prev:
+        parts.append('<a class="pgprev" rel="prev" href="%s.html">← %s</a>'
+                     % (prev[1], esc(prev[0])))
+    parts.append('<a class="pgidx" href="index.html">目錄</a>')
+    if nxt:
+        parts.append('<a class="pgnext" rel="next" href="%s.html">%s →</a>'
+                     % (nxt[1], esc(nxt[0])))
+    parts.append('</nav>')
+    return ''.join(parts)
+
+
+def build_rows(entries):
+    """entries=[(vol,sid,label,stem)] → [dict(vol,sid,label,src)]（跨卷章節已拆）"""
+    groups = []
+    cur = None
+    for vol, sid, label, stem in entries:
+        base = re.sub(r'（續[^）]*）\s*$', '', label).strip()
+        if base == '卷首':
+            base = '卷首（%s）' % vol
+        if cur and cur['base'] == base:
+            cur['parts'].append((vol, sid, label, stem))
+        else:
+            cur = dict(base=base, parts=[(vol, sid, label, stem)])
+            groups.append(cur)
+    out = []
+    for g in groups:
+        n = len(g['parts'])
+        for k, (vol, sid, label, stem) in enumerate(g['parts']):
+            lab = g['base'] if n == 1 else '%s（%s）' % (
+                g['base'], NUM[k] if k < len(NUM) else str(k + 1))
+            out.append(dict(vol=vol, sid=sid, label=lab, src=stem))
+    return out
+
+
+def split_page(t):
+    """→ (prefix, main, post)；main 含 <main…>…</main>。"""
+    i = t.find(MAIN_OPEN)
+    if i < 0:
+        raise SystemExit('找不到 main')
+    j = t.find('</main>', i)
+    if j < 0:
+        raise SystemExit('找不到 /main')
+    return t[:i], t[i:j + len('</main>')], t[j + len('</main>'):]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--book', action='append')
+    args = ap.parse_args()
+    books = args.book or FLAT_BOOKS
+
+    nav = json.load(io.open(NAV, encoding='utf-8'))
+    bookmap = {b['out']: b for b in nav.get('books', [])}
+
+    for book in books:
+        nb = bookmap.get(book)
+        if not nb:
+            print('SKIP 不在 nav：', book)
+            continue
+        if not nb.get('vols'):
+            print('SKIP 已是章節制：', book)
+            continue
+        title = nb.get('title') or BOOK_TITLES.get(book, book)
+        entries = []
+        for v in nb['vols']:
+            vol = v.get('v')
+            for s in v.get('secs') or []:
+                if isinstance(s, (list, tuple)) and len(s) == 3 and s[2]:
+                    entries.append((vol, s[0], s[1], s[2]))
+        rows = build_rows(entries)
+        d = os.path.join(DOCS, book)
+        old_files = sorted(f for f in os.listdir(d) if f.endswith('.html'))
+
+        # 讀來源頁（prefix/main/post）
+        for i, r in enumerate(rows, 1):
+            r['stem'] = 'p%03d' % i
+            src = os.path.join(d, r['src'] + '.html')
+            pre, main, post = split_page(read(src))
+            post = PAGER_RE.sub('', post, count=1)
+            r['pre'], r['main'], r['post'] = pre, main, post
+            r['pairs'] = main.count('<div class="pair')
+
+        total_pairs = sum(r['pairs'] for r in rows)
+        # 章節頁
+        for i, r in enumerate(rows):
+            nxt = (rows[i + 1]['label'], rows[i + 1]['stem']) if i + 1 < len(rows) else None
+            prv = (rows[i - 1]['label'], rows[i - 1]['stem']) if i > 0 else None
+            h1 = '%s・%s' % (title, r['label'])
+            pre = TITLE_RE.sub('<title>%s｜%s</title>' % (esc(r['label']), esc(title)),
+                               pre, count=1)
+            pre = DESC_RE.sub('<meta name="description" content="%s">' % esc(h1),
+                              pre, count=1)
+            main = H1_RE.sub('<h1>%s</h1>' % esc(h1), r['main'], count=1)
+            main = H2_RE.sub(lambda m: m.group(1) + esc(r['label']) + m.group(3), main, count=1)
+            main = PAGER_RE.sub('', main)
+            bm1 = BYLINE_RE.search(main)
+            if bm1:
+                txt = re.sub(r'<[^>]+>', '', bm1.group(0)).strip()
+                parts = [x.strip() for x in txt.split('｜')]
+                out = []
+                for x in parts:
+                    if re.match(r'^本卷\s*第', x):
+                        continue
+                    if x.startswith('本卷：'):
+                        out.append(r['vol'])
+                        out.append(x[3:])
+                    else:
+                        out.append(x)
+                main = main.replace(bm1.group(0),
+                                    '<p class="byline">%s</p>' % esc('｜'.join(out)), 1)
+            new = pre + main + pager_html(prv, nxt) + r['post']
+            write(os.path.join(d, r['stem'] + '.html'), new)
+
+        # 書目錄 index.html
+        r0 = rows[0]
+        bm = BYLINE_RE.search(r0['main'])
+        byline_base = ''
+        if bm:
+            byline_base = re.sub(r'<[^>]+>', '', bm.group(0))
+            byline_base = re.split(r'｜\s*本卷', byline_base)[0].strip()
+        lis = ''.join(
+            '<li><a href="%s.html"><span class="tn">%s</span>'
+            '<span class="n">%d 段</span></a></li>'
+            % (r['stem'], esc(r['label']), r['pairs']) for r in rows)
+        main = ('<main id="main" tabindex="-1">'
+                + '<h1>%s</h1>' % esc(title)
+                + ('<p class="byline">%s｜全書 %d 章節｜共 %d 段</p>'
+                   % (byline_base, len(rows), total_pairs) if byline_base else '')
+                + '<h2 class="sec" id="p-toc">全書篇目</h2>'
+                + '<ul class="voltoc">%s</ul>' % lis
+                + '</main>')
+        pre = TITLE_RE.sub('<title>%s｜全書篇目</title>' % esc(title), r0['pre'], count=1)
+        pre = DESC_RE.sub('<meta name="description" content="%s 全書篇目">'
+                          % esc(title), pre, count=1)
+        main = PAGER_RE.sub('', main)
+        post = PAGER_RE.sub('', r0['post'])
+        idx_pager = ('<nav class="pager" aria-label="書導覽">'
+                     '<a class="pgidx" href="../index.html">全站目錄</a>'
+                     '<a class="pgnext" rel="next" href="%s.html">%s →</a></nav>'
+                     % (rows[0]['stem'], esc(rows[0]['label'])) if rows else '')
+        write(os.path.join(d, 'index.html'), pre + main + idx_pager + post)
+
+        # 刪舊頁
+        keep = {r['stem'] + '.html' for r in rows} | {'index.html'}
+        for f in old_files:
+            if f not in keep:
+                os.remove(os.path.join(d, f))
+
+        nb.pop('vols', None)
+        nb['chapters'] = [[r['sid'], r['label'], r['stem']] for r in rows]
+        print('%s：%d 章節頁、%d 段（原 %d 篇頁）'
+              % (book, len(rows), total_pairs, len(entries)))
+
+    write(NAV, json.dumps(nav, ensure_ascii=False, indent=1) + '\n')
+    print('nav.json 已更新')
+
+
+if __name__ == '__main__':
+    main()

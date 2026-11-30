@@ -73,6 +73,8 @@ SIZE_FAIL = 2.5 * 1024 * 1024
 H2_RE = re.compile(r'<h2 class="sec"([^>]*)>(.*?)</h2>', re.S)
 ID_RE = re.compile(r'\bid="([^"]+)"')
 STEM_RE = re.compile(r'^.+__p\d+\.html$')
+H1_RE = re.compile(r'<h1[^>]*>')
+FLAT_BOOKS = {'xingshichao', 'jieshu', 'yeshu', 'zhichi', 'nicao', 'yichao'}
 
 
 def han(s):
@@ -196,6 +198,140 @@ def main():
         nb = bookmap.get(book)
         if not nb:
             bad.append(('NOBOOK', book))
+            continue
+        if book in FLAT_BOOKS:
+            title = nb.get('title') or ''
+            if nb.get('vols'):
+                bad.append(('HASVOLS', book))
+            chs = nb.get('chapters') or []
+            if not chs:
+                bad.append(('NOCHAP', book))
+                continue
+            arts = []
+            seen_stem = set()
+            for s0 in chs:
+                if not (isinstance(s0, (list, tuple)) and len(s0) == 3):
+                    bad.append(('CHAPFMT', book, s0))
+                    continue
+                sid, label, stem = s0
+                if not (sid and label and stem):
+                    bad.append(('CHAPEMPTY', book, s0))
+                    continue
+                if stem in seen_stem:
+                    bad.append(('DUPSTEM', book, stem))
+                    continue
+                seen_stem.add(stem)
+                arts.append((sid, label, stem))
+            book_articles[book] = [(book,) + a for a in arts]
+            for sid, label, stem in arts:
+                article_pages.add((book, stem))
+                article_meta[(book, stem)] = (book, sid, label)
+            order_index = {stem: i for i, (_s, _l, stem) in enumerate(arts)}
+
+            # 書目錄 index.html
+            rel = '%s/index.html' % book
+            p = os.path.join(DOCS, book, 'index.html')
+            if not os.path.exists(p):
+                bad.append(('NOFILE', rel))
+            else:
+                t = read(p)
+                n_pages += 1
+                main, pairs, _size = common_page_checks(rel, t, bad, warn)
+                if main is not None:
+                    n_brbr += t.count('<br><br>')
+                    if pairs:
+                        bad.append(('PAIRINTOC', rel, pairs))
+                    if len(H1_RE.findall(main)) != 1:
+                        bad.append(('H1COUNT', rel, len(H1_RE.findall(main))))
+                    secs = H2_RE.findall(main)
+                    if len(secs) != 1:
+                        bad.append(('TOCSEC', rel, len(secs)))
+                    else:
+                        mid = ID_RE.search(secs[0][0])
+                        if not mid or mid.group(1) != 'p-toc':
+                            bad.append(('TOCTAG', rel, mid.group(1) if mid else ''))
+                        if text_of(secs[0][1]) != '全書篇目':
+                            bad.append(('TOCTITLE', rel, text_of(secs[0][1])))
+                    um = re.search(r'<ul class="voltoc">(.*?)</ul>', main, re.S)
+                    got = []
+                    if um:
+                        for am in re.finditer(r'<li><a href="([^"]+)"><span class="tn">'
+                                              r'(.*?)</span><span class="n">(\d+) 段</span>'
+                                              r'</a></li>', um.group(1), re.S):
+                            got.append((am.group(1), text_of(am.group(2)), int(am.group(3))))
+                    want = [(stem + '.html', label) for (_s, label, stem) in arts]
+                    if [(h, lab) for (h, lab, _n) in got] != want:
+                        bad.append(('TOCLIST', rel, [(h, lab) for (h, lab, _n) in got][:3],
+                                    want[:3]))
+                    toc_counts[(book, '')] = got
+
+            # 章節頁
+            for sid, label, stem in arts:
+                rel = '%s/%s.html' % (book, stem)
+                p = os.path.join(DOCS, book, stem + '.html')
+                if not os.path.exists(p):
+                    bad.append(('NOFILE', rel))
+                    continue
+                t = read(p)
+                n_pages += 1
+                n_anchor += 1
+                main, pairs, _size = common_page_checks(rel, t, bad, warn)
+                if main is None:
+                    continue
+                n_pairs += pairs
+                n_brbr += t.count('<br><br>')
+                if pairs < 1:
+                    bad.append(('NOPAIR', rel))
+                h1m = re.search(r'<h1>(.*?)</h1>', main, re.S)
+                h1text = text_of(h1m.group(1)) if h1m else ''
+                if h1text != '%s・%s' % (title, label):
+                    bad.append(('ARTH1', rel, h1text, '%s・%s' % (title, label)))
+                secs = H2_RE.findall(main)
+                if len(secs) != 1:
+                    bad.append(('ARTSEC', rel, len(secs)))
+                else:
+                    mid = ID_RE.search(secs[0][0])
+                    if (mid.group(1) if mid else '') != sid:
+                        bad.append(('ARTID', rel, mid.group(1) if mid else '', sid))
+                    if text_of(secs[0][1]) != label:
+                        bad.append(('ARTLABEL', rel, text_of(secs[0][1]), label))
+                n_punct += check_punct(rel, main, book, bad)
+                page_pairs[(book, stem)] = pairs
+                aria, links, _pos = pager_of(t)
+                if aria != '篇導覽':
+                    bad.append(('PAGERLABEL', rel, aria))
+                i = order_index[stem]
+                prev_a = arts[i - 1] if i > 0 else None
+                next_a = arts[i + 1] if i + 1 < len(arts) else None
+                if prev_a:
+                    lk = links.get('pgprev')
+                    if not lk or lk[0] != prev_a[2] + '.html' or prev_a[1] not in lk[2]:
+                        bad.append(('PAGERPREV', rel, lk, prev_a[2] + '.html'))
+                elif 'pgprev' in links:
+                    bad.append(('PAGERPREV', rel, links['pgprev']))
+                if next_a:
+                    lk = links.get('pgnext')
+                    if not lk or lk[0] != next_a[2] + '.html' or next_a[1] not in lk[2]:
+                        bad.append(('PAGERNEXT', rel, lk, next_a[2] + '.html'))
+                elif 'pgnext' in links:
+                    bad.append(('PAGERNEXT', rel, links['pgnext']))
+                if 'pgidx' not in links or links['pgidx'][0] != 'index.html':
+                    bad.append(('PAGERIDX', rel, links.get('pgidx')))
+
+            # 目錄段數 == 實際 pair 數
+            for (href, label0, n0) in toc_counts.get((book, ''), []):
+                stem0 = href[:-5] if href.endswith('.html') else href
+                if page_pairs.get((book, stem0)) != n0:
+                    bad.append(('TOCPAIRCOUNT', '%s/index.html' % book, stem0, n0,
+                                page_pairs.get((book, stem0))))
+            # 檔案清單
+            d = os.path.join(DOCS, book)
+            expected = {(stem + '.html') for (_s, _l, stem) in arts} | {'index.html'}
+            for f in sorted(os.listdir(d)):
+                if not f.endswith('.html') or f in expected:
+                    continue
+                bad.append(('EXTRAHTML' if not STEM_RE.match(f) else 'STALE',
+                            '%s/%s' % (book, f)))
             continue
         navy = [v.get('v') for v in nb.get('vols') or []]
         if navy != vols_expected:

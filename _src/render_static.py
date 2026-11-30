@@ -85,12 +85,19 @@ def build_index(nav):
     by_out = {}
     for b in nav.get('books', []):
         out, title = b.get('out'), b.get('title') or TITLES.get(b.get('out'), '')
+        chs = b.get('chapters') or []
         vols = [v.get('v') for v in b.get('vols', []) if v.get('v')]
-        if not out or not vols:
+        if not out or not (chs or vols):
             continue
-        links = ''.join('<a href="%s/%s.html">%s</a>' % (out, v, html.escape(v)) for v in vols)
+        if chs:
+            links = '<a href="%s/index.html">全書目錄（%d 章節）</a>' % (out, len(chs))
+            nunit = '%d 章節' % len(chs)
+        else:
+            links = ''.join('<a href="%s/%s.html">%s</a>'
+                            % (out, v, html.escape(v)) for v in vols)
+            nunit = '%d 卷' % len(vols)
         author = AUTHORS.get(out, '')
-        by = (html.escape(author) + '　·　' if author else '') + '%d 卷' % len(vols)
+        by = (html.escape(author) + '　·　' if author else '') + nunit
         by_out[out] = ('<section class="card">'
                        '<div class="cardhead"><h2>%s</h2>'
                        '<span class="cardmeta">%s</span></div>'

@@ -66,18 +66,13 @@ def load_rows(src):
     if any(b < a for a, b in zip(rs, rs[1:])):
         order = sorted(range(len(rows)), key=lambda i: rs[i])
         rows = [rows[i] for i in order]
-    # 業疏：〈諸眾自恣法篇第七〉單獨處理，不進四書重翻材料
+    # 業疏：第七～十篇（諸眾自恣法篇第七起至卷末）由 材料/03 單獨處理，不進四書重翻材料
     if src == 'yeshu':
-        s = e = None
         for i, r in enumerate(rows):
             t = (r.get('display_source') or r.get('source') or '')
-            if s is None and '諸眾自恣法篇第七' in t:
-                s = i
-            elif s is not None and '諸分衣法篇第八' in t:
-                e = i
+            if '諸眾自恣法篇第七' in t:
+                rows = rows[:i]
                 break
-        if s is not None:
-            rows = rows[:s] + rows[(e if e is not None else len(rows)):]
     return rows
 
 

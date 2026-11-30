@@ -7,7 +7,7 @@
   3. 名相辭典整理（Step2_名相辭典整理提示詞.md）。
   4. 句級重編：mk_ju_rebuild_materials.P03。
 
-舊版長提示詞（prompt_modules.py 的共用核心／校閱／翻譯積木、內部 JSONL 審閱版）已停用，不再上站。
+舊版長提示詞（積木版、公開／完整校閱版、內部 JSONL 審閱版、名相辭典）已全部刪除，不再上站。
 """
 import html
 import io
@@ -127,7 +127,7 @@ def build():
     body = [
         '<h1>提示詞</h1>',
         '<p class="byline">現行版（2026-11-30）：翻譯一句、審閱（備註併回各段）、句級重編，共三支。'
-        '舊版長提示詞（共用核心／校閱積木、內部 JSONL 審閱版、名相辭典整理）已停用，不再刊出。</p>',
+        '舊版長提示詞（共用核心／校閱積木、內部 JSONL 審閱版、名相辭典整理）已刪除，不再刊出。</p>',
         '<div class="prompt-toolbar" role="group" aria-label="複製提示詞">'
         '<button class="copy-btn" type="button" data-copy="translate">⧉ 複製翻譯提示詞</button>'
         '<button class="copy-btn" type="button" data-copy="review">⧉ 複製審閱提示詞</button>'

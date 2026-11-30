@@ -21,7 +21,8 @@ D = os.path.join(B, '材料', '03_業疏_自恣法篇第七')
 MATH = os.path.join(D, '合編材料')
 MATY = os.path.join(D, '翻譯材料')
 OUT = os.path.join(D, '審閱版')
-REPLIES = [os.path.join(D, 'tr.txt'), os.path.join(D, 'tr2.txt')]
+REPLIES = [os.path.join(D, 'tr.txt'), os.path.join(D, 'tr2.txt'),
+           os.path.join(D, 'tr3.txt')]
 
 PROMPT = '''審核校閱 把備註併回各段後直接照此格式輸出：
 

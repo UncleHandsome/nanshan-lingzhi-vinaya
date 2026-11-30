@@ -99,8 +99,10 @@ def build_index(nav):
         by_out[out] = ('<section class="card">'
                        '<div class="cardhead"><h2><a href="%s/index.html">%s</a></h2>'
                        '<span class="cardmeta">%s</span></div>'
-                       '<div class="grp">%s</div></section>'
-                       % (out, html.escape(title), by, links))
+                       '<details class="homechaps"><summary>章節（%d）</summary>'
+                       '<div class="grp">%s</div></details></section>'
+                       % (out, html.escape(title), by,
+                          len(chs) if chs else len(vols), links))
     left = ''.join(by_out[x] for x in ('hebian', 'nicao') if x in by_out)
     right = ''.join(by_out[x] for x in ('jieshu', 'yeshu', 'yichao') if x in by_out)
     parts.append('<div class="home-grid"><div class="home-col">%s</div>'

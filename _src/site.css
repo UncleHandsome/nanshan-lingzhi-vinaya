@@ -1774,3 +1774,23 @@ body.page-download .dl-zip .dl-s { font-size: 12px; color: var(--fg2); font-vari
 body.page-download .dl-head { justify-content: flex-start; }
 body.page-download .dl-head .dl-meta { margin-left: auto; }
 body.page-download .dl-head .dl-zip { flex: 0 0 auto; }
+
+/* 首頁書卡：章節清單預設收合（2026-11-30） */
+.card details.homechaps { margin-top: .4rem; }
+.card details.homechaps > summary {
+  cursor: pointer;
+  color: var(--fg2);
+  font-size: .93em;
+  padding: .15rem 0;
+  list-style: none;
+  user-select: none;
+}
+.card details.homechaps > summary::-webkit-details-marker { display: none; }
+.card details.homechaps > summary::before {
+  content: '▸';
+  display: inline-block;
+  width: 1em;
+  color: var(--accent, #8B5E3C);
+}
+.card details.homechaps[open] > summary::before { content: '▾'; }
+.card details.homechaps .grp { margin-top: .45rem; }

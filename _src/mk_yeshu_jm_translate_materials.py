@@ -17,6 +17,7 @@ import mk_yeshu_hebian_materials as H
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RT = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', 'rt.txt')
 SS = os.path.join(B, '材料', '11_業疏羯磨文補切段材料', 'ss.txt')
+SS2 = os.path.join(B, '材料', '11_業疏羯磨文補切段材料', 'ss2.txt')
 OUT = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料')
 PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
 GROUPS = [([7, 8], 2), ([9], None), ([10], None)]   # (篇 list, 固定檔數 or None=自動 2000字)
@@ -24,7 +25,8 @@ LIMIT = 2000
 
 
 def parse_json_text(t):
-    arrs = []
+    """解析檔案中的 JSON：可為陣列或連續多個物件／陣列。"""
+    objs = []
     depth = 0
     start = None
     instr = esc = False
@@ -40,25 +42,25 @@ def parse_json_text(t):
         if ch == '"':
             instr = True
             continue
-        if ch == '[':
+        if ch in '[{':
             if depth == 0:
                 start = i
             depth += 1
-        elif ch == ']':
+        elif ch in ']}':
             depth -= 1
             if depth == 0 and start is not None:
-                arrs.append(t[start:i + 1])
+                try:
+                    o = json.loads(t[start:i + 1])
+                except Exception:
+                    o = None
+                if isinstance(o, dict):
+                    objs.append(o)
+                elif isinstance(o, list):
+                    for x in o:
+                        if isinstance(x, dict):
+                            objs.append(x)
                 start = None
-    out = []
-    for a in arrs:
-        try:
-            os_ = json.loads(a)
-        except Exception:
-            continue
-        for o in (os_ if isinstance(os_, list) else [os_]):
-            if isinstance(o, dict):
-                out.append(o)
-    return out
+    return objs
 
 
 def shu_full_texts(shu_codes, rows_by_key, segs):
@@ -116,8 +118,10 @@ def balance_parts(weights, n):
 def main():
     scopes = parse_json_text(io.open(RT, encoding='utf-8').read())
     extra_segs = {}
-    if os.path.isfile(SS):
-        for o in parse_json_text(io.open(SS, encoding='utf-8').read()):
+    for spp in (SS, SS2):
+        if not os.path.isfile(spp):
+            continue
+        for o in parse_json_text(io.open(spp, encoding='utf-8').read()):
             for code, parts in (o.get('segs') or {}).items():
                 extra_segs.setdefault(code, parts)
     jm = H.parse_jm()
@@ -181,7 +185,7 @@ def main():
     for f in os.listdir(OUT):
         if f.endswith('.md') and f != 'README.md':
             os.remove(os.path.join(OUT, f))
-    for src, dst in ((RT, '來源_rt.txt'), (SS, '來源_ss.txt')):
+    for src, dst in ((RT, '來源_rt.txt'), (SS, '來源_ss.txt'), (SS2, '來源_ss2.txt')):
         if os.path.isfile(src):
             io.open(os.path.join(OUT, dst), 'w', encoding='utf-8', newline='\n').write(
                 io.open(src, encoding='utf-8').read())

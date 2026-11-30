@@ -25,6 +25,8 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RT = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', 'rt.txt')
 OUT = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料')
 PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
+# 各篇指定分檔數（使用者 2026-12-01 指定）；未指定者依 ~2200 字自動切
+SPLIT = {7: 2, 8: 3, 9: 6, 10: 3}
 
 
 def load_rt():
@@ -148,33 +150,63 @@ def main():
                                 shu=[x['s'] for x in shu], note=u.get('note') or '',
                                 src_han=len(H.han(src))))
         if entries:
-            fn = '第%02d篇_%s_翻譯材料.md' % (pi, re.sub(r'篇第.*$', '', name))
-            lines = ['# 業疏羯磨文 翻譯材料 — 第%02d篇 %s' % (pi, name), '',
-                     '## 提示詞', '', PROMPT, '',
-                     '說明：', '',
-                     '- 本檔是《隨機羯磨》的**羯磨文**（要補進業疏合編的【羯磨文】層）；只譯【羯磨文】。',
-                     '- 【參考疏文】是道宣《業疏》對該段羯磨文的疏解，供理解名相，**不要翻譯它**。',
-                     '- 回覆格式：`## <代號>`＋白話（逐段）；覺得不必譯或無實義者寫「略」。', '',
-                     '---', '']
-            for e in entries:
-                head = '## %s' % e['code']
-                if e['jm']:
-                    head += '（%s）' % '、'.join(e['jm'])
-                lines += [head, '', '【羯磨文】' + e['src'], '']
-                if e['shu']:
-                    lines.append('【參考疏文】')
-                    lines.append('')
-                    for x in e['shu']:
-                        lines.append('- %s｜`%s#%s`｜%s'
-                                     % (x['s'], x['key'], x['seg'],
-                                        x['text'][:260].replace('\n', ' ')))
-                    lines.append('')
-                if e['note']:
-                    lines += ['【對位註記】' + e['note'], '']
-            data = '\n'.join(lines).rstrip() + '\n'
-            io.open(os.path.join(OUT, fn), 'w', encoding='utf-8', newline='\n').write(data)
-            written.append((fn, len(entries), len(data)))
-            print('→', fn, '單位', len(entries), '字數', len(data), flush=True)
+            n = SPLIT.get(pi)
+            if n is None:
+                total = sum(len(e['src']) + sum(len(x['text']) for x in e['shu']) for e in entries)
+                n = max(1, int(-(-total // 2200)))
+            n = max(1, min(n, len(entries)))
+            # 依字數均衡切成 n 份（保持順序）
+            weights = [len(e['src']) + sum(len(x['text']) for x in e['shu']) for e in entries]
+            tot = sum(weights)
+            # 切成恰好 n 份（依累積字數找切點，保證每份非空）
+            cuts = [0]
+            cum = 0
+            for k in range(1, n):
+                target = tot * k / n
+                idx = None
+                acc = 0
+                for i, w in enumerate(weights):
+                    acc += w
+                    if acc >= target and (i + 1) > cuts[-1] and (len(entries) - (i + 1)) >= (n - k):
+                        idx = i + 1
+                        break
+                if idx is None:
+                    idx = len(entries) - (n - k)
+                cuts.append(idx)
+            cuts.append(len(entries))
+            bounds = cuts
+            for ci in range(len(bounds) - 1):
+                chunk = entries[bounds[ci]:bounds[ci + 1]]
+                if not chunk:
+                    continue
+                suffix = '' if len(bounds) == 2 else '_%d' % (ci + 1)
+                fn = '第%02d篇_%s_翻譯材料%s.md' % (pi, re.sub(r'篇第.*$', '', name), suffix)
+                lines = ['# 業疏羯磨文 翻譯材料 — 第%02d篇 %s（%d/%d）' % (pi, name, ci + 1, len(bounds) - 1), '',
+                         '## 提示詞', '', PROMPT, '',
+                         '說明：', '',
+                         '- 本檔是《隨機羯磨》的**羯磨文**（要補進業疏合編的【羯磨文】層）；只譯【羯磨文】。',
+                         '- 【參考疏文】是道宣《業疏》對該段羯磨文的疏解，供理解名相，**不要翻譯它**。',
+                         '- 回覆格式：`## <代號>`＋白話（逐段）；覺得不必譯或無實義者寫「略」。', '',
+                         '---', '']
+                for e in chunk:
+                    head = '## %s' % e['code']
+                    if e['jm']:
+                        head += '（%s）' % '、'.join(e['jm'])
+                    lines += [head, '', '【羯磨文】' + e['src'], '']
+                    if e['shu']:
+                        lines.append('【參考疏文】')
+                        lines.append('')
+                        for x in e['shu']:
+                            lines.append('- %s｜`%s#%s`｜%s'
+                                         % (x['s'], x['key'], x['seg'],
+                                            x['text'][:260].replace('\n', ' ')))
+                        lines.append('')
+                    if e['note']:
+                        lines += ['【對位註記】' + e['note'], '']
+                data = '\n'.join(lines).rstrip() + '\n'
+                io.open(os.path.join(OUT, fn), 'w', encoding='utf-8', newline='\n').write(data)
+                written.append((fn, len(chunk), len(data)))
+                print('→', fn, '單位', len(chunk), '字數', len(data), flush=True)
 
     io.open(os.path.join(OUT, 'mapping.json'), 'w', encoding='utf-8',
             newline='\n').write(json.dumps(mapping, ensure_ascii=False, indent=1) + '\n')

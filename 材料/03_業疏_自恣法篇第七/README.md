@@ -68,6 +68,16 @@
 - 業疏第七～十篇：**14 檔**審閱材料（與合編合計 82 檔；已回 82、待回 0）。
 - 明細（各檔段數／已回覆段）見 `審閱版/README.md`。
 
+## final.txt 已套用（2026-11-30）
+
+- 審閱定稿（`final.txt`，2,223 段）已套進定稿、網站：
+  - 鈔文：第08/09/12/16/17篇 依 `ss.txt` 切段（964 段）＋新白話；units 已進 `pairs_v2_index.json`。
+  - 記文：850 段改用 CBETA 段落（新 row key = 6000+P），並換上新白話；`zhichi.jsonl` 共 4,012 row。
+  - 業疏：第七～十篇 409 段白話已寫回 `定稿/yeshu.jsonl`。
+- 網站重建：`render_canonical_cb`（xingshichao／yeshu）＋`render_zhichi`＋`site_hebian2`＋`split_by_section`＋搜尋＋static；
+  `validate_site`：pages 223、anchors 179、pairs 30512、search 30485、errors 0、warns 3。
+- 套用程式：`_src/apply_final_20261130.py`。
+
 ## 其他檔案（第七篇）
 
 | 檔案 | 內容 |

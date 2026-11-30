@@ -17,8 +17,6 @@ LIMIT = 2000
 PROMPT = '''## 提示詞
 
 翻成白話文　沒把握的地方去查母本經律與南山宗疏記
-
-原文不可改、標籤照錄。
 '''
 HAN = re.compile(r'[\u4e00-\u9fff]')
 
@@ -101,7 +99,7 @@ def main():
     out.append((u'十', u'雜法住持篇第十', rows[s10:]))
     readme = ['# 業疏・第七～十篇 翻譯材料', '',
               '- 範圍：業疏卷四之四後半～卷四之五（諸眾自恣法篇第七、諸分衣法篇第八、諸罪懺法篇第九、雜法住持篇第十）',
-              '- 每檔 ≤2000 漢字；每段 `## <key>（label）`＋【label】原文；標籤照錄',
+              '- 每檔 ≤2000 漢字；每段 `## <key>（label）`＋【label】原文',
               '- 第七篇：`業疏第七篇_001.md`～`002.md`（沿用）', '']
     for tag, title, part in out:
         names = build(tag, title, rows, part)

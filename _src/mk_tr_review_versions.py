@@ -119,6 +119,8 @@ def build_book(matdir, pattern, mp, byk):
     os.makedirs(done_dir, exist_ok=True)
     for p in files:
         name = os.path.basename(p)
+        if os.path.isfile(os.path.join(OUT, '已回覆', name)):
+            continue  # 已交 final.txt 回覆的檔不再重生
         t = io.open(p, encoding='utf-8').read()
         if OLD_PROMPT not in t:
             raise SystemExit('%s 找不到原提示詞' % name)

@@ -1,0 +1,149 @@
+{
+ "book": "yichao",
+ "xml": [
+  "X44n0747.xml"
+ ],
+ "total_inline": 11,
+ "counts": {
+  "mapped": 10,
+  "unmapped": 1
+ },
+ "schema": {
+  "pos_han": "夾註插入位置前、該段已有的漢字數",
+  "status": "in_source|mapped|skipped_structural|unmapped"
+ },
+ "entries": [
+  {
+   "id": "X44n0747:1",
+   "note": "此明事鈔下序義鈔云",
+   "key": "GAP01",
+   "seg": 6,
+   "label": "鈔文",
+   "pos_han": 25,
+   "status": "mapped",
+   "method": "split12",
+   "reason": "",
+   "xml_ctx": "廢立意多諸師所存情見繁廣今竝刪略止存文證及教通餘論理相難知自非通解焉能究盡廣如集"
+  },
+  {
+   "id": "X44n0747:2",
+   "note": "九年",
+   "key": "GAP02-1",
+   "seg": 0,
+   "label": "鈔文",
+   "pos_han": 27,
+   "status": "mapped",
+   "method": "split12",
+   "reason": "",
+   "xml_ctx": "前其類非一此以義證也又先撰事鈔當武德之末次製此鈔乃貞觀之初年曆相去足顯同時況貞觀"
+  },
+  {
+   "id": "X44n0747:3",
+   "note": "元年",
+   "key": "GAP02-2",
+   "seg": 0,
+   "label": "鈔文",
+   "pos_han": 7,
+   "status": "mapped",
+   "method": "split12",
+   "reason": "",
+   "xml_ctx": "也又先撰事鈔當武德之末次製此鈔乃貞觀之初年曆相去足顯同時況貞觀之間始剙二疏以見昔"
+  },
+  {
+   "id": "X44n0747:4",
+   "note": "戒疏八年業疏九年",
+   "key": "GAP02-2",
+   "seg": 0,
+   "label": "鈔文",
+   "pos_han": 24,
+   "status": "mapped",
+   "method": "split12",
+   "reason": "",
+   "xml_ctx": "觀之初年曆相去足顯同時況貞觀之間始剙二疏以見昔云拾疏不盡者得非謬哉此約時驗也又法"
+  },
+  {
+   "id": "X44n0747:5",
+   "note": "玄暢",
+   "key": "GAP02-2",
+   "seg": 1,
+   "label": "鈔文",
+   "pos_han": 11,
+   "status": "mapped",
+   "method": "split12",
+   "reason": "",
+   "xml_ctx": "云拾疏不盡者得非謬哉此約時驗也又法寶律師批云此鈔國初南山祖師述助釋行事鈔據此所明"
+  },
+  {
+   "id": "X44n0747:6",
+   "note": "贊寧",
+   "key": "GAP02-2",
+   "seg": 3,
+   "label": "鈔文",
+   "pos_han": 38,
+   "status": "mapped",
+   "method": "split12",
+   "reason": "",
+   "xml_ctx": "也釋疑會異委在別論第二駮古異議者通慧僧錄評此鈔有三種定在事鈔前撰一曰文義魯質多云"
+  },
+  {
+   "id": "X44n0747:7",
+   "note": "允堪",
+   "key": "GAP02-7",
+   "seg": 2,
+   "label": "鈔文",
+   "pos_han": 7,
+   "status": "mapped",
+   "method": "split12",
+   "reason": "",
+   "xml_ctx": "迹第三校本差互復有三別初辨諸本者天台律師科釋之本則為三卷世中見行後得古本止有上中"
+  },
+  {
+   "id": "X44n0747:8",
+   "note": "文漙",
+   "key": "GAP02-7",
+   "seg": 2,
+   "label": "鈔文",
+   "pos_han": 55,
+   "status": "mapped",
+   "method": "split12",
+   "reason": "",
+   "xml_ctx": "皆同固常持疑無處求決近於永嘉得故常寧律師一本四卷即以上中各分為二彼自批云據法寶目"
+  },
+  {
+   "id": "X44n0747:9",
+   "note": "云云",
+   "key": null,
+   "seg": null,
+   "label": null,
+   "pos_han": null,
+   "status": "unmapped",
+   "method": "",
+   "reason": "找不到上下文",
+   "xml_ctx": "婦生不信理無驅遣夫義過微不制所以尼無如是三十捨墮將講三十捨墮略存二門第一釋名前後"
+  },
+  {
+   "id": "X44n0747:10",
+   "note": "自相",
+   "key": "187",
+   "seg": 0,
+   "label": "鈔文",
+   "pos_han": 6,
+   "status": "mapped",
+   "method": "split12",
+   "reason": "",
+   "xml_ctx": "謹狀大中三年五月三日新羅國王城慧明寺沙門狀專檢校寫東泉寺沙門唐法寶律師批唐法寶律"
+  },
+  {
+   "id": "X44n0747:11",
+   "note": "玄靈",
+   "key": "188",
+   "seg": 0,
+   "label": "鈔文",
+   "pos_han": 3,
+   "status": "mapped",
+   "method": "split6",
+   "reason": "",
+   "xml_ctx": "新羅國王城慧明寺沙門狀專檢校寫東泉寺沙門唐法寶律師批唐法寶律師批此之三軸名拾毗尼"
+  }
+ ]
+}

@@ -234,7 +234,7 @@ def header_text(total, idx, count, first, last, chapters):
         '並審核校閱原文、白話的用字、標點、義理。\n'
         '- 回覆只列有改動的地方，格式如下（同一題可有多處）：\n\n'
         '```\n'
-        '## <代號>｜<原文 或 白話>\n'
+        '## <代號>\n'
         '修改前：<照抄本檔目前文字，須全檔唯一命中>\n'
         '修改後：<修正後完整片段>\n'
         '```\n\n'
@@ -649,7 +649,7 @@ def write_report(items, files, sizes, books_stat):
     A('- 題數：**%d**；最大單題 %d bytes。' % (len(items), max(it['nblock'] for it in items)))
     A('- 提示詞固定：`%s`（每檔檔頭一次）。' % PROMPT)
     A('- 每題：`## <代號>`＋`【段別】<段別>｜<章節>`＋`【現行原文】`＋`【現行白話】`；'
-      '回覆格式（檔頭已寫）：`## <代號>｜<原文 或 白話>`＋`修改前：`＋`修改後：`，'
+      '回覆格式（檔頭已寫）：`## <代號>`＋`修改前：`＋`修改後：`（套用端自動判定原文/白話；同一句若在兩欄都出現會列待確認），'
       '修改前須全檔唯一命中。')
     A('- 代號：`XS<篇>-<鈔row key>-<段>`、`ZC<篇>-<記row key>`、`YS<篇>-<業疏row key>-<段>`。')
     A('- `index.json`：`codes` 逐題列 book／book_name／key／seg／label／chapter／chapter_no／'

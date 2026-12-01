@@ -17,8 +17,9 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARC = os.path.join(B, '三大部_ARCHIVE_20261122', '材料_20261201歸檔', '已回覆材料_20261201')
 REPD = os.path.join(B, '材料', '審閱版', '回覆')
 OUT = os.path.join(B, '材料', '審閱版')
-PROMPT = ('補譯夾註 審核校閱 把備註併回各段後直接照此格式輸出：\n\n'
-          '## 代號\n\n白話譯文\n\n**補註**：只留必要考證或存疑處（無則略）')
+PROMPT = ('審核校閱 對照【原文】與【白話】，檢查誤譯、漏譯、增譯、語意不清或格式問題；'
+          '只列需要改的地方，格式：\n\n## <代號>\n修改前：<照抄本稿白話>\n'
+          '修改後：<修正後完整片段>')
 TAGS = [
     ('tr3', '四書_tr3_回覆.txt',
      os.path.join(ARC, '02_四書_重翻材料', '**', '*.md'),
@@ -94,7 +95,8 @@ def main():
             if not secs:
                 continue
             L = ['# 審閱版 — %s' % name, '',
-                 '來源回覆：`材料/審閱版/回覆/%s`' % repname, '', '---', '']
+                 '來源回覆：`材料/審閱版/回覆/%s`' % repname, '',
+                 '## 提示詞', '', PROMPT, '', '---', '']
             miss = 0
             fix_st = dict(lines=0, fixed=0, miss=0)
             for code, rest, body in secs:

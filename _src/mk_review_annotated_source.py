@@ -3,7 +3,7 @@
 
 本次範圍（只寫這兩個路徑）
 ----------------------------
-1. `材料/02_四書_重翻材料/審閱版/*.md`（業疏／尼鈔／義鈔，113 檔）
+1. `材料/審閱版/四書/*.md`（業疏／尼鈔／義鈔，113 檔）
 2. `材料/12_業疏羯磨文審閱材料/第*.md`（業疏羯磨文，2 檔）
 
 做法
@@ -44,7 +44,7 @@ sys.path.insert(0, os.path.join(ROOT, '_src'))
 import extract_blocks as EB  # noqa: E402
 
 MAT = os.path.join(ROOT, '材料')
-REVIEW_DIR = os.path.join(MAT, '02_四書_重翻材料', '審閱版')
+REVIEW_DIR = os.path.join(B, '材料', '審閱版', '四書')
 JM_DIR = os.path.join(MAT, '12_業疏羯磨文審閱材料')
 BACKUP = os.path.join(ROOT, '_備份_校閱材料夾註版_20261201')
 

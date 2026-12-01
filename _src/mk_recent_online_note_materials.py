@@ -17,7 +17,7 @@ C. 業疏 第07/08/09/10篇：final.txt 審閱定稿（409 段）＋羯磨文 26
 唯一來源：定稿/<book>.jsonl（現行 source/display_source 已含〔夾註〕，commit 0529ba4）
 ＋ 定稿/對位結果_20261125/pairs_v2_index.json（合編 9 篇章的 units 對位）。
 
-輸出：材料/17_重翻已上線_夾註補譯審閱材料/
+輸出：材料/審閱版/重翻已上線/
   README.md、index.json、重翻已上線_NNN.md
 
 用法：
@@ -32,7 +32,7 @@ import os
 import re
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(B, '材料', '17_重翻已上線_夾註補譯審閱材料')
+OUT = os.path.join(B, '材料', '審閱版', '重翻已上線')
 PROMPT = '補譯夾註 審核校閱 給我修改前後的地方'
 
 TITLE = '重翻已上線・夾註補譯審閱材料'
@@ -517,7 +517,7 @@ def write_report(items, files, sizes, books_stat):
     A = L.append
     A('# REPORT_18　重翻已上線・夾註補譯審閱材料（材料/17）\n')
     A('- 執行：agent-16；日期：2026-12-01（Asia/Taipei）。')
-    A('- 產物：`材料/17_重翻已上線_夾註補譯審閱材料/`（**%d** 檔＋`README.md`＋`index.json`）。'
+    A('- 產物：`材料/審閱版/重翻已上線/`（**%d** 檔＋`README.md`＋`index.json`）。'
       % n)
     A('- 產生器：`_src/mk_recent_online_note_materials.py`（本報告亦由同一產生器輸出）。')
     A('- 唯一來源：`定稿/*.jsonl` 現行 `source`／`display_source`／`translation`'
@@ -716,9 +716,9 @@ def write_report(items, files, sizes, books_stat):
       '不得用模糊比對（AGENTS §0.2）。\n')
 
     A('## 七、產物清單\n')
-    A('- `材料/17_重翻已上線_夾註補譯審閱材料/重翻已上線_001.md`～`_%03d.md`（%d 檔）' % (n, n))
-    A('- `材料/17_重翻已上線_夾註補譯審閱材料/index.json`（代號→book/key/seg/欄位＋每檔 bytes）')
-    A('- `材料/17_重翻已上線_夾註補譯審閱材料/README.md`（餵 AI 方式、範圍、統計、假設）')
+    A('- `材料/審閱版/重翻已上線/重翻已上線_001.md`～`_%03d.md`（%d 檔）' % (n, n))
+    A('- `材料/審閱版/重翻已上線/index.json`（代號→book/key/seg/欄位＋每檔 bytes）')
+    A('- `材料/審閱版/重翻已上線/README.md`（餵 AI 方式、範圍、統計、假設）')
     A('- `_src/mk_recent_online_note_materials.py`（產生器；`--dry-run` 可驗）')
     A('- `_src/REPORT_18_重翻已上線材料.md`（本檔）')
     A('')

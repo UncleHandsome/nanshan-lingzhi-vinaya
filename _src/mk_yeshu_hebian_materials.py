@@ -57,19 +57,75 @@ def parse_jm():
     return out
 
 
-def build_ys():
-    rows = [json.loads(l) for l in io.open(YS, encoding='utf-8') if l.strip()]
+# 疏文／序文是 S 編號枚舉的段別；S 只是「舊代號」，key + seg_index 才穩定。
+SHU_LABELS = ('疏文', '序文')
+# 2026-12-01 commit cc6a7f3 把 03b_卷一之三_0016 段0 的段別由「疏文」改成「記文」，
+# 但舊材料／units 的 S 編號是在改動前枚舉的；要重建舊 S 編號得把它插回原位。
+OLD_REINSERT = ('03b_卷一之三_0016', 0)
+
+
+def load_ys_rows():
+    return [json.loads(l) for l in io.open(YS, encoding='utf-8') if l.strip()]
+
+
+def _rows_by_raw_start(rows):
+    """依 row.raw_start 排序（穩定）；定稿檔案序本來就是 raw_start 序。"""
+    order = sorted(range(len(rows)),
+                   key=lambda i: (rows[i].get('raw_start') if rows[i].get('raw_start') is not None else -1, i))
+    if order == list(range(len(rows))):
+        return rows
+    return [rows[i] for i in order]
+
+
+def build_ys(display=False, old_enum=False):
+    """回傳 (segs, idx)。
+
+    segs：[(key, seg_index, label, text)]，依定稿檔案序（＝row.raw_start 序）。
+    display=True    text 取 display_source（空／漢字對不上才退回 source）。
+    old_enum=True   依 raw_start 把 03b_卷一之三_0016 段0 插回當年位置，
+                    重建 2026-12-01 改段別之前的舊 S 編號枚舉（S0001…）。
+    預設參數與舊版回傳格式完全相同，既有呼叫端不受影響。
+    """
+    rows = load_ys_rows()
+    if old_enum:
+        rows = _rows_by_raw_start(rows)
     segs = []   # (key, si, label, text)
     for r in rows:
+        key = str(r.get('key'))
         for si, s in enumerate(r.get('segments') or []):
             lab = s.get('label') or ''
-            if lab not in ('疏文', '序文'):
+            special = old_enum and (key, si) == OLD_REINSERT
+            if lab not in SHU_LABELS and not special:
                 continue
-            segs.append((str(r.get('key')), si, lab, s.get('source') or ''))
+            if special and lab not in SHU_LABELS:
+                lab = '疏文(舊)'   # 當年段別；僅作標記，不影響 text
+            src = s.get('source') or ''
+            text = src
+            if display:
+                d = s.get('display_source')
+                if (d or '').strip() and han(d) == han(src):
+                    text = d
+            segs.append((key, si, lab, text))
     idx = {}
     for i, x in enumerate(segs):
         idx[(x[0], x[1])] = i
     return segs, idx
+
+
+def load_seg_text_map(display=True):
+    """(key, seg_index) → 該段原文；display=True 取 display_source（空才退回 source）。"""
+    mp = {}
+    for r in load_ys_rows():
+        key = str(r.get('key'))
+        for si, s in enumerate(r.get('segments') or []):
+            src = s.get('source') or ''
+            text = src
+            if display:
+                d = s.get('display_source')
+                if (d or '').strip() and han(d) == han(src):
+                    text = d
+            mp[(key, si)] = text
+    return mp
 
 
 def main():

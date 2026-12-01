@@ -1,5 +1,19 @@
 # -*- coding: utf-8 -*-
-"""用最終 units 產生業疏羯磨文翻譯材料（只譯【羯磨文】，附參考疏文）。"""
+"""用最終 units 產生業疏羯磨文翻譯材料（只譯【羯磨文】，附參考疏文）。
+
+S 參考行改用 s_index_old.json 解析：S → 定稿 {key, seg_index} → 該段原文
+（優先用 display_source 句讀校定，空才退回 source）。**不再**用「第 i 個疏文段」
+的現行枚舉解 S（03b_卷一之三_0016 段0 由疏文改記文後會少一段而錯位）。
+
+用法：
+  python -X utf8 _src/mk_yeshu_jm_translate_materials.py
+  python -X utf8 _src/mk_yeshu_jm_translate_materials.py --out _tmp/材料10_regen
+
+--out 指定非預設目錄時，不刪該目錄既有檔案（只覆寫同名輸出）；寫預設目錄時只清
+產生器自己的輸出（`第*_翻譯材料_N.md`、`README_01-06.md`、`index_01-06.json`），
+不動 `README.md`、`mapping.json`、`來源_*.txt` 等既有檔。
+"""
+import argparse
 import io
 import json
 import os
@@ -11,35 +25,79 @@ import mk_yeshu_hebian_materials as H
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNITS = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', '最終units')
-OUT = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料')
+INDEX = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', 's_index_old.json')
+DEFAULT_OUT = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料')
 LIMIT_HAN = 1950
 PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
 FILES = ['01_第01篇_units.json', '02_第02篇_units.json', '03_第03篇_units.json',
          '04-06_第04-06篇_units.json']
+GEN_MD = re.compile(r'^第.+_翻譯材料_\d+\.md$')
+GEN_NAMES = ('README_01-06.md', 'index_01-06.json')
+
+
+def clean_generated(out):
+    """只刪產生器自己會重建的檔，不動 README.md／mapping.json／來源_*.txt 等。"""
+    for f in os.listdir(out):
+        if GEN_MD.match(f) or f in GEN_NAMES:
+            os.remove(os.path.join(out, f))
 
 
 def han(s):
     return len(re.findall(r'[\u4e00-\u9fff]', s or ''))
 
 
+def load_s_index(path=INDEX):
+    """讀舊 S 索引，並檢查與現行定稿一致（key 存在、seg_index 合法）。"""
+    if not os.path.exists(path):
+        raise SystemExit('缺少索引 %s；請先跑 python -X utf8 _src/build_s_index_old.py' % path)
+    d = json.load(io.open(path, encoding='utf-8'))
+    idx = d.get('index') or {}
+    nseg = {}
+    for r in H.load_ys_rows():
+        nseg[str(r.get('key'))] = len(r.get('segments') or [])
+    bad = []
+    for s, e in idx.items():
+        k = str(e.get('key'))
+        si = e.get('seg_index')
+        if k not in nseg or not isinstance(si, int) or not (0 <= si < nseg[k]):
+            bad.append((s, k, si))
+    if bad:
+        raise SystemExit('s_index_old.json 與現行定稿不一致（%d 筆，例 %r）；'
+                         '請重跑 python -X utf8 _src/build_s_index_old.py' % (len(bad), bad[:3]))
+    return d, idx
+
+
 def main():
-    jm = H.parse_jm()
-    segs_s, _ = H.build_ys()
+    ap = argparse.ArgumentParser(description='業疏羯磨文翻譯材料（key-based S 解析）')
+    ap.add_argument('--out', default=DEFAULT_OUT,
+                    help='輸出目錄（預設：材料/10_業疏羯磨文翻譯材料）')
+    ap.add_argument('--index', default=INDEX, help='舊 S 索引 JSON（預設 s_index_old.json）')
+    a = ap.parse_args()
+    out = os.path.abspath(a.out)
+    clean_out = (os.path.normcase(out) == os.path.normcase(os.path.abspath(DEFAULT_OUT)))
+
+    doc, sindex = load_s_index(a.index)
+    textmap = H.load_seg_text_map(display=True)
     stxt = {}
-    for i, (key, si, lab, txt) in enumerate(segs_s, 1):
-        stxt['S%04d' % i] = (key, lab, txt)
+    for s, e in sindex.items():
+        t = textmap.get((str(e['key']), e['seg_index']))
+        if t is not None:
+            stxt[s] = (str(e['key']), t)
+    print('舊 S 索引 %d 筆（total=%s）；輸出 %s' % (len(stxt), doc.get('total'), out), flush=True)
+
+    jm = H.parse_jm()
     jtext = {}
     for pi, (name, paras) in enumerate(jm, 1):
         cl = [p for p in paras if len(H.han(p)) >= 4]
         for j, p in enumerate(cl, 1):
             jtext['J%02d%02d' % (pi, j)] = p
-    os.makedirs(OUT, exist_ok=True)
-    for f in os.listdir(OUT):
-        if f.endswith('.md') or f.endswith('.json'):
-            os.remove(os.path.join(OUT, f))
+    os.makedirs(out, exist_ok=True)
+    if clean_out:
+        clean_generated(out)
 
     index = {}
     stats = []
+    miss_s = {}
     for fn in FILES:
         d = json.load(io.open(os.path.join(UNITS, fn), encoding='utf-8'))
         scope = d.get('scope') or ''
@@ -52,8 +110,13 @@ def main():
             if not jm_codes:
                 continue
             shu = [str(x) for x in (u.get('shu') or [])]
-            refs = ['- %s｜`%s`｜%s' % (s, stxt[s][0], stxt[s][2])
-                    for s in shu if s in stxt]
+            refs = []
+            for s in shu:
+                ent = stxt.get(s)
+                if ent is None:
+                    miss_s[s] = miss_s.get(s, 0) + 1
+                    continue
+                refs.append('- %s｜`%s`｜%s' % (s, ent[0], ent[1]))
             for code in jm_codes:
                 base = code.rsplit('-', 1)[0] if re.match(r'^J\d{4}-\d+$', code) else code
                 txt = None
@@ -98,7 +161,7 @@ def main():
                     L += ['【參考疏文】業疏疏文（整段）：', ''] + refs + ['']
                 else:
                     L += ['【參考疏文】無（疏略）', '']
-            p = os.path.join(OUT, name)
+            p = os.path.join(out, name)
             io.open(p, 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
             for code, _t, _r, _n in ch:
                 index[code] = name
@@ -106,7 +169,7 @@ def main():
                           os.path.getsize(p)))
             print(name, 'blocks', len(ch), 'han', stats[-1][2], 'bytes', stats[-1][3])
 
-    io.open(os.path.join(OUT, 'index_01-06.json'), 'w', encoding='utf-8', newline='\n').write(
+    io.open(os.path.join(out, 'index_01-06.json'), 'w', encoding='utf-8', newline='\n').write(
         json.dumps({'prompt': PROMPT, 'files': index}, ensure_ascii=False, indent=1) + '\n')
     L = ['# 業疏羯磨文 翻譯材料（第01–06篇）', '',
          '- 來源：`材料/09_.../最終units/` 第01–06篇（J↔S 對位已驗證）。',
@@ -119,9 +182,11 @@ def main():
     L += ['| **合計** | **%d** | **%d** | |' % (sum(s[1] for s in stats),
                                                  sum(s[2] for s in stats)), '',
           '回覆格式：`## <代號>`＋白話；無實義寫「略」。']
-    io.open(os.path.join(OUT, 'README_01-06.md'), 'w', encoding='utf-8',
+    io.open(os.path.join(out, 'README_01-06.md'), 'w', encoding='utf-8',
             newline='\n').write('\n'.join(L) + '\n')
-    print('DONE files', len(stats))
+    if miss_s:
+        print('WARNING 索引外 S（已略過）：%d 種 %r' % (len(miss_s), sorted(miss_s)[:10]))
+    print('DONE files', len(stats), 'out', out)
 
 
 if __name__ == '__main__':

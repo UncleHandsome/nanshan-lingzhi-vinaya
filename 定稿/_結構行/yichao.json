@@ -1,0 +1,330 @@
+{
+ "book": "義鈔",
+ "book_id": "yichao",
+ "source": "定稿/yichao.jsonl",
+ "source_sha256": "5be75adc454ff4d2b41778afa04798fb241ff8b655f3a7a9faef4000b773037a",
+ "generated_by": "_src/mark_structural.py",
+ "rules_version": 1,
+ "kinds": [
+  "卷題",
+  "篇題",
+  "目次",
+  "底本",
+  "作者",
+  "篇頭",
+  "科文",
+  "其它"
+ ],
+ "rows": [
+  {
+   "key": "1",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_DECL:^南山三大部／五大部（命中「南山五大部之五　唐·道宣律師　撰　二卷（上、中；舊稱三卷）」）",
+   "note": "題署行：書名／撰者／卷數"
+  },
+  {
+   "key": "2",
+   "seg": null,
+   "kind": "底本",
+   "evidence": "R_DIBEN:^底本（命中「底本：《卍新纂大日本續藏經》第44冊 No.747（X44n0747）No. 7…」）",
+   "note": "底本／版本 metadata 行"
+  },
+  {
+   "key": "3",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_XUTI:…序 短行（命中「校勘義鈔序」）",
+   "note": "序題標題行"
+  },
+  {
+   "key": "4",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_AUTHOR:沙門…撰／述（命中「餘杭郡沙門釋　元照　述」）",
+   "note": "撰者／述者署名行"
+  },
+  {
+   "key": "5",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「不學無知」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "6",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「破僧大意」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "7",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「二不定」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "8",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「時非時」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "10",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「毗尼大綱」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "11",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「起戒差別」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "12",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「十三難」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "13",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「轉業變根」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "14",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「四波羅夷」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "15",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「十三僧殘」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "16",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「三十捨墮」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "17",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「九十單提」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "18",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「四提舍尼」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "19",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「眾學」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "20",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「七滅諍」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "21",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_MEN:卷首門名清單（命中「四諍」）",
+   "note": "卷首十六門名清單（目次）"
+  },
+  {
+   "key": "22",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_AUTHOR:沙門…撰／述（命中「終南山沙門釋　道宣　撰」）",
+   "note": "撰者／述者署名行"
+  },
+  {
+   "key": "23",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講毗尼藏略存六門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "29",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講起戒差別即以十門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "31",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講十三難略存七門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "32",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講不學無知漸頓略存四門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "35",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講轉業變根略存七門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "42",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講破僧大意略存五門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "53",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講時非時略存四門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "55",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講四波羅夷略以七門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "56",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講僧殘略存七門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "63",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講二不定戒略存五門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "67",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講三十捨墮略存二門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "106",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講單提略存六門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "165",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講提舍尼略存四門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "170",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講眾學略存四門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "175",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講七滅諍略存六門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "180",
+   "seg": null,
+   "kind": "科文",
+   "evidence": "R_KEWEN_YC:^將講（命中「將講四諍略存五門」）",
+   "note": "門題科文（將講…略存N門）"
+  },
+  {
+   "key": "185",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_FULU_TITLE:附錄題（命中「新羅國寄還書」）",
+   "note": "附錄題：新羅國寄還書"
+  },
+  {
+   "key": "187",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_FULU_COLOPHON:附錄狀末題記（命中「大中三年五月三日…沙門狀」）",
+   "note": "附錄狀末題記（日期＋署名）"
+  },
+  {
+   "key": "188",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_FULU_COLOPHON:附錄校寫署名（命中「專檢校寫東泉寺沙門」）",
+   "note": "附錄校寫者署名"
+  },
+  {
+   "key": "189",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_FULU_TITLE:附錄批語標題（命中「唐法寶律師批」）",
+   "note": "附錄批語標題"
+  }
+ ],
+ "stats": {
+  "rows_total": 274,
+  "segments_total": 1093,
+  "marked_rows": 41,
+  "marked_entries": 41,
+  "whole_row_marks": 41,
+  "seg_marks": 0,
+  "by_kind": {
+   "卷題": 0,
+   "篇題": 3,
+   "目次": 16,
+   "底本": 1,
+   "作者": 5,
+   "篇頭": 0,
+   "科文": 16,
+   "其它": 0
+  },
+  "pure_rows": 41,
+  "other_entries": 0,
+  "mixed_entries": 0,
+  "source_han_total": 60500,
+  "marked_han": 302
+ }
+}

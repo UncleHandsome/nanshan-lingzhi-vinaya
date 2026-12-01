@@ -1,0 +1,925 @@
+{
+ "book": "行事鈔",
+ "book_id": "xingshichao",
+ "source": "定稿/xingshichao.jsonl",
+ "source_sha256": "2094abf8fc7712d9ca077f1cca6b30a8b7f2da1c6f3776cd27b828f115234b9d",
+ "generated_by": "_src/mark_structural.py",
+ "rules_version": 1,
+ "kinds": [
+  "卷題",
+  "篇題",
+  "目次",
+  "底本",
+  "作者",
+  "篇頭",
+  "科文",
+  "其它"
+ ],
+ "rows": [
+  {
+   "key": "1",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_DECL:^南山三大部／五大部（命中「南山三大部之一　唐·道宣律師　撰　三卷（上、中、下，各分四）」）",
+   "note": "題署行：書名／撰者／卷數"
+  },
+  {
+   "key": "2",
+   "seg": null,
+   "kind": "底本",
+   "evidence": "R_DIBEN:^底本（命中「底本：《大正新脩大藏經》第40冊 No.1804（T40n1804）」）",
+   "note": "底本／版本 metadata 行"
+  },
+  {
+   "key": "3",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_XUTI:…序 短行（命中「四分律刪繁補闕行事鈔序」）",
+   "note": "序題標題行"
+  },
+  {
+   "key": "4",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_AUTHOR:沙門…撰／述（命中「京兆崇義寺沙門釋道宣撰述」）",
+   "note": "撰者／述者署名行"
+  },
+  {
+   "key": "11",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「標宗顯德篇第一」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "12",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「集僧通局篇第二」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "13",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「足數眾相篇第三」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "14",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「受欲是非篇第四」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "15",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「通辨羯磨篇第五」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "16",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「結界方法篇第六」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "17",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「僧網大綱篇第七」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "18",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「受戒緣集篇第八」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "19",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「師資相攝篇第九」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "20",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「說戒正儀篇第十」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "21",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「安居策修篇第十一」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "22",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「自恣宗要篇第十二」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "23",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「篇聚名報篇第十三」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "24",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「隨戒釋相篇第十四」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "25",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「持犯方軌篇第十五」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "26",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「懺六聚法篇第十六」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "27",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「二衣總別篇第十七」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "28",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「四藥受淨篇第十八」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "29",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「鉢器制聽篇第十九」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "30",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「對施興治篇第二十」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "31",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「頭陀行儀篇第二十一」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "32",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「僧像致敬篇第二十二」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "33",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「訃請設則篇第二十三」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "34",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「導俗化方篇第二十四」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "35",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「主客相待篇第二十五」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "36",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「瞻病送終篇第二十六」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "37",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「諸雜要行篇第二十七」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "38",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「沙彌別法篇第二十八」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "39",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「尼眾別行篇第二十九」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "40",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「諸部別行篇第三十」）；R_TOC_RUN:連續30個篇名行",
+   "note": "連續篇名行（30 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "83",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「標宗顯德篇第一」）；R_TOC_RUN:連續12個篇名行",
+   "note": "連續篇名行（12 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "84",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「集僧通局篇第二」）；R_TOC_RUN:連續12個篇名行",
+   "note": "連續篇名行（12 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "85",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「足數眾相篇第三」）；R_TOC_RUN:連續12個篇名行",
+   "note": "連續篇名行（12 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "86",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「受欲是非篇第四」）；R_TOC_RUN:連續12個篇名行",
+   "note": "連續篇名行（12 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "87",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「通辨羯磨篇第五」）；R_TOC_RUN:連續12個篇名行",
+   "note": "連續篇名行（12 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "88",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「結界方法篇第六」）；R_TOC_RUN:連續12個篇名行",
+   "note": "連續篇名行（12 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "89",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「僧網大綱篇第七」）；R_TOC_RUN:連續12個篇名行",
+   "note": "連續篇名行（12 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "90",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「受戒緣集篇第八」）；R_TOC_RUN:連續12個篇名行",
+   "note": "連續篇名行（12 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "91",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「師資相攝篇第九」）；R_TOC_RUN:連續12個篇名行",
+   "note": "連續篇名行（12 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "92",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「說戒正儀篇第十」）；R_TOC_RUN:連續12個篇名行",
+   "note": "連續篇名行（12 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "93",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「安居策修篇第十一」）；R_TOC_RUN:連續12個篇名行",
+   "note": "連續篇名行（12 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "94",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「自恣宗要篇第十二」）；R_TOC_RUN:連續12個篇名行",
+   "note": "連續篇名行（12 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "95",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「1 標宗顯德篇(上一)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "96",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「標宗顯德篇第一」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "111",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「2 集僧通局篇(上一)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "112",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「集僧通局篇第二」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "138",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「3 足數眾相篇(上一)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "139",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「足數眾相篇第三」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "180",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「4 受欲是非篇(上一)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "181",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「受欲是非篇第四」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "217",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「5 通辨羯磨篇(上一)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "218",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「通辨羯磨篇第五」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "255",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「6 結界方法篇(上二)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "256",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「結界方法篇第六」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "312",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「7 僧網大綱篇(上二)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "313",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「僧網大綱篇第七」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "360",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「8 受戒緣集篇(上三)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "361",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「受戒緣集篇第八」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "421",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「9 師資相攝篇(上三)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "422",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「師資相攝篇第九」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "444",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「10 說戒正儀篇(上四)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "445",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「說戒正儀篇第十」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "468",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「11 安居策修篇(上四)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "469",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「安居策修篇第十一」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "510",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「12 自恣宗要篇(上四)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "511",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME_JIAZHU:篇名＋夾註（命中「自恣宗要篇第十二(迦絺那衣法附)(迦絺那衣法(《明了論》翻為堅實也！能感多衣，衣…」）",
+   "note": "篇題行（行內附篇題夾註，非純標題）"
+  },
+  {
+   "key": "533",
+   "seg": null,
+   "kind": "卷題",
+   "evidence": "R_JUAN:書名＋卷次（命中「四分律刪繁補闕行事鈔卷中」）",
+   "note": "卷次標題行"
+  },
+  {
+   "key": "534",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「篇聚名報篇第十三」）；R_TOC_RUN:連續4個篇名行",
+   "note": "連續篇名行（4 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "535",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「隨戒釋相篇第十四」）；R_TOC_RUN:連續4個篇名行",
+   "note": "連續篇名行（4 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "536",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「持犯方軌篇第十五」）；R_TOC_RUN:連續4個篇名行",
+   "note": "連續篇名行（4 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "537",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「懺六聚法篇第十六」）；R_TOC_RUN:連續4個篇名行",
+   "note": "連續篇名行（4 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "538",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「13 篇聚名報篇(中一)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "539",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「篇聚名報篇第十三」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "563",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「14 隨戒釋相篇(中一-三)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "564",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「隨戒釋相篇第十四」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "844",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「15 持犯方軌篇(中四)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "845",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「持犯方軌篇第十五」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "939",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「16 懺六聚法篇(中四)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "940",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「懺六聚法篇第十六」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1028",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_AUTHOR:沙門…撰／述（命中「京兆崇義寺沙門釋道宣撰述」）",
+   "note": "撰者／述者署名行"
+  },
+  {
+   "key": "1029",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「二衣總別篇第十七」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1030",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「四藥受淨篇第十八」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1031",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「鉢器制聽篇第十九」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1032",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「對施興治篇第二十」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1033",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「頭陀行儀篇第二十一」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1034",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「僧像致敬篇第二十二」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1035",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「訃請設則篇第二十三」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1036",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「導俗化方篇第二十四」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1037",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「主客相待篇第二十五」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1038",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「瞻病送終篇第二十六」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1039",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「諸雜要行篇第二十七」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1040",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「沙彌別法篇第二十八」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1041",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「尼眾別行篇第二十九」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1042",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「諸部別行篇第三十」）；R_TOC_RUN:連續14個篇名行",
+   "note": "連續篇名行（14 行成串，屬篇目清單／目次），非單篇篇題"
+  },
+  {
+   "key": "1043",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「17 二衣總別篇(下一)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1044",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「二衣總別篇第十七」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1126",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「18 四藥受淨篇(下二)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1127",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「四藥受淨篇第十八」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1194",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「19 鉢器制聽篇(下二)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1195",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「鉢器制聽篇第十九」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1224",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「20 對施興治篇(下二)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1225",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「對施興治篇第二十」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1229",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「21 頭陀行儀篇(下三)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1230",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「頭陀行儀篇第二十一」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1249",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「22 僧像致敬篇(下三)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1250",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「僧像致敬篇第二十二」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1260",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「23 訃請設則篇(下三)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1261",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「訃請設則篇第二十三」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1269",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「24 導俗化方篇(下三)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1270",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「導俗化方篇第二十四」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1296",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「25 主客相待篇(下三)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1297",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「主客相待篇第二十五」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1306",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「26 瞻病送終篇(下四)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1307",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「瞻病送終篇第二十六」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1320",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「27 諸雜要行篇(下四)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1321",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「諸雜要行篇第二十七」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1369",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「28 沙彌別行篇(下四)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1370",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「沙彌別行篇第二十八」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1405",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「29 尼眾別行篇(下四)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1406",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「尼眾別行篇第二十九」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "1454",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_MARK:^N ○篇(卷)（命中「30 諸部別行篇(下四)」）",
+   "note": "篇號標記行（專案標題行）"
+  },
+  {
+   "key": "1455",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「諸部別行篇第三十」）",
+   "note": "篇名標題行"
+  }
+ ],
+ "stats": {
+  "rows_total": 2142,
+  "segments_total": 3489,
+  "marked_rows": 126,
+  "marked_entries": 126,
+  "whole_row_marks": 126,
+  "seg_marks": 0,
+  "by_kind": {
+   "卷題": 1,
+   "篇題": 61,
+   "目次": 60,
+   "底本": 1,
+   "作者": 3,
+   "篇頭": 0,
+   "科文": 0,
+   "其它": 0
+  },
+  "pure_rows": 126,
+  "other_entries": 0,
+  "mixed_entries": 0,
+  "source_han_total": 225272,
+  "marked_han": 1110
+ }
+}

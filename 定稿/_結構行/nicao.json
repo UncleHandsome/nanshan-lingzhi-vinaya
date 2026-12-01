@@ -1,0 +1,561 @@
+{
+ "book": "尼鈔",
+ "book_id": "nicao",
+ "source": "定稿/nicao.jsonl",
+ "source_sha256": "44c9db532fab0668e708853bef3b9f107b4fedfa025b379310aaed4e1944b265",
+ "generated_by": "_src/mark_structural.py",
+ "rules_version": 1,
+ "kinds": [
+  "卷題",
+  "篇題",
+  "目次",
+  "底本",
+  "作者",
+  "篇頭",
+  "科文",
+  "其它"
+ ],
+ "rows": [
+  {
+   "key": "1",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_DECL:^南山三大部／五大部（命中「南山五大部之四　唐·道宣律師　述　三卷（上、中、下，各分上下）」）",
+   "note": "題署行：書名／撰者／卷數"
+  },
+  {
+   "key": "2",
+   "seg": null,
+   "kind": "底本",
+   "evidence": "R_DIBEN:^底本（命中「底本：《卍新纂大日本續藏經》第40冊 No.724（X40n0724）」）",
+   "note": "底本／版本 metadata 行"
+  },
+  {
+   "key": "3",
+   "seg": null,
+   "kind": "卷題",
+   "evidence": "R_JUAN:書名＋卷次（命中「四分律比丘尼鈔卷上(并序)」）",
+   "note": "卷次標題行"
+  },
+  {
+   "key": "4",
+   "seg": null,
+   "kind": "卷題",
+   "evidence": "R_JUAN:書名＋卷次（命中「四分律比丘尼鈔卷上」）",
+   "note": "卷次標題行"
+  },
+  {
+   "key": "5",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_AUTHOR:沙門…撰／述（命中「終南山沙門釋　道宣　述」）",
+   "note": "撰者／述者署名行"
+  },
+  {
+   "key": "7",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_HEAD:目次標頭（篇目）",
+   "note": "目次標頭"
+  },
+  {
+   "key": "8",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_LIST:同一行含 5 個篇名（命中「卷上之上勸學篇第一釋聚篇第二結界篇第三集眾篇第四足數篇第五受欲篇第六十戒篇第七學…」）",
+   "note": "篇目清單（目次）"
+  },
+  {
+   "key": "9",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_JUAN:^卷X之Y 目次行（命中「卷上之下具戒篇第十六念篇第十一受衣篇第十二受盋篇第十三淨施篇第十四說戒篇第十五」）",
+   "note": "卷首篇目清單（目次）"
+  },
+  {
+   "key": "10",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_JUAN:^卷X之Y 目次行（命中「卷中之上安居篇第十六受日篇第十七自恣篇第十八師徒篇第十九致敬篇第二十隨戒篇第二十…」）",
+   "note": "卷首篇目清單（目次）"
+  },
+  {
+   "key": "11",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_JUAN:^卷X之Y 目次行（命中「卷中之下隨戒篇之餘」）",
+   "note": "卷首篇目清單（目次）"
+  },
+  {
+   "key": "12",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_LIST:同一行含 6 個篇名（命中「卷下之上匡眾篇第二十二翻淨篇第二十三受藥篇第二十四訃請篇第二十五屆寺篇第二十六懺…」）",
+   "note": "篇目清單（目次）"
+  },
+  {
+   "key": "13",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_JUAN:^卷X之Y 目次行（命中「卷下之下懺悔篇之餘送終篇第二十八二衣篇第二十九雜要篇第三十」）",
+   "note": "卷首篇目清單（目次）"
+  },
+  {
+   "key": "14",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_AUTHOR:沙門…撰／述（命中「終南山沙門釋　道宣　述」）",
+   "note": "撰者／述者署名行"
+  },
+  {
+   "key": "15",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「勸學篇第一」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "16",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有三一順益二違損三業報。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "20",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「釋聚篇第二」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "21",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有七一波羅夷二僧伽婆尸沙三偷蘭遮四波逸提五波羅提提舍尼六突吉羅七惡說。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "29",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「結界篇第三」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "30",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有三一定量二大界三戒場。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "71",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「集眾篇第四」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "72",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有三一鳴穉二集僧三分齊。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "76",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「足數篇第五」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "77",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有二一擇眾二簡相。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "79",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「受欲篇第六」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "80",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有二一欲緣二說法。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "93",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「十戒篇第七」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "94",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有十一釋名二出家三受戒四受衣五說淨六捨墮七說戒八安居九受日十自恣。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "141",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「學戒篇第八」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "142",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有五一翻名二乞戒三秉法四六法五行法。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "161",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「畜眾篇第九」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "162",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有二一畜意二制乞。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "169",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「具戒篇第十」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "170",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有五一由藉二本法三至僧四戒相五退捨。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "226",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「六念篇第十一」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "233",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「受衣篇第十二」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "234",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門一十有七一制聽二功能三釋名四財如五體如六色如七量如八條數九隄數十重數十一…」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "272",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「受盋篇第十三」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "273",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有七一制意二體如三色如四量如五受捨六失法七護法。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "283",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「淨施篇第十四」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "284",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有五一施主二請法三說淨四存亡五失法。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "302",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「說戒篇第十五」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "303",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有六一時節二緣集三儀式四差使五客舊六略說。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "362",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_AUTHOR:沙門…撰／述（命中「終南山沙門釋　道宣　述」）",
+   "note": "撰者／述者署名行"
+  },
+  {
+   "key": "363",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「安居篇第十六」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "364",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有八一制意二結時三夏閏四對首五心念六忘成七及界八移夏。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "378",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「受日篇第十七」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "379",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有六一受緣二互用三受法四得重五逢難六五利。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "388",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「自恣篇第十八」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "389",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有十一制意二時節三集僧四差使五簡人六秉法七五德八自恣九略法十雜法。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "423",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「師徒篇第十九」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "424",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門一十有三一師徒名二依止意三免依止四合依止五通行法六白事法七請經法八報恩法…」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "440",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「致敬篇第二十」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "441",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有十一敬寺二敬佛三敬法四敬僧五定尊六致拜七八敬八報恩九醫藥十殯終。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "449",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「隨戒篇第二十一」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "580",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_AUTHOR:沙門…撰／述（命中「終南山沙門釋　道宣　述」）",
+   "note": "撰者／述者署名行"
+  },
+  {
+   "key": "581",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「匡眾篇第二十二」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "582",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有五一教有興廢二簡知事德三秉教通塞四僧食通局五入眾服儀。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "586",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「翻淨篇第二十三」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "587",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有九一制意二淨處三加法四辨過五翻淨六對緣七互墮八儉開九淨生。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "601",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「受藥篇第二十四」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "602",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有六一藥體二受意三受法四說淨五通塞八重受。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "614",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「訃請篇第二十五」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "615",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有十一一簡請二釋非三訃會四至家五就座六淨食七香願八受食九食儀十噠嚫十一還…」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "625",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「屆寺篇第二十六」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "626",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有二第一入寺第二儀式。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "628",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「懺悔篇第二十七」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "629",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有六一懺波羅夷法二懺僧伽婆尸沙法三懺偷蘭遮法四懺波逸提法五懺波羅提提舍尼…」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "715",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「送終篇第二十八」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "716",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有六一制看二簡人三供侍四安置五誡法六殯終。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "723",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「二衣篇第二十九」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "724",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有十一制意二簡物三共財四囑授五輕重六負債七賞勞八時節九分法十雜法。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "766",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「雜要篇第三十」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "767",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_NC:^此篇大門（命中「此篇大門有八一僧物二乞食三陞坐四就法五淨地六遇賊七濟生八雜事。」）",
+   "note": "篇頭科文（本篇大門／分門大綱）"
+  },
+  {
+   "key": "775",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_NO_TITLE:^No. N-X 標題（命中「No. 724-B 䟦比丘尼鈔後」）",
+   "note": "CBETA 編號標題行（序題／跋題）"
+  }
+ ],
+ "stats": {
+  "rows_total": 809,
+  "segments_total": 1503,
+  "marked_rows": 74,
+  "marked_entries": 74,
+  "whole_row_marks": 74,
+  "seg_marks": 0,
+  "by_kind": {
+   "卷題": 2,
+   "篇題": 31,
+   "目次": 7,
+   "底本": 1,
+   "作者": 5,
+   "篇頭": 28,
+   "科文": 0,
+   "其它": 0
+  },
+  "pure_rows": 74,
+  "other_entries": 0,
+  "mixed_entries": 0,
+  "source_han_total": 90610,
+  "marked_han": 1295
+ }
+}

@@ -1,0 +1,148 @@
+{
+ "book": "業疏",
+ "book_id": "yeshu",
+ "source": "定稿/yeshu.jsonl",
+ "source_sha256": "721fdd378d773458486408fdc65f27952405555d0395d422ae1671913dcffa02",
+ "generated_by": "_src/mark_structural.py",
+ "rules_version": 1,
+ "kinds": [
+  "卷題",
+  "篇題",
+  "目次",
+  "底本",
+  "作者",
+  "篇頭",
+  "科文",
+  "其它"
+ ],
+ "rows": [
+  {
+   "key": "00_卷首_0002",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_XUTI:…序 短行（命中「會刻羯磨疏記序。」）",
+   "note": "序題標題行"
+  },
+  {
+   "key": "01a_卷一之一_0002",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_MULTILINE:R_XUTI:…序 短行（命中「[1] 曇無德部四分律刪補隨機羯磨序」）",
+   "note": "多行結構合列：篇題＋作者（每行皆非正文）"
+  },
+  {
+   "key": "01a_卷一之一_0003",
+   "seg": null,
+   "kind": "目次",
+   "evidence": "R_TOC_TAIL:隨機羯磨疏記略條目 結尾",
+   "note": "條目清單標頭（隨機羯磨疏記略條目）"
+  },
+  {
+   "key": "01a_卷一之一_0004",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_XUTI:…序 短行（命中「四分律刪補隨機羯磨疏序」）",
+   "note": "序題標題行"
+  },
+  {
+   "key": "01a_卷一之一_0006",
+   "seg": 0,
+   "kind": "作者",
+   "evidence": "R_AUTHOR:沙門…撰／述（命中「大唐沙門釋道宣於終南山豐德寺撰」）",
+   "note": "撰者／述者署名行"
+  },
+  {
+   "key": "01a_卷一之一_0019",
+   "seg": null,
+   "kind": "卷題",
+   "evidence": "R_JUAN:書名＋卷次（命中「四分律刪補隨機羯磨疏卷第一」）",
+   "note": "卷次標題行"
+  },
+  {
+   "key": "07a_卷二之一_0003",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「諸界結解篇第二」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "18a_卷四之一_0001",
+   "seg": null,
+   "kind": "作者",
+   "evidence": "R_AUTHOR:沙門…撰／述（命中「大唐沙門釋道宣於終南山豐德寺撰」）",
+   "note": "撰者／述者署名行"
+  },
+  {
+   "key": "18a_卷四之一_0002",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「衣藥受淨篇第四」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "18a_卷四之一_0003",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_YS:^釋X篇（命中「釋衣藥受淨篇。」）",
+   "note": "篇頭釋篇名行（記文篇頭）"
+  },
+  {
+   "key": "19a_卷四之二_0054",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「諸說戒法篇第五」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "21a_卷四之四_0048",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「諸眾自恣法篇第七」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "21b_卷四之四_0023",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「諸分衣法篇第八」）",
+   "note": "篇名標題行"
+  },
+  {
+   "key": "22a_卷四之五_0001",
+   "seg": null,
+   "kind": "篇頭",
+   "evidence": "R_PIANTOU_YS:^釋X篇（命中「釋懺六聚篇。」）",
+   "note": "篇頭釋篇名行（記文篇頭）"
+  },
+  {
+   "key": "22b_卷四之五_0070",
+   "seg": null,
+   "kind": "篇題",
+   "evidence": "R_PIAN_NAME:…篇第N（命中「雜法住持篇第十」）",
+   "note": "篇名標題行"
+  }
+ ],
+ "stats": {
+  "rows_total": 2670,
+  "segments_total": 5271,
+  "marked_rows": 15,
+  "marked_entries": 15,
+  "whole_row_marks": 14,
+  "seg_marks": 1,
+  "by_kind": {
+   "卷題": 1,
+   "篇題": 9,
+   "目次": 1,
+   "底本": 0,
+   "作者": 2,
+   "篇頭": 2,
+   "科文": 0,
+   "其它": 0
+  },
+  "pure_rows": 15,
+  "other_entries": 0,
+  "mixed_entries": 0,
+  "source_han_total": 294289,
+  "marked_han": 149
+ }
+}

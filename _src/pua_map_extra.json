@@ -1,0 +1,394 @@
+{
+ "_說明": "PUA 缺字對應表（增補檔，只新增 `pua_map.json` 未收者）；basis 為判定依據，status=fixed 者已可在下游替換；pending 者保留原字待考。母本 txt 為維持與 TXT 漢字序列相等，PUA 一律原樣保留。",
+ "_來源": "_src/xml/*.xml 的 teiHeader charDecl（PUA ↔ unicode／normalized form）",
+ "U+F009B": {
+  "char": "冐",
+  "cbeta_id": "CB00155",
+  "unicode": "U+5190",
+  "composition": "[曰/月]",
+  "basis": "CBETA XML charDecl（T40n1804）：PUA U+F009B ↔ CB00155；unicode=U+5190；normalized=（無）；composition=[曰/月]",
+  "status": "fixed",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F0254": {
+  "char": "餅",
+  "cbeta_id": "CB00596",
+  "unicode": "U+4D35",
+  "composition": "[麩-夫+并]",
+  "basis": "CBETA XML charDecl（X40n0714）：PUA U+F0254 ↔ CB00596；unicode=U+4D35；normalized=餅；composition=[麩-夫+并]",
+  "status": "fixed",
+  "xml_occurrences": 2,
+  "txt_occurrences": 0
+ },
+ "U+F0255": {
+  "char": "䵃",
+  "cbeta_id": "CB00597",
+  "unicode": "U+4D43",
+  "composition": "[麩-夫+黃]",
+  "basis": "CBETA XML charDecl（T40n1804）：PUA U+F0255 ↔ CB00597；unicode=U+4D43；normalized=（無）；composition=[麩-夫+黃]",
+  "status": "fixed",
+  "xml_occurrences": 4,
+  "txt_occurrences": 0
+ },
+ "U+F0287": {
+  "char": "缽",
+  "cbeta_id": "CB00647",
+  "unicode": "U+76CB",
+  "composition": "[犮/皿]",
+  "basis": "CBETA XML charDecl（T40n1804）：PUA U+F0287 ↔ CB00647；unicode=U+76CB；normalized=缽；composition=[犮/皿]",
+  "status": "fixed",
+  "xml_occurrences": 71,
+  "txt_occurrences": 0
+ },
+ "U+F03E9": {
+  "char": "臍",
+  "cbeta_id": "CB01001",
+  "unicode": "",
+  "composition": "[〦/(刀*了*(留-刀-田))/肉]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F03E9 ↔ CB01001；unicode=（無）；normalized=臍；composition=[〦/(刀*了*(留-刀-田))/肉]",
+  "status": "fixed",
+  "xml_occurrences": 4,
+  "txt_occurrences": 0
+ },
+ "U+F0474": {
+  "char": "裨",
+  "cbeta_id": "CB01140",
+  "unicode": "U+7986",
+  "composition": "[示*卑]",
+  "basis": "CBETA XML charDecl（T40n1804）：PUA U+F0474 ↔ CB01140；unicode=U+7986；normalized=裨；composition=[示*卑]",
+  "status": "fixed",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F1184": {
+  "char": "䴬",
+  "cbeta_id": "CB04484",
+  "unicode": "U+4D2C",
+  "composition": "[麩-夫+弋]",
+  "basis": "CBETA XML charDecl（X40n0714）：PUA U+F1184 ↔ CB04484；unicode=U+4D2C；normalized=（無）；composition=[麩-夫+弋]",
+  "status": "fixed",
+  "xml_occurrences": 2,
+  "txt_occurrences": 0
+ },
+ "U+F11EE": {
+  "char": "罤",
+  "cbeta_id": "CB04590",
+  "unicode": "U+7F64",
+  "composition": "[(ㄇ@(企-止))/弟]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F11EE ↔ CB04590；unicode=U+7F64；normalized=（無）；composition=[(ㄇ@(企-止))/弟]",
+  "status": "fixed",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F1335": {
+  "char": "",
+  "cbeta_id": "CB04917",
+  "unicode": "",
+  "composition": "[塚-豖+(一/豖)]",
+  "basis": "CBETA XML charDecl（T40n1804）：PUA U+F1335 ↔ CB04917；unicode=（無）；normalized=（無）；composition=[塚-豖+(一/豖)]",
+  "status": "pending",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F136E": {
+  "char": "麤",
+  "cbeta_id": "CB04974",
+  "unicode": "",
+  "composition": "[夕/鹿]",
+  "basis": "CBETA XML charDecl（X44n0747）：PUA U+F136E ↔ CB04974；unicode=（無）；normalized=麤；composition=[夕/鹿]",
+  "status": "fixed",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F1CF8": {
+  "char": "蚩",
+  "cbeta_id": "CB07416",
+  "unicode": "",
+  "composition": "[山/一/虫]",
+  "basis": "CBETA XML charDecl（X40n0724）：PUA U+F1CF8 ↔ CB07416；unicode=（無）；normalized=蚩；composition=[山/一/虫]",
+  "status": "fixed",
+  "xml_occurrences": 5,
+  "txt_occurrences": 0
+ },
+ "U+F1D56": {
+  "char": "焭",
+  "cbeta_id": "CB07510",
+  "unicode": "U+712D",
+  "composition": "[勞-力+儿]",
+  "basis": "CBETA XML charDecl（X41n0728）：PUA U+F1D56 ↔ CB07510；unicode=U+712D；normalized=（無）；composition=[勞-力+儿]",
+  "status": "fixed",
+  "xml_occurrences": 2,
+  "txt_occurrences": 0
+ },
+ "U+F28C5": {
+  "char": "啄",
+  "cbeta_id": "CB10437",
+  "unicode": "",
+  "composition": "[口*豕]",
+  "basis": "CBETA XML charDecl（X41n0728）：PUA U+F28C5 ↔ CB10437；unicode=（無）；normalized=啄；composition=[口*豕]",
+  "status": "fixed",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F2A05": {
+  "char": "緜",
+  "cbeta_id": "CB10757",
+  "unicode": "U+7DDC",
+  "composition": "[帛*糸]",
+  "basis": "CBETA XML charDecl（X40n0714）：PUA U+F2A05 ↔ CB10757；unicode=U+7DDC；normalized=（無）；composition=[帛*糸]",
+  "status": "fixed",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F2C01": {
+  "char": "競",
+  "cbeta_id": "CB11265",
+  "unicode": "",
+  "composition": "[(立*立)/見]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F2C01 ↔ CB11265；unicode=（無）；normalized=競；composition=[(立*立)/見]",
+  "status": "fixed",
+  "xml_occurrences": 10,
+  "txt_occurrences": 0
+ },
+ "U+F2E85": {
+  "char": "硺",
+  "cbeta_id": "CB11909",
+  "unicode": "U+787A",
+  "composition": "[石*豕]",
+  "basis": "CBETA XML charDecl（X40n0714）：PUA U+F2E85 ↔ CB11909；unicode=U+787A；normalized=（無）；composition=[石*豕]",
+  "status": "fixed",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F316D": {
+  "char": "胸",
+  "cbeta_id": "CB12653",
+  "unicode": "",
+  "composition": "[(囗@乂)/月]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F316D ↔ CB12653；unicode=（無）；normalized=胸；composition=[(囗@乂)/月]",
+  "status": "fixed",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F32E9": {
+  "char": "旨",
+  "cbeta_id": "CB13033",
+  "unicode": "",
+  "composition": "[二/日]",
+  "basis": "CBETA XML charDecl（X44n0747）：PUA U+F32E9 ↔ CB13033；unicode=（無）；normalized=旨；composition=[二/日]",
+  "status": "fixed",
+  "xml_occurrences": 2,
+  "txt_occurrences": 0
+ },
+ "U+F3961": {
+  "char": "",
+  "cbeta_id": "CB14689",
+  "unicode": "",
+  "composition": "[田*累]",
+  "basis": "CBETA XML charDecl（X41n0728）：PUA U+F3961 ↔ CB14689；unicode=（無）；normalized=（無）；composition=[田*累]",
+  "status": "pending",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F3AF4": {
+  "char": "晷",
+  "cbeta_id": "CB15092",
+  "unicode": "",
+  "composition": "[晷-人+卜]",
+  "basis": "CBETA XML charDecl（X40n0714）：PUA U+F3AF4 ↔ CB15092；unicode=（無）；normalized=晷；composition=[晷-人+卜]",
+  "status": "fixed",
+  "xml_occurrences": 7,
+  "txt_occurrences": 0
+ },
+ "U+F3AF9": {
+  "char": "麵",
+  "cbeta_id": "CB15097",
+  "unicode": "U+9EAB",
+  "composition": "[麩-夫+丐]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F3AF9 ↔ CB15097；unicode=U+9EAB；normalized=麵；composition=[麩-夫+丐]",
+  "status": "fixed",
+  "xml_occurrences": 2,
+  "txt_occurrences": 0
+ },
+ "U+F3B02": {
+  "char": "鬱",
+  "cbeta_id": "CB15106",
+  "unicode": "",
+  "composition": "[鬱-山+止]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F3B02 ↔ CB15106；unicode=（無）；normalized=鬱；composition=[鬱-山+止]",
+  "status": "fixed",
+  "xml_occurrences": 34,
+  "txt_occurrences": 0
+ },
+ "U+F3B1B": {
+  "char": "邦",
+  "cbeta_id": "CB15131",
+  "unicode": "",
+  "composition": "[邱-丘+(看-目)]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F3B1B ↔ CB15131；unicode=（無）；normalized=邦；composition=[邱-丘+(看-目)]",
+  "status": "fixed",
+  "xml_occurrences": 5,
+  "txt_occurrences": 0
+ },
+ "U+F3B25": {
+  "char": "邂",
+  "cbeta_id": "CB15141",
+  "unicode": "",
+  "composition": "[邂-(刀/牛)+羊]",
+  "basis": "CBETA XML charDecl（X40n0724）：PUA U+F3B25 ↔ CB15141；unicode=（無）；normalized=邂；composition=[邂-(刀/牛)+羊]",
+  "status": "fixed",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F3B4B": {
+  "char": "雀",
+  "cbeta_id": "CB15179",
+  "unicode": "",
+  "composition": "[少/隹]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F3B4B ↔ CB15179；unicode=（無）；normalized=雀；composition=[少/隹]",
+  "status": "fixed",
+  "xml_occurrences": 7,
+  "txt_occurrences": 0
+ },
+ "U+F3B6A": {
+  "char": "恢",
+  "cbeta_id": "CB15210",
+  "unicode": "",
+  "composition": "[懨-猒+火]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F3B6A ↔ CB15210；unicode=（無）；normalized=恢；composition=[懨-猒+火]",
+  "status": "fixed",
+  "xml_occurrences": 6,
+  "txt_occurrences": 0
+ },
+ "U+F3B8B": {
+  "char": "",
+  "cbeta_id": "CB15243",
+  "unicode": "",
+  "composition": "[卯/貝]",
+  "basis": "CBETA XML charDecl（X40n0714）：PUA U+F3B8B ↔ CB15243；unicode=（無）；normalized=（無）；composition=[卯/貝]",
+  "status": "pending",
+  "xml_occurrences": 7,
+  "txt_occurrences": 0
+ },
+ "U+F3C55": {
+  "char": "",
+  "cbeta_id": "CB15445",
+  "unicode": "",
+  "composition": "[楒-心+廾]",
+  "basis": "CBETA XML charDecl（X40n0714）：PUA U+F3C55 ↔ CB15445；unicode=（無）；normalized=（無）；composition=[楒-心+廾]",
+  "status": "pending",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F3C6E": {
+  "char": "粵",
+  "cbeta_id": "CB15470",
+  "unicode": "",
+  "composition": "[(奧-釆+米)-大+ㄎ]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F3C6E ↔ CB15470；unicode=（無）；normalized=粵；composition=[(奧-釆+米)-大+ㄎ]",
+  "status": "fixed",
+  "xml_occurrences": 2,
+  "txt_occurrences": 0
+ },
+ "U+F3CF2": {
+  "char": "菜",
+  "cbeta_id": "CB15602",
+  "unicode": "",
+  "composition": "[卄/釆]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F3CF2 ↔ CB15602；unicode=（無）；normalized=菜；composition=[卄/釆]",
+  "status": "fixed",
+  "xml_occurrences": 5,
+  "txt_occurrences": 0
+ },
+ "U+F3DE5": {
+  "char": "役",
+  "cbeta_id": "CB15845",
+  "unicode": "U+4F07",
+  "composition": "[仁-二+(儿/又)]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F3DE5 ↔ CB15845；unicode=U+4F07；normalized=役；composition=[仁-二+(儿/又)]",
+  "status": "fixed",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F3E10": {
+  "char": "銜",
+  "cbeta_id": "CB15888",
+  "unicode": "U+20DE2",
+  "composition": "[口*缶*亍]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F3E10 ↔ CB15888；unicode=U+20DE2；normalized=銜；composition=[口*缶*亍]",
+  "status": "fixed",
+  "xml_occurrences": 2,
+  "txt_occurrences": 0
+ },
+ "U+F3E8E": {
+  "char": "鞞",
+  "cbeta_id": "CB16014",
+  "unicode": "",
+  "composition": "[鞥-合+(白-日+田)]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F3E8E ↔ CB16014；unicode=（無）；normalized=鞞；composition=[鞥-合+(白-日+田)]",
+  "status": "fixed",
+  "xml_occurrences": 6,
+  "txt_occurrences": 0
+ },
+ "U+F471E": {
+  "char": "众",
+  "cbeta_id": "CB18206",
+  "unicode": "U+4F17",
+  "composition": "[企-止+(人*人)]",
+  "basis": "CBETA XML charDecl（X39n0714）：PUA U+F471E ↔ CB18206；unicode=U+4F17；normalized=（無）；composition=[企-止+(人*人)]",
+  "status": "fixed",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F47A0": {
+  "char": "差",
+  "cbeta_id": "CB18336",
+  "unicode": "",
+  "composition": "[(傘-(企-止+┬))/(石-口+工)]",
+  "basis": "CBETA XML charDecl（X40n0724）：PUA U+F47A0 ↔ CB18336；unicode=（無）；normalized=差；composition=[(傘-(企-止+┬))/(石-口+工)]",
+  "status": "fixed",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F47BC": {
+  "char": "薶",
+  "cbeta_id": "CB18364",
+  "unicode": "U+85B6",
+  "composition": "[前-刖+貍]",
+  "basis": "CBETA XML charDecl（X41n0728）：PUA U+F47BC ↔ CB18364；unicode=U+85B6；normalized=（無）；composition=[前-刖+貍]",
+  "status": "fixed",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F488D": {
+  "char": "",
+  "cbeta_id": "CB18573",
+  "unicode": "",
+  "composition": "[打-丁+迸]",
+  "basis": "CBETA XML charDecl（X44n0747）：PUA U+F488D ↔ CB18573；unicode=（無）；normalized=（無）；composition=[打-丁+迸]",
+  "status": "pending",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F48A0": {
+  "char": "",
+  "cbeta_id": "CB18592",
+  "unicode": "",
+  "composition": "[月*(臣-巨)*辛]",
+  "basis": "CBETA XML charDecl（X44n0747）：PUA U+F48A0 ↔ CB18592；unicode=（無）；normalized=（無）；composition=[月*(臣-巨)*辛]",
+  "status": "pending",
+  "xml_occurrences": 1,
+  "txt_occurrences": 0
+ },
+ "U+F4992": {
+  "char": "",
+  "cbeta_id": "CB18834",
+  "unicode": "",
+  "composition": "[○@編]",
+  "basis": "CBETA XML charDecl（X40n0724）：PUA U+F4992 ↔ CB18834；unicode=（無）；normalized=（無）；composition=[○@編]",
+  "status": "pending",
+  "xml_occurrences": 2,
+  "txt_occurrences": 0
+ }
+}

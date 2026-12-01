@@ -10,7 +10,7 @@
 → 本腳本以「同格式、同提示詞」補產這 3 篇；**唯一原文抽取器＝`_src/extract_blocks.py`**，
   鈔文〔…〕夾註直接內嵌到句段；記文沿用 CBETA 原文（本來已含〔…〕夾註）。
 
-輸出：`材料/16_行事鈔資持記_未產生材料/第NN篇_重翻材料[_k].md` ＋ README.md
+輸出：`材料/01_行事鈔資持記_句級重編/重翻材料/第NN篇_重翻材料[_k].md` ＋ README_第二批_第05_13_28篇.md
 """
 import argparse
 import io
@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(B, '_src'))
 import extract_blocks as EB  # noqa: E402
 
 D = os.path.join(B, '材料', '01_行事鈔資持記_句級重編')
-OUT = os.path.join(B, '材料', '16_行事鈔資持記_未產生材料')
+OUT = os.path.join(B, '材料', '01_行事鈔資持記_句級重編', '重翻材料')
 NOTE_MAP = os.path.join(B, '_tmp_ju_materials_note_map.json')
 NOTES = (json.load(io.open(NOTE_MAP, encoding='utf-8'))
          if os.path.isfile(NOTE_MAP) else {})
@@ -444,7 +444,7 @@ def main(argv=None):
               '- 重跑指令：`python -X utf8 _src/mk_ju_unproduced_materials.py --apply`',
               '- 本腳本只寫 `材料/16_行事鈔資持記_未產生材料/`，不動 `材料/01` 既有 72 檔、'
               '不動定稿／docs。']
-        io.open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8', newline='\n').write(
+        io.open(os.path.join(OUT, 'README_第二批_第05_13_28篇.md'), 'w', encoding='utf-8', newline='\n').write(
             '\n'.join(L) + '\n')
         print('已寫：', OUT)
     else:

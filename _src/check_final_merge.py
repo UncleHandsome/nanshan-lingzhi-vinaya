@@ -30,6 +30,7 @@ import sys
 B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
 sys.path.insert(0, os.path.join(B, '_src'))
 import book_config as BC  # noqa: E402
+import structural_rows as SR  # noqa: E402  共用結構行索引（定稿/_結構行）
 
 BOOKS = {'業疏': 'yeshu', '戒疏': 'jieshu', '尼鈔': 'nicao',
          '行事鈔': 'xingshichao', '義鈔': 'yichao', '資持記': 'zhichi'}
@@ -63,13 +64,14 @@ def _rows(path):
 
 
 def _parts(row):
-    segs = [s for s in (row.get('segments') or [])
+    segs = [(i, s) for i, s in enumerate(row.get('segments') or [])
             if (s.get('source') or s.get('translation'))]
     if segs:
-        return [{'lab': s.get('label') or row.get('label') or '',
+        return [{'si': i,
+                 'lab': s.get('label') or row.get('label') or '',
                  'orig': s.get('source') or '',
-                 'tr': s.get('translation') or ''} for s in segs]
-    return [{'lab': row.get('label') or '',
+                 'tr': s.get('translation') or ''} for i, s in segs]
+    return [{'si': None, 'lab': row.get('label') or '',
              'orig': row.get('source') or '',
              'tr': row.get('translation') or ''}]
 
@@ -152,6 +154,8 @@ def final_checks(book, plan_path='', revise_dir='', strict=False):
     if not os.path.exists(p):
         raise SystemExit('找不到定稿：' + p)
     rows = _rows(p)
+    bid = BOOKS[book]
+    ski = SR.load_index(bid)          # 結構行 sidecar（缺檔時 exists=False，全部視為正文）
     raw_h, raw_path = None, RAW_FILES.get(book, '')
     if raw_path:
         fp = os.path.join(B, raw_path.replace('/', os.sep))
@@ -198,31 +202,48 @@ def final_checks(book, plan_path='', revise_dir='', strict=False):
     items.append(('區間重疊', 'OK' if not bad3 else 'FAIL',
                   len(rows) - len(bad3), len(rows), '、'.join(bad3[:10])))
 
-    # 4) 空白譯文／缺欄
+    # 4) 空白譯文／缺欄（結構行不要求白話 → 不計，另列「結構行 N 列」）
     bad4 = []
+    n_struct4 = 0
     for r in rows:
-        parts = _parts(r)
-        if not han(r.get('translation')):
-            bad4.append('%s(空白)' % (r.get('key') or '?'))
+        key = r.get('key') or '?'
+        k = str(key)
+        if SR.is_structural(bid, k):
+            n_struct4 += 1
             continue
-        for x in parts:
-            if han(x['orig']) and not han(x['tr']):
-                bad4.append('%s(%s缺欄)' % (r.get('key') or '?', x['lab'] or '?'))
-                break
+        if not han(r.get('translation')):
+            bad4.append('%s(空白)' % key)
+            continue
+        for x in _parts(r):
+            if not han(x['orig']) or han(x['tr']):
+                continue
+            if x['si'] is not None and SR.is_structural(bid, k, x['si']):
+                continue
+            bad4.append('%s(%s缺欄)' % (key, x['lab'] or '?'))
+            break
     items.append(('空白譯文／缺欄', 'OK' if not bad4 else 'FAIL',
-                  len(rows) - len(bad4), len(rows), '、'.join(bad4[:10])))
+                  (len(rows) - n_struct4) - len(bad4), len(rows) - n_struct4,
+                  '結構行 %d 列不計（不要求白話）%s'
+                  % (n_struct4, '；' + '、'.join(bad4[:10]) if bad4 else '')))
 
-    # 5) 缺開頭標籤／背景外洩
+    # 5) 缺開頭標籤／背景外洩（結構行不要求白話 → 不計）
     bad5 = []
+    n_struct5 = 0
     for r in rows:
+        k = str(r.get('key') or '?')
+        if SR.is_structural(bid, k):
+            n_struct5 += 1
+            continue
         tr = r.get('translation') or ''
         if not LEAD_LAB.match(tr):
-            bad5.append('%s(缺標籤)' % (r.get('key') or '?'))
+            bad5.append('%s(缺標籤)' % k)
             continue
         if any(t in tr for t in BG_TAGS):
-            bad5.append('%s(背景外洩)' % (r.get('key') or '?'))
+            bad5.append('%s(背景外洩)' % k)
     items.append(('缺開頭標籤／背景外洩', 'OK' if not bad5 else 'FAIL',
-                  len(rows) - len(bad5), len(rows), '、'.join(bad5[:10])))
+                  (len(rows) - n_struct5) - len(bad5), len(rows) - n_struct5,
+                  '結構行 %d 列不計（不要求白話）%s'
+                  % (n_struct5, '；' + '、'.join(bad5[:10]) if bad5 else '')))
 
     # 6) GAP／BLIND／JE／YE 再審紀錄
     gap_keys = [r.get('key') or '' for r in rows

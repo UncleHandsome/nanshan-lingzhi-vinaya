@@ -26,6 +26,7 @@
 可重複執行：只重寫本程式自己產生的 `<書>_NNN.md` 與該書 README.md，
 不動資料夾內其他檔案。
 """
+import argparse
 import io
 import json
 import os
@@ -33,6 +34,9 @@ import re
 import sys
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(B, '_src'))
+import structural_rows as SR  # noqa: E402  共用結構行索引（定稿/_結構行）
+
 SRC_DIR = os.path.join(B, '定稿')
 OUT_ROOT = os.path.join(B, '材料', '02_四書_重翻材料')
 
@@ -78,6 +82,39 @@ def load_rows(src):
 
 def row_text(r):
     return (r.get('display_source') or r.get('source') or '').strip()
+
+
+def split_rows_by_structural(book, rows):
+    """依 `定稿/_結構行/<book>.json` 把 rows 分成（待翻正文列、結構行列）。
+
+    結構行（卷題／篇題／目次／底本／作者／篇頭／科文／其它非混行）不要求白話，
+    不列入重翻材料、也不列入待翻 rows 分母；`其它／混行` 仍視為正文。
+    回傳 dict：kept／struct（rows）、struct_han、seg_marks（只計不整列移除的段）。
+    """
+    idx = SR.load_index(book)
+    kept, struct = [], []
+    for r in rows:
+        key = str(r.get('key'))
+        if SR.is_structural(book, key):
+            struct.append(r)
+        else:
+            kept.append(r)
+    seg_marks = []
+    if idx.exists:
+        for r in kept:
+            key = str(r.get('key'))
+            for i, s in enumerate(r.get('segments') or []):
+                if SR.is_structural(book, key, i):
+                    seg_marks.append((key, i,
+                                      han(s.get('display_source') or s.get('source') or '')))
+    return dict(
+        kept=kept, struct=struct, source=book,
+        exists=idx.exists, error=idx.error,
+        index_path=idx.stats().get('path', ''),
+        struct_han=sum(han(row_text(r)) for r in struct),
+        all_han=sum(han(row_text(r)) for r in rows),
+        seg_marks=seg_marks,
+    )
 
 
 def segs_of(r):
@@ -334,10 +371,16 @@ def cleanup(outdir, name):
             os.remove(fp)
 
 
-def write_readme(cfg, rows, units, files, split_rows, stats):
+def write_readme(cfg, rows, units, files, split_rows, stats, struct=None):
     name, src, mode = cfg['name'], cfg['src'], cfg['mode']
+    struct = struct or {}
+    n_struct = len(struct.get('struct') or [])
+    struct_han = struct.get('struct_han', 0)
+    seg_marks = struct.get('seg_marks') or []
     total_rows = len(rows)
     total_han = sum(han(row_text(r)) for r in rows)
+    all_rows = total_rows + n_struct
+    all_han = total_han + struct_han
     per_file = [sum(it['han'] for it in f) for f in files]
     seg_cnt = {}
     row_cnt = {}
@@ -406,7 +449,11 @@ def write_readme(cfg, rows, units, files, split_rows, stats):
 
     L = ['# %s 重翻材料' % name, '', '## 來源與做法', '',
          '- 來源：`定稿/%s.jsonl`（%d rows，原文 %s 字）；每 row 取 `display_source`，'
-         '空才退回 `source`。' % (src, total_rows, fmt_int(total_han)),
+         '空才退回 `source`。' % (src, all_rows, fmt_int(all_han)),
+         '- 結構行（`定稿/_結構行/%s.json`：卷題／篇題／目次／底本／作者／篇頭／'
+         '科文／其它非混行）**不要求白話、不列入待翻 rows／字數分母**：'
+         '**%d 列／%s 字**（`其它／混行` 仍視為正文收錄）。'
+         % (src, n_struct, fmt_int(struct_han)),
          sort_note,
          '- 每檔上限 **2000 漢字**（以 `display_source` 漢字計；不含標題、提示詞、'
          '`## key` 與【標籤】）。',
@@ -449,8 +496,9 @@ def write_readme(cfg, rows, units, files, split_rows, stats):
               '〔前段接續〕＋同一個 key：%s。'
               % ('、'.join('%s（%s 字）' % (k, fmt_int(h)) for k, h in split_rows)
                  if split_rows else '無'),
-              '- 本書共 %d 段（＝rows）；row label 統計：%s（無記文／註文 rows）。'
-              % (total_rows,
+              '- 本書共 %d 段（＝待翻 rows）＋結構行 %d 段（不列待翻、不要求白話）；'
+              'row label 統計：%s（無記文／註文 rows）。'
+              % (total_rows, n_struct,
                  '、'.join('%s %s' % (k, fmt_int(v)) for k, v in row_cnt.items())),
               '']
     if mode == 'unit':
@@ -463,20 +511,33 @@ def write_readme(cfg, rows, units, files, split_rows, stats):
           '- 每檔漢字：最小 %s、最大 %s（皆 ≤ 2000）。'
           % (fmt_int(min(per_file) if per_file else 0),
              fmt_int(max(per_file) if per_file else 0)),
-          '- 總字數（display_source 漢字）：**%s**。' % fmt_int(sum(per_file)),
-          '- 檢查：rows 全數納入 %s／%s（缺漏 0）；%s；'
-          '重複／漏收 key 0。'
-          % (fmt_int(total_rows), fmt_int(total_rows), check_note),
+          '- 待翻字數（display_source 漢字）：**%s**；結構行 %s 字（不列待翻）。'
+          % (fmt_int(sum(per_file)), fmt_int(struct_han)),
+          '- 檢查：待翻 rows 全數納入 %s／%s（缺漏 0）；結構行 %d 列（%s 字）'
+          '不列待翻（不要求白話）；%s；重複／漏收 key 0。'
+          % (fmt_int(total_rows), fmt_int(total_rows), n_struct,
+             fmt_int(struct_han), check_note),
+          '- 原始 rows 對帳：待翻 %s ＋ 結構行 %s ＝ %s rows；待翻 %s ＋ 結構行 %s'
+          ' ＝ %s 字。'
+          % (fmt_int(total_rows), fmt_int(n_struct), fmt_int(all_rows),
+             fmt_int(sum(per_file)), fmt_int(struct_han), fmt_int(all_han)),
           '']
-    L += ['## 卷篇涵蓋（依 chunk 正規化，書序）', '',
+    L += ['## 卷篇涵蓋（依 chunk 正規化，書序；只列待翻 rows）', '',
           '| 卷篇 | rows | 原文漢字 |', '|:--|--:|--:|']
     for ck in order:
         L.append('| %s | %s | %s |' % (ck, fmt_int(crows[ck]), fmt_int(chan[ck])))
-    L += ['| **合計** | **%s** | **%s** |' % (fmt_int(total_rows), fmt_int(total_han)),
+    L += ['| **待翻合計** | **%s** | **%s** |' % (fmt_int(total_rows), fmt_int(total_han)),
           '']
+    if n_struct:
+        seg_note = ('；段級結構標記 %d 段（同列仍有正文，未整列移除）' % len(seg_marks)
+                    if seg_marks else '')
+        L += ['- 結構行（不列待翻）：%d 列／%s 字%s。'
+              % (n_struct, fmt_int(struct_han), seg_note), '']
     L += ['## 備註', '',
           '- `定稿/索引.json` 是舊快照（業疏 2,580、戒疏 4,637、尼鈔 774、義鈔 207），'
           '與現行 jsonl 實檔 rows 數不同；本材料以 jsonl 實檔為準。',
+          '- 結構行清單來自 `定稿/_結構行/%s.json`（只讀）；`其它／混行` 含正文，'
+          '仍照收錄。' % src,
           '- 原文照錄，未改字、未增刪；GAP／補段 rows 亦照定稿順序收錄。']
     if mode == 'unit':
         L.append('- 定稿原文如夾帶卷題／舊印記（例如 `【疏】四分律含注戒本疏卷第三`），'
@@ -485,12 +546,15 @@ def write_readme(cfg, rows, units, files, split_rows, stats):
     write(os.path.join(OUT_ROOT, name, 'README.md'), '\n'.join(L))
 
 
-def process(cfg):
+def process(cfg, dry_run=False):
     name, src, mode = cfg['name'], cfg['src'], cfg['mode']
-    rows = load_rows(src)
+    all_rows = load_rows(src)
+    st = split_rows_by_structural(src, all_rows)
+    rows = st['kept']
     outdir = os.path.join(OUT_ROOT, name)
-    os.makedirs(outdir, exist_ok=True)
-    cleanup(outdir, name)
+    if not dry_run:
+        os.makedirs(outdir, exist_ok=True)
+        cleanup(outdir, name)
 
     units = build_units(rows) if mode == 'unit' else [[r] for r in rows]
     items = build_items(rows, mode)
@@ -515,15 +579,18 @@ def process(cfg):
                     lines += ['## %s' % b['key'], '', b['segs'][0][1], '']
         txt = '\n'.join(lines).rstrip() + '\n'
         fp = os.path.join(outdir, '%s_%03d.md' % (name, i))
-        write(fp, txt)
+        if not dry_run:
+            write(fp, txt)
         fh = sum(it['han'] for it in group)
         assert fh <= LIMIT, (fp, fh)
         written_han += fh
         file_stats.append(fh)
 
-    # 驗證：原文全數納入、key 全數出現
+    # 驗證：待翻 rows 原文全數納入、key 全數出現；結構行不列待翻但需對帳
     src_han = sum(han(row_text(r)) for r in rows)
     assert written_han == src_han, (name, written_han, src_han)
+    assert written_han + st['struct_han'] == st['all_han'], (
+        name, '結構行對帳失敗', written_han, st['struct_han'], st['all_han'])
     keys = [str(r.get('key')) for r in rows]
     seen = [b['key'] for it in items for b in it['blocks']]
     if mode == 'flat':
@@ -563,25 +630,49 @@ def process(cfg):
             if h > LIMIT:
                 split_rows.append((str(r.get('key')), h))
 
-    write_readme(cfg, rows, units, files, split_rows, file_stats)
+    if not dry_run:
+        write_readme(cfg, rows, units, files, split_rows, file_stats, struct=st)
     per = file_stats
-    print('[%s] rows=%d units=%d files=%d han=%d min=%d max=%d split=%s'
-          % (name, len(rows), len(units), total, src_han,
-             min(per) if per else 0, max(per) if per else 0, split_rows))
-    return dict(name=name, rows=len(rows), units=len(units), files=total,
-                han=src_han, min=min(per) if per else 0,
+    n_struct = len(st['struct'])
+    print('[%s] rows=%d（結構行 %d 不列；共 %d） units=%d files=%d han=%d'
+          '（結構行 %d） min=%d max=%d split=%s%s'
+          % (name, len(rows), n_struct, len(all_rows), len(units), total, src_han,
+             st['struct_han'], min(per) if per else 0,
+             max(per) if per else 0, split_rows,
+             '  [DRY-RUN 未寫檔]' if dry_run else ''))
+    return dict(name=name, rows=len(rows), all_rows=len(all_rows),
+                struct_rows=n_struct, struct_han=st['struct_han'],
+                units=len(units), files=total, han=src_han,
+                min=min(per) if per else 0,
                 max=max(per) if per else 0, split=split_rows)
 
 
-def main():
-    if not os.path.isdir(OUT_ROOT):
+def main(argv=None):
+    ap = argparse.ArgumentParser(
+        description='四書重翻材料產生器（結構行不列待翻；可 --dry-run 只算不寫）')
+    ap.add_argument('--dry-run', action='store_true',
+                    help='只算統計與驗證，不寫任何材料檔／README')
+    ap.add_argument('--book', default='',
+                    help='只處理一本（業疏／戒疏／尼鈔／義鈔）')
+    args = ap.parse_args(argv)
+    books = [c for c in BOOKS if not args.book or c['name'] == args.book
+             or c['src'] == args.book]
+    if not books:
+        raise SystemExit('未知 --book：%s（可用：%s）'
+                         % (args.book, '、'.join(c['name'] for c in BOOKS)))
+    if not args.dry_run and not os.path.isdir(OUT_ROOT):
         os.makedirs(OUT_ROOT)
-    results = [process(cfg) for cfg in BOOKS]
-    print('DONE', OUT_ROOT)
+    results = [process(cfg, dry_run=args.dry_run) for cfg in books]
+    if args.dry_run:
+        print('DRY-RUN：未寫入任何檔案（%s）' % OUT_ROOT)
+    else:
+        print('DONE', OUT_ROOT)
     for r in results:
-        print('%(name)s: %(files)d 檔、%(han)d 字（%(min)d–%(max)d）、'
-              'rows %(rows)d' % r)
+        print('%(name)s: %(files)d 檔、待翻 %(han)d 字（%(min)d–%(max)d）、'
+              '待翻 rows %(rows)d、結構行 %(struct_rows)d 列／%(struct_han)d 字'
+              % r)
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

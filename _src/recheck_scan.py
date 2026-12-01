@@ -33,6 +33,13 @@ import re
 import sys
 
 B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+sys.path.insert(0, os.path.join(B, '_src'))
+import structural_rows as SR  # noqa: E402  共用結構行索引（定稿/_結構行）
+
+# 結構行（卷題／篇題／目次／底本／作者／篇頭／科文／其它非混行）不要求白話：
+# 預設不把「空譯／缺欄」計入致命旗標，另以 structural_rows／structural_empty_skipped 計數。
+# --include-structural 可還原舊行為（對照用）。
+_SKIP_STRUCTURAL = True
 
 BOOKS = {
     '業疏': 'yeshu',
@@ -99,15 +106,23 @@ def han(s):
 
 
 def _parts(row):
-    segs = [s for s in (row.get('segments') or [])
+    segs = [(i, s) for i, s in enumerate(row.get('segments') or [])
             if (s.get('source') or s.get('translation'))]
     if segs:
-        return [{'lab': s.get('label') or row.get('label') or '',
+        return [{'si': i,
+                 'lab': s.get('label') or row.get('label') or '',
                  'orig': s.get('source') or '',
-                 'tr': s.get('translation') or ''} for s in segs]
-    return [{'lab': row.get('label') or '',
+                 'tr': s.get('translation') or ''} for i, s in segs]
+    return [{'si': None, 'lab': row.get('label') or '',
              'orig': row.get('source') or '',
              'tr': row.get('translation') or ''}]
+
+
+def _book_id(book):
+    """書名（中文）或 book_id → book_id；認不得回 ''。"""
+    if book in BOOKS:
+        return BOOKS[book]
+    return SR.resolve_book(book)[0] or ''
 
 
 def _ratio_plain(tr):
@@ -139,6 +154,9 @@ def scan_row(book, row, raw_h=None, inflate_thr=1.9, shrink_thr=0.5):
     tr = row.get('translation')
     src = row.get('source') or ''
     parts = _parts(row)
+    bid = _book_id(book)
+    struct_row = bool(bid) and SR.is_structural(bid, key)
+    skip_struct = struct_row and _SKIP_STRUCTURAL
 
     if 'translation' not in row or tr is None:
         add('MISSING_FIELD', field='translation')
@@ -151,7 +169,7 @@ def scan_row(book, row, raw_h=None, inflate_thr=1.9, shrink_thr=0.5):
 
     sh = len(han(src))
     oh = _ratio_plain(tr)
-    if not han(tr):
+    if not han(tr) and not skip_struct:
         add('EMPTY_TR', han=0)
     _by_lab = {}
     for p in parts:
@@ -159,7 +177,10 @@ def scan_row(book, row, raw_h=None, inflate_thr=1.9, shrink_thr=0.5):
             _by_lab.setdefault(p['lab'], []).append(p)
     if len(_by_lab) > 1:
         _empty = [lab for lab, ps in _by_lab.items()
-                  if ps and all(not han(x['tr']) for x in ps)]
+                  if ps and all(not han(x['tr']) for x in ps)
+                  and not (skip_struct or all(
+                      x['si'] is not None and SR.is_structural(bid, key, x['si'])
+                      for x in ps))]
         if _empty:
             add('DUAL_MISSING_COL', empty=_empty)
 
@@ -241,7 +262,9 @@ def scan_row(book, row, raw_h=None, inflate_thr=1.9, shrink_thr=0.5):
 
     return {'book': book, 'key': key,
             'vol': row.get('vol') or '', 'chunk': row.get('chunk') or '',
-            'src_han': sh, 'tr_han': oh, 'flags': flags, 'detail': detail}
+            'src_han': sh, 'tr_han': oh, 'flags': flags, 'detail': detail,
+            'structural': struct_row,
+            'structural_empty_skipped': bool(skip_struct and not han(tr))}
 
 
 def scan_book(book, jsonl=None):
@@ -293,6 +316,9 @@ def summarize(result):
     return {'book': result['book'], 'file': result['file'], 'rows': result['rows'],
             'flagged': sum(1 for it in items if it['flags']),
             'fatal_rows': n_fatal,
+            'structural_rows': sum(1 for it in items if it.get('structural')),
+            'structural_empty_skipped': sum(
+                1 for it in items if it.get('structural_empty_skipped')),
             'median_ratio': result.get('median_ratio'),
             'inflate_thr': result.get('inflate_thr'),
             'counts': {f: counts[f] for f in FLAG_ORDER if f in counts},
@@ -300,8 +326,9 @@ def summarize(result):
 
 
 def _fmt_summary(s):
-    head = '%-6s %6s 筆｜有旗標 %5s｜致命 %4s｜比例中位 %s（膨脹門檻 %s）' % (
+    head = '%-6s %6s 筆｜有旗標 %5s｜致命 %4s｜結構行 %4s（空譯不計 %s）｜比例中位 %s（膨脹門檻 %s）' % (
         s['book'], s['rows'], s['flagged'], s['fatal_rows'],
+        s.get('structural_rows', 0), s.get('structural_empty_skipped', 0),
         s.get('median_ratio'), s.get('inflate_thr'))
     bits = []
     for f, c in s['counts'].items():
@@ -328,7 +355,12 @@ def write_report(path, all_res, sums, generated):
                     '；'.join('%s %d' % (f, c) for f, c in s['counts'].items()) or '—'))
     L += ['| **合計** | **%d** | **%d** | **%d** | — | — | — |' % (tot_rows, tot_flag, tot_fatal), '',
           '> 譯文／原文漢字比的中位數各書不同（業疏約 2.1）；`INFLATE` 門檻取'
-          '「max(1.9, 全書中位數×1.25)」，避免正常語體擴寫被整本書誤標。', '']
+          '「max(1.9, 全書中位數×1.25)」，避免正常語體擴寫被整本書誤標。', '',
+          '> 結構行（`定稿/_結構行/<book>.json`；卷題／篇題／目次／底本／作者／篇頭／'
+          '科文／其它非混行）不要求白話：`EMPTY_TR`／`DUAL_MISSING_COL` 不計；'
+          '本輪結構行 %d 筆、其中空譯不計 %d 筆。'
+          % (sum(s.get('structural_rows', 0) for s in sums),
+             sum(s.get('structural_empty_skipped', 0) for s in sums)), '']
 
     L += ['## 致命旗標明細（每項最多 20 鍵）', '']
     any_fatal = False
@@ -353,7 +385,7 @@ def write_report(path, all_res, sums, generated):
         L.append('')
     L += ['## 旗標定義', '',
           '| 旗標 | 意義 |', '|:--|:--|',
-          '| EMPTY_TR | 整筆譯文無漢字 |',
+          '| EMPTY_TR | 整筆譯文無漢字（結構行不計；見上方結構行說明） |',
           '| MISSING_FIELD | 缺 translation／source 欄或型別錯 |',
           '| DUAL_MISSING_COL | 雙欄段有一欄空白 |',
           '| SRC_HEAD_CLOSE | source 開頭為 】」、，。；： 等（邊界截斷） |',
@@ -399,7 +431,12 @@ def main():
                     help='所有致命旗標（含譯文）有則 rc=1')
     ap.add_argument('--limit', type=int, default=0,
                     help='只掃前 N 筆（除錯用；0＝全部）')
+    ap.add_argument('--include-structural', action='store_true',
+                    help='把結構行也當正文掃（還原接線前行為；對照用）')
     args = ap.parse_args()
+
+    global _SKIP_STRUCTURAL
+    _SKIP_STRUCTURAL = not args.include_structural
 
     books = list(BOOKS) if args.book == '全部' else [args.book]
     results, sums = [], []

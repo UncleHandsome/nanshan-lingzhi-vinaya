@@ -16,8 +16,8 @@ import mk_yeshu_hebian_materials as H
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RT = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', 'rt.txt')
-SS = os.path.join(B, '材料', '11_業疏羯磨文補切段材料', 'ss.txt')
-SS2 = os.path.join(B, '材料', '11_業疏羯磨文補切段材料', 'ss2.txt')
+SS = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料', '來源_ss.txt')
+SS2 = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料', '來源_ss2.txt')
 OUT = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料')
 PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
 GROUPS = [([7, 8], 2), ([9, 10], None)]   # (篇 list, 固定檔數 or None=自動 2000字)

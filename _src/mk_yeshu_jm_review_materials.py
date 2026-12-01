@@ -12,13 +12,14 @@ import glob
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料')
-OUT = os.path.join(B, '材料', '12_業疏羯磨文審閱材料')
+TR = os.path.join(B, '三大部_ARCHIVE_20261122', '材料_20261201歸檔', '業疏羯磨文_已完成', '10_已完成_07-08篇', 'tr.txt')
+OUT = os.path.join(B, '三大部_ARCHIVE_20261122', '材料_20261201歸檔', '業疏羯磨文_已完成', '12_業疏羯磨文審閱材料')
 PROMPT = ('審核校閱 把備註併回各段後直接照此格式輸出：\n\n'
           '## 代號\n\n白話譯文\n\n**補註**：只留必要考證或存疑處（無則略）')
 
 
 def parse_tr():
-    t = io.open(os.path.join(SRC, 'tr.txt'), encoding='utf-8').read()
+    t = io.open(TR, encoding='utf-8').read()
     parts = re.split(r'(?m)^##\s+(\S+)\s*$', t)
     out = {}
     for i in range(1, len(parts), 2):

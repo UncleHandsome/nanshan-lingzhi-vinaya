@@ -14,7 +14,7 @@ import mk_yeshu_hebian_materials as H
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RT = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', 'rt.txt')
-RE = os.path.join(B, '材料', '12_業疏羯磨文審閱材料', 're.txt')
+RE = os.path.join(B, '三大部_ARCHIVE_20261122', '材料_20261201歸檔', '業疏羯磨文_已完成', '12_業疏羯磨文審閱材料', 're.txt')
 YS = os.path.join(B, '定稿', 'yeshu.jsonl')
 
 

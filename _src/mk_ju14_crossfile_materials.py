@@ -2,7 +2,7 @@
 """第14篇跨檔未配對材料：把 r21/s4 回覆中「鈔文有、記文無」與「記文有、鈔文無」的
 跨檔片段重新整理成配對材料（≤50K bytes/檔）。
 
-輸出：材料/22_行事鈔資持記_第14篇_跨檔配對材料/
+輸出：材料/05_第14篇_跨檔配對材料_已併入定稿/
 """
 import io
 import json
@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mk_ju_unproduced_materials as U
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(B, '材料', '22_行事鈔資持記_第14篇_跨檔配對材料')
+OUT = os.path.join(B, '材料', '05_第14篇_跨檔配對材料_已併入定稿')
 LIMIT = 49000
 PROMPT = ('把下列跨檔未配的【鈔文】與【記文】重新配成 unit（連續鈔段群＋連續記文群，依書序）。'
           '只輸出 JSON：{"scope":"第14篇跨檔","segs":{…},"units":[{"chao":["鈔563-1"],'

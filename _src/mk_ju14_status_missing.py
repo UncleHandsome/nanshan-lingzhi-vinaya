@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mk_ju_unproduced_materials as U
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-M22 = os.path.join(B, '材料', '22_行事鈔資持記_第14篇_跨檔配對材料')
+M22 = os.path.join(B, '材料', '05_第14篇_跨檔配對材料_已併入定稿')
 OUT = os.path.join(M22, '追加跨part材料')
 PROMPT = ('本檔含跨區未配的【鈔文】與【記文】兩邊，請直接配成 unit。'
           '只輸出 JSON：{"scope":"{scope}","segs":{…},'
@@ -20,7 +20,7 @@ PROMPT = ('本檔含跨區未配的【鈔文】與【記文】兩邊，請直接
 FILES = [
     '材料/01_行事鈔資持記_句級重編/s4.txt',
     '三大部_ARCHIVE_20261122/材料_20261201歸檔/業疏羯磨_J對S_已完成/21_行事鈔資持記_第14篇_重編材料_50K/r21.txt',
-    '材料/22_行事鈔資持記_第14篇_跨檔配對材料/r22.txt',
+    '材料/05_第14篇_跨檔配對材料_已併入定稿/r22.txt',
 ]
 
 

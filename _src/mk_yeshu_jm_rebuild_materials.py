@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """業疏合編材料（資持記句級重編格式）：羯磨文↔疏文 對位。
 
-輸出：材料/09_業疏羯磨文合編重編材料/
+輸出：材料/03_業疏羯磨文/合編重編材料/
   第NN篇_<名>_重編材料(_k).md   （篇太大時分檔）
   README.md
 """
@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mk_yeshu_hebian_materials as H
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料')
+OUT = os.path.join(B, '材料', '03_業疏羯磨文/合編重編材料')
 LIMIT = 22000   # 僅作參考（一篇一檔，不分檔）
 
 PROMPT = '''## 提示詞（把本檔整份交給 AI，照下面做）

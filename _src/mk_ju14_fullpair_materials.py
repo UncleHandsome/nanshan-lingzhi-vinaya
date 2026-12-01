@@ -17,7 +17,7 @@ import mk_ju_unproduced_materials as U
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(B, '材料', '01_行事鈔資持記_句級重編')
-OUT = os.path.join(B, '材料', '22_行事鈔資持記_第14篇_跨檔配對材料')
+OUT = os.path.join(B, '材料', '05_第14篇_跨檔配對材料_已併入定稿')
 PROMPT = ('本檔＝第14篇原第{N}區的完整內容，同時含【鈔文】與【記文】。'
           '請把鈔文依記文換段處切段（代號 鈔<key>-<n>），配成 unit：'
           '{"scope":"第14篇_part{N}","segs":{…},'

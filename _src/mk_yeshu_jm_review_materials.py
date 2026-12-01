@@ -11,7 +11,7 @@ import re
 import glob
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料')
+SRC = os.path.join(B, '材料', '03_業疏羯磨文/翻譯材料')
 TR = os.path.join(B, '三大部_ARCHIVE_20261122', '材料_20261201歸檔', '業疏羯磨文_已完成', '10_已完成_07-08篇', 'tr.txt')
 OUT = os.path.join(B, '三大部_ARCHIVE_20261122', '材料_20261201歸檔', '業疏羯磨文_已完成', '12_業疏羯磨文審閱材料')
 PROMPT = ('審核校閱 把備註併回各段後直接照此格式輸出：\n\n'

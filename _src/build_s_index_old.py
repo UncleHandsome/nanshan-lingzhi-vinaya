@@ -41,8 +41,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mk_yeshu_hebian_materials as H
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', 's_index_old.json')
-UNITS = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', '最終units')
+OUT = os.path.join(B, '材料', '03_業疏羯磨文/合編重編材料', 's_index_old.json')
+UNITS = os.path.join(B, '材料', '03_業疏羯磨文/合編重編材料', '最終units')
 ARCH = os.path.join(B, '三大部_ARCHIVE_20261122', '材料_20261201歸檔', '已回覆材料_20261201',
                     '10_翻譯材料')
 S_HEAD = re.compile(r'(?m)^- (S\d{4})\uff5c`([^`]+)`\uff5c')

@@ -64,13 +64,13 @@ def main():
                          '四書_tr3_回覆.txt')
     rep_x1 = move_reply(os.path.join(B, '材料', '01_行事鈔資持記_句級重編', 'x1.txt'),
                         '行事鈔資持記_x1_回覆.txt')
-    rep_je = move_reply(os.path.join(B, '材料', '10_業疏羯磨文翻譯材料', 'je.txt'),
+    rep_je = move_reply(os.path.join(B, '材料', '03_業疏羯磨文/翻譯材料', 'je.txt'),
                         '業疏羯磨文_je_回覆.txt')
     cov = {}
     cov['tr3'] = covered_files(rep_tr3, os.path.join(B, '材料', '02_四書_重翻材料', '*', '*.md'))
     cov['x1'] = covered_files(rep_x1, os.path.join(B, '材料', '01_行事鈔資持記_句級重編',
                                                    '重翻材料', '第*.md'))
-    cov['je'] = covered_files(rep_je, os.path.join(B, '材料', '10_業疏羯磨文翻譯材料', '第*.md'))
+    cov['je'] = covered_files(rep_je, os.path.join(B, '材料', '03_業疏羯磨文/翻譯材料', '第*.md'))
     n1 = archive(cov['tr3'], '02_四書_重翻材料')
     n2 = archive(cov['x1'], '01_重翻材料')
     n3 = archive(cov['je'], '10_翻譯材料')

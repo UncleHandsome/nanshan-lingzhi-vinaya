@@ -16,7 +16,7 @@ import mk_ju_unproduced_materials as U
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(B, '材料', '01_行事鈔資持記_句級重編')
-OUT = os.path.join(B, '材料', '22_行事鈔資持記_第14篇_跨檔配對材料')
+OUT = os.path.join(B, '材料', '05_第14篇_跨檔配對材料_已併入定稿')
 LIMIT = 49000
 PROMPT = ('本檔同時包含【鈔文】與【記文】兩邊，直接在本檔配對成 unit，不要要求另一檔。'
           '只輸出 JSON：{"scope":"第14篇_part{N}","segs":{…},'

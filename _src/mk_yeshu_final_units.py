@@ -4,7 +4,7 @@
      → 第02、03、04–06 篇最終 units
   2) 第01篇：r19（S1–540）＋r21（S541–724）合併，去重、補 J0113/J0151/J0154/J0155
   3) 第09篇：r20（S2610–2673）＋r18 後半（S2674–2752）合併
-輸出：材料/09_業疏羯磨文合編重編材料/最終units/*.json
+輸出：材料/03_業疏羯磨文/合編重編材料/最終units/*.json
 """
 import io
 import json
@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mk_yeshu_hebian_materials as H
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-D = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料')
+D = os.path.join(B, '材料', '03_業疏羯磨文/合編重編材料')
 OUT = os.path.join(D, '最終units')
 RT = os.path.join(D, 'rt.txt')
 RT2 = os.path.join(D, 'rt2.txt')

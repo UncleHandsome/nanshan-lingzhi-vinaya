@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import yeshu_display_ref as YDR
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MAT = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料')
+MAT = os.path.join(B, '材料', '03_業疏羯磨文/翻譯材料')
 
 
 def main():

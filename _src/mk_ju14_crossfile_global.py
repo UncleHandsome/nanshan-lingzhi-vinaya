@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mk_ju_unproduced_materials as U
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(B, '材料', '22_行事鈔資持記_第14篇_跨檔配對材料')
+OUT = os.path.join(B, '材料', '05_第14篇_跨檔配對材料_已併入定稿')
 LIMIT = 49000
 PROMPT = ('把下列【鈔文】與【記文】重新配成 unit（連續鈔段群＋連續記文群，依書序）。'
           '只輸出 JSON：{"scope":"第14篇跨檔","segs":{…},"units":[{"chao":["鈔563-1"],'
@@ -112,56 +112,55 @@ def main():
               '```', '']
         return '\n'.join(L)
 
-    chunks, cur = [], []
-    for k in uc:
-        if cur and len(chao_block(cur + [k]).encode('utf-8')) > LIMIT:
-            chunks.append(cur)
-            cur = [k]
-        else:
-            cur = cur + [k]
-    if cur:
-        chunks.append(cur)
-    for i, ch in enumerate(chunks, 1):
-        p = os.path.join(OUT, '14篇_跨檔未配_鈔_%d.md' % i)
-        io.open(p, 'w', encoding='utf-8', newline='\n').write(chao_block(ch))
-        print(os.path.basename(p), os.path.getsize(p), 'keys', len(ch))
-
-    def ji_block(items):
-        L = ['# 第14篇 跨檔未配：記文（%d 個 P）' % len(items), '',
-             '## 提示詞', '', PROMPT, '',
-             '> 本檔是「有記文、缺鈔文」的全域未配片段；請配合鈔檔一起配對。', '',
-             '---', '']
-        for p in items:
-            L += ['## P%s' % p, '', '【記文】%s' % ji.get(p, ''), '']
-        L += ['## 回覆格式（只輸出 JSON）', '',
-              '```json', '{"scope":"第14篇跨檔","segs":{},"units":[{"chao":["…"],"ji":["P…"],"note":"…"}]}',
-              '```', '']
+    # 合檔：每檔同時含鈔文與記文（依序比例分組）
+    def combined_block(i, k, keys, ps):
+        prompt = ('本檔同時包含【鈔文】與【記文】兩邊，直接在本檔配對成 unit，不要要求另一檔。'
+                  '只輸出 JSON：{"scope":"第14篇跨檔(%d/%d)","segs":{…},"units":[{"chao":["鈔563-1"],'
+                  '"ji":["P1396"],"note":"…"}]}。鈔文可依記文換段處切段（代號 鈔<key>-<n>），'
+                  'segs 列出各段原文（串接＝原鈔文）；無對應者在 note 說明並留空。'
+                  '若某段的主要對應在相鄰檔，note 寫「跨檔」即可。') % (i, k)
+        fmt = '{"scope":"第14篇跨檔(%d/%d)","segs":{},"units":[{"chao":["…"],"ji":["P…"],"note":"…"}]}' % (i, k)
+        L = ['# 第14篇 跨檔配對材料（%d／%d）' % (i, k), '',
+             '## 提示詞', '', prompt, '',
+             '> 本檔鈔文 %d 個 key、記文 %d 個 P；兩邊順序大致對應。' % (len(keys), len(ps)), '',
+             '---', '', '## 一、鈔文（%d 個 key）' % len(keys), '']
+        for key in keys:
+            L += ['## 鈔%s' % key, '', '【鈔文】%s' % chao_text(key), '']
+        L += ['## 二、記文（%d 個 P）' % len(ps), '']
+        for pp in ps:
+            L += ['## P%s' % pp, '', '【記文】%s' % ji.get(pp, ''), '']
+        L += ['## 回覆格式（只輸出 JSON）', '', '```json', fmt, '```', '']
         return '\n'.join(L)
 
-    chunks, cur = [], []
-    for p in up:
-        if cur and len(ji_block(cur + [p]).encode('utf-8')) > LIMIT:
-            chunks.append(cur)
-            cur = [p]
-        else:
-            cur = cur + [p]
-    if cur:
-        chunks.append(cur)
-    for i, ch in enumerate(chunks, 1):
-        p = os.path.join(OUT, '14篇_跨檔未配_記_%d.md' % i)
-        io.open(p, 'w', encoding='utf-8', newline='\n').write(ji_block(ch))
-        print(os.path.basename(p), os.path.getsize(p), 'P', len(ch))
+    for f in os.listdir(OUT):
+        if re.match(r'14篇_跨檔未配_', f):
+            os.remove(os.path.join(OUT, f))
+    k = 1
+    while True:
+        files = []
+        for i in range(k):
+            ks = uc[len(uc) * i // k: len(uc) * (i + 1) // k]
+            ps = up[len(up) * i // k: len(up) * (i + 1) // k]
+            files.append(combined_block(i + 1, k, ks, ps))
+        if max(len(x.encode()) for x in files) <= LIMIT or k >= 8:
+            break
+        k += 1
+    for i, data in enumerate(files, 1):
+        pth = os.path.join(OUT, '14篇_跨檔配對_%d.md' % i)
+        io.open(pth, 'w', encoding='utf-8', newline='\n').write(data)
+        print('14篇_跨檔配對_%d.md' % i, os.path.getsize(pth), 'k', k)
 
-    readme = ['# 第14篇 跨檔未配對材料（全域）', '',
-              '- 母集：全篇 **%d 鈔 key／%d 記 P**（已由 s4＋r21 回覆全部覆蓋）。' % (len(allkeys), len(allP)),
-              '- 但回覆分檔中仍有 **%d 個鈔 key、%d 個 P** 從未在任何 unit 成對。' % (len(uc), len(up)),
-              '- 本目錄把「有鈔缺記」與「有記缺鈔」分開列出；請 AI 依文意配成 chao/ji units。',
-              '- 記文 P1396 等篇頭／科文若確無鈔文，回覆時 note 說明即可。',
-              '- 回覆 JSON：`{"scope":"第14篇跨檔","segs":{…},"units":[{"chao":[…],"ji":[…],"note":…}]}`。', '',
-              '| 檔 | bytes |', '|:--|--:|']
-    for f in sorted(os.listdir(OUT)):
-        if f.endswith('.md'):
-            readme.append('| `%s` | %d |' % (f, os.path.getsize(os.path.join(OUT, f))))
+    readme = ['# 第14篇 跨檔配對材料（合檔版）', '',
+              '- 母集：全篇 **%d 鈔 key／%d 記 P**（s4＋r21 已全部覆蓋）。' % (len(allkeys), len(allP)),
+              '- 全域檢查後，跨檔未成對：**%d 鈔 key／%d P**。' % (len(uc), len(up)),
+              '- 每檔**同時含鈔文與記文**，可直接在單檔內配對，不需要另一檔。',
+              '- 回覆 JSON：`{"scope":"第14篇跨檔(i/k)","segs":{…},"units":[{"chao":[…],"ji":[…],"note":…}]}`。',
+              '- 主要對應在相鄰檔者，note 寫「跨檔」即可；真無對應者留空並說明。', '',
+              '| 檔 | bytes | 鈔 | P |', '|:--|--:|--:|--:|']
+    for i, data in enumerate(files, 1):
+        ks = uc[len(uc) * (i - 1) // len(files): len(uc) * i // len(files)]
+        ps = up[len(up) * (i - 1) // len(files): len(up) * i // len(files)]
+        readme.append('| `14篇_跨檔配對_%d.md` | %d | %d | %d |' % (i, len(data.encode()), len(ks), len(ps)))
     io.open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8',
             newline='\n').write('\n'.join(readme) + '\n')
     print('DONE')

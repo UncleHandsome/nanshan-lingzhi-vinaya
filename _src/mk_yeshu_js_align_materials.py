@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mk_yeshu_hebian_materials as H
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RT = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', 'rt.txt')
+RT = os.path.join(B, '材料', '03_業疏羯磨文/合編重編材料', 'rt.txt')
 OUT = os.path.join(B, '材料', '18_業疏08尾-09-10_J對S重對位材料')
 PROMPT = ('把【羯磨文】J 段對到【疏文】S 段：依文意、換科／換義處；可一對多、多對一；'
           '無對應疏文寫 shu:[] 並在 note 說明。只輸出 JSON：'

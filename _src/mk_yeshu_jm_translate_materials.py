@@ -24,9 +24,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mk_yeshu_hebian_materials as H
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UNITS = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', '最終units')
-INDEX = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', 's_index_old.json')
-DEFAULT_OUT = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料')
+UNITS = os.path.join(B, '材料', '03_業疏羯磨文/合編重編材料', '最終units')
+INDEX = os.path.join(B, '材料', '03_業疏羯磨文/合編重編材料', 's_index_old.json')
+DEFAULT_OUT = os.path.join(B, '材料', '03_業疏羯磨文/翻譯材料')
 LIMIT_HAN = 1950
 PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
 FILES = ['01_第01篇_units.json', '02_第02篇_units.json', '03_第03篇_units.json',
@@ -70,7 +70,7 @@ def load_s_index(path=INDEX):
 def main():
     ap = argparse.ArgumentParser(description='業疏羯磨文翻譯材料（key-based S 解析）')
     ap.add_argument('--out', default=DEFAULT_OUT,
-                    help='輸出目錄（預設：材料/10_業疏羯磨文翻譯材料）')
+                    help='輸出目錄（預設：材料/03_業疏羯磨文/翻譯材料）')
     ap.add_argument('--index', default=INDEX, help='舊 S 索引 JSON（預設 s_index_old.json）')
     a = ap.parse_args()
     out = os.path.abspath(a.out)

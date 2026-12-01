@@ -12,7 +12,7 @@ import mk_yeshu_hebian_materials as H
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R24 = os.path.join(B, '材料', '24_業疏第08篇前段_J對S重對位材料', 'r24.txt')
-D = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', '最終units', '08_第08篇_units.json')
+D = os.path.join(B, '材料', '03_業疏羯磨文/合編重編材料', '最終units', '08_第08篇_units.json')
 jm = H.parse_jm()
 
 

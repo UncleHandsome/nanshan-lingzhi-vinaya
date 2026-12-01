@@ -20,7 +20,7 @@ import mk_yeshu_hebian_materials as H
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(B, '定稿')
-UNITS = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', '最終units')
+UNITS = os.path.join(B, '材料', '03_業疏羯磨文/合編重編材料', '最終units')
 FILES = ['01_第01篇_units.json', '02_第02篇_units.json', '03_第03篇_units.json',
          '04-06_第04-06篇_units.json', '09_第09篇_units.json', '10_第10篇_units.json']
 BACKUP = os.path.join(B, '_備份_羯磨文入定稿_20261201')

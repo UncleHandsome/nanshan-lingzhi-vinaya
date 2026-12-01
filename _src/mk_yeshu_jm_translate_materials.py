@@ -12,7 +12,7 @@ import mk_yeshu_hebian_materials as H
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNITS = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', '最終units')
 OUT = os.path.join(B, '材料', '25_業疏羯磨文翻譯材料')
-LIMIT_HAN = 2200
+LIMIT_HAN = 1950
 PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
 FILES = ['01_第01篇_units.json', '02_第02篇_units.json', '03_第03篇_units.json',
          '04-06_第04-06篇_units.json']

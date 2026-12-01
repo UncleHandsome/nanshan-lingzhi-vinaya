@@ -110,23 +110,31 @@ def main():
             os.remove(os.path.join(OUT, f))
 
     stats = []
+    # 各區未配
+    part_uk = {}
+    part_uP = {}
     for n, (ks, ps) in parts.items():
-        uk = [k for k in ks if k in uc]
-        uP = [p for p in ps if p in up]
-        if not uk and not uP:
-            continue
-        body = ['# 第14篇 跨檔配對材料 — 原第 %d 區（%d／6）' % (n, n), '',
-                '## 提示詞', '', PROMPT.replace('{N}', str(n)), '',
-                '> 本檔＝原 `第14篇_句級重編材料_%d.md` 的未配片段：鈔 %d 個 key、記 %d 個 P，'
-                '兩邊都在本檔。' % (n, len(uk), len(uP)), '',
+        part_uk[n] = [k for k in ks if k in uc]
+        part_uP[n] = [p for p in ps if p in up]
+
+    def base_block(header, uk, uP, extra_note=''):
+        body = [header, '', '## 提示詞', '', PROMPT.replace('{N}', str(n)), '',
+                '> 本檔同時含鈔文與記文兩邊，直接在本檔配對。' + extra_note, '',
                 '---', '', '## 一、鈔文（%d 個 key）' % len(uk), '']
         for k in uk:
             body += ['## 鈔%s' % k, '', '【鈔文】%s' % chao_text(k), '']
         body += ['## 二、記文（%d 個 P）' % len(uP), '']
-        for p in uP:
-            body += ['## P%s' % p, '', '【記文】%s' % ji.get(p, ''), '']
-        fmt = ('{"scope":"第14篇_part%d","segs":{},"units":'
-               '[{"chao":["…"],"ji":["P…"],"note":"…"}]}' % n)
+        for pp in uP:
+            body += ['## P%s' % pp, '', '【記文】%s' % ji.get(pp, ''), '']
+        return body
+
+    # part1 / part3：額外附上 part2 的 14 個跨批鈔（記文可能在相鄰區）
+    for n in (1, 3):
+        uk = list(part_uk[n]) + [k for k in part_uk.get(2, []) if k not in part_uk[n]]
+        uP = part_uP[n]
+        body = base_block('# 第14篇 跨檔配對材料 — 原第 %d 區（%d／6）' % (n, n), uk, uP,
+                          '（另附原第2區跨批鈔 %d 個，其記文可能在本檔或相鄰檔）' % len(part_uk.get(2, [])))
+        fmt = '{"scope":"第14篇_part%d","segs":{},"units":[{"chao":["…"],"ji":["P…"],"note":"…"}]}' % n
         body += ['## 回覆格式（只輸出 JSON）', '', '```json', fmt, '```', '']
         data = '\n'.join(body)
         pth = os.path.join(OUT, '14篇_跨檔配對_part%d.md' % n)
@@ -134,16 +142,39 @@ def main():
         stats.append((n, len(uk), len(uP), os.path.getsize(pth)))
         print('part%d' % n, 'keys', len(uk), 'P', len(uP), 'bytes', os.path.getsize(pth))
 
-    readme = ['# 第14篇 跨檔配對材料（按原始 6 區，每檔同時含鈔＋記）', '',
-              '- 母集：全篇 **%d 鈔 key／%d 記 P**（s4＋r21 已全部覆蓋）。' % (len(allkeys), len(allP)),
-              '- 全域檢查後未成對：**%d 鈔 key／%d P**。' % (len(uc), len(up)),
-              '- 本版依原 `第14篇_句級重編材料_1..6.md` 的分區，把同區的鈔與記放在**同一檔**，'
-              '單檔即可配對，不需再要另一檔。',
-              '- 某區若只有鈔或只有記（例如第2區只有鈔、第6區只有記），請在 note 說明「無對應」。',
-              '- 回覆 JSON：`{"scope":"第14篇_partN","segs":{…},"units":[{"chao":[…],"ji":[…],"note":…}]}`。', '',
+    # part4（兩邊都有）
+    n = 4
+    body = base_block('# 第14篇 跨檔配對材料 — 原第4區（4／6）', part_uk[n], part_uP[n])
+    fmt = '{"scope":"第14篇_part4","segs":{},"units":[{"chao":["…"],"ji":["P…"],"note":"…"}]}'
+    body += ['## 回覆格式（只輸出 JSON）', '', '```json', fmt, '```', '']
+    io.open(os.path.join(OUT, '14篇_跨檔配對_part4.md'), 'w', encoding='utf-8',
+            newline='\n').write('\n'.join(body))
+    stats.append((4, len(part_uk[n]), len(part_uP[n]), os.path.getsize(os.path.join(OUT, '14篇_跨檔配對_part4.md'))))
+    print('part4 keys', len(part_uk[n]), 'P', len(part_uP[n]))
+
+    # part5＋part6：part6 只有 93 P，拆兩半，各檔附 part5 的全部未配鈔（兩邊都有）
+    n = 5
+    uk5 = part_uk[5]
+    p6 = part_uP.get(6, [])
+    for i in (1, 2):
+        ps = p6[len(p6) * (i - 1) // 2: len(p6) * i // 2]
+        body = base_block('# 第14篇 跨檔配對材料 — 原第5區跨第6區（%d／2）' % i, uk5, ps,
+                          '（本檔＝原第5區鈔文＋原第6區記文；請直接配對）')
+        fmt = '{"scope":"第14篇_part5-6(%d/2)","segs":{},"units":[{"chao":["…"],"ji":["P…"],"note":"…"}]}' % i
+        body += ['## 回覆格式（只輸出 JSON）', '', '```json', fmt, '```', '']
+        pth = os.path.join(OUT, '14篇_跨檔配對_part5-6_%d.md' % i)
+        io.open(pth, 'w', encoding='utf-8', newline='\n').write('\n'.join(body))
+        stats.append(('5-6_%d' % i, len(uk5), len(ps), os.path.getsize(pth)))
+        print('part5-6_%d' % i, 'keys', len(uk5), 'P', len(ps), 'bytes', os.path.getsize(pth))
+
+    readme = ['# 第14篇 跨檔配對材料（每檔同時含鈔＋記）', '',
+              '- 母集：全篇 **%d 鈔 key／%d 記 P**；全域未成對 **%d 鈔／%d P**。' % (len(allkeys), len(allP), len(uc), len(up)),
+              '- 只輸出**兩邊都有**的區；原第2區只有 14 鈔（其記文在相鄰區），已附在 part1/part3；'
+              '原第6區只有 93 P（其鈔在原第5區），已與 part5 鈔合成 part5-6 兩檔。',
+              '- 每檔都同時含鈔文與記文，單檔即可配對。', '',
               '| 檔 | 鈔 | P | bytes |', '|:--|--:|--:|--:|']
-    for n, nk, np_, sz in stats:
-        readme.append('| `14篇_跨檔配對_part%d.md` | %d | %d | %d |' % (n, nk, np_, sz))
+    for x in stats:
+        readme.append('| `14篇_跨檔配對_%s.md` | %d | %d | %d |' % (x[0], x[1], x[2], x[3]))
     io.open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8',
             newline='\n').write('\n'.join(readme) + '\n')
     print('DONE')

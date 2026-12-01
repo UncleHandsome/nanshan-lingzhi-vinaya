@@ -17,11 +17,14 @@ PROMPT = ('補譯夾註 審核校閱 把備註併回各段後直接照此格式�
           '## 代號\n\n白話譯文\n\n**補註**：只留必要考證或存疑處（無則略）')
 TAGS = [
     ('tr3', '四書_tr3_回覆.txt',
-     os.path.join(ARC, '02_四書_重翻材料', '**', '*.md')),
+     os.path.join(ARC, '02_四書_重翻材料', '**', '*.md'),
+     os.path.join(B, '材料', '審閱版', '四書')),
     ('x1', '行事鈔資持記_x1_回覆.txt',
-     os.path.join(ARC, '01_重翻材料', '**', '*.md')),
+     os.path.join(ARC, '01_重翻材料', '**', '*.md'),
+     os.path.join(B, '材料', '審閱版')),
     ('je', '業疏羯磨文_je_回覆.txt',
-     os.path.join(ARC, '10_翻譯材料', '**', '*.md')),
+     os.path.join(ARC, '10_翻譯材料', '**', '*.md'),
+     os.path.join(B, '材料', '審閱版')),
 ]
 
 
@@ -70,7 +73,7 @@ def main():
              glob.glob(os.path.join(OUT, 'je_回覆*.md')):
         os.remove(f)
     report = []
-    for tag, repname, src_glob in TAGS:
+    for tag, repname, src_glob, target_dir in TAGS:
         rep = reply_map(os.path.join(REPD, repname))
         files = sorted(glob.glob(src_glob, recursive=True))
         for f in files:
@@ -86,8 +89,7 @@ def main():
             if not secs:
                 continue
             L = ['# 審閱版 — %s' % name, '',
-                 '來源回覆：`材料/審閱版/回覆/%s`' % repname, '',
-                 '## 提示詞', '', PROMPT, '', '---', '']
+                 '來源回覆：`材料/審閱版/回覆/%s`' % repname, '', '---', '']
             miss = 0
             for code, rest, body in secs:
                 r = find_reply(rep, code)
@@ -96,7 +98,7 @@ def main():
                     miss += 1
                 L += ['## %s%s' % (code, (' ' + rest) if rest else ''), '',
                       body, '', '**【白話】**', r, '']
-            p = os.path.join(OUT, name)
+            p = os.path.join(target_dir, name)
             io.open(p, 'w', encoding='utf-8', newline='\n').write('\n'.join(L))
             report.append((name, tag, miss))
             print(name, tag, 'sections', len(secs), 'miss', miss)

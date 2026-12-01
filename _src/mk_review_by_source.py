@@ -8,6 +8,10 @@ import io
 import os
 import re
 import glob
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import yeshu_display_ref as YDR
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARC = os.path.join(B, '三大部_ARCHIVE_20261122', '材料_20261201歸檔', '已回覆材料_20261201')
@@ -72,6 +76,7 @@ def main():
              glob.glob(os.path.join(OUT, 'x1_回覆*.md')) + \
              glob.glob(os.path.join(OUT, 'je_回覆*.md')):
         os.remove(f)
+    ys_map = YDR.load_display_map(B, 'yeshu')
     report = []
     for tag, repname, src_glob, target_dir in TAGS:
         rep = reply_map(os.path.join(REPD, repname))
@@ -91,7 +96,13 @@ def main():
             L = ['# 審閱版 — %s' % name, '',
                  '來源回覆：`材料/審閱版/回覆/%s`' % repname, '', '---', '']
             miss = 0
+            fix_st = dict(lines=0, fixed=0, miss=0)
             for code, rest, body in secs:
+                if tag == 'je':
+                    body, st = YDR.fix_s_blocks(body, ys_map)
+                    fix_st['lines'] += st['lines']
+                    fix_st['fixed'] += st['fixed']
+                    fix_st['miss'] += st['miss']
                 r = find_reply(rep, code)
                 if r is None:
                     r = '〈無回覆〉'
@@ -101,7 +112,9 @@ def main():
             p = os.path.join(target_dir, name)
             io.open(p, 'w', encoding='utf-8', newline='\n').write('\n'.join(L))
             report.append((name, tag, miss))
-            print(name, tag, 'sections', len(secs), 'miss', miss)
+            print(name, tag, 'sections', len(secs), 'miss', miss,
+                  'S行', fix_st['lines'], '改用句讀', fix_st['fixed'],
+                  '未對', fix_st['miss'])
     # README
     L = ['# 材料/審閱版（所有審閱材料集中）', '',
          '根目錄的審閱版檔名＝**原素材檔名**，已把 tr3 / x1 / je 回覆對回原檔：',
@@ -111,7 +124,10 @@ def main():
          '第04-06篇_翻譯材料_2/3、第09-10篇_翻譯材料_1–5', '',
          '- `四書/`：原有 02 審閱版（未回覆部分）', '- `重翻已上線/`：原 17 審閱材料',
          '- `回覆/`：tr3/x1/je 原始回覆', '',
-         '用法：一次餵一份；回覆 `## 代號`＋`修改前：`＋`修改後：`。', '',
+         '用法：一次餵一份；回覆 `## 代號`＋`修改前：`＋`修改後：`。',
+         '本目錄這 44 份回覆稿**不含「補譯夾註」提示詞**。',
+         '- `業疏羯磨文_*` 的 S 參考行原文取定稿 `display_source`（句讀校定），'
+         '不是無句讀的 `source`。', '',
          '| 檔 | 來源 | 未回段 |', '|:--|:--|--:|']
     for name, tag, miss in sorted(report):
         L.append('| `%s` | %s | %d |' % (name, tag, miss))

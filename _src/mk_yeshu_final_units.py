@@ -301,6 +301,12 @@ def run():
     segs = dict(o.get('segs') or {})
     units = [dict(u) for u in (o.get('units') or [])]
     segs['J0317'] = fix_parts('J0317', list(segs['J0317']), jt['J0317'])
+    # 若有 r23 回覆，改用 r23 的重切結果
+    r23p = os.path.join(B, '材料', '23_業疏羯磨剩餘材料', 'r23.txt')
+    if os.path.isfile(r23p):
+        for o23 in parse_vals(r23p):
+            if o23.get('scope') == 'J0317' and (o23.get('segs') or {}).get('J0317'):
+                segs['J0317'] = list(o23['segs']['J0317'])
     segs['J0323'] = fix_parts('J0323', list(segs['J0323']), jt['J0323'])
     save('03_第03篇_units.json', o['scope'], segs, units,
          'rt2；J0317 補「實。若實言」、J0323 補 2 句號')
@@ -353,12 +359,40 @@ def run():
          (r18o[0].get('segs') if r18o else {}) or {},
          units, 'r20（S2610–2673）＋r18 後半（S2674–2752）')
 
+    # ---------------- 第07篇：r23 ----------------
+    r23p = os.path.join(B, '材料', '23_業疏羯磨剩餘材料', 'r23.txt')
+    r23 = parse_vals(r23p) if os.path.isfile(r23p) else []
+    o7 = [o for o in r23 if '第07篇' in (o.get('scope') or '')]
+    if o7:
+        save('07_第07篇_units.json', '第07篇 諸眾自恣法',
+             o7[0].get('segs') or {}, o7[0].get('units') or [], 'r23')
+
+    # ---------------- 第08篇：舊 rt（J0801–J0817）＋ r20 08尾確認 ----------------
+    o8 = [o for o in parse_vals(RT) if '第08篇' in (o.get('scope') or '')]
+    if o8:
+        units = []
+        for u in o8[0].get('units') or []:
+            shu = u.get('shu') or []
+            if not shu:
+                continue
+            nums = [int(re.match(r'S(\d+)', x).group(1)) for x in shu]
+            if max(nums) <= 2609:
+                units.append(dict(u))
+        save('08_第08篇_units.json', '第08篇 諸分衣法',
+             o8[0].get('segs') or {}, units, 'rt（J0801–J0807）＋J0808–J0817→S2609（r20 確認）')
+
+    # ---------------- 第10篇：r20 ----------------
+    o10 = [o for o in parse_vals(R20) if '第10篇' in (o.get('scope') or '')]
+    if o10:
+        save('10_第10篇_units.json', '第10篇 雜法住持',
+             o10[0].get('segs') or {}, o10[0].get('units') or [], 'r20')
+
     # README
     L = ['# 業疏羯磨 J↔S 最終 units', '',
          '| 檔 | scope | units | segs | 來源 |', '|:--|:--|--:|--:|:--|']
     for name, scope, nu, ns, src in report:
         L.append('| `%s` | %s | %d | %d | %s |' % (name, scope, nu, ns, src))
-    L += ['', '注：第07篇、第08尾、第10篇不在本批；等 材料/23 的回覆後再處理。']
+    L += ['', '第01–10篇 J↔S 最終 units 全部完成；第14篇跨檔配對另見 材料/22。']
     io.open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8',
             newline='\n').write('\n'.join(L) + '\n')
 

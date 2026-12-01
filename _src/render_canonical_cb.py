@@ -9,8 +9,22 @@
 * 段別標籤只標原文欄；整卷只有一種段別時改在 byline 說明「本卷：鈔文」。
 * 每個 pair 加由定稿 key 衍生的穩定 id（`u…`），搜尋錨點可分享、重建不漂移。
 * 空譯不再靜默丟段：輸出 `.pair.missing` 並如實計數。
+
+2026-12-01 P0 接線（與 `extract_blocks.py` 共用抽取規則）
+---------------------------------------------------------
+* 戒疏／業疏／尼鈔／義鈔四書的「row → pairs」（段別／原文顯示／白話／補註）
+  改由 `extract_blocks.extract_blocks(book, row)` 提供，`pairs()` 只剩轉接。
+* pair 順序、pair 數、`make_id()` 的錨點規則、標籤政策（整卷單一段別改 byline 說明）、
+  section／卷篇切法全部不變；原文與白話只多了抽取器的 metadata／markdown 清理
+  （段別標記外洩、程式圍欄、`> `、`* `／`- ` 項目符號、反引號、`**` 粗體）。
+* `pairs_legacy()` 是接線前的舊邏輯，凍結保留，只供 `--compare` 離線對照；
+  行事鈔（網站由合編本生成器負責）不在本輪接線範圍，仍走 legacy。
+* 離線對照：`python -X utf8 _src/render_canonical_cb.py --compare`
+  逐 row 比較 pair 數／段別／原文／白話／補註／錨點並分類差異；
+  有真差異回傳非 0。`--compare-json PATH` 可另存完整結果（只讀，不寫頁）。
 """
 import argparse
+import collections
 import html
 import io
 import json
@@ -18,8 +32,9 @@ import os
 import re
 
 import canon_titles as CT
-import site_assets as SA
+import extract_blocks as EB
 import note_render as NR
+import site_assets as SA
 
 B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
 C = os.path.join(B, '定稿')
@@ -95,7 +110,8 @@ def clean_tr(tr):
     return re.sub(r'^\s*(?:【(?:疏文|記文|鈔文|律文|註文|序文|羯磨文)】\s*)+', '', tr or '')
 
 
-def pairs(row):
+def pairs_legacy(row):
+    """P0 接線前的 row → pairs（凍結，只供 --compare 對照；不再上線）。"""
     segs = row.get('segments') or []
     if segs:
         res = [((s.get('label') or '疏文').strip(),
@@ -113,6 +129,223 @@ def pairs(row):
         parts = [x for x in (snote, note if i == len(res) - 1 else '') if x]
         out.append((lab, src, tr, '\n'.join(parts)))
     return out
+
+
+# P0 接線範圍：四書（先切 yeshu 實測通過，再切 jieshu／nicao／yichao）。
+# 行事鈔仍留在 legacy（網站由合編本生成器輸出，不是本檔）。
+WIRED_BOOKS = ('jieshu', 'yeshu', 'nicao', 'yichao')
+
+
+def pairs(book, row):
+    """定稿 row → [(段別, 原文顯示, 白話, 補註)]。
+
+    P0 接線（2026-12-01）：四書呼叫 `extract_blocks.extract_blocks()`，與網站
+    其他路徑共用同一套「清段別／選 display／掛補註」規則。pair 順序、數量、
+    錨點（main() 的 make_id）、標籤政策、section／卷篇邏輯均不變。
+    """
+    if book in WIRED_BOOKS:
+        return [(b.label, b.display_source, b.translation, b.note)
+                for b in EB.extract_blocks(book, row)]
+    return pairs_legacy(row)
+
+
+# ─────────────────────────────────────────────────────────────── 離線對照器（--compare）
+# 接線驗收用：逐 row 比較凍結的 pairs_legacy() 與 extract_blocks()，只讀不寫頁。
+COMPARE_BOOKS = ('jieshu', 'yeshu', 'nicao', 'yichao')  # P0 四書
+# 差異分類：
+#   exact／outer_ws（只差頭尾空白）／ws_only（只差空白或換行）／
+#   seg_label（多了段別標記 metadata）／markdown（markdown 殘留）／
+#   seg_label+markdown／punct_format（漢字相同、標點格式不同）／TRUE_DIFF（真差異）。
+_SEG_LABEL = re.compile(r'【(?:疏文|記文|鈔文|律文|註文|序文|羯磨文)】')
+_MD_FENCE = re.compile(r'(?m)^[ \t]*```[^\n]*$')
+_MD_QUOTE = re.compile(r'(?m)^[ \t]*>[ \t]?')
+_MD_BULLET = re.compile(r'(?m)^[ \t]*[*+\-][ \t]+')
+_MD_BOLD = re.compile(r'\*\*(.+?)\*\*', re.S)
+_COMPARE_FIELDS = ('display', 'translation', 'note')
+
+
+def _norm_ws(s):
+    return re.sub(r'[\s\u3000]+', '', s or '')
+
+
+def _md_strip(s):
+    s = _MD_FENCE.sub('', s or '')
+    s = _MD_QUOTE.sub('', s)
+    s = _MD_BULLET.sub('', s)
+    s = _MD_BOLD.sub(r'\1', s)
+    return s.replace('`', '')
+
+
+def classify_display(old, new):
+    if old == new:
+        return 'exact'
+    if old.strip() == new:
+        return 'outer_ws'
+    if _norm_ws(old) == _norm_ws(new):
+        return 'ws_only'
+    if _norm_ws(_SEG_LABEL.sub('', old)) == _norm_ws(new):
+        return 'seg_label'
+    if EB.han_key(old) == EB.han_key(new):
+        return 'punct_format'
+    return 'TRUE_DIFF'
+
+
+def classify_translation(old, new):
+    if old == new:
+        return 'exact'
+    if _norm_ws(old) == _norm_ws(new):
+        return 'ws_only'
+    if _norm_ws(_SEG_LABEL.sub('', old)) == _norm_ws(new):
+        return 'seg_label'
+    if _norm_ws(_md_strip(old)) == _norm_ws(_md_strip(new)):
+        return 'markdown'
+    if (_norm_ws(_SEG_LABEL.sub('', _md_strip(old)))
+            == _norm_ws(_SEG_LABEL.sub('', _md_strip(new)))):
+        return 'seg_label+markdown'
+    if EB.han_key(old) == EB.han_key(new):
+        return 'punct_format'
+    return 'TRUE_DIFF'
+
+
+def classify_note(old, new):
+    if old == new:
+        return 'exact'
+    if old.replace('\r\n', '\n').replace('\r', '\n') == new:
+        return 'crlf'
+    return 'TRUE_DIFF'
+
+
+def _legacy_anchor(row, seg):
+    """舊 renderer 的錨點 base（頁內去重前）：site_assets.uid('u', key, seg+1)。"""
+    return SA.uid('u', str(row.get('key')), (seg + 1) if seg else '')
+
+
+def compare_books(books):
+    """四書全 row 對照；回傳 report dict（可 JSON 化）。"""
+    report = collections.OrderedDict()
+    for book in books:
+        rows = EB.load_book(book)
+        cats = {f: collections.Counter() for f in _COMPARE_FIELDS}
+        samples = {f: [] for f in _COMPARE_FIELDS}
+        paircount_bad = []
+        label_bad = []
+        anchor_bad = []
+        st = dict(rows=len(rows), pairs_legacy=0, pairs_extract=0,
+                  rows_with_segments=0)
+        for row in rows:
+            key = str(row.get('key'))
+            old = pairs_legacy(row)
+            try:
+                new = EB.extract_blocks(book, row)
+            except Exception as exc:                 # 抽取器錯誤＝真差異
+                paircount_bad.append((key, 'EXTRACT_ERROR', repr(exc)))
+                continue
+            if row.get('segments'):
+                st['rows_with_segments'] += 1
+            st['pairs_legacy'] += len(old)
+            st['pairs_extract'] += len(new)
+            if len(old) != len(new):
+                paircount_bad.append((key, len(old), len(new)))
+            for seg, (op, nb) in enumerate(zip(old, new)):
+                olab, odisp, otr, onote = op
+                if olab != nb.label:
+                    label_bad.append((key, seg, olab, nb.label))
+                if _legacy_anchor(row, seg) != nb.anchor_id:
+                    anchor_bad.append((key, seg, _legacy_anchor(row, seg),
+                                       nb.anchor_id))
+                for field, val_old, val_new in (
+                        ('display', odisp, nb.display_source),
+                        ('translation', otr, nb.translation),
+                        ('note', onote, nb.note)):
+                    fn = {'display': classify_display,
+                          'translation': classify_translation,
+                          'note': classify_note}[field]
+                    cat = fn(val_old, val_new)
+                    cats[field][cat] += 1
+                    if cat != 'exact':
+                        samples[field].append({
+                            'key': key, 'seg': seg, 'category': cat,
+                            'old': val_old, 'new': val_new})
+        report[book] = dict(
+            stats=st,
+            categories={f: dict(cats[f]) for f in _COMPARE_FIELDS},
+            samples={f: samples[f] for f in _COMPARE_FIELDS},
+            paircount_bad=paircount_bad,
+            label_bad=label_bad,
+            anchor_bad=anchor_bad,
+        )
+    return report
+
+
+def _true_diffs(report):
+    """回傳 [(book, kind, detail)]；空 list＝PASS。"""
+    out = []
+    for book, rec in report.items():
+        for kind in ('paircount_bad', 'label_bad', 'anchor_bad'):
+            for item in rec[kind]:
+                out.append((book, kind, item))
+        for field in _COMPARE_FIELDS:
+            for s in rec['samples'][field]:
+                if s['category'] == 'TRUE_DIFF':
+                    out.append((book, field, s))
+    return out
+
+
+def print_compare(report):
+    """印出對照摘要；回傳 True（PASS）／False（有真差異）。"""
+    print('pairs() 離線對照：pairs_legacy()（接線前） vs extract_blocks()（接線後）')
+    print('書籍：' + '、'.join('%s=%s' % (EB.BOOKS[b], b) for b in report))
+    print('=' * 108)
+    hdr = '%-10s %6s %8s %8s %8s %8s' % (
+        'book', 'rows', 'pairs舊', 'pairs新', '段別差', '錨點差')
+    print(hdr)
+    for book, rec in report.items():
+        st = rec['stats']
+        print('%-10s %6d %8d %8d %8d %8d' % (
+            book, st['rows'], st['pairs_legacy'], st['pairs_extract'],
+            len(rec['label_bad']), len(rec['anchor_bad'])))
+    print()
+    print('原文顯示（display）分類：')
+    for book, rec in report.items():
+        print('  %-10s %s' % (book, '，'.join(
+            '%s %d' % (k, v) for k, v in sorted(rec['categories']['display'].items()))))
+    print('白話（translation）分類：')
+    for book, rec in report.items():
+        print('  %-10s %s' % (book, '，'.join(
+            '%s %d' % (k, v) for k, v in sorted(
+                rec['categories']['translation'].items()))))
+    print('補註（note）分類：')
+    for book, rec in report.items():
+        print('  %-10s %s' % (book, '，'.join(
+            '%s %d' % (k, v) for k, v in sorted(rec['categories']['note'].items()))))
+    print()
+    # 每類抽 2 筆，供報告引用
+    for field in _COMPARE_FIELDS:
+        shown = 0
+        for book, rec in report.items():
+            for s in rec['samples'][field]:
+                if shown >= 4:
+                    break
+                if s['category'] == 'exact':
+                    continue
+                shown += 1
+                print('  [樣本 %s/%s] %s seg %d：' % (
+                    field, s['category'], s['key'], s['seg']))
+                print('     舊 %r' % s['old'][:90])
+                print('     新 %r' % s['new'][:90])
+        if shown:
+            print()
+    true_diffs = _true_diffs(report)
+    if true_diffs:
+        print('！真差異 %d 筆（前 20）：' % len(true_diffs))
+        for book, kind, item in true_diffs[:20]:
+            print('  ', book, kind, repr(item)[:220])
+        print('VERDICT: FAIL')
+        return False
+    n = sum(rec['stats']['pairs_extract'] for rec in report.values())
+    print('pair 數／段別／錨點全部相同，內容差異全部屬可接受格式差；共 %d pairs。' % n)
+    print('VERDICT: PASS')
+    return True
 
 
 def section_label(book, mark, occ, total):
@@ -166,7 +399,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--book', choices=sorted(BOOKS))
     ap.add_argument('--apply', action='store_true', help='把已產生的 .new 原子替換成 .html')
+    ap.add_argument('--compare', action='store_true',
+                    help='離線對照：四書全 row 比較 pairs_legacy() 與 extract_blocks()'
+                         '（只讀，不寫頁；有真差異回傳非 0）')
+    ap.add_argument('--compare-json', metavar='PATH',
+                    help='--compare 的完整結果另存 JSON（預設只印摘要）')
     args = ap.parse_args()
+
+    if args.compare:
+        books = [args.book] if args.book else list(COMPARE_BOOKS)
+        report = compare_books(books)
+        ok = print_compare(report)
+        if args.compare_json:
+            io.open(args.compare_json, 'w', encoding='utf-8', newline='\n').write(
+                json.dumps(report, ensure_ascii=False, indent=1) + '\n')
+            print('（完整對照 JSON：%s）' % args.compare_json)
+        return 0 if ok else 1
 
     todo = [args.book] if args.book else list(BOOKS)
     total_pairs = total_missing = 0
@@ -288,7 +536,7 @@ def main():
             sel = vol_rows[v]
             labels = set()
             for r in sel:
-                for lab, _s, _t, _n in pairs(r):
+                for lab, _s, _t, _n in pairs(book, r):
                     labels.add(lab if lab in LABELS else '疏文')
             show_labels = len(labels) > 1
             body = ['<h1>%s・%s</h1>' % (html.escape(name), html.escape(v))]
@@ -325,7 +573,7 @@ def main():
                         body.append('<h2 class="sec" id="p%d">%s</h2>'
                                     % (sec_no, html.escape(vol_display[v].get(ck, ck))))
                     last_ck = ck
-                for si, (lab, s, tr, note) in enumerate(pairs(r)):
+                for si, (lab, s, tr, note) in enumerate(pairs(book, r)):
                     lab = lab if lab in LABELS else '疏文'
                     if not s:
                         empty_src += 1

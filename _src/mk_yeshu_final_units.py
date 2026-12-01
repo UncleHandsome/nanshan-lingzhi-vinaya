@@ -369,7 +369,28 @@ def run():
 
     # ---------------- 第08篇：舊 rt（J0801–J0817）＋ r20 08尾確認 ----------------
     o8 = [o for o in parse_vals(RT) if '第08篇' in (o.get('scope') or '')]
-    if o8:
+    r24p = os.path.join(B, '材料', '24_業疏第08篇前段_J對S重對位材料', 'r24.txt')
+    r24 = [o for o in parse_vals(r24p) if '第08篇' in (o.get('scope') or '')] if os.path.isfile(r24p) else []
+    if r24:
+        o24 = r24[0]
+        segs8 = {}
+        parts8 = {}
+        for code, txt in (o24.get('segs') or {}).items():
+            if '-' in code:
+                b, suf = code.rsplit('-', 1)
+                parts8.setdefault(b, []).append((int(suf), txt))
+            else:
+                segs8[code] = [txt]
+        for b, arr in parts8.items():
+            segs8[b] = [t for _, t in sorted(arr)]
+        units = [dict(u) for u in (o24.get('units') or [])]
+        if o8:
+            for u in o8[0].get('units') or []:
+                if 'J0808' in (u.get('jm') or []):
+                    units.append(dict(u))
+        save('08_第08篇_units.json', '第08篇 諸分衣法', segs8, units,
+             'r24 前段（J0801–J0807）＋r20 尾段（J0808–J0817→S2609）')
+    elif o8:
         units = []
         for u in o8[0].get('units') or []:
             shu = u.get('shu') or []
@@ -379,7 +400,7 @@ def run():
             if max(nums) <= 2609:
                 units.append(dict(u))
         save('08_第08篇_units.json', '第08篇 諸分衣法',
-             o8[0].get('segs') or {}, units, 'rt（J0801–J0807）＋J0808–J0817→S2609（r20 確認）')
+             o8[0].get('segs') or {}, units, 'rt（舊）')
 
     # ---------------- 第10篇：r20 ----------------
     o10 = [o for o in parse_vals(R20) if '第10篇' in (o.get('scope') or '')]

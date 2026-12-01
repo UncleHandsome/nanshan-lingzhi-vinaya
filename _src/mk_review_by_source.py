@@ -77,6 +77,10 @@ def main():
             name = os.path.basename(f)
             if name == 'README.md':
                 continue
+            if tag == 'x1':
+                name = '行事鈔資持記_' + name
+            elif tag == 'je':
+                name = '業疏羯磨文_' + name
             secs = [x for x in parse_secs(io.open(f, encoding='utf-8').read())
                     if x[0] != '提示詞']
             if not secs:

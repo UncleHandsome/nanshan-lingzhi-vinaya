@@ -15,8 +15,7 @@ OUT = os.path.join(B, '材料', '25_業疏羯磨文翻譯材料')
 LIMIT_HAN = 2200
 PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
 FILES = ['01_第01篇_units.json', '02_第02篇_units.json', '03_第03篇_units.json',
-         '04-06_第04-06篇_units.json', '07_第07篇_units.json', '08_第08篇_units.json',
-         '09_第09篇_units.json', '10_第10篇_units.json']
+         '04-06_第04-06篇_units.json']
 
 
 def han(s):
@@ -109,8 +108,9 @@ def main():
 
     io.open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8', newline='\n').write(
         json.dumps({'prompt': PROMPT, 'files': index}, ensure_ascii=False, indent=1) + '\n')
-    L = ['# 業疏羯磨文 翻譯材料', '',
-         '- 來源：`材料/09_.../最終units/` 第01–10篇（J↔S 對位已驗證）。',
+    L = ['# 業疏羯磨文 翻譯材料（第01–06篇）', '',
+         '- 來源：`材料/09_.../最終units/` 第01–06篇（J↔S 對位已驗證）。',
+         '- 第07、08篇早已翻譯並上站（定稿有白話）；第09、10篇的翻譯材料原在 `材料/10`，不在此重複。',
          '- 只譯【羯磨文】；【參考疏文】不要翻。',
          '- 提示詞：`%s`' % PROMPT, '',
          '| 檔 | 段數 | 羯磨文漢字 | bytes |', '|:--|--:|--:|--:|']

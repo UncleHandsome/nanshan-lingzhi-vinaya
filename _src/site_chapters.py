@@ -99,6 +99,48 @@ def split_page(t):
     return t[:i], t[i:j + len('</main>')], t[j + len('</main>'):]
 
 
+
+def dedupe_pair_blocks(main, seen):
+    """移除跨頁重複的 pair block（同一 id 只保留第一次出現）。回傳 (main, dropped)。"""
+    import re as _re
+    out = []
+    pos = 0
+    dropped = 0
+    n = len(main)
+    while True:
+        m = _re.search(r'<div class="pair(?=[\s"])', main[pos:])
+        if not m:
+            out.append(main[pos:])
+            break
+        i = pos + m.start()
+        out.append(main[pos:i])
+        j = i
+        depth = 0
+        while j < n:
+            if main.startswith('<div', j):
+                depth += 1
+                j += 4
+                continue
+            if main.startswith('</div>', j):
+                depth -= 1
+                j += 6
+                if depth == 0:
+                    break
+                continue
+            j += 1
+        block = main[i:j]
+        idm = _re.search(r'\bid="([^"]+)"', block[:300])
+        pid = idm.group(1) if idm else None
+        if pid and pid in seen:
+            dropped += 1
+        else:
+            if pid:
+                seen.add(pid)
+            out.append(block)
+        pos = j
+    return ''.join(out), dropped
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--book', action='append')
@@ -144,6 +186,16 @@ def main():
             r['pre'], r['main'], r['post'] = pre, main, post
             r['pairs'] = main.count('<div class="pair')
 
+        # 跨頁重複 pair 去重（同一 pair id 只留第一次；例：戒疏卷題跨卷邊界）
+        seen_pids = set()
+        dropped_total = 0
+        for r in rows:
+            r['main'], _d = dedupe_pair_blocks(r['main'], seen_pids)
+            if _d:
+                r['pairs'] -= _d
+                dropped_total += _d
+        if dropped_total:
+            print('  dedupe 跨頁重複 pair：%d' % dropped_total)
         total_pairs = sum(r['pairs'] for r in rows)
         # 章節頁
         for i, r in enumerate(rows):

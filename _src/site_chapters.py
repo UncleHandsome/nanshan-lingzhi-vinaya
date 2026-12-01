@@ -174,6 +174,8 @@ def main():
                     if _t:
                         title = _t
         rows = build_rows(entries)
+        for _i, _r in enumerate(rows, 1):
+            _r['sid'] = 'p%d' % _i
         d = os.path.join(DOCS, book)
         old_files = sorted(f for f in os.listdir(d) if f.endswith('.html'))
 
@@ -207,7 +209,7 @@ def main():
             pre = DESC_RE.sub('<meta name="description" content="%s">' % esc(h1),
                               pre, count=1)
             main = H1_RE.sub('<h1>%s</h1>' % esc(h1), r['main'], count=1)
-            main = H2_RE.sub(lambda m: m.group(1) + esc(r['label']) + m.group(3), main, count=1)
+            main = H2_RE.sub(lambda m: re.sub(r'id="[^"]*"', 'id="%s"' % r['sid'], m.group(1), count=1) + esc(r['label']) + m.group(3), main, count=1)
             main = PAGER_RE.sub('', main)
             bm1 = BYLINE_RE.search(main)
             if bm1:

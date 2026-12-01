@@ -39,6 +39,26 @@ import sys
 
 import build_search_index as BSI
 import site_assets as SA
+import structural_rows as SR
+
+_STRUCT_IDS = {}
+
+
+def structural_ids(book):
+    """該書「結構行」pair id 集合（找不到索引回空集合）。"""
+    if book in _STRUCT_IDS:
+        return _STRUCT_IDS[book]
+    ids = set()
+    try:
+        idx = SR.load_index(book)
+        for e in getattr(idx, 'entries', []) or []:
+            if not getattr(e, 'structural', False):
+                continue
+            ids.add(SA.uid('u', e.key, (e.seg + 1) if e.seg else ''))
+    except Exception:
+        ids = set()
+    _STRUCT_IDS[book] = ids
+    return ids
 
 B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
 DOCS = os.path.join(B, 'docs')
@@ -152,11 +172,19 @@ def common_page_checks(rel, t, bad, warn):
 
 
 def check_punct(rel, main, book, bad):
-    """回傳無句讀長段數；同時把每一段記進 bad。"""
+    """回傳無句讀長段數；同時把每一段記進 bad。
+
+    結構行（卷題/篇題/目次/底本/作者/篇頭/科文）不要求句讀，略過。
+    """
     n = 0
+    sids = structural_ids(book)
     for m in re.finditer(r'<div class="o[^"]*">(.*?)</div>', main, re.S):
         x = re.sub('<[^>]+>', '', m.group(1))
         if BOX.search(x):
+            continue
+        pre = main[max(0, m.start() - 400):m.start()]
+        pids = re.findall(r'\bid="([^"]+)"', pre)
+        if pids and pids[-1] in sids:
             continue
         if book == 'jieshu' and re.match(r'【[^】]+】【(?:目錄|條目)】', x):
             continue

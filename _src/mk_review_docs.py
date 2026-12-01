@@ -18,13 +18,13 @@ PROMPT = ('審核校閱 對照【原文】與【白話】，檢查誤譯、漏�
           '只列需要改的地方，格式：\n\n## <代號>\n修改前：<照抄本稿白話>\n修改後：<修正後完整片段>')
 TAGS = [
     ('tr3', os.path.join(REPD, '四書_tr3_回覆.txt'),
-     os.path.join(B, '材料', '審閱版', 'tr3_回覆稿'),
+     os.path.join(B, '材料', '審閱版'),
      '材料/02 四書（業疏、戒疏、尼鈔、義鈔）'),
     ('x1', os.path.join(REPD, '行事鈔資持記_x1_回覆.txt'),
-     os.path.join(B, '材料', '審閱版', 'x1_回覆稿'),
+     os.path.join(B, '材料', '審閱版'),
      '材料/01 行事鈔資持記（第04–06篇）'),
     ('je', os.path.join(REPD, '業疏羯磨文_je_回覆.txt'),
-     os.path.join(B, '材料', '審閱版', 'je_回覆稿'),
+     os.path.join(B, '材料', '審閱版'),
      '材料/10 業疏羯磨文（01–06、09–10）'),
 ]
 
@@ -106,7 +106,7 @@ def main():
         for t, bi, n, miss, _p in report:
             if t == tag:
                 readme.append('| `%s_回覆%02d.md` | %d | %d |' % (tag, bi, n, miss))
-        io.open(os.path.join(out_dir, 'README.md'), 'w', encoding='utf-8',
+        io.open(os.path.join(out_dir, '%s_README.md' % tag), 'w', encoding='utf-8',
                 newline='\n').write('\n'.join(readme) + '\n')
         print(tag, 'blocks', len(blocks), '->', out_dir)
     print('DONE', len(report))

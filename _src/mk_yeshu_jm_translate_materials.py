@@ -11,7 +11,7 @@ import mk_yeshu_hebian_materials as H
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNITS = os.path.join(B, '材料', '09_業疏羯磨文合編重編材料', '最終units')
-OUT = os.path.join(B, '材料', '25_業疏羯磨文翻譯材料')
+OUT = os.path.join(B, '材料', '10_業疏羯磨文翻譯材料')
 LIMIT_HAN = 1950
 PROMPT = '翻成白話文　沒把握的地方去查母本經律與南山宗疏記'
 FILES = ['01_第01篇_units.json', '02_第02篇_units.json', '03_第03篇_units.json',
@@ -85,7 +85,7 @@ def main():
         if cur:
             chunks.append(cur)
         for i, ch in enumerate(chunks, 1):
-            name = '%s_翻譯材料_%d.md' % (fn.split('_')[0], i)
+            name = '第%s篇_翻譯材料_%d.md' % (fn.split('_')[0].split('第')[-1], i)
             L = ['# 業疏羯磨文 翻譯材料 — %s（%d／%d）' % (scope, i, len(chunks)), '',
                  '## 提示詞', '', PROMPT, '',
                  '說明：', '',
@@ -106,7 +106,7 @@ def main():
                           os.path.getsize(p)))
             print(name, 'blocks', len(ch), 'han', stats[-1][2], 'bytes', stats[-1][3])
 
-    io.open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8', newline='\n').write(
+    io.open(os.path.join(OUT, 'index_01-06.json'), 'w', encoding='utf-8', newline='\n').write(
         json.dumps({'prompt': PROMPT, 'files': index}, ensure_ascii=False, indent=1) + '\n')
     L = ['# 業疏羯磨文 翻譯材料（第01–06篇）', '',
          '- 來源：`材料/09_.../最終units/` 第01–06篇（J↔S 對位已驗證）。',
@@ -119,7 +119,7 @@ def main():
     L += ['| **合計** | **%d** | **%d** | |' % (sum(s[1] for s in stats),
                                                  sum(s[2] for s in stats)), '',
           '回覆格式：`## <代號>`＋白話；無實義寫「略」。']
-    io.open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8',
+    io.open(os.path.join(OUT, 'README_01-06.md'), 'w', encoding='utf-8',
             newline='\n').write('\n'.join(L) + '\n')
     print('DONE files', len(stats))
 

@@ -11,7 +11,7 @@
  "scope_doc": "_src/REPORT_18_重翻已上線材料.md",
  "total_files": 85,
  "total_bytes": 2581160,
- "total_questions": 2619,
+ "total_questions": 2139,
  "files": [
   {
    "file": "重翻已上線_001.md",
@@ -723,34 +723,6 @@
    "notes": 0,
    "file": "重翻已上線_001.md"
   },
-  "XS00-3-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "3",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 42,
-   "raw_end": 53,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-4-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "4",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 53,
-   "raw_end": 65,
-   "notes": 1,
-   "file": "重翻已上線_001.md"
-  },
   "XS00-5-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -1101,34 +1073,6 @@
    "notes": 0,
    "file": "重翻已上線_001.md"
   },
-  "XS00-13-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "13",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 759,
-   "raw_end": 766,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-14-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "14",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 766,
-   "raw_end": 773,
-   "notes": 1,
-   "file": "重翻已上線_001.md"
-  },
   "XS00-15-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -1171,34 +1115,6 @@
    "notes": 0,
    "file": "重翻已上線_001.md"
   },
-  "XS00-18-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "18",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 794,
-   "raw_end": 801,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-19-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "19",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 801,
-   "raw_end": 808,
-   "notes": 1,
-   "file": "重翻已上線_001.md"
-  },
   "XS00-20-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -1211,48 +1127,6 @@
    "raw_start": 808,
    "raw_end": 815,
    "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-21-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "21",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 815,
-   "raw_end": 823,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-22-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "22",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 823,
-   "raw_end": 831,
-   "notes": 1,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-23-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "23",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 831,
-   "raw_end": 839,
-   "notes": 1,
    "file": "重翻已上線_001.md"
   },
   "XS00-24-01": {
@@ -1325,34 +1199,6 @@
    "notes": 0,
    "file": "重翻已上線_001.md"
   },
-  "XS00-29-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "29",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 879,
-   "raw_end": 887,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-30-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "30",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 887,
-   "raw_end": 895,
-   "notes": 1,
-   "file": "重翻已上線_001.md"
-  },
   "XS00-31-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -1367,34 +1213,6 @@
    "notes": 0,
    "file": "重翻已上線_001.md"
   },
-  "XS00-32-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "32",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 904,
-   "raw_end": 913,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-33-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "33",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 913,
-   "raw_end": 922,
-   "notes": 1,
-   "file": "重翻已上線_001.md"
-  },
   "XS00-34-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -1406,76 +1224,6 @@
    "field": "display_source+translation",
    "raw_start": 922,
    "raw_end": 931,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-35-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "35",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 931,
-   "raw_end": 940,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-36-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "36",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 940,
-   "raw_end": 949,
-   "notes": 1,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-37-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "37",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 949,
-   "raw_end": 958,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-38-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "38",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 958,
-   "raw_end": 967,
-   "notes": 1,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-39-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "39",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 967,
-   "raw_end": 976,
    "notes": 0,
    "file": "重翻已上線_001.md"
   },
@@ -1549,20 +1297,6 @@
    "notes": 0,
    "file": "重翻已上線_001.md"
   },
-  "XS00-41-05": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "41",
-   "seg": 4,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 984,
-   "raw_end": 1142,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
   "XS00-41-06": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -1574,76 +1308,6 @@
    "field": "display_source+translation",
    "raw_start": 984,
    "raw_end": 1142,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-41-07": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "41",
-   "seg": 6,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 984,
-   "raw_end": 1142,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-42-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "42",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 1142,
-   "raw_end": 1154,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-43-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "43",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 1154,
-   "raw_end": 1227,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-44-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "44",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 1227,
-   "raw_end": 1367,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-44-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "44",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 1227,
-   "raw_end": 1367,
    "notes": 0,
    "file": "重翻已上線_001.md"
   },
@@ -1728,20 +1392,6 @@
    "field": "display_source+translation",
    "raw_start": 1367,
    "raw_end": 1457,
-   "notes": 0,
-   "file": "重翻已上線_001.md"
-  },
-  "XS00-46-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "46",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 1457,
-   "raw_end": 1481,
    "notes": 0,
    "file": "重翻已上線_001.md"
   },
@@ -1862,20 +1512,6 @@
    "book_name": "行事鈔",
    "key": "52",
    "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 1697,
-   "raw_end": 1762,
-   "notes": 0,
-   "file": "重翻已上線_002.md"
-  },
-  "XS00-52-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "52",
-   "seg": 1,
    "label": "鈔文",
    "chapter": "卷首",
    "chapter_no": 0,
@@ -2067,20 +1703,6 @@
    "notes": 0,
    "file": "重翻已上線_002.md"
   },
-  "XS00-55-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "55",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 1976,
-   "raw_end": 2097,
-   "notes": 1,
-   "file": "重翻已上線_002.md"
-  },
   "XS00-56-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -2205,34 +1827,6 @@
    "raw_start": 2341,
    "raw_end": 2410,
    "notes": 0,
-   "file": "重翻已上線_002.md"
-  },
-  "XS00-60-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "60",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 2341,
-   "raw_end": 2410,
-   "notes": 5,
-   "file": "重翻已上線_002.md"
-  },
-  "XS00-61-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "61",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 2410,
-   "raw_end": 2456,
-   "notes": 1,
    "file": "重翻已上線_002.md"
   },
   "XS00-61-02": {
@@ -2408,20 +2002,6 @@
    "book_name": "行事鈔",
    "key": "66",
    "seg": 1,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 2810,
-   "raw_end": 2912,
-   "notes": 0,
-   "file": "重翻已上線_002.md"
-  },
-  "XS00-66-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "66",
-   "seg": 2,
    "label": "鈔文",
    "chapter": "卷首",
    "chapter_no": 0,
@@ -2697,20 +2277,6 @@
    "notes": 0,
    "file": "重翻已上線_002.md"
   },
-  "XS00-76-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "76",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 3442,
-   "raw_end": 3546,
-   "notes": 9,
-   "file": "重翻已上線_003.md"
-  },
   "XS00-76-02": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -2879,20 +2445,6 @@
    "notes": 0,
    "file": "重翻已上線_003.md"
   },
-  "XS00-79-05": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "79",
-   "seg": 4,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 3792,
-   "raw_end": 4023,
-   "notes": 0,
-   "file": "重翻已上線_003.md"
-  },
   "XS00-79-06": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -2988,20 +2540,6 @@
    "field": "display_source+translation",
    "raw_start": 4045,
    "raw_end": 4130,
-   "notes": 0,
-   "file": "重翻已上線_003.md"
-  },
-  "XS00-82-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "82",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "卷首",
-   "chapter_no": 0,
-   "field": "display_source+translation",
-   "raw_start": 4130,
-   "raw_end": 4186,
    "notes": 0,
    "file": "重翻已上線_003.md"
   },
@@ -3313,20 +2851,6 @@
    "notes": 0,
    "file": "重翻已上線_003.md"
   },
-  "XS01-98-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "98",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 4559,
-   "raw_end": 4717,
-   "notes": 0,
-   "file": "重翻已上線_003.md"
-  },
   "XS01-98-03": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -3495,20 +3019,6 @@
    "notes": 0,
    "file": "重翻已上線_003.md"
   },
-  "XS01-105-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "105",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 5161,
-   "raw_end": 5291,
-   "notes": 0,
-   "file": "重翻已上線_003.md"
-  },
   "XS01-105-03": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -3565,20 +3075,6 @@
    "notes": 0,
    "file": "重翻已上線_003.md"
   },
-  "XS01-106-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "106",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 5291,
-   "raw_end": 5587,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
   "XS01-106-05": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -3598,20 +3094,6 @@
    "book_name": "行事鈔",
    "key": "107",
    "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 5587,
-   "raw_end": 5816,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-107-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "107",
-   "seg": 1,
    "label": "鈔文",
    "chapter": "第1篇　標宗顯德",
    "chapter_no": 1,
@@ -3677,20 +3159,6 @@
    "notes": 0,
    "file": "重翻已上線_004.md"
   },
-  "XS01-108-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "108",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 5816,
-   "raw_end": 6016,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
   "XS01-108-02": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -3716,300 +3184,6 @@
    "field": "display_source+translation",
    "raw_start": 5816,
    "raw_end": 6016,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-109-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "109",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6016,
-   "raw_end": 6024,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-1-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-1",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6024,
-   "raw_end": 6098,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-2-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-2",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6098,
-   "raw_end": 6154,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-3-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-3",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6154,
-   "raw_end": 6187,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-4-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-4",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6187,
-   "raw_end": 6306,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-5-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-5",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6306,
-   "raw_end": 6376,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-6-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-6",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6376,
-   "raw_end": 6451,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-7-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-7",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6451,
-   "raw_end": 6540,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-8-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-8",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6540,
-   "raw_end": 6587,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-9-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-9",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6587,
-   "raw_end": 6622,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-10-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-10",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6622,
-   "raw_end": 6635,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-11-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-11",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6635,
-   "raw_end": 6696,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-12-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-12",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6696,
-   "raw_end": 6758,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-13-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-13",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6758,
-   "raw_end": 6876,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-14-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-14",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6876,
-   "raw_end": 6921,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-15-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-15",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6921,
-   "raw_end": 6968,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-16-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-16",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6968,
-   "raw_end": 6997,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-17-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-17",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 6997,
-   "raw_end": 7029,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-18-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-18",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 7029,
-   "raw_end": 7077,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-GAP01-19-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP01-19",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 7077,
-   "raw_end": 7204,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS01-110-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "110",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第1篇　標宗顯德",
-   "chapter_no": 1,
-   "field": "display_source+translation",
-   "raw_start": 7204,
-   "raw_end": 7426,
    "notes": 0,
    "file": "重翻已上線_004.md"
   },
@@ -4125,39 +3299,11 @@
    "notes": 0,
    "file": "重翻已上線_004.md"
   },
-  "XS02-114-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "114",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第2篇　集僧通局",
-   "chapter_no": 2,
-   "field": "display_source+translation",
-   "raw_start": 7486,
-   "raw_end": 7803,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
   "XS02-114-04": {
    "book": "xingshichao",
    "book_name": "行事鈔",
    "key": "114",
    "seg": 3,
-   "label": "鈔文",
-   "chapter": "第2篇　集僧通局",
-   "chapter_no": 2,
-   "field": "display_source+translation",
-   "raw_start": 7486,
-   "raw_end": 7803,
-   "notes": 0,
-   "file": "重翻已上線_004.md"
-  },
-  "XS02-114-05": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "114",
-   "seg": 4,
    "label": "鈔文",
    "chapter": "第2篇　集僧通局",
    "chapter_no": 2,
@@ -5581,20 +4727,6 @@
    "notes": 0,
    "file": "重翻已上線_006.md"
   },
-  "XS03-170-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "170",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第3篇　足數眾相",
-   "chapter_no": 3,
-   "field": "display_source+translation",
-   "raw_start": 11359,
-   "raw_end": 11373,
-   "notes": 2,
-   "file": "重翻已上線_006.md"
-  },
   "XS03-171-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -5642,20 +4774,6 @@
    "book_name": "行事鈔",
    "key": "172",
    "seg": 0,
-   "label": "鈔文",
-   "chapter": "第3篇　足數眾相",
-   "chapter_no": 3,
-   "field": "display_source+translation",
-   "raw_start": 11537,
-   "raw_end": 11635,
-   "notes": 0,
-   "file": "重翻已上線_007.md"
-  },
-  "XS03-172-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "172",
-   "seg": 1,
    "label": "鈔文",
    "chapter": "第3篇　足數眾相",
    "chapter_no": 3,
@@ -5861,20 +4979,6 @@
    "notes": 3,
    "file": "重翻已上線_007.md"
   },
-  "XS08-362-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "362",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 33552,
-   "raw_end": 33737,
-   "notes": 1,
-   "file": "重翻已上線_007.md"
-  },
   "ZC08-6685": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -6071,34 +5175,6 @@
    "notes": 0,
    "file": "重翻已上線_007.md"
   },
-  "XS08-364-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "364",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 33747,
-   "raw_end": 33926,
-   "notes": 0,
-   "file": "重翻已上線_007.md"
-  },
-  "ZC08-6692": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6692",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 92040,
-   "raw_end": 92197,
-   "notes": 1,
-   "file": "重翻已上線_007.md"
-  },
   "XS08-364-03": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -6110,20 +5186,6 @@
    "field": "display_source+translation",
    "raw_start": 33747,
    "raw_end": 33926,
-   "notes": 0,
-   "file": "重翻已上線_007.md"
-  },
-  "ZC08-6693": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6693",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 92197,
-   "raw_end": 92314,
    "notes": 0,
    "file": "重翻已上線_007.md"
   },
@@ -6180,34 +5242,6 @@
    "field": "display_source+translation",
    "raw_start": 92385,
    "raw_end": 92405,
-   "notes": 0,
-   "file": "重翻已上線_008.md"
-  },
-  "XS08-364-06": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "364",
-   "seg": 5,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 33747,
-   "raw_end": 33926,
-   "notes": 0,
-   "file": "重翻已上線_008.md"
-  },
-  "ZC08-6696": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6696",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 92405,
-   "raw_end": 92524,
    "notes": 0,
    "file": "重翻已上線_008.md"
   },
@@ -6281,20 +5315,6 @@
    "notes": 0,
    "file": "重翻已上線_008.md"
   },
-  "ZC08-6699": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6699",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 92706,
-   "raw_end": 92857,
-   "notes": 0,
-   "file": "重翻已上線_008.md"
-  },
   "XS08-365-04": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -6306,20 +5326,6 @@
    "field": "display_source+translation",
    "raw_start": 33926,
    "raw_end": 34277,
-   "notes": 0,
-   "file": "重翻已上線_008.md"
-  },
-  "ZC08-6700": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6700",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 92857,
-   "raw_end": 92878,
    "notes": 0,
    "file": "重翻已上線_008.md"
   },
@@ -6421,20 +5427,6 @@
    "notes": 0,
    "file": "重翻已上線_008.md"
   },
-  "ZC08-6704": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6704",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 93112,
-   "raw_end": 93238,
-   "notes": 0,
-   "file": "重翻已上線_008.md"
-  },
   "XS08-366-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -6463,20 +5455,6 @@
    "notes": 0,
    "file": "重翻已上線_008.md"
   },
-  "XS08-367-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "367",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 34294,
-   "raw_end": 34381,
-   "notes": 0,
-   "file": "重翻已上線_008.md"
-  },
   "ZC08-6706": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -6496,34 +5474,6 @@
    "book_name": "行事鈔",
    "key": "368",
    "seg": 0,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 34381,
-   "raw_end": 34535,
-   "notes": 0,
-   "file": "重翻已上線_008.md"
-  },
-  "ZC08-6707": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6707",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 93481,
-   "raw_end": 93566,
-   "notes": 0,
-   "file": "重翻已上線_008.md"
-  },
-  "XS08-368-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "368",
-   "seg": 1,
    "label": "鈔文",
    "chapter": "第8篇　受戒緣集",
    "chapter_no": 8,
@@ -6757,20 +5707,6 @@
    "notes": 1,
    "file": "重翻已上線_009.md"
   },
-  "XS08-372-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "372",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 34645,
-   "raw_end": 34974,
-   "notes": 0,
-   "file": "重翻已上線_009.md"
-  },
   "ZC08-6716": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -6783,20 +5719,6 @@
    "raw_start": 94202,
    "raw_end": 94289,
    "notes": 0,
-   "file": "重翻已上線_009.md"
-  },
-  "XS08-372-05": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "372",
-   "seg": 4,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 34645,
-   "raw_end": 34974,
-   "notes": 1,
    "file": "重翻已上線_009.md"
   },
   "ZC08-6717": {
@@ -6897,20 +5819,6 @@
    "notes": 0,
    "file": "重翻已上線_009.md"
   },
-  "XS08-373-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "373",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 34974,
-   "raw_end": 35174,
-   "notes": 1,
-   "file": "重翻已上線_009.md"
-  },
   "ZC08-6721": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -6930,34 +5838,6 @@
    "book_name": "行事鈔",
    "key": "374",
    "seg": 0,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 35174,
-   "raw_end": 35265,
-   "notes": 0,
-   "file": "重翻已上線_009.md"
-  },
-  "ZC08-6722": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6722",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 94627,
-   "raw_end": 94697,
-   "notes": 0,
-   "file": "重翻已上線_009.md"
-  },
-  "XS08-374-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "374",
-   "seg": 1,
    "label": "鈔文",
    "chapter": "第8篇　受戒緣集",
    "chapter_no": 8,
@@ -7051,62 +5931,6 @@
    "notes": 0,
    "file": "重翻已上線_010.md"
   },
-  "ZC08-6726": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6726",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 94873,
-   "raw_end": 94960,
-   "notes": 1,
-   "file": "重翻已上線_010.md"
-  },
-  "XS08-375-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "375",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 35265,
-   "raw_end": 35504,
-   "notes": 0,
-   "file": "重翻已上線_010.md"
-  },
-  "ZC08-6727": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6727",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 94960,
-   "raw_end": 95593,
-   "notes": 26,
-   "file": "重翻已上線_010.md"
-  },
-  "XS08-376-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "376",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 35504,
-   "raw_end": 35594,
-   "notes": 0,
-   "file": "重翻已上線_010.md"
-  },
   "ZC08-6728": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -7147,34 +5971,6 @@
    "raw_start": 95705,
    "raw_end": 95972,
    "notes": 0,
-   "file": "重翻已上線_010.md"
-  },
-  "XS08-GAP07-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP07",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 35594,
-   "raw_end": 36071,
-   "notes": 0,
-   "file": "重翻已上線_010.md"
-  },
-  "ZC08-6730": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6730",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 95972,
-   "raw_end": 96420,
-   "notes": 1,
    "file": "重翻已上線_010.md"
   },
   "XS08-GAP07-03": {
@@ -7247,20 +6043,6 @@
    "notes": 0,
    "file": "重翻已上線_011.md"
   },
-  "ZC08-6733": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6733",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 96815,
-   "raw_end": 96890,
-   "notes": 0,
-   "file": "重翻已上線_011.md"
-  },
   "XS08-GAP07-06": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -7272,20 +6054,6 @@
    "field": "display_source+translation",
    "raw_start": 35594,
    "raw_end": 36071,
-   "notes": 0,
-   "file": "重翻已上線_011.md"
-  },
-  "ZC08-6734": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6734",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 96890,
-   "raw_end": 96938,
    "notes": 0,
    "file": "重翻已上線_011.md"
   },
@@ -7359,20 +6127,6 @@
    "notes": 0,
    "file": "重翻已上線_011.md"
   },
-  "ZC08-6737": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6737",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 97113,
-   "raw_end": 97300,
-   "notes": 0,
-   "file": "重翻已上線_011.md"
-  },
   "XS08-377-04": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -7443,20 +6197,6 @@
    "notes": 0,
    "file": "重翻已上線_011.md"
   },
-  "ZC08-6740": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6740",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 97777,
-   "raw_end": 98110,
-   "notes": 4,
-   "file": "重翻已上線_011.md"
-  },
   "XS08-377-07": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -7470,20 +6210,6 @@
    "raw_end": 36431,
    "notes": 0,
    "file": "重翻已上線_011.md"
-  },
-  "ZC08-6741": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6741",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 98110,
-   "raw_end": 98399,
-   "notes": 4,
-   "file": "重翻已上線_012.md"
   },
   "XS08-377-08": {
    "book": "xingshichao",
@@ -7510,20 +6236,6 @@
    "field": "display_source+translation",
    "raw_start": 98399,
    "raw_end": 98504,
-   "notes": 0,
-   "file": "重翻已上線_012.md"
-  },
-  "XS08-378-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "378",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 36431,
-   "raw_end": 36608,
    "notes": 0,
    "file": "重翻已上線_012.md"
   },
@@ -7566,20 +6278,6 @@
    "field": "display_source+translation",
    "raw_start": 98609,
    "raw_end": 98673,
-   "notes": 0,
-   "file": "重翻已上線_012.md"
-  },
-  "XS08-378-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "378",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 36431,
-   "raw_end": 36608,
    "notes": 0,
    "file": "重翻已上線_012.md"
   },
@@ -7667,20 +6365,6 @@
    "notes": 0,
    "file": "重翻已上線_012.md"
   },
-  "ZC08-6748": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6748",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 98727,
-   "raw_end": 98874,
-   "notes": 3,
-   "file": "重翻已上線_012.md"
-  },
   "XS08-380-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -7706,34 +6390,6 @@
    "field": "display_source+translation",
    "raw_start": 98874,
    "raw_end": 98907,
-   "notes": 0,
-   "file": "重翻已上線_012.md"
-  },
-  "XS08-380-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "380",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 36801,
-   "raw_end": 37023,
-   "notes": 0,
-   "file": "重翻已上線_012.md"
-  },
-  "ZC08-6750": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6750",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 98907,
-   "raw_end": 98960,
    "notes": 0,
    "file": "重翻已上線_012.md"
   },
@@ -7846,20 +6502,6 @@
    "field": "display_source+translation",
    "raw_start": 99218,
    "raw_end": 99302,
-   "notes": 0,
-   "file": "重翻已上線_012.md"
-  },
-  "XS08-382-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "382",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 37086,
-   "raw_end": 37373,
    "notes": 0,
    "file": "重翻已上線_012.md"
   },
@@ -8115,20 +6757,6 @@
    "notes": 0,
    "file": "重翻已上線_013.md"
   },
-  "ZC08-6764": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6764",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 100065,
-   "raw_end": 100256,
-   "notes": 1,
-   "file": "重翻已上線_013.md"
-  },
   "XS08-GAP08-05": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -8199,20 +6827,6 @@
    "notes": 0,
    "file": "重翻已上線_014.md"
   },
-  "ZC08-6767": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6767",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 100794,
-   "raw_end": 100838,
-   "notes": 0,
-   "file": "重翻已上線_014.md"
-  },
   "XS08-383-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -8225,20 +6839,6 @@
    "raw_start": 37793,
    "raw_end": 37918,
    "notes": 0,
-   "file": "重翻已上線_014.md"
-  },
-  "ZC08-6768": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6768",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 100838,
-   "raw_end": 101004,
-   "notes": 1,
    "file": "重翻已上線_014.md"
   },
   "XS08-383-02": {
@@ -8337,20 +6937,6 @@
    "raw_start": 37793,
    "raw_end": 37918,
    "notes": 0,
-   "file": "重翻已上線_014.md"
-  },
-  "ZC08-6772": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6772",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 101149,
-   "raw_end": 101288,
-   "notes": 1,
    "file": "重翻已上線_014.md"
   },
   "XS08-384-01": {
@@ -8507,20 +7093,6 @@
    "notes": 0,
    "file": "重翻已上線_014.md"
   },
-  "ZC08-6778": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6778",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 101616,
-   "raw_end": 101800,
-   "notes": 1,
-   "file": "重翻已上線_014.md"
-  },
   "XS08-387-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -8535,20 +7107,6 @@
    "notes": 0,
    "file": "重翻已上線_014.md"
   },
-  "ZC08-6779": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6779",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 101800,
-   "raw_end": 101902,
-   "notes": 1,
-   "file": "重翻已上線_014.md"
-  },
   "XS08-388-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -8560,20 +7118,6 @@
    "field": "display_source+translation",
    "raw_start": 38231,
    "raw_end": 38319,
-   "notes": 0,
-   "file": "重翻已上線_014.md"
-  },
-  "ZC08-6780": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6780",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 101902,
-   "raw_end": 101954,
    "notes": 0,
    "file": "重翻已上線_014.md"
   },
@@ -8647,20 +7191,6 @@
    "notes": 0,
    "file": "重翻已上線_015.md"
   },
-  "ZC08-6783": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6783",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 102066,
-   "raw_end": 102482,
-   "notes": 12,
-   "file": "重翻已上線_015.md"
-  },
   "XS08-391-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -8672,20 +7202,6 @@
    "field": "display_source+translation",
    "raw_start": 38382,
    "raw_end": 38401,
-   "notes": 0,
-   "file": "重翻已上線_015.md"
-  },
-  "ZC08-6784": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6784",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 102482,
-   "raw_end": 102551,
    "notes": 0,
    "file": "重翻已上線_015.md"
   },
@@ -8757,20 +7273,6 @@
    "raw_start": 38401,
    "raw_end": 38692,
    "notes": 0,
-   "file": "重翻已上線_015.md"
-  },
-  "ZC08-6787": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6787",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 102684,
-   "raw_end": 103096,
-   "notes": 8,
    "file": "重翻已上線_015.md"
   },
   "XS08-392-04": {
@@ -8854,20 +7356,6 @@
    "field": "display_source+translation",
    "raw_start": 103214,
    "raw_end": 103264,
-   "notes": 0,
-   "file": "重翻已上線_015.md"
-  },
-  "XS08-393-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "393",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 38692,
-   "raw_end": 38865,
    "notes": 0,
    "file": "重翻已上線_015.md"
   },
@@ -8997,20 +7485,6 @@
    "notes": 0,
    "file": "重翻已上線_016.md"
   },
-  "ZC08-6796": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6796",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 103591,
-   "raw_end": 103625,
-   "notes": 0,
-   "file": "重翻已上線_016.md"
-  },
   "XS08-396-02": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -9036,20 +7510,6 @@
    "field": "display_source+translation",
    "raw_start": 103625,
    "raw_end": 103718,
-   "notes": 0,
-   "file": "重翻已上線_016.md"
-  },
-  "XS08-396-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "396",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 38912,
-   "raw_end": 39030,
    "notes": 0,
    "file": "重翻已上線_016.md"
   },
@@ -9165,20 +7625,6 @@
    "notes": 0,
    "file": "重翻已上線_016.md"
   },
-  "ZC08-6802": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6802",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 104000,
-   "raw_end": 104017,
-   "notes": 0,
-   "file": "重翻已上線_016.md"
-  },
   "XS08-399-02": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -9263,20 +7709,6 @@
    "notes": 0,
    "file": "重翻已上線_016.md"
   },
-  "XS08-400-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "400",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 39275,
-   "raw_end": 39450,
-   "notes": 0,
-   "file": "重翻已上線_016.md"
-  },
   "ZC08-6806": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -9302,20 +7734,6 @@
    "field": "display_source+translation",
    "raw_start": 39275,
    "raw_end": 39450,
-   "notes": 0,
-   "file": "重翻已上線_016.md"
-  },
-  "ZC08-6807": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6807",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 104192,
-   "raw_end": 104329,
    "notes": 0,
    "file": "重翻已上線_016.md"
   },
@@ -9359,20 +7777,6 @@
    "raw_start": 39462,
    "raw_end": 39511,
    "notes": 0,
-   "file": "重翻已上線_016.md"
-  },
-  "ZC08-6809": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6809",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 104428,
-   "raw_end": 104470,
-   "notes": 1,
    "file": "重翻已上線_016.md"
   },
   "XS08-403-01": {
@@ -9430,20 +7834,6 @@
    "raw_end": 104623,
    "notes": 0,
    "file": "重翻已上線_016.md"
-  },
-  "XS08-405-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "405",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 39741,
-   "raw_end": 40013,
-   "notes": 1,
-   "file": "重翻已上線_017.md"
   },
   "ZC08-6812": {
    "book": "zhichi",
@@ -9529,20 +7919,6 @@
    "notes": 0,
    "file": "重翻已上線_017.md"
   },
-  "ZC08-6815": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6815",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 104763,
-   "raw_end": 104908,
-   "notes": 1,
-   "file": "重翻已上線_017.md"
-  },
   "XS08-409-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -9554,20 +7930,6 @@
    "field": "display_source+translation",
    "raw_start": 40238,
    "raw_end": 40350,
-   "notes": 1,
-   "file": "重翻已上線_017.md"
-  },
-  "ZC08-6816": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6816",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 104908,
-   "raw_end": 105010,
    "notes": 1,
    "file": "重翻已上線_017.md"
   },
@@ -9627,20 +7989,6 @@
    "notes": 0,
    "file": "重翻已上線_017.md"
   },
-  "XS08-410-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "410",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 40350,
-   "raw_end": 40535,
-   "notes": 0,
-   "file": "重翻已上線_017.md"
-  },
   "ZC08-6819": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -9680,20 +8028,6 @@
    "field": "display_source+translation",
    "raw_start": 105137,
    "raw_end": 105222,
-   "notes": 1,
-   "file": "重翻已上線_017.md"
-  },
-  "XS08-411-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "411",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 40535,
-   "raw_end": 40684,
    "notes": 1,
    "file": "重翻已上線_017.md"
   },
@@ -9753,20 +8087,6 @@
    "notes": 0,
    "file": "重翻已上線_017.md"
   },
-  "ZC08-6823": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6823",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 105335,
-   "raw_end": 105477,
-   "notes": 0,
-   "file": "重翻已上線_017.md"
-  },
   "XS08-412-02": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -9795,20 +8115,6 @@
    "notes": 0,
    "file": "重翻已上線_017.md"
   },
-  "XS08-413-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "413",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 40967,
-   "raw_end": 41020,
-   "notes": 1,
-   "file": "重翻已上線_018.md"
-  },
   "ZC08-6825": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -9820,20 +8126,6 @@
    "field": "display_source+translation",
    "raw_start": 105523,
    "raw_end": 105598,
-   "notes": 0,
-   "file": "重翻已上線_018.md"
-  },
-  "XS08-414-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "414",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 41020,
-   "raw_end": 41207,
    "notes": 0,
    "file": "重翻已上線_018.md"
   },
@@ -9876,20 +8168,6 @@
    "field": "display_source+translation",
    "raw_start": 105657,
    "raw_end": 105760,
-   "notes": 0,
-   "file": "重翻已上線_018.md"
-  },
-  "XS08-GAP09-1-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP09-1",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 41207,
-   "raw_end": 41256,
    "notes": 0,
    "file": "重翻已上線_018.md"
   },
@@ -9960,20 +8238,6 @@
    "field": "display_source+translation",
    "raw_start": 41367,
    "raw_end": 41432,
-   "notes": 0,
-   "file": "重翻已上線_018.md"
-  },
-  "ZC08-6829": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6829",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 105788,
-   "raw_end": 105964,
    "notes": 0,
    "file": "重翻已上線_018.md"
   },
@@ -10243,34 +8507,6 @@
    "notes": 0,
    "file": "重翻已上線_018.md"
   },
-  "XS08-416-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "416",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 41909,
-   "raw_end": 42158,
-   "notes": 0,
-   "file": "重翻已上線_019.md"
-  },
-  "ZC08-6838": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6838",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 106497,
-   "raw_end": 106701,
-   "notes": 0,
-   "file": "重翻已上線_019.md"
-  },
   "XS08-417-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -10299,20 +8535,6 @@
    "notes": 0,
    "file": "重翻已上線_019.md"
   },
-  "XS08-418-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "418",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 42211,
-   "raw_end": 42581,
-   "notes": 0,
-   "file": "重翻已上線_019.md"
-  },
   "ZC08-6840": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -10325,20 +8547,6 @@
    "raw_start": 106772,
    "raw_end": 106858,
    "notes": 0,
-   "file": "重翻已上線_019.md"
-  },
-  "XS08-418-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "418",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 42211,
-   "raw_end": 42581,
-   "notes": 1,
    "file": "重翻已上線_019.md"
   },
   "ZC08-6841": {
@@ -10425,20 +8633,6 @@
    "notes": 0,
    "file": "重翻已上線_019.md"
   },
-  "ZC08-6844": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6844",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 107054,
-   "raw_end": 107074,
-   "notes": 1,
-   "file": "重翻已上線_019.md"
-  },
   "XS08-418-06": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -10465,34 +8659,6 @@
    "raw_start": 107074,
    "raw_end": 107081,
    "notes": 0,
-   "file": "重翻已上線_019.md"
-  },
-  "XS08-418-07": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "418",
-   "seg": 6,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 42211,
-   "raw_end": 42581,
-   "notes": 3,
-   "file": "重翻已上線_019.md"
-  },
-  "ZC08-6846": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6846",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 107081,
-   "raw_end": 107366,
-   "notes": 5,
    "file": "重翻已上線_019.md"
   },
   "XS08-418-08": {
@@ -10523,20 +8689,6 @@
    "notes": 0,
    "file": "重翻已上線_019.md"
   },
-  "XS08-418-09": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "418",
-   "seg": 8,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 42211,
-   "raw_end": 42581,
-   "notes": 0,
-   "file": "重翻已上線_019.md"
-  },
   "ZC08-6848": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -10563,20 +8715,6 @@
    "raw_start": 42211,
    "raw_end": 42581,
    "notes": 2,
-   "file": "重翻已上線_019.md"
-  },
-  "ZC08-6849": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6849",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 107461,
-   "raw_end": 107524,
-   "notes": 0,
    "file": "重翻已上線_019.md"
   },
   "XS08-418-11": {
@@ -10691,20 +8829,6 @@
    "notes": 0,
    "file": "重翻已上線_020.md"
   },
-  "XS08-419-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "419",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 42581,
-   "raw_end": 42749,
-   "notes": 0,
-   "file": "重翻已上線_020.md"
-  },
   "ZC08-6854": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -10759,20 +8883,6 @@
    "raw_start": 42749,
    "raw_end": 42865,
    "notes": 0,
-   "file": "重翻已上線_020.md"
-  },
-  "ZC08-6856": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6856",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第8篇　受戒緣集",
-   "chapter_no": 8,
-   "field": "display_source+translation",
-   "raw_start": 107922,
-   "raw_end": 108000,
-   "notes": 1,
    "file": "重翻已上線_020.md"
   },
   "XS08-420-02": {
@@ -10915,20 +9025,6 @@
    "notes": 0,
    "file": "重翻已上線_020.md"
   },
-  "ZC09-6861": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6861",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 108397,
-   "raw_end": 108489,
-   "notes": 0,
-   "file": "重翻已上線_020.md"
-  },
   "XS09-423-02": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -10971,20 +9067,6 @@
    "notes": 0,
    "file": "重翻已上線_020.md"
   },
-  "ZC09-6863": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6863",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 108540,
-   "raw_end": 108610,
-   "notes": 1,
-   "file": "重翻已上線_020.md"
-  },
   "XS09-423-04": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -10996,34 +9078,6 @@
    "field": "display_source+translation",
    "raw_start": 42879,
    "raw_end": 43010,
-   "notes": 0,
-   "file": "重翻已上線_020.md"
-  },
-  "XS09-424-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "424",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 43010,
-   "raw_end": 43387,
-   "notes": 2,
-   "file": "重翻已上線_020.md"
-  },
-  "ZC09-6864": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6864",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 108610,
-   "raw_end": 108905,
    "notes": 0,
    "file": "重翻已上線_020.md"
   },
@@ -11069,20 +9123,6 @@
    "notes": 0,
    "file": "重翻已上線_020.md"
   },
-  "ZC09-6866": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6866",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 108940,
-   "raw_end": 108966,
-   "notes": 0,
-   "file": "重翻已上線_020.md"
-  },
   "XS09-424-04": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -11094,20 +9134,6 @@
    "field": "display_source+translation",
    "raw_start": 43010,
    "raw_end": 43387,
-   "notes": 0,
-   "file": "重翻已上線_020.md"
-  },
-  "ZC09-6867": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6867",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 108966,
-   "raw_end": 109052,
    "notes": 0,
    "file": "重翻已上線_020.md"
   },
@@ -11153,20 +9179,6 @@
    "notes": 0,
    "file": "重翻已上線_020.md"
   },
-  "ZC09-6869": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6869",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 109087,
-   "raw_end": 109244,
-   "notes": 0,
-   "file": "重翻已上線_021.md"
-  },
   "XS09-425-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -11195,20 +9207,6 @@
    "notes": 0,
    "file": "重翻已上線_021.md"
   },
-  "ZC09-6870": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6870",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 109244,
-   "raw_end": 109278,
-   "notes": 0,
-   "file": "重翻已上線_021.md"
-  },
   "XS09-426-02": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -11223,20 +9221,6 @@
    "notes": 0,
    "file": "重翻已上線_021.md"
   },
-  "ZC09-6871": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6871",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 109278,
-   "raw_end": 109388,
-   "notes": 0,
-   "file": "重翻已上線_021.md"
-  },
   "XS09-427-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -11248,20 +9232,6 @@
    "field": "display_source+translation",
    "raw_start": 43539,
    "raw_end": 43842,
-   "notes": 0,
-   "file": "重翻已上線_021.md"
-  },
-  "ZC09-6872": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6872",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 109388,
-   "raw_end": 109425,
    "notes": 0,
    "file": "重翻已上線_021.md"
   },
@@ -11304,20 +9274,6 @@
    "field": "display_source+translation",
    "raw_start": 43539,
    "raw_end": 43842,
-   "notes": 0,
-   "file": "重翻已上線_021.md"
-  },
-  "ZC09-6874": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6874",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 109536,
-   "raw_end": 109567,
    "notes": 0,
    "file": "重翻已上線_021.md"
   },
@@ -11503,48 +9459,6 @@
    "notes": 0,
    "file": "重翻已上線_021.md"
   },
-  "XS09-431-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "431",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 44241,
-   "raw_end": 44615,
-   "notes": 0,
-   "file": "重翻已上線_021.md"
-  },
-  "ZC09-6881": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6881",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 110100,
-   "raw_end": 110200,
-   "notes": 1,
-   "file": "重翻已上線_021.md"
-  },
-  "XS09-431-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "431",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 44241,
-   "raw_end": 44615,
-   "notes": 0,
-   "file": "重翻已上線_022.md"
-  },
   "ZC09-6882": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -11570,20 +9484,6 @@
    "field": "display_source+translation",
    "raw_start": 44241,
    "raw_end": 44615,
-   "notes": 0,
-   "file": "重翻已上線_022.md"
-  },
-  "ZC09-6883": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6883",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 110442,
-   "raw_end": 110505,
    "notes": 0,
    "file": "重翻已上線_022.md"
   },
@@ -11713,20 +9613,6 @@
    "notes": 0,
    "file": "重翻已上線_022.md"
   },
-  "ZC09-6888": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6888",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 110627,
-   "raw_end": 110799,
-   "notes": 0,
-   "file": "重翻已上線_022.md"
-  },
   "XS09-433-04": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -11739,20 +9625,6 @@
    "raw_start": 44641,
    "raw_end": 44876,
    "notes": 0,
-   "file": "重翻已上線_022.md"
-  },
-  "ZC09-6889": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6889",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 110799,
-   "raw_end": 110880,
-   "notes": 1,
    "file": "重翻已上線_022.md"
   },
   "XS09-434-01": {
@@ -12063,20 +9935,6 @@
    "notes": 1,
    "file": "重翻已上線_022.md"
   },
-  "XS09-GAP10-07": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP10",
-   "seg": 6,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 45065,
-   "raw_end": 45549,
-   "notes": 0,
-   "file": "重翻已上線_023.md"
-  },
   "ZC09-6901": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -12119,34 +9977,6 @@
    "notes": 0,
    "file": "重翻已上線_023.md"
   },
-  "ZC09-6903": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6903",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 111566,
-   "raw_end": 111793,
-   "notes": 1,
-   "file": "重翻已上線_023.md"
-  },
-  "XS09-437-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "437",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 45549,
-   "raw_end": 45748,
-   "notes": 0,
-   "file": "重翻已上線_023.md"
-  },
   "ZC09-6904": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -12161,20 +9991,6 @@
    "notes": 0,
    "file": "重翻已上線_023.md"
   },
-  "XS09-437-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "437",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 45549,
-   "raw_end": 45748,
-   "notes": 1,
-   "file": "重翻已上線_023.md"
-  },
   "ZC09-6905": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -12186,20 +10002,6 @@
    "field": "display_source+translation",
    "raw_start": 111861,
    "raw_end": 111924,
-   "notes": 0,
-   "file": "重翻已上線_023.md"
-  },
-  "XS09-437-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "437",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 45549,
-   "raw_end": 45748,
    "notes": 0,
    "file": "重翻已上線_023.md"
   },
@@ -12399,20 +10201,6 @@
    "notes": 0,
    "file": "重翻已上線_023.md"
   },
-  "ZC09-6913": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6913",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 112384,
-   "raw_end": 112429,
-   "notes": 0,
-   "file": "重翻已上線_023.md"
-  },
   "XS09-438-08": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -12424,20 +10212,6 @@
    "field": "display_source+translation",
    "raw_start": 45748,
    "raw_end": 46102,
-   "notes": 0,
-   "file": "重翻已上線_023.md"
-  },
-  "ZC09-6914": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6914",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 112429,
-   "raw_end": 112446,
    "notes": 0,
    "file": "重翻已上線_023.md"
   },
@@ -12525,34 +10299,6 @@
    "notes": 0,
    "file": "重翻已上線_023.md"
   },
-  "XS09-439-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "439",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 46102,
-   "raw_end": 46207,
-   "notes": 0,
-   "file": "重翻已上線_023.md"
-  },
-  "ZC09-6918": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6918",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 112508,
-   "raw_end": 112583,
-   "notes": 0,
-   "file": "重翻已上線_023.md"
-  },
   "XS09-440-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -12581,20 +10327,6 @@
    "notes": 0,
    "file": "重翻已上線_023.md"
   },
-  "XS09-441-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "441",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 46237,
-   "raw_end": 46551,
-   "notes": 6,
-   "file": "重翻已上線_024.md"
-  },
   "ZC09-6920": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -12607,20 +10339,6 @@
    "raw_start": 112600,
    "raw_end": 112783,
    "notes": 3,
-   "file": "重翻已上線_024.md"
-  },
-  "XS09-441-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "441",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 46237,
-   "raw_end": 46551,
-   "notes": 0,
    "file": "重翻已上線_024.md"
   },
   "ZC09-6921": {
@@ -12763,20 +10481,6 @@
    "notes": 0,
    "file": "重翻已上線_024.md"
   },
-  "XS09-GAP11-5-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP11-5",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 46684,
-   "raw_end": 46729,
-   "notes": 4,
-   "file": "重翻已上線_024.md"
-  },
   "ZC09-6925": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -12788,34 +10492,6 @@
    "field": "display_source+translation",
    "raw_start": 113251,
    "raw_end": 113280,
-   "notes": 0,
-   "file": "重翻已上線_024.md"
-  },
-  "XS09-GAP11-6-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP11-6",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 46729,
-   "raw_end": 46750,
-   "notes": 1,
-   "file": "重翻已上線_024.md"
-  },
-  "XS09-GAP11-7-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP11-7",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 46750,
-   "raw_end": 46796,
    "notes": 0,
    "file": "重翻已上線_024.md"
   },
@@ -13099,20 +10775,6 @@
    "notes": 0,
    "file": "重翻已上線_025.md"
   },
-  "XS09-442-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "442",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 47179,
-   "raw_end": 47344,
-   "notes": 0,
-   "file": "重翻已上線_025.md"
-  },
   "ZC09-6934": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -13323,20 +10985,6 @@
    "notes": 0,
    "file": "重翻已上線_025.md"
   },
-  "XS09-GAP12-07": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP12",
-   "seg": 6,
-   "label": "鈔文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 47344,
-   "raw_end": 47819,
-   "notes": 0,
-   "file": "重翻已上線_025.md"
-  },
   "ZC09-6942": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -13391,20 +11039,6 @@
    "raw_start": 47819,
    "raw_end": 48091,
    "notes": 0,
-   "file": "重翻已上線_025.md"
-  },
-  "ZC09-6944": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "6944",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　師資相攝",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 114640,
-   "raw_end": 114792,
-   "notes": 3,
    "file": "重翻已上線_025.md"
   },
   "XS09-443-03": {
@@ -13771,20 +11405,6 @@
    "notes": 0,
    "file": "重翻已上線_026.md"
   },
-  "ZC12-7180": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7180",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 139580,
-   "raw_end": 139966,
-   "notes": 6,
-   "file": "重翻已上線_027.md"
-  },
   "XS12-514-05": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -13881,20 +11501,6 @@
    "raw_start": 60148,
    "raw_end": 60282,
    "notes": 0,
-   "file": "重翻已上線_027.md"
-  },
-  "ZC12-7184": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7184",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 140085,
-   "raw_end": 140205,
-   "notes": 1,
    "file": "重翻已上線_027.md"
   },
   "XS12-517-02": {
@@ -14191,48 +11797,6 @@
    "notes": 0,
    "file": "重翻已上線_028.md"
   },
-  "ZC12-7195": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7195",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 141043,
-   "raw_end": 141204,
-   "notes": 0,
-   "file": "重翻已上線_028.md"
-  },
-  "XS12-521-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "521",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 60753,
-   "raw_end": 60984,
-   "notes": 0,
-   "file": "重翻已上線_028.md"
-  },
-  "ZC12-7196": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7196",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 141204,
-   "raw_end": 141525,
-   "notes": 1,
-   "file": "重翻已上線_028.md"
-  },
   "XS12-GAP19-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -14261,20 +11825,6 @@
    "notes": 0,
    "file": "重翻已上線_028.md"
   },
-  "XS12-GAP19-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP19",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 60984,
-   "raw_end": 61437,
-   "notes": 0,
-   "file": "重翻已上線_028.md"
-  },
   "ZC12-7198": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -14286,20 +11836,6 @@
    "field": "display_source+translation",
    "raw_start": 141672,
    "raw_end": 141721,
-   "notes": 0,
-   "file": "重翻已上線_028.md"
-  },
-  "XS12-GAP19-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP19",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 60984,
-   "raw_end": 61437,
    "notes": 0,
    "file": "重翻已上線_028.md"
   },
@@ -14401,34 +11937,6 @@
    "notes": 0,
    "file": "重翻已上線_028.md"
   },
-  "XS12-GAP19-07": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP19",
-   "seg": 6,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 60984,
-   "raw_end": 61437,
-   "notes": 0,
-   "file": "重翻已上線_028.md"
-  },
-  "ZC12-7203": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7203",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 142098,
-   "raw_end": 142167,
-   "notes": 0,
-   "file": "重翻已上線_028.md"
-  },
   "XS12-GAP19-08": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -14457,20 +11965,6 @@
    "notes": 0,
    "file": "重翻已上線_028.md"
   },
-  "XS12-GAP19-09": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP19",
-   "seg": 8,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 60984,
-   "raw_end": 61437,
-   "notes": 0,
-   "file": "重翻已上線_028.md"
-  },
   "ZC12-7205": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -14483,20 +11977,6 @@
    "raw_start": 142198,
    "raw_end": 142234,
    "notes": 1,
-   "file": "重翻已上線_028.md"
-  },
-  "XS12-GAP19-10": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP19",
-   "seg": 9,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 60984,
-   "raw_end": 61437,
-   "notes": 0,
    "file": "重翻已上線_028.md"
   },
   "ZC12-7206": {
@@ -14611,20 +12091,6 @@
    "notes": 0,
    "file": "重翻已上線_029.md"
   },
-  "ZC12-7210": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7210",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 142434,
-   "raw_end": 142511,
-   "notes": 1,
-   "file": "重翻已上線_029.md"
-  },
   "XS12-522-03": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -14650,20 +12116,6 @@
    "field": "display_source+translation",
    "raw_start": 142511,
    "raw_end": 142553,
-   "notes": 0,
-   "file": "重翻已上線_029.md"
-  },
-  "XS12-522-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "522",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 61437,
-   "raw_end": 61786,
    "notes": 0,
    "file": "重翻已上線_029.md"
   },
@@ -15017,20 +12469,6 @@
    "notes": 0,
    "file": "重翻已上線_029.md"
   },
-  "XS12-525-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "525",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 62220,
-   "raw_end": 62444,
-   "notes": 0,
-   "file": "重翻已上線_029.md"
-  },
   "ZC12-7225": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -15128,20 +12566,6 @@
    "raw_end": 143492,
    "notes": 0,
    "file": "重翻已上線_029.md"
-  },
-  "XS12-525-05": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "525",
-   "seg": 4,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 62220,
-   "raw_end": 62444,
-   "notes": 0,
-   "file": "重翻已上線_030.md"
   },
   "ZC12-7229": {
    "book": "zhichi",
@@ -15423,20 +12847,6 @@
    "notes": 0,
    "file": "重翻已上線_030.md"
   },
-  "ZC12-7239": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7239",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 144156,
-   "raw_end": 144195,
-   "notes": 0,
-   "file": "重翻已上線_030.md"
-  },
   "XS12-GAP20-09": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -15507,20 +12917,6 @@
    "notes": 0,
    "file": "重翻已上線_030.md"
   },
-  "ZC12-7242": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7242",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 144403,
-   "raw_end": 144453,
-   "notes": 0,
-   "file": "重翻已上線_030.md"
-  },
   "XS12-GAP20-12": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -15577,20 +12973,6 @@
    "notes": 0,
    "file": "重翻已上線_030.md"
   },
-  "XS12-527-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "527",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 63123,
-   "raw_end": 63128,
-   "notes": 0,
-   "file": "重翻已上線_030.md"
-  },
   "ZC12-7245": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -15602,20 +12984,6 @@
    "field": "display_source+translation",
    "raw_start": 144665,
    "raw_end": 144814,
-   "notes": 1,
-   "file": "重翻已上線_031.md"
-  },
-  "XS12-528-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "528",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 63128,
-   "raw_end": 63162,
    "notes": 1,
    "file": "重翻已上線_031.md"
   },
@@ -15770,48 +13138,6 @@
    "field": "display_source+translation",
    "raw_start": 145116,
    "raw_end": 145126,
-   "notes": 0,
-   "file": "重翻已上線_031.md"
-  },
-  "XS12-530-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "530",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 63394,
-   "raw_end": 63648,
-   "notes": 0,
-   "file": "重翻已上線_031.md"
-  },
-  "ZC12-7252": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7252",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 145126,
-   "raw_end": 145492,
-   "notes": 6,
-   "file": "重翻已上線_031.md"
-  },
-  "XS12-530-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "530",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 63394,
-   "raw_end": 63648,
    "notes": 0,
    "file": "重翻已上線_031.md"
   },
@@ -15996,20 +13322,6 @@
    "raw_end": 64045,
    "notes": 0,
    "file": "重翻已上線_031.md"
-  },
-  "ZC12-7259": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7259",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 145819,
-   "raw_end": 146031,
-   "notes": 1,
-   "file": "重翻已上線_032.md"
   },
   "XS12-531-04": {
    "book": "xingshichao",
@@ -16235,20 +13547,6 @@
    "notes": 2,
    "file": "重翻已上線_032.md"
   },
-  "XS12-GAP21-06": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP21",
-   "seg": 5,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 64045,
-   "raw_end": 64829,
-   "notes": 0,
-   "file": "重翻已上線_032.md"
-  },
   "ZC12-7268": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -16333,20 +13631,6 @@
    "notes": 0,
    "file": "重翻已上線_032.md"
   },
-  "XS12-GAP21-10": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP21",
-   "seg": 9,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 64045,
-   "raw_end": 64829,
-   "notes": 0,
-   "file": "重翻已上線_032.md"
-  },
   "ZC12-7271": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -16415,20 +13699,6 @@
    "raw_start": 64829,
    "raw_end": 65111,
    "notes": 0,
-   "file": "重翻已上線_033.md"
-  },
-  "ZC12-7273": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7273",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 147160,
-   "raw_end": 147364,
-   "notes": 8,
    "file": "重翻已上線_033.md"
   },
   "XS12-532-03": {
@@ -16501,20 +13771,6 @@
    "notes": 0,
    "file": "重翻已上線_033.md"
   },
-  "ZC12-7276": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7276",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 147738,
-   "raw_end": 147779,
-   "notes": 1,
-   "file": "重翻已上線_033.md"
-  },
   "XS12-532-06": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -16526,20 +13782,6 @@
    "field": "display_source+translation",
    "raw_start": 64829,
    "raw_end": 65111,
-   "notes": 0,
-   "file": "重翻已上線_033.md"
-  },
-  "ZC12-7277": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7277",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 147779,
-   "raw_end": 147921,
    "notes": 0,
    "file": "重翻已上線_033.md"
   },
@@ -16582,34 +13824,6 @@
    "field": "display_source+translation",
    "raw_start": 64829,
    "raw_end": 65111,
-   "notes": 0,
-   "file": "重翻已上線_033.md"
-  },
-  "ZC12-7279": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "7279",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 147967,
-   "raw_end": 148130,
-   "notes": 2,
-   "file": "重翻已上線_033.md"
-  },
-  "XS12-533-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "533",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第12篇　自恣宗要",
-   "chapter_no": 12,
-   "field": "display_source+translation",
-   "raw_start": 65125,
-   "raw_end": 65137,
    "notes": 0,
    "file": "重翻已上線_033.md"
   },
@@ -16753,20 +13967,6 @@
    "notes": 0,
    "file": "重翻已上線_033.md"
   },
-  "ZC16-9218": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9218",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 293015,
-   "raw_end": 293300,
-   "notes": 0,
-   "file": "重翻已上線_034.md"
-  },
   "XS16-941-02": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -16809,20 +14009,6 @@
    "notes": 0,
    "file": "重翻已上線_034.md"
   },
-  "ZC16-9220": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9220",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 293591,
-   "raw_end": 293787,
-   "notes": 0,
-   "file": "重翻已上線_034.md"
-  },
   "XS16-942-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -16848,20 +14034,6 @@
    "field": "display_source+translation",
    "raw_start": 293787,
    "raw_end": 293828,
-   "notes": 0,
-   "file": "重翻已上線_034.md"
-  },
-  "XS16-943-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "943",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 137628,
-   "raw_end": 137665,
    "notes": 0,
    "file": "重翻已上線_034.md"
   },
@@ -16949,48 +14121,6 @@
    "notes": 0,
    "file": "重翻已上線_034.md"
   },
-  "ZC16-9225": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9225",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 294125,
-   "raw_end": 294391,
-   "notes": 5,
-   "file": "重翻已上線_034.md"
-  },
-  "XS16-GAP59-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP59",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 137665,
-   "raw_end": 138115,
-   "notes": 0,
-   "file": "重翻已上線_034.md"
-  },
-  "ZC16-9226": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9226",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 294391,
-   "raw_end": 294518,
-   "notes": 0,
-   "file": "重翻已上線_034.md"
-  },
   "XS16-GAP59-05": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -17047,20 +14177,6 @@
    "notes": 0,
    "file": "重翻已上線_034.md"
   },
-  "XS16-GAP59-07": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP59",
-   "seg": 6,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 137665,
-   "raw_end": 138115,
-   "notes": 0,
-   "file": "重翻已上線_034.md"
-  },
   "ZC16-9229": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -17087,20 +14203,6 @@
    "raw_start": 137665,
    "raw_end": 138115,
    "notes": 0,
-   "file": "重翻已上線_035.md"
-  },
-  "ZC16-9230": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9230",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 294941,
-   "raw_end": 295730,
-   "notes": 10,
    "file": "重翻已上線_035.md"
   },
   "XS16-GAP59-09": {
@@ -17156,20 +14258,6 @@
    "field": "display_source+translation",
    "raw_start": 295937,
    "raw_end": 296047,
-   "notes": 0,
-   "file": "重翻已上線_035.md"
-  },
-  "XS16-GAP59-11": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP59",
-   "seg": 10,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 137665,
-   "raw_end": 138115,
    "notes": 0,
    "file": "重翻已上線_035.md"
   },
@@ -17229,20 +14317,6 @@
    "notes": 0,
    "file": "重翻已上線_035.md"
   },
-  "ZC16-9234": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9234",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 296475,
-   "raw_end": 296606,
-   "notes": 0,
-   "file": "重翻已上線_035.md"
-  },
   "ZC16-9235": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -17270,48 +14344,6 @@
    "raw_end": 138510,
    "notes": 0,
    "file": "重翻已上線_035.md"
-  },
-  "ZC16-9236": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9236",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 296622,
-   "raw_end": 296813,
-   "notes": 0,
-   "file": "重翻已上線_036.md"
-  },
-  "XS16-946-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "946",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 138137,
-   "raw_end": 138510,
-   "notes": 0,
-   "file": "重翻已上線_036.md"
-  },
-  "ZC16-9237": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9237",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 296813,
-   "raw_end": 297034,
-   "notes": 0,
-   "file": "重翻已上線_036.md"
   },
   "XS16-947-01": {
    "book": "xingshichao",
@@ -17352,20 +14384,6 @@
    "field": "display_source+translation",
    "raw_start": 297034,
    "raw_end": 297107,
-   "notes": 0,
-   "file": "重翻已上線_036.md"
-  },
-  "XS16-948-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "948",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 138519,
-   "raw_end": 138733,
    "notes": 0,
    "file": "重翻已上線_036.md"
   },
@@ -17411,34 +14429,6 @@
    "notes": 0,
    "file": "重翻已上線_036.md"
   },
-  "XS16-948-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "948",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 138519,
-   "raw_end": 138733,
-   "notes": 0,
-   "file": "重翻已上線_036.md"
-  },
-  "ZC16-9241": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9241",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 297236,
-   "raw_end": 297669,
-   "notes": 0,
-   "file": "重翻已上線_036.md"
-  },
   "XS16-949-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -17478,20 +14468,6 @@
    "field": "display_source+translation",
    "raw_start": 138733,
    "raw_end": 139044,
-   "notes": 0,
-   "file": "重翻已上線_036.md"
-  },
-  "ZC16-9243": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9243",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 297751,
-   "raw_end": 297801,
    "notes": 0,
    "file": "重翻已上線_036.md"
   },
@@ -17604,20 +14580,6 @@
    "field": "display_source+translation",
    "raw_start": 139050,
    "raw_end": 139241,
-   "notes": 0,
-   "file": "重翻已上線_036.md"
-  },
-  "ZC16-9247": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9247",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 297869,
-   "raw_end": 297947,
    "notes": 0,
    "file": "重翻已上線_036.md"
   },
@@ -18097,20 +15059,6 @@
    "notes": 0,
    "file": "重翻已上線_038.md"
   },
-  "ZC16-9264": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9264",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 298910,
-   "raw_end": 299044,
-   "notes": 0,
-   "file": "重翻已上線_038.md"
-  },
   "XS16-958-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -18151,20 +15099,6 @@
    "raw_start": 140448,
    "raw_end": 140489,
    "notes": 0,
-   "file": "重翻已上線_038.md"
-  },
-  "ZC16-9266": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9266",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 299084,
-   "raw_end": 299171,
-   "notes": 1,
    "file": "重翻已上線_038.md"
   },
   "XS16-960-01": {
@@ -18419,48 +15353,6 @@
    "notes": 0,
    "file": "重翻已上線_038.md"
   },
-  "XS16-967-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "967",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 140888,
-   "raw_end": 141098,
-   "notes": 0,
-   "file": "重翻已上線_038.md"
-  },
-  "ZC16-9274": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9274",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 299410,
-   "raw_end": 299499,
-   "notes": 1,
-   "file": "重翻已上線_038.md"
-  },
-  "XS16-967-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "967",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 140888,
-   "raw_end": 141098,
-   "notes": 3,
-   "file": "重翻已上線_038.md"
-  },
   "ZC16-9275": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -18503,20 +15395,6 @@
    "notes": 0,
    "file": "重翻已上線_039.md"
   },
-  "XS16-969-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "969",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 141285,
-   "raw_end": 141294,
-   "notes": 1,
-   "file": "重翻已上線_039.md"
-  },
   "XS16-970-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -18543,34 +15421,6 @@
    "raw_start": 299663,
    "raw_end": 299694,
    "notes": 0,
-   "file": "重翻已上線_039.md"
-  },
-  "XS16-971-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "971",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 141374,
-   "raw_end": 141452,
-   "notes": 1,
-   "file": "重翻已上線_039.md"
-  },
-  "XS16-972-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "972",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 141452,
-   "raw_end": 141463,
-   "notes": 1,
    "file": "重翻已上線_039.md"
   },
   "XS16-973-01": {
@@ -18601,20 +15451,6 @@
    "notes": 1,
    "file": "重翻已上線_039.md"
   },
-  "XS16-974-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "974",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 141626,
-   "raw_end": 141786,
-   "notes": 1,
-   "file": "重翻已上線_039.md"
-  },
   "ZC16-9279": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -18626,20 +15462,6 @@
    "field": "display_source+translation",
    "raw_start": 299787,
    "raw_end": 299866,
-   "notes": 0,
-   "file": "重翻已上線_039.md"
-  },
-  "XS16-975-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "975",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 141786,
-   "raw_end": 141863,
    "notes": 0,
    "file": "重翻已上線_039.md"
   },
@@ -18655,20 +15477,6 @@
    "raw_start": 299866,
    "raw_end": 299971,
    "notes": 0,
-   "file": "重翻已上線_039.md"
-  },
-  "XS16-976-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "976",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 141863,
-   "raw_end": 142029,
-   "notes": 4,
    "file": "重翻已上線_039.md"
   },
   "ZC16-9281": {
@@ -18755,34 +15563,6 @@
    "notes": 0,
    "file": "重翻已上線_039.md"
   },
-  "ZC16-9284": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9284",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 300175,
-   "raw_end": 300384,
-   "notes": 0,
-   "file": "重翻已上線_039.md"
-  },
-  "XS16-980-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "980",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 142292,
-   "raw_end": 142492,
-   "notes": 0,
-   "file": "重翻已上線_039.md"
-  },
   "ZC16-9285": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -18795,20 +15575,6 @@
    "raw_start": 300384,
    "raw_end": 300543,
    "notes": 0,
-   "file": "重翻已上線_040.md"
-  },
-  "XS16-981-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "981",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 142492,
-   "raw_end": 142587,
-   "notes": 1,
    "file": "重翻已上線_040.md"
   },
   "ZC16-9286": {
@@ -18825,20 +15591,6 @@
    "notes": 0,
    "file": "重翻已上線_040.md"
   },
-  "XS16-982-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "982",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 142587,
-   "raw_end": 142826,
-   "notes": 2,
-   "file": "重翻已上線_040.md"
-  },
   "ZC16-9287": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -18851,20 +15603,6 @@
    "raw_start": 300555,
    "raw_end": 300566,
    "notes": 0,
-   "file": "重翻已上線_040.md"
-  },
-  "XS16-983-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "983",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 142826,
-   "raw_end": 142998,
-   "notes": 2,
    "file": "重翻已上線_040.md"
   },
   "ZC16-9288": {
@@ -18892,20 +15630,6 @@
    "field": "display_source+translation",
    "raw_start": 142998,
    "raw_end": 143096,
-   "notes": 0,
-   "file": "重翻已上線_040.md"
-  },
-  "ZC16-9289": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9289",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 300599,
-   "raw_end": 300640,
    "notes": 0,
    "file": "重翻已上線_040.md"
   },
@@ -18951,20 +15675,6 @@
    "notes": 0,
    "file": "重翻已上線_040.md"
   },
-  "ZC16-9291": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9291",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 300665,
-   "raw_end": 300749,
-   "notes": 0,
-   "file": "重翻已上線_040.md"
-  },
   "XS16-985-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -18977,20 +15687,6 @@
    "raw_start": 143096,
    "raw_end": 143224,
    "notes": 0,
-   "file": "重翻已上線_040.md"
-  },
-  "XS16-986-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "986",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 143224,
-   "raw_end": 143525,
-   "notes": 2,
    "file": "重翻已上線_040.md"
   },
   "ZC16-9292": {
@@ -19133,34 +15829,6 @@
    "notes": 0,
    "file": "重翻已上線_041.md"
   },
-  "XS16-993-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "993",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 143980,
-   "raw_end": 144351,
-   "notes": 2,
-   "file": "重翻已上線_041.md"
-  },
-  "ZC16-9296": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9296",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 301268,
-   "raw_end": 301480,
-   "notes": 0,
-   "file": "重翻已上線_041.md"
-  },
   "XS16-993-02": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -19215,34 +15883,6 @@
    "raw_start": 301559,
    "raw_end": 301625,
    "notes": 0,
-   "file": "重翻已上線_041.md"
-  },
-  "XS16-994-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "994",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 144351,
-   "raw_end": 144506,
-   "notes": 2,
-   "file": "重翻已上線_041.md"
-  },
-  "ZC16-9299": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9299",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 301625,
-   "raw_end": 301732,
-   "notes": 1,
    "file": "重翻已上線_041.md"
   },
   "XS16-995-01": {
@@ -19525,20 +16165,6 @@
    "notes": 0,
    "file": "重翻已上線_041.md"
   },
-  "ZC16-9308": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9308",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 302075,
-   "raw_end": 302158,
-   "notes": 0,
-   "file": "重翻已上線_042.md"
-  },
   "XS16-GAP61-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -19564,20 +16190,6 @@
    "field": "display_source+translation",
    "raw_start": 302158,
    "raw_end": 302199,
-   "notes": 0,
-   "file": "重翻已上線_042.md"
-  },
-  "XS16-GAP61-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP61",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 145012,
-   "raw_end": 145487,
    "notes": 0,
    "file": "重翻已上線_042.md"
   },
@@ -19887,34 +16499,6 @@
    "raw_start": 145692,
    "raw_end": 145797,
    "notes": 0,
-   "file": "重翻已上線_042.md"
-  },
-  "ZC16-9321": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9321",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 302801,
-   "raw_end": 302939,
-   "notes": 0,
-   "file": "重翻已上線_042.md"
-  },
-  "XS16-1006-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1006",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 145797,
-   "raw_end": 145919,
-   "notes": 5,
    "file": "重翻已上線_042.md"
   },
   "ZC16-9322": {
@@ -20393,20 +16977,6 @@
    "notes": 0,
    "file": "重翻已上線_044.md"
   },
-  "ZC16-9336": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9336",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 304180,
-   "raw_end": 304205,
-   "notes": 2,
-   "file": "重翻已上線_044.md"
-  },
   "ZC16-9337": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -20419,20 +16989,6 @@
    "raw_start": 304205,
    "raw_end": 304244,
    "notes": 3,
-   "file": "重翻已上線_044.md"
-  },
-  "ZC16-9338": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9338",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 304244,
-   "raw_end": 304270,
-   "notes": 2,
    "file": "重翻已上線_044.md"
   },
   "XS16-GAP62-9-01": {
@@ -20475,20 +17031,6 @@
    "raw_start": 147154,
    "raw_end": 147281,
    "notes": 0,
-   "file": "重翻已上線_044.md"
-  },
-  "ZC16-9340": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9340",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 304299,
-   "raw_end": 304427,
-   "notes": 1,
    "file": "重翻已上線_044.md"
   },
   "XS16-GAP62-11-01": {
@@ -20575,20 +17117,6 @@
    "notes": 0,
    "file": "重翻已上線_044.md"
   },
-  "XS16-GAP62-14-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP62-14",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 147428,
-   "raw_end": 147473,
-   "notes": 1,
-   "file": "重翻已上線_044.md"
-  },
   "ZC16-9343": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -20603,20 +17131,6 @@
    "notes": 0,
    "file": "重翻已上線_044.md"
   },
-  "XS16-1012-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1012",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 147473,
-   "raw_end": 147605,
-   "notes": 1,
-   "file": "重翻已上線_044.md"
-  },
   "ZC16-9344": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -20629,20 +17143,6 @@
    "raw_start": 304514,
    "raw_end": 304757,
    "notes": 3,
-   "file": "重翻已上線_044.md"
-  },
-  "XS16-1013-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1013",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 147605,
-   "raw_end": 147619,
-   "notes": 1,
    "file": "重翻已上線_044.md"
   },
   "XS16-1014-01": {
@@ -20728,34 +17228,6 @@
    "raw_end": 148083,
    "notes": 0,
    "file": "重翻已上線_044.md"
-  },
-  "ZC16-9347": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9347",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 305019,
-   "raw_end": 305319,
-   "notes": 3,
-   "file": "重翻已上線_044.md"
-  },
-  "XS16-GAP63-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP63",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 147624,
-   "raw_end": 148083,
-   "notes": 1,
-   "file": "重翻已上線_045.md"
   },
   "ZC16-9348": {
    "book": "zhichi",
@@ -20951,20 +17423,6 @@
    "raw_start": 148254,
    "raw_end": 148290,
    "notes": 0,
-   "file": "重翻已上線_045.md"
-  },
-  "ZC16-9355": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9355",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 305707,
-   "raw_end": 305802,
-   "notes": 1,
    "file": "重翻已上線_045.md"
   },
   "XS16-1017-01": {
@@ -21163,20 +17621,6 @@
    "notes": 0,
    "file": "重翻已上線_045.md"
   },
-  "XS16-1018-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1018",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 148524,
-   "raw_end": 148682,
-   "notes": 0,
-   "file": "重翻已上線_045.md"
-  },
   "ZC16-9363": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -21303,48 +17747,6 @@
    "notes": 0,
    "file": "重翻已上線_046.md"
   },
-  "ZC16-9367": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9367",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 306281,
-   "raw_end": 306340,
-   "notes": 1,
-   "file": "重翻已上線_046.md"
-  },
-  "XS16-1020-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1020",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 148872,
-   "raw_end": 149073,
-   "notes": 0,
-   "file": "重翻已上線_046.md"
-  },
-  "ZC16-9368": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9368",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 306340,
-   "raw_end": 306475,
-   "notes": 0,
-   "file": "重翻已上線_046.md"
-  },
   "XS16-1020-03": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -21384,20 +17786,6 @@
    "field": "display_source+translation",
    "raw_start": 148872,
    "raw_end": 149073,
-   "notes": 0,
-   "file": "重翻已上線_046.md"
-  },
-  "ZC16-9370": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9370",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 306525,
-   "raw_end": 306608,
    "notes": 0,
    "file": "重翻已上線_046.md"
   },
@@ -21541,34 +17929,6 @@
    "notes": 0,
    "file": "重翻已上線_046.md"
   },
-  "ZC16-9375": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9375",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 306928,
-   "raw_end": 307162,
-   "notes": 0,
-   "file": "重翻已上線_046.md"
-  },
-  "XS16-1023-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1023",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 149238,
-   "raw_end": 149422,
-   "notes": 1,
-   "file": "重翻已上線_046.md"
-  },
   "ZC16-9376": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -21580,20 +17940,6 @@
    "field": "display_source+translation",
    "raw_start": 307162,
    "raw_end": 307301,
-   "notes": 1,
-   "file": "重翻已上線_046.md"
-  },
-  "XS16-1024-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1024",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 149422,
-   "raw_end": 149566,
    "notes": 1,
    "file": "重翻已上線_046.md"
   },
@@ -21665,20 +18011,6 @@
    "raw_start": 307403,
    "raw_end": 307453,
    "notes": 0,
-   "file": "重翻已上線_046.md"
-  },
-  "XS16-1026-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1026",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 149619,
-   "raw_end": 149718,
-   "notes": 1,
    "file": "重翻已上線_046.md"
   },
   "ZC16-9380": {
@@ -21779,20 +18111,6 @@
    "notes": 0,
    "file": "重翻已上線_047.md"
   },
-  "XS16-1032-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1032",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 149794,
-   "raw_end": 149802,
-   "notes": 1,
-   "file": "重翻已上線_047.md"
-  },
   "XS16-1033-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -21819,20 +18137,6 @@
    "raw_start": 149811,
    "raw_end": 149820,
    "notes": 0,
-   "file": "重翻已上線_047.md"
-  },
-  "XS16-1035-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1035",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 149820,
-   "raw_end": 149829,
-   "notes": 1,
    "file": "重翻已上線_047.md"
   },
   "XS16-1036-01": {
@@ -21863,20 +18167,6 @@
    "notes": 0,
    "file": "重翻已上線_047.md"
   },
-  "XS16-1038-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1038",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 149847,
-   "raw_end": 149856,
-   "notes": 1,
-   "file": "重翻已上線_047.md"
-  },
   "XS16-1039-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -21889,20 +18179,6 @@
    "raw_start": 149856,
    "raw_end": 149865,
    "notes": 0,
-   "file": "重翻已上線_047.md"
-  },
-  "XS16-1040-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1040",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第16篇　懺六聚法",
-   "chapter_no": 16,
-   "field": "display_source+translation",
-   "raw_start": 149865,
-   "raw_end": 149874,
-   "notes": 1,
    "file": "重翻已上線_047.md"
   },
   "XS16-1041-01": {
@@ -21947,20 +18223,6 @@
    "notes": 0,
    "file": "重翻已上線_047.md"
   },
-  "XS17-1080-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1080",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 158695,
-   "raw_end": 158988,
-   "notes": 4,
-   "file": "重翻已上線_047.md"
-  },
   "XS17-GAP69-1-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -21973,76 +18235,6 @@
    "raw_start": 158988,
    "raw_end": 159071,
    "notes": 0,
-   "file": "重翻已上線_047.md"
-  },
-  "XS17-GAP69-2-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP69-2",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159071,
-   "raw_end": 159117,
-   "notes": 0,
-   "file": "重翻已上線_047.md"
-  },
-  "XS17-GAP69-3-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP69-3",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159117,
-   "raw_end": 159160,
-   "notes": 1,
-   "file": "重翻已上線_047.md"
-  },
-  "XS17-GAP69-4-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP69-4",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159160,
-   "raw_end": 159189,
-   "notes": 2,
-   "file": "重翻已上線_047.md"
-  },
-  "XS17-GAP69-5-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP69-5",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159189,
-   "raw_end": 159235,
-   "notes": 1,
-   "file": "重翻已上線_047.md"
-  },
-  "XS17-GAP69-6-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP69-6",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159235,
-   "raw_end": 159275,
-   "notes": 1,
    "file": "重翻已上線_047.md"
   },
   "XS17-GAP69-7-01": {
@@ -22071,34 +18263,6 @@
    "raw_start": 159312,
    "raw_end": 159331,
    "notes": 0,
-   "file": "重翻已上線_047.md"
-  },
-  "XS17-GAP69-9-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP69-9",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159331,
-   "raw_end": 159367,
-   "notes": 0,
-   "file": "重翻已上線_047.md"
-  },
-  "XS17-GAP69-10-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP69-10",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159367,
-   "raw_end": 159401,
-   "notes": 1,
    "file": "重翻已上線_047.md"
   },
   "XS17-GAP69-11-01": {
@@ -22255,20 +18419,6 @@
    "notes": 0,
    "file": "重翻已上線_047.md"
   },
-  "XS17-1081-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1081",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159610,
-   "raw_end": 159689,
-   "notes": 0,
-   "file": "重翻已上線_047.md"
-  },
   "ZC17-9540": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -22281,20 +18431,6 @@
    "raw_start": 324567,
    "raw_end": 324599,
    "notes": 0,
-   "file": "重翻已上線_047.md"
-  },
-  "XS17-1082-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1082",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159689,
-   "raw_end": 159991,
-   "notes": 2,
    "file": "重翻已上線_047.md"
   },
   "ZC17-9541": {
@@ -22339,20 +18475,6 @@
    "notes": 0,
    "file": "重翻已上線_048.md"
   },
-  "XS17-1082-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1082",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159689,
-   "raw_end": 159991,
-   "notes": 2,
-   "file": "重翻已上線_048.md"
-  },
   "ZC17-9543": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -22365,20 +18487,6 @@
    "raw_start": 324756,
    "raw_end": 324878,
    "notes": 0,
-   "file": "重翻已上線_048.md"
-  },
-  "XS17-1082-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1082",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159689,
-   "raw_end": 159991,
-   "notes": 1,
    "file": "重翻已上線_048.md"
   },
   "ZC17-9544": {
@@ -22395,20 +18503,6 @@
    "notes": 0,
    "file": "重翻已上線_048.md"
   },
-  "XS17-1082-05": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1082",
-   "seg": 4,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159689,
-   "raw_end": 159991,
-   "notes": 1,
-   "file": "重翻已上線_048.md"
-  },
   "ZC17-9545": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -22421,20 +18515,6 @@
    "raw_start": 324910,
    "raw_end": 324932,
    "notes": 0,
-   "file": "重翻已上線_048.md"
-  },
-  "XS17-1082-06": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1082",
-   "seg": 5,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159689,
-   "raw_end": 159991,
-   "notes": 2,
    "file": "重翻已上線_048.md"
   },
   "ZC17-9546": {
@@ -22507,20 +18587,6 @@
    "notes": 0,
    "file": "重翻已上線_048.md"
   },
-  "XS17-GAP70-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP70",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 159991,
-   "raw_end": 160479,
-   "notes": 4,
-   "file": "重翻已上線_048.md"
-  },
   "ZC17-9549": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -22574,20 +18640,6 @@
    "field": "display_source+translation",
    "raw_start": 159991,
    "raw_end": 160479,
-   "notes": 0,
-   "file": "重翻已上線_048.md"
-  },
-  "ZC17-9551": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9551",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 325336,
-   "raw_end": 325370,
    "notes": 0,
    "file": "重翻已上線_048.md"
   },
@@ -22745,20 +18797,6 @@
    "notes": 0,
    "file": "重翻已上線_049.md"
   },
-  "ZC17-9557": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9557",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 325586,
-   "raw_end": 325705,
-   "notes": 0,
-   "file": "重翻已上線_049.md"
-  },
   "XS17-1085-03": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -22843,20 +18881,6 @@
    "notes": 0,
    "file": "重翻已上線_049.md"
   },
-  "XS17-1086-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1086",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 160904,
-   "raw_end": 161104,
-   "notes": 1,
-   "file": "重翻已上線_049.md"
-  },
   "ZC17-9561": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -22869,20 +18893,6 @@
    "raw_start": 325771,
    "raw_end": 325841,
    "notes": 0,
-   "file": "重翻已上線_049.md"
-  },
-  "XS17-1087-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1087",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 161104,
-   "raw_end": 161319,
-   "notes": 1,
    "file": "重翻已上線_049.md"
   },
   "ZC17-9562": {
@@ -22955,20 +18965,6 @@
    "notes": 0,
    "file": "重翻已上線_049.md"
   },
-  "XS17-1087-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1087",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 161104,
-   "raw_end": 161319,
-   "notes": 0,
-   "file": "重翻已上線_049.md"
-  },
   "ZC17-9565": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -22981,20 +18977,6 @@
    "raw_start": 325952,
    "raw_end": 326085,
    "notes": 2,
-   "file": "重翻已上線_049.md"
-  },
-  "XS17-1087-05": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1087",
-   "seg": 4,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 161104,
-   "raw_end": 161319,
-   "notes": 1,
    "file": "重翻已上線_049.md"
   },
   "ZC17-9566": {
@@ -23092,20 +19074,6 @@
    "field": "display_source+translation",
    "raw_start": 326435,
    "raw_end": 326455,
-   "notes": 0,
-   "file": "重翻已上線_049.md"
-  },
-  "XS17-1089-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1089",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 161547,
-   "raw_end": 161720,
    "notes": 0,
    "file": "重翻已上線_049.md"
   },
@@ -23347,20 +19315,6 @@
    "notes": 0,
    "file": "重翻已上線_050.md"
   },
-  "XS17-1090-08": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1090",
-   "seg": 7,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 161720,
-   "raw_end": 162018,
-   "notes": 1,
-   "file": "重翻已上線_050.md"
-  },
   "ZC17-9579": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -23375,20 +19329,6 @@
    "notes": 0,
    "file": "重翻已上線_050.md"
   },
-  "XS17-1090-09": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1090",
-   "seg": 8,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 161720,
-   "raw_end": 162018,
-   "notes": 1,
-   "file": "重翻已上線_050.md"
-  },
   "ZC17-9580": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -23401,20 +19341,6 @@
    "raw_start": 326727,
    "raw_end": 326769,
    "notes": 0,
-   "file": "重翻已上線_050.md"
-  },
-  "XS17-1090-10": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1090",
-   "seg": 9,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 161720,
-   "raw_end": 162018,
-   "notes": 1,
    "file": "重翻已上線_050.md"
   },
   "ZC17-9581": {
@@ -23445,20 +19371,6 @@
    "notes": 0,
    "file": "重翻已上線_050.md"
   },
-  "ZC17-9582": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9582",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 326867,
-   "raw_end": 326886,
-   "notes": 0,
-   "file": "重翻已上線_050.md"
-  },
   "XS17-1091-02": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -23470,20 +19382,6 @@
    "field": "display_source+translation",
    "raw_start": 162018,
    "raw_end": 162201,
-   "notes": 0,
-   "file": "重翻已上線_050.md"
-  },
-  "ZC17-9583": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9583",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 326886,
-   "raw_end": 326914,
    "notes": 0,
    "file": "重翻已上線_050.md"
   },
@@ -23571,48 +19469,6 @@
    "notes": 0,
    "file": "重翻已上線_050.md"
   },
-  "ZC17-9586": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9586",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 327010,
-   "raw_end": 327235,
-   "notes": 1,
-   "file": "重翻已上線_050.md"
-  },
-  "XS17-1094-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1094",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 162423,
-   "raw_end": 162506,
-   "notes": 1,
-   "file": "重翻已上線_050.md"
-  },
-  "ZC17-9587": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9587",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 327235,
-   "raw_end": 327360,
-   "notes": 3,
-   "file": "重翻已上線_050.md"
-  },
   "XS17-1095-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -23639,20 +19495,6 @@
    "raw_start": 327360,
    "raw_end": 327392,
    "notes": 0,
-   "file": "重翻已上線_050.md"
-  },
-  "XS17-1095-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1095",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 162506,
-   "raw_end": 162604,
-   "notes": 1,
    "file": "重翻已上線_050.md"
   },
   "ZC17-9589": {
@@ -23723,20 +19565,6 @@
    "raw_start": 327466,
    "raw_end": 327482,
    "notes": 0,
-   "file": "重翻已上線_051.md"
-  },
-  "XS17-1096-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1096",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 162604,
-   "raw_end": 162846,
-   "notes": 1,
    "file": "重翻已上線_051.md"
   },
   "ZC17-9592": {
@@ -24159,34 +19987,6 @@
    "notes": 0,
    "file": "重翻已上線_052.md"
   },
-  "XS17-1102-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1102",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 163680,
-   "raw_end": 163711,
-   "notes": 0,
-   "file": "重翻已上線_052.md"
-  },
-  "XS17-1103-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1103",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 163711,
-   "raw_end": 163878,
-   "notes": 1,
-   "file": "重翻已上線_052.md"
-  },
   "ZC17-9606": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -24285,20 +20085,6 @@
    "notes": 0,
    "file": "重翻已上線_052.md"
   },
-  "XS17-1104-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1104",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 163878,
-   "raw_end": 163974,
-   "notes": 0,
-   "file": "重翻已上線_052.md"
-  },
   "ZC17-9610": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -24311,20 +20097,6 @@
    "raw_start": 328620,
    "raw_end": 328675,
    "notes": 0,
-   "file": "重翻已上線_052.md"
-  },
-  "XS17-1104-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1104",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 163878,
-   "raw_end": 163974,
-   "notes": 1,
    "file": "重翻已上線_052.md"
   },
   "ZC17-9611": {
@@ -24369,20 +20141,6 @@
    "notes": 0,
    "file": "重翻已上線_052.md"
   },
-  "XS17-GAP72-1-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP72-1",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 163974,
-   "raw_end": 164039,
-   "notes": 0,
-   "file": "重翻已上線_052.md"
-  },
   "ZC17-9613": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -24395,20 +20153,6 @@
    "raw_start": 328815,
    "raw_end": 328861,
    "notes": 0,
-   "file": "重翻已上線_052.md"
-  },
-  "XS17-GAP72-1-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP72-1",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 163974,
-   "raw_end": 164039,
-   "notes": 1,
    "file": "重翻已上線_052.md"
   },
   "XS17-GAP72-2-01": {
@@ -24705,20 +20449,6 @@
    "notes": 0,
    "file": "重翻已上線_052.md"
   },
-  "XS17-GAP72-8-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP72-8",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 164359,
-   "raw_end": 164453,
-   "notes": 1,
-   "file": "重翻已上線_052.md"
-  },
   "ZC17-9623": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -24831,34 +20561,6 @@
    "notes": 0,
    "file": "重翻已上線_053.md"
   },
-  "ZC17-9627": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9627",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 330018,
-   "raw_end": 330210,
-   "notes": 1,
-   "file": "重翻已上線_053.md"
-  },
-  "XS17-GAP72-9-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP72-9",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 164453,
-   "raw_end": 164555,
-   "notes": 1,
-   "file": "重翻已上線_053.md"
-  },
   "ZC17-9628": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -24899,20 +20601,6 @@
    "raw_start": 330220,
    "raw_end": 330316,
    "notes": 2,
-   "file": "重翻已上線_053.md"
-  },
-  "XS17-GAP72-10-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP72-10",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 164555,
-   "raw_end": 164639,
-   "notes": 1,
    "file": "重翻已上線_053.md"
   },
   "ZC17-9630": {
@@ -25083,20 +20771,6 @@
    "notes": 0,
    "file": "重翻已上線_053.md"
   },
-  "ZC17-9636": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9636",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 330547,
-   "raw_end": 330608,
-   "notes": 0,
-   "file": "重翻已上線_053.md"
-  },
   "XS17-GAP72-13-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -25109,34 +20783,6 @@
    "raw_start": 164791,
    "raw_end": 164900,
    "notes": 0,
-   "file": "重翻已上線_053.md"
-  },
-  "ZC17-9637": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9637",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 330608,
-   "raw_end": 330788,
-   "notes": 1,
-   "file": "重翻已上線_053.md"
-  },
-  "XS17-1105-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1105",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 164900,
-   "raw_end": 165040,
-   "notes": 1,
    "file": "重翻已上線_053.md"
   },
   "ZC17-9638": {
@@ -25321,34 +20967,6 @@
    "notes": 3,
    "file": "重翻已上線_053.md"
   },
-  "XS17-1106-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1106",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 165040,
-   "raw_end": 165169,
-   "notes": 0,
-   "file": "重翻已上線_054.md"
-  },
-  "ZC17-9645": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9645",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 331110,
-   "raw_end": 331237,
-   "notes": 3,
-   "file": "重翻已上線_054.md"
-  },
   "XS17-1106-05": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -25391,20 +21009,6 @@
    "notes": 0,
    "file": "重翻已上線_054.md"
   },
-  "ZC17-9647": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9647",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 331247,
-   "raw_end": 331298,
-   "notes": 0,
-   "file": "重翻已上線_054.md"
-  },
   "XS17-1108-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -25417,34 +21021,6 @@
    "raw_start": 165238,
    "raw_end": 165359,
    "notes": 0,
-   "file": "重翻已上線_054.md"
-  },
-  "ZC17-9648": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9648",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 331298,
-   "raw_end": 331448,
-   "notes": 1,
-   "file": "重翻已上線_054.md"
-  },
-  "XS17-1108-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1108",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 165238,
-   "raw_end": 165359,
-   "notes": 1,
    "file": "重翻已上線_054.md"
   },
   "ZC17-9649": {
@@ -25629,20 +21205,6 @@
    "notes": 0,
    "file": "重翻已上線_054.md"
   },
-  "XS17-1112-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1112",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 165533,
-   "raw_end": 165776,
-   "notes": 0,
-   "file": "重翻已上線_054.md"
-  },
   "ZC17-9656": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -25711,20 +21273,6 @@
    "raw_start": 332065,
    "raw_end": 332233,
    "notes": 0,
-   "file": "重翻已上線_055.md"
-  },
-  "XS17-1114-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1114",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 165977,
-   "raw_end": 166136,
-   "notes": 1,
    "file": "重翻已上線_055.md"
   },
   "ZC17-9659": {
@@ -25909,20 +21457,6 @@
    "notes": 0,
    "file": "重翻已上線_055.md"
   },
-  "XS17-GAP73-1-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP73-1",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 166389,
-   "raw_end": 166428,
-   "notes": 1,
-   "file": "重翻已上線_055.md"
-  },
   "XS17-GAP73-2-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -25949,20 +21483,6 @@
    "raw_start": 332504,
    "raw_end": 332559,
    "notes": 0,
-   "file": "重翻已上線_055.md"
-  },
-  "XS17-GAP73-3-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP73-3",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 166469,
-   "raw_end": 166790,
-   "notes": 1,
    "file": "重翻已上線_055.md"
   },
   "ZC17-9666": {
@@ -25993,20 +21513,6 @@
    "notes": 0,
    "file": "重翻已上線_055.md"
   },
-  "ZC17-9667": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9667",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 332677,
-   "raw_end": 332755,
-   "notes": 1,
-   "file": "重翻已上線_055.md"
-  },
   "XS17-GAP73-3-03": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -26035,20 +21541,6 @@
    "notes": 0,
    "file": "重翻已上線_055.md"
   },
-  "XS17-GAP73-3-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP73-3",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 166469,
-   "raw_end": 166790,
-   "notes": 1,
-   "file": "重翻已上線_055.md"
-  },
   "XS17-GAP73-4-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -26075,48 +21567,6 @@
    "raw_start": 332798,
    "raw_end": 332833,
    "notes": 0,
-   "file": "重翻已上線_055.md"
-  },
-  "XS17-GAP73-5-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP73-5",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 166884,
-   "raw_end": 167032,
-   "notes": 1,
-   "file": "重翻已上線_055.md"
-  },
-  "ZC17-9670": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9670",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 332833,
-   "raw_end": 333084,
-   "notes": 3,
-   "file": "重翻已上線_055.md"
-  },
-  "XS17-GAP73-5-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP73-5",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 166884,
-   "raw_end": 167032,
-   "notes": 1,
    "file": "重翻已上線_055.md"
   },
   "ZC17-9671": {
@@ -26159,20 +21609,6 @@
    "raw_start": 333238,
    "raw_end": 333335,
    "notes": 1,
-   "file": "重翻已上線_056.md"
-  },
-  "XS17-GAP73-6-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP73-6",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 167032,
-   "raw_end": 167192,
-   "notes": 2,
    "file": "重翻已上線_056.md"
   },
   "ZC17-9673": {
@@ -26315,20 +21751,6 @@
    "notes": 0,
    "file": "重翻已上線_056.md"
   },
-  "ZC17-9678": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9678",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 333488,
-   "raw_end": 333554,
-   "notes": 0,
-   "file": "重翻已上線_056.md"
-  },
   "XS17-GAP73-10-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -26383,48 +21805,6 @@
    "raw_start": 333567,
    "raw_end": 333615,
    "notes": 0,
-   "file": "重翻已上線_056.md"
-  },
-  "XS17-1120-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1120",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 167483,
-   "raw_end": 167563,
-   "notes": 0,
-   "file": "重翻已上線_056.md"
-  },
-  "ZC17-9681": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9681",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 333615,
-   "raw_end": 333866,
-   "notes": 5,
-   "file": "重翻已上線_056.md"
-  },
-  "XS17-1121-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1121",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 167563,
-   "raw_end": 167665,
-   "notes": 1,
    "file": "重翻已上線_056.md"
   },
   "ZC17-9682": {
@@ -26497,20 +21877,6 @@
    "notes": 0,
    "file": "重翻已上線_056.md"
   },
-  "XS17-1124-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1124",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 167790,
-   "raw_end": 168103,
-   "notes": 1,
-   "file": "重翻已上線_056.md"
-  },
   "ZC17-9685": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -26581,20 +21947,6 @@
    "notes": 0,
    "file": "重翻已上線_057.md"
   },
-  "XS17-1124-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1124",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 167790,
-   "raw_end": 168103,
-   "notes": 0,
-   "file": "重翻已上線_057.md"
-  },
   "ZC17-9688": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -26607,20 +21959,6 @@
    "raw_start": 334244,
    "raw_end": 334299,
    "notes": 0,
-   "file": "重翻已上線_057.md"
-  },
-  "XS17-1124-05": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1124",
-   "seg": 4,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 167790,
-   "raw_end": 168103,
-   "notes": 3,
    "file": "重翻已上線_057.md"
   },
   "ZC17-9689": {
@@ -26637,20 +21975,6 @@
    "notes": 0,
    "file": "重翻已上線_057.md"
   },
-  "XS17-1125-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1125",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 168103,
-   "raw_end": 168211,
-   "notes": 1,
-   "file": "重翻已上線_057.md"
-  },
   "ZC17-9690": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -26663,20 +21987,6 @@
    "raw_start": 334369,
    "raw_end": 334485,
    "notes": 0,
-   "file": "重翻已上線_057.md"
-  },
-  "XS17-1125-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1125",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 168103,
-   "raw_end": 168211,
-   "notes": 1,
    "file": "重翻已上線_057.md"
   },
   "ZC17-9691": {
@@ -26959,20 +22269,6 @@
    "notes": 1,
    "file": "重翻已上線_057.md"
   },
-  "XS17-1049-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1049",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 150358,
-   "raw_end": 150572,
-   "notes": 0,
-   "file": "重翻已上線_057.md"
-  },
   "ZC17-9391": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -26986,20 +22282,6 @@
    "raw_end": 308651,
    "notes": 4,
    "file": "重翻已上線_057.md"
-  },
-  "XS17-1049-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1049",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 150358,
-   "raw_end": 150572,
-   "notes": 1,
-   "file": "重翻已上線_058.md"
   },
   "ZC17-9392": {
    "book": "zhichi",
@@ -27309,20 +22591,6 @@
    "notes": 0,
    "file": "重翻已上線_058.md"
   },
-  "XS17-GAP64-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP64",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 150929,
-   "raw_end": 151333,
-   "notes": 1,
-   "file": "重翻已上線_058.md"
-  },
   "ZC17-9403": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -27393,48 +22661,6 @@
    "notes": 3,
    "file": "重翻已上線_059.md"
   },
-  "XS17-GAP64-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP64",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 150929,
-   "raw_end": 151333,
-   "notes": 1,
-   "file": "重翻已上線_059.md"
-  },
-  "ZC17-9406": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9406",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 310611,
-   "raw_end": 310818,
-   "notes": 1,
-   "file": "重翻已上線_059.md"
-  },
-  "XS17-GAP64-05": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP64",
-   "seg": 4,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 150929,
-   "raw_end": 151333,
-   "notes": 1,
-   "file": "重翻已上線_059.md"
-  },
   "ZC17-9407": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -27446,20 +22672,6 @@
    "field": "display_source+translation",
    "raw_start": 310818,
    "raw_end": 310995,
-   "notes": 1,
-   "file": "重翻已上線_059.md"
-  },
-  "XS17-GAP64-06": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP64",
-   "seg": 5,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 150929,
-   "raw_end": 151333,
    "notes": 1,
    "file": "重翻已上線_059.md"
   },
@@ -27475,34 +22687,6 @@
    "raw_start": 310995,
    "raw_end": 311022,
    "notes": 0,
-   "file": "重翻已上線_059.md"
-  },
-  "XS17-1054-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1054",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 151333,
-   "raw_end": 151509,
-   "notes": 0,
-   "file": "重翻已上線_059.md"
-  },
-  "ZC17-9409": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9409",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 311022,
-   "raw_end": 311461,
-   "notes": 2,
    "file": "重翻已上線_059.md"
   },
   "XS17-1054-02": {
@@ -27531,20 +22715,6 @@
    "raw_start": 311461,
    "raw_end": 311816,
    "notes": 10,
-   "file": "重翻已上線_060.md"
-  },
-  "XS17-1054-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1054",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 151333,
-   "raw_end": 151509,
-   "notes": 1,
    "file": "重翻已上線_060.md"
   },
   "ZC17-9411": {
@@ -27615,20 +22785,6 @@
    "raw_start": 312140,
    "raw_end": 312214,
    "notes": 0,
-   "file": "重翻已上線_060.md"
-  },
-  "XS17-1055-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1055",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 151509,
-   "raw_end": 151655,
-   "notes": 1,
    "file": "重翻已上線_060.md"
   },
   "ZC17-9414": {
@@ -27755,62 +22911,6 @@
    "raw_start": 312567,
    "raw_end": 312681,
    "notes": 1,
-   "file": "重翻已上線_060.md"
-  },
-  "XS17-1056-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1056",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 151655,
-   "raw_end": 151756,
-   "notes": 2,
-   "file": "重翻已上線_060.md"
-  },
-  "ZC17-9419": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9419",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 312681,
-   "raw_end": 312751,
-   "notes": 0,
-   "file": "重翻已上線_060.md"
-  },
-  "XS17-1057-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1057",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 151756,
-   "raw_end": 151920,
-   "notes": 1,
-   "file": "重翻已上線_060.md"
-  },
-  "ZC17-9420": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9420",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 312751,
-   "raw_end": 312991,
-   "notes": 0,
    "file": "重翻已上線_060.md"
   },
   "XS17-1057-02": {
@@ -28037,20 +23137,6 @@
    "notes": 0,
    "file": "重翻已上線_061.md"
   },
-  "XS17-GAP65-7-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP65-7",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 152078,
-   "raw_end": 152184,
-   "notes": 2,
-   "file": "重翻已上線_061.md"
-  },
   "XS17-GAP65-8-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -28261,62 +23347,6 @@
    "notes": 0,
    "file": "重翻已上線_061.md"
   },
-  "XS17-1059-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1059",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 152519,
-   "raw_end": 152638,
-   "notes": 1,
-   "file": "重翻已上線_061.md"
-  },
-  "ZC17-9434": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9434",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 314009,
-   "raw_end": 314194,
-   "notes": 4,
-   "file": "重翻已上線_061.md"
-  },
-  "XS17-1059-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1059",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 152519,
-   "raw_end": 152638,
-   "notes": 1,
-   "file": "重翻已上線_061.md"
-  },
-  "ZC17-9435": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9435",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 314194,
-   "raw_end": 314301,
-   "notes": 2,
-   "file": "重翻已上線_061.md"
-  },
   "XS17-1060-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -28331,34 +23361,6 @@
    "notes": 0,
    "file": "重翻已上線_061.md"
   },
-  "ZC17-9436": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9436",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 314301,
-   "raw_end": 314421,
-   "notes": 2,
-   "file": "重翻已上線_062.md"
-  },
-  "XS17-1060-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1060",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 152638,
-   "raw_end": 152939,
-   "notes": 1,
-   "file": "重翻已上線_062.md"
-  },
   "ZC17-9437": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -28371,48 +23373,6 @@
    "raw_start": 314421,
    "raw_end": 314567,
    "notes": 1,
-   "file": "重翻已上線_062.md"
-  },
-  "XS17-1060-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1060",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 152638,
-   "raw_end": 152939,
-   "notes": 2,
-   "file": "重翻已上線_062.md"
-  },
-  "ZC17-9438": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9438",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 314567,
-   "raw_end": 314629,
-   "notes": 1,
-   "file": "重翻已上線_062.md"
-  },
-  "XS17-1060-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1060",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 152638,
-   "raw_end": 152939,
-   "notes": 2,
    "file": "重翻已上線_062.md"
   },
   "ZC17-9439": {
@@ -28429,34 +23389,6 @@
    "notes": 0,
    "file": "重翻已上線_062.md"
   },
-  "XS17-1060-05": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1060",
-   "seg": 4,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 152638,
-   "raw_end": 152939,
-   "notes": 1,
-   "file": "重翻已上線_062.md"
-  },
-  "XS17-1060-06": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1060",
-   "seg": 5,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 152638,
-   "raw_end": 152939,
-   "notes": 1,
-   "file": "重翻已上線_062.md"
-  },
   "ZC17-9440": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -28471,20 +23403,6 @@
    "notes": 0,
    "file": "重翻已上線_062.md"
   },
-  "XS17-1060-07": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1060",
-   "seg": 6,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 152638,
-   "raw_end": 152939,
-   "notes": 1,
-   "file": "重翻已上線_062.md"
-  },
   "ZC17-9441": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -28496,48 +23414,6 @@
    "field": "display_source+translation",
    "raw_start": 314661,
    "raw_end": 314691,
-   "notes": 0,
-   "file": "重翻已上線_062.md"
-  },
-  "XS17-1060-08": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1060",
-   "seg": 7,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 152638,
-   "raw_end": 152939,
-   "notes": 1,
-   "file": "重翻已上線_062.md"
-  },
-  "ZC17-9442": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9442",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 314691,
-   "raw_end": 314899,
-   "notes": 2,
-   "file": "重翻已上線_062.md"
-  },
-  "XS17-1061-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1061",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 152939,
-   "raw_end": 153096,
    "notes": 0,
    "file": "重翻已上線_062.md"
   },
@@ -28555,48 +23431,6 @@
    "notes": 0,
    "file": "重翻已上線_062.md"
   },
-  "XS17-1061-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1061",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 152939,
-   "raw_end": 153096,
-   "notes": 0,
-   "file": "重翻已上線_062.md"
-  },
-  "ZC17-9444": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9444",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 314974,
-   "raw_end": 315507,
-   "notes": 1,
-   "file": "重翻已上線_062.md"
-  },
-  "XS17-1061-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1061",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 152939,
-   "raw_end": 153096,
-   "notes": 0,
-   "file": "重翻已上線_062.md"
-  },
   "ZC17-9445": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -28611,20 +23445,6 @@
    "notes": 0,
    "file": "重翻已上線_062.md"
   },
-  "XS17-1062-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1062",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 153096,
-   "raw_end": 153174,
-   "notes": 1,
-   "file": "重翻已上線_062.md"
-  },
   "ZC17-9446": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -28636,20 +23456,6 @@
    "field": "display_source+translation",
    "raw_start": 315567,
    "raw_end": 315634,
-   "notes": 0,
-   "file": "重翻已上線_062.md"
-  },
-  "XS17-1063-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1063",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 153174,
-   "raw_end": 153180,
    "notes": 0,
    "file": "重翻已上線_062.md"
   },
@@ -28737,20 +23543,6 @@
    "notes": 1,
    "file": "重翻已上線_063.md"
   },
-  "XS17-1064-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1064",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 153180,
-   "raw_end": 153447,
-   "notes": 1,
-   "file": "重翻已上線_063.md"
-  },
   "ZC17-9450": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -28763,20 +23555,6 @@
    "raw_start": 315802,
    "raw_end": 315872,
    "notes": 0,
-   "file": "重翻已上線_063.md"
-  },
-  "XS17-1064-05": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1064",
-   "seg": 4,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 153180,
-   "raw_end": 153447,
-   "notes": 1,
    "file": "重翻已上線_063.md"
   },
   "ZC17-9451": {
@@ -28821,20 +23599,6 @@
    "notes": 1,
    "file": "重翻已上線_063.md"
   },
-  "XS17-1065-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1065",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 153447,
-   "raw_end": 153740,
-   "notes": 2,
-   "file": "重翻已上線_063.md"
-  },
   "ZC17-9453": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -28875,20 +23639,6 @@
    "raw_start": 316105,
    "raw_end": 316132,
    "notes": 0,
-   "file": "重翻已上線_063.md"
-  },
-  "XS17-1065-04": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1065",
-   "seg": 3,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 153447,
-   "raw_end": 153740,
-   "notes": 1,
    "file": "重翻已上線_063.md"
   },
   "ZC17-9455": {
@@ -29087,34 +23837,6 @@
    "notes": 0,
    "file": "重翻已上線_063.md"
   },
-  "ZC17-9461": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9461",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 316559,
-   "raw_end": 316616,
-   "notes": 0,
-   "file": "重翻已上線_064.md"
-  },
-  "XS17-GAP66-6-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-6",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 154135,
-   "raw_end": 154297,
-   "notes": 1,
-   "file": "重翻已上線_064.md"
-  },
   "XS17-GAP66-7-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -29127,20 +23849,6 @@
    "raw_start": 154297,
    "raw_end": 154367,
    "notes": 0,
-   "file": "重翻已上線_064.md"
-  },
-  "ZC17-9462": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9462",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 316616,
-   "raw_end": 316906,
-   "notes": 5,
    "file": "重翻已上線_064.md"
   },
   "XS17-GAP66-8-01": {
@@ -29171,20 +23879,6 @@
    "notes": 0,
    "file": "重翻已上線_064.md"
   },
-  "XS17-GAP66-9-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-9",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 154395,
-   "raw_end": 154423,
-   "notes": 0,
-   "file": "重翻已上線_064.md"
-  },
   "ZC17-9464": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -29197,20 +23891,6 @@
    "raw_start": 316948,
    "raw_end": 316980,
    "notes": 0,
-   "file": "重翻已上線_064.md"
-  },
-  "XS17-GAP66-10-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-10",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 154423,
-   "raw_end": 154522,
-   "notes": 1,
    "file": "重翻已上線_064.md"
   },
   "ZC17-9465": {
@@ -29283,20 +23963,6 @@
    "notes": 0,
    "file": "重翻已上線_064.md"
   },
-  "XS17-GAP66-13-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-13",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 154618,
-   "raw_end": 154691,
-   "notes": 0,
-   "file": "重翻已上線_064.md"
-  },
   "ZC17-9468": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -29309,48 +23975,6 @@
    "raw_start": 317097,
    "raw_end": 317141,
    "notes": 0,
-   "file": "重翻已上線_064.md"
-  },
-  "XS17-GAP66-13-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-13",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 154618,
-   "raw_end": 154691,
-   "notes": 1,
-   "file": "重翻已上線_064.md"
-  },
-  "ZC17-9469": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9469",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 317141,
-   "raw_end": 317470,
-   "notes": 5,
-   "file": "重翻已上線_064.md"
-  },
-  "XS17-GAP66-14-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-14",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 154691,
-   "raw_end": 154770,
-   "notes": 2,
    "file": "重翻已上線_064.md"
   },
   "ZC17-9470": {
@@ -29395,20 +24019,6 @@
    "notes": 0,
    "file": "重翻已上線_064.md"
   },
-  "XS17-GAP66-16-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-16",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 154825,
-   "raw_end": 154934,
-   "notes": 0,
-   "file": "重翻已上線_065.md"
-  },
   "ZC17-9472": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -29437,20 +24047,6 @@
    "notes": 0,
    "file": "重翻已上線_065.md"
   },
-  "ZC17-9473": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9473",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 317942,
-   "raw_end": 318102,
-   "notes": 1,
-   "file": "重翻已上線_065.md"
-  },
   "XS17-GAP66-17-01": {
    "book": "xingshichao",
    "book_name": "行事鈔",
@@ -29463,20 +24059,6 @@
    "raw_start": 154934,
    "raw_end": 155024,
    "notes": 2,
-   "file": "重翻已上線_065.md"
-  },
-  "ZC17-9474": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9474",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 318102,
-   "raw_end": 318453,
-   "notes": 5,
    "file": "重翻已上線_065.md"
   },
   "XS17-GAP66-17-02": {
@@ -29507,34 +24089,6 @@
    "notes": 0,
    "file": "重翻已上線_065.md"
   },
-  "ZC17-9475": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9475",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 318453,
-   "raw_end": 318677,
-   "notes": 1,
-   "file": "重翻已上線_065.md"
-  },
-  "XS17-GAP66-19-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-19",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 155076,
-   "raw_end": 155206,
-   "notes": 0,
-   "file": "重翻已上線_065.md"
-  },
   "ZC17-9476": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -29547,34 +24101,6 @@
    "raw_start": 318677,
    "raw_end": 318695,
    "notes": 0,
-   "file": "重翻已上線_065.md"
-  },
-  "XS17-GAP66-20-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-20",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 155206,
-   "raw_end": 155317,
-   "notes": 1,
-   "file": "重翻已上線_065.md"
-  },
-  "ZC17-9477": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9477",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 318695,
-   "raw_end": 318770,
-   "notes": 1,
    "file": "重翻已上線_065.md"
   },
   "XS17-GAP66-21-01": {
@@ -29605,20 +24131,6 @@
    "notes": 0,
    "file": "重翻已上線_065.md"
   },
-  "XS17-GAP66-21-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-21",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 155317,
-   "raw_end": 155425,
-   "notes": 1,
-   "file": "重翻已上線_065.md"
-  },
   "ZC17-9479": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -29631,34 +24143,6 @@
    "raw_start": 318783,
    "raw_end": 318928,
    "notes": 1,
-   "file": "重翻已上線_065.md"
-  },
-  "XS17-GAP66-21-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-21",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 155317,
-   "raw_end": 155425,
-   "notes": 2,
-   "file": "重翻已上線_065.md"
-  },
-  "ZC17-9480": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9480",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 318928,
-   "raw_end": 319009,
-   "notes": 0,
    "file": "重翻已上線_065.md"
   },
   "XS17-GAP66-22-01": {
@@ -29745,20 +24229,6 @@
    "notes": 0,
    "file": "重翻已上線_066.md"
   },
-  "XS17-GAP66-24-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-24",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 155605,
-   "raw_end": 155674,
-   "notes": 2,
-   "file": "重翻已上線_066.md"
-  },
   "ZC17-9484": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -29773,48 +24243,6 @@
    "notes": 11,
    "file": "重翻已上線_066.md"
   },
-  "XS17-GAP66-25-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-25",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 155674,
-   "raw_end": 155761,
-   "notes": 1,
-   "file": "重翻已上線_066.md"
-  },
-  "ZC17-9485": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9485",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 319753,
-   "raw_end": 320011,
-   "notes": 4,
-   "file": "重翻已上線_066.md"
-  },
-  "XS17-GAP66-25-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "GAP66-25",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 155674,
-   "raw_end": 155761,
-   "notes": 2,
-   "file": "重翻已上線_066.md"
-  },
   "ZC17-9486": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -29827,20 +24255,6 @@
    "raw_start": 320011,
    "raw_end": 320174,
    "notes": 1,
-   "file": "重翻已上線_066.md"
-  },
-  "XS17-1066-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1066",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 155761,
-   "raw_end": 155845,
-   "notes": 3,
    "file": "重翻已上線_066.md"
   },
   "ZC17-9487": {
@@ -29899,53 +24313,11 @@
    "notes": 0,
    "file": "重翻已上線_067.md"
   },
-  "ZC17-9489": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9489",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 320369,
-   "raw_end": 320500,
-   "notes": 0,
-   "file": "重翻已上線_067.md"
-  },
   "XS17-1068-02": {
    "book": "xingshichao",
    "book_name": "行事鈔",
    "key": "1068",
    "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 155937,
-   "raw_end": 156311,
-   "notes": 0,
-   "file": "重翻已上線_067.md"
-  },
-  "ZC17-9490": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9490",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 320500,
-   "raw_end": 320577,
-   "notes": 0,
-   "file": "重翻已上線_067.md"
-  },
-  "XS17-1068-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1068",
-   "seg": 2,
    "label": "鈔文",
    "chapter": "第17篇　二衣總別",
    "chapter_no": 17,
@@ -30008,20 +24380,6 @@
    "field": "display_source+translation",
    "raw_start": 155937,
    "raw_end": 156311,
-   "notes": 0,
-   "file": "重翻已上線_067.md"
-  },
-  "ZC17-9493": {
-   "book": "zhichi",
-   "book_name": "資持記",
-   "key": "9493",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 320754,
-   "raw_end": 320884,
    "notes": 0,
    "file": "重翻已上線_067.md"
   },
@@ -30109,20 +24467,6 @@
    "notes": 0,
    "file": "重翻已上線_067.md"
   },
-  "XS17-1071-02": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1071",
-   "seg": 1,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 156355,
-   "raw_end": 156694,
-   "notes": 2,
-   "file": "重翻已上線_067.md"
-  },
   "ZC17-9497": {
    "book": "zhichi",
    "book_name": "資持記",
@@ -30135,20 +24479,6 @@
    "raw_start": 321027,
    "raw_end": 321097,
    "notes": 0,
-   "file": "重翻已上線_067.md"
-  },
-  "XS17-1071-03": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1071",
-   "seg": 2,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 156355,
-   "raw_end": 156694,
-   "notes": 2,
    "file": "重翻已上線_067.md"
   },
   "ZC17-9498": {
@@ -30233,20 +24563,6 @@
    "raw_start": 321324,
    "raw_end": 321395,
    "notes": 0,
-   "file": "重翻已上線_067.md"
-  },
-  "XS17-1074-01": {
-   "book": "xingshichao",
-   "book_name": "行事鈔",
-   "key": "1074",
-   "seg": 0,
-   "label": "鈔文",
-   "chapter": "第17篇　二衣總別",
-   "chapter_no": 17,
-   "field": "display_source+translation",
-   "raw_start": 156722,
-   "raw_end": 156805,
-   "notes": 1,
    "file": "重翻已上線_067.md"
   },
   "ZC17-9501": {
@@ -33525,20 +27841,6 @@
    "notes": 0,
    "file": "重翻已上線_076.md"
   },
-  "YS09-22a_卷四之五_0014-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0014",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 281247,
-   "raw_end": 281378,
-   "notes": 0,
-   "file": "重翻已上線_077.md"
-  },
   "YS09-22a_卷四之五_0015-01": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -33679,20 +27981,6 @@
    "notes": 0,
    "file": "重翻已上線_077.md"
   },
-  "YS09-22a_卷四之五_0021-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0021",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 281821,
-   "raw_end": 281907,
-   "notes": 0,
-   "file": "重翻已上線_077.md"
-  },
   "YS09-22a_卷四之五_0021-02": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -33704,20 +27992,6 @@
    "field": "display_source+translation",
    "raw_start": 281821,
    "raw_end": 281907,
-   "notes": 0,
-   "file": "重翻已上線_077.md"
-  },
-  "YS09-22a_卷四之五_0022-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0022",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 281907,
-   "raw_end": 282021,
    "notes": 0,
    "file": "重翻已上線_077.md"
   },
@@ -33805,20 +28079,6 @@
    "notes": 0,
    "file": "重翻已上線_077.md"
   },
-  "YS09-22a_卷四之五_0026-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0026",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 282322,
-   "raw_end": 282502,
-   "notes": 0,
-   "file": "重翻已上線_077.md"
-  },
   "YS09-22a_卷四之五_0026-02": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -33867,20 +28127,6 @@
    "key": "22a_卷四之五_0028",
    "seg": 0,
    "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 282589,
-   "raw_end": 282689,
-   "notes": 0,
-   "file": "重翻已上線_077.md"
-  },
-  "YS09-22a_卷四之五_0028-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0028",
-   "seg": 1,
-   "label": "記文",
    "chapter": "第9篇　懺六聚法",
    "chapter_no": 9,
    "field": "display_source+translation",
@@ -33959,20 +28205,6 @@
    "notes": 0,
    "file": "重翻已上線_077.md"
   },
-  "YS09-22a_卷四之五_0031-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0031",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 282843,
-   "raw_end": 282893,
-   "notes": 0,
-   "file": "重翻已上線_077.md"
-  },
   "YS09-22a_卷四之五_0032-01": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -34043,76 +28275,6 @@
    "notes": 0,
    "file": "重翻已上線_078.md"
   },
-  "YS09-22a_卷四之五_0063-2-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0063-2",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 283174,
-   "raw_end": 283289,
-   "notes": 0,
-   "file": "重翻已上線_078.md"
-  },
-  "YS09-22a_卷四之五_0063-3-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0063-3",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 283289,
-   "raw_end": 283350,
-   "notes": 0,
-   "file": "重翻已上線_078.md"
-  },
-  "YS09-22a_卷四之五_0063-4-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0063-4",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 283350,
-   "raw_end": 283470,
-   "notes": 0,
-   "file": "重翻已上線_078.md"
-  },
-  "YS09-22a_卷四之五_0063-5-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0063-5",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 283470,
-   "raw_end": 283539,
-   "notes": 0,
-   "file": "重翻已上線_078.md"
-  },
-  "YS09-22a_卷四之五_0034-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0034",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 283539,
-   "raw_end": 283620,
-   "notes": 0,
-   "file": "重翻已上線_078.md"
-  },
   "YS09-22a_卷四之五_0034-02": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -34124,20 +28286,6 @@
    "field": "display_source+translation",
    "raw_start": 283539,
    "raw_end": 283620,
-   "notes": 0,
-   "file": "重翻已上線_078.md"
-  },
-  "YS09-22a_卷四之五_0035-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0035",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 283620,
-   "raw_end": 283742,
    "notes": 0,
    "file": "重翻已上線_078.md"
   },
@@ -34180,20 +28328,6 @@
    "field": "display_source+translation",
    "raw_start": 283742,
    "raw_end": 283789,
-   "notes": 0,
-   "file": "重翻已上線_078.md"
-  },
-  "YS09-22a_卷四之五_0037-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0037",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 283789,
-   "raw_end": 283863,
    "notes": 0,
    "file": "重翻已上線_078.md"
   },
@@ -34245,20 +28379,6 @@
    "key": "22a_卷四之五_0039",
    "seg": 0,
    "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 283933,
-   "raw_end": 284311,
-   "notes": 0,
-   "file": "重翻已上線_078.md"
-  },
-  "YS09-22a_卷四之五_0039-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0039",
-   "seg": 1,
-   "label": "記文",
    "chapter": "第9篇　懺六聚法",
    "chapter_no": 9,
    "field": "display_source+translation",
@@ -34365,34 +28485,6 @@
    "notes": 0,
    "file": "重翻已上線_078.md"
   },
-  "YS09-22a_卷四之五_0043-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0043",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 284608,
-   "raw_end": 284667,
-   "notes": 0,
-   "file": "重翻已上線_078.md"
-  },
-  "YS09-22a_卷四之五_0044-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0044",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 284667,
-   "raw_end": 284922,
-   "notes": 0,
-   "file": "重翻已上線_079.md"
-  },
   "YS09-22a_卷四之五_0044-02": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -34435,34 +28527,6 @@
    "notes": 0,
    "file": "重翻已上線_079.md"
   },
-  "YS09-22a_卷四之五_0046-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0046",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 285090,
-   "raw_end": 285098,
-   "notes": 0,
-   "file": "重翻已上線_079.md"
-  },
-  "YS09-22a_卷四之五_0047-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0047",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 285102,
-   "raw_end": 285330,
-   "notes": 0,
-   "file": "重翻已上線_079.md"
-  },
   "YS09-22a_卷四之五_0047-02": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -34474,20 +28538,6 @@
    "field": "display_source+translation",
    "raw_start": 285102,
    "raw_end": 285330,
-   "notes": 0,
-   "file": "重翻已上線_079.md"
-  },
-  "YS09-22a_卷四之五_0048-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0048",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 285330,
-   "raw_end": 285483,
    "notes": 0,
    "file": "重翻已上線_079.md"
   },
@@ -34533,34 +28583,6 @@
    "notes": 0,
    "file": "重翻已上線_079.md"
   },
-  "YS09-22a_卷四之五_0050-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0050",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 285554,
-   "raw_end": 285735,
-   "notes": 0,
-   "file": "重翻已上線_079.md"
-  },
-  "YS09-22a_卷四之五_0050-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0050",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 285554,
-   "raw_end": 285735,
-   "notes": 0,
-   "file": "重翻已上線_079.md"
-  },
   "YS09-22a_卷四之五_0051-01": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -34586,34 +28608,6 @@
    "field": "display_source+translation",
    "raw_start": 285735,
    "raw_end": 285896,
-   "notes": 0,
-   "file": "重翻已上線_079.md"
-  },
-  "YS09-22a_卷四之五_0052-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0052",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 285896,
-   "raw_end": 286163,
-   "notes": 0,
-   "file": "重翻已上線_079.md"
-  },
-  "YS09-22a_卷四之五_0052-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0052",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 285896,
-   "raw_end": 286163,
    "notes": 0,
    "file": "重翻已上線_079.md"
   },
@@ -34659,48 +28653,6 @@
    "notes": 0,
    "file": "重翻已上線_079.md"
   },
-  "YS09-22a_卷四之五_0054-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0054",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 286240,
-   "raw_end": 286333,
-   "notes": 0,
-   "file": "重翻已上線_079.md"
-  },
-  "YS09-22a_卷四之五_0055-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0055",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 286333,
-   "raw_end": 286479,
-   "notes": 0,
-   "file": "重翻已上線_079.md"
-  },
-  "YS09-22a_卷四之五_0055-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0055",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 286333,
-   "raw_end": 286479,
-   "notes": 0,
-   "file": "重翻已上線_080.md"
-  },
   "YS09-22a_卷四之五_0056-01": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -34713,20 +28665,6 @@
    "raw_start": 286479,
    "raw_end": 286610,
    "notes": 0,
-   "file": "重翻已上線_080.md"
-  },
-  "YS09-22a_卷四之五_0056-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0056",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 286479,
-   "raw_end": 286610,
-   "notes": 2,
    "file": "重翻已上線_080.md"
   },
   "YS09-22a_卷四之五_0057-01": {
@@ -34757,20 +28695,6 @@
    "notes": 0,
    "file": "重翻已上線_080.md"
   },
-  "YS09-22a_卷四之五_0058-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0058",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 286691,
-   "raw_end": 286782,
-   "notes": 0,
-   "file": "重翻已上線_080.md"
-  },
   "YS09-22a_卷四之五_0058-02": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -34782,20 +28706,6 @@
    "field": "display_source+translation",
    "raw_start": 286691,
    "raw_end": 286782,
-   "notes": 0,
-   "file": "重翻已上線_080.md"
-  },
-  "YS09-22a_卷四之五_0059-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0059",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 286782,
-   "raw_end": 286898,
    "notes": 0,
    "file": "重翻已上線_080.md"
   },
@@ -34819,20 +28729,6 @@
    "key": "22a_卷四之五_0060",
    "seg": 0,
    "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 286898,
-   "raw_end": 287111,
-   "notes": 0,
-   "file": "重翻已上線_080.md"
-  },
-  "YS09-22a_卷四之五_0060-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0060",
-   "seg": 1,
-   "label": "記文",
    "chapter": "第9篇　懺六聚法",
    "chapter_no": 9,
    "field": "display_source+translation",
@@ -34866,20 +28762,6 @@
    "field": "display_source+translation",
    "raw_start": 287111,
    "raw_end": 287201,
-   "notes": 0,
-   "file": "重翻已上線_080.md"
-  },
-  "YS09-22a_卷四之五_0062-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22a_卷四之五_0062",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 287201,
-   "raw_end": 287424,
    "notes": 0,
    "file": "重翻已上線_080.md"
   },
@@ -35289,20 +29171,6 @@
    "notes": 0,
    "file": "重翻已上線_081.md"
   },
-  "YS09-22b_卷四之五_0005-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0005",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 288256,
-   "raw_end": 288330,
-   "notes": 0,
-   "file": "重翻已上線_081.md"
-  },
   "YS09-22b_卷四之五_0006-01": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -35384,20 +29252,6 @@
    "field": "display_source+translation",
    "raw_start": 288534,
    "raw_end": 288603,
-   "notes": 0,
-   "file": "重翻已上線_081.md"
-  },
-  "YS09-22b_卷四之五_0009-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0009",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 288603,
-   "raw_end": 288965,
    "notes": 0,
    "file": "重翻已上線_081.md"
   },
@@ -35569,20 +29423,6 @@
    "notes": 0,
    "file": "重翻已上線_081.md"
   },
-  "YS09-22b_卷四之五_0015-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0015",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 289342,
-   "raw_end": 289415,
-   "notes": 0,
-   "file": "重翻已上線_081.md"
-  },
   "YS09-22b_卷四之五_0016-01": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -35639,20 +29479,6 @@
    "notes": 0,
    "file": "重翻已上線_081.md"
   },
-  "YS09-22b_卷四之五_0018-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0018",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 289528,
-   "raw_end": 289620,
-   "notes": 0,
-   "file": "重翻已上線_082.md"
-  },
   "YS09-22b_卷四之五_0018-02": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -35667,54 +29493,12 @@
    "notes": 0,
    "file": "重翻已上線_082.md"
   },
-  "YS09-22b_卷四之五_0019-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0019",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 289620,
-   "raw_end": 289713,
-   "notes": 0,
-   "file": "重翻已上線_082.md"
-  },
-  "YS09-22b_卷四之五_0019-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0019",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 289620,
-   "raw_end": 289713,
-   "notes": 0,
-   "file": "重翻已上線_082.md"
-  },
   "YS09-22b_卷四之五_0020-01": {
    "book": "yeshu",
    "book_name": "業疏",
    "key": "22b_卷四之五_0020",
    "seg": 0,
    "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 289713,
-   "raw_end": 289756,
-   "notes": 0,
-   "file": "重翻已上線_082.md"
-  },
-  "YS09-22b_卷四之五_0020-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0020",
-   "seg": 1,
-   "label": "記文",
    "chapter": "第9篇　懺六聚法",
    "chapter_no": 9,
    "field": "display_source+translation",
@@ -35765,20 +29549,6 @@
    "notes": 0,
    "file": "重翻已上線_082.md"
   },
-  "YS09-22b_卷四之五_0023-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0023",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 289848,
-   "raw_end": 289912,
-   "notes": 0,
-   "file": "重翻已上線_082.md"
-  },
   "YS09-22b_卷四之五_0023-02": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -35790,20 +29560,6 @@
    "field": "display_source+translation",
    "raw_start": 289848,
    "raw_end": 289912,
-   "notes": 0,
-   "file": "重翻已上線_082.md"
-  },
-  "YS09-22b_卷四之五_0024-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0024",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 289912,
-   "raw_end": 289987,
    "notes": 0,
    "file": "重翻已上線_082.md"
   },
@@ -35905,20 +29661,6 @@
    "notes": 0,
    "file": "重翻已上線_082.md"
   },
-  "YS09-22b_卷四之五_0028-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0028",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 290151,
-   "raw_end": 290319,
-   "notes": 0,
-   "file": "重翻已上線_082.md"
-  },
   "YS09-22b_卷四之五_0028-02": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -35939,20 +29681,6 @@
    "key": "22b_卷四之五_0029",
    "seg": 0,
    "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 290319,
-   "raw_end": 290420,
-   "notes": 0,
-   "file": "重翻已上線_082.md"
-  },
-  "YS09-22b_卷四之五_0029-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0029",
-   "seg": 1,
-   "label": "記文",
    "chapter": "第9篇　懺六聚法",
    "chapter_no": 9,
    "field": "display_source+translation",
@@ -35986,20 +29714,6 @@
    "field": "display_source+translation",
    "raw_start": 290420,
    "raw_end": 290480,
-   "notes": 0,
-   "file": "重翻已上線_082.md"
-  },
-  "YS09-22b_卷四之五_0031-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0031",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 290480,
-   "raw_end": 290537,
    "notes": 0,
    "file": "重翻已上線_082.md"
   },
@@ -36129,62 +29843,6 @@
    "notes": 0,
    "file": "重翻已上線_082.md"
   },
-  "YS09-22b_卷四之五_0036-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0036",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 290957,
-   "raw_end": 291112,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
-  "YS09-22b_卷四之五_0036-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0036",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 290957,
-   "raw_end": 291112,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
-  "YS09-22b_卷四之五_0037-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0037",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 291112,
-   "raw_end": 291159,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
-  "YS09-22b_卷四之五_0037-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0037",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 291112,
-   "raw_end": 291159,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
   "YS09-22b_卷四之五_0038-01": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -36196,34 +29854,6 @@
    "field": "display_source+translation",
    "raw_start": 291164,
    "raw_end": 291201,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
-  "YS09-22b_卷四之五_0038-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0038",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 291164,
-   "raw_end": 291201,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
-  "YS09-22b_卷四之五_0039-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0039",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 291201,
-   "raw_end": 291353,
    "notes": 0,
    "file": "重翻已上線_083.md"
   },
@@ -36269,48 +29899,6 @@
    "notes": 0,
    "file": "重翻已上線_083.md"
   },
-  "YS09-22b_卷四之五_0041-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0041",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 291397,
-   "raw_end": 291478,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
-  "YS09-22b_卷四之五_0041-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0041",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 291397,
-   "raw_end": 291478,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
-  "YS09-22b_卷四之五_0042-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0042",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 291478,
-   "raw_end": 291573,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
   "YS09-22b_卷四之五_0042-02": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -36322,20 +29910,6 @@
    "field": "display_source+translation",
    "raw_start": 291478,
    "raw_end": 291573,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
-  "YS09-22b_卷四之五_0043-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0043",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 291573,
-   "raw_end": 291639,
    "notes": 0,
    "file": "重翻已上線_083.md"
   },
@@ -36395,34 +29969,6 @@
    "notes": 0,
    "file": "重翻已上線_083.md"
   },
-  "YS09-22b_卷四之五_0045-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0045",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 291809,
-   "raw_end": 291900,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
-  "YS09-22b_卷四之五_0046-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0046",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 291900,
-   "raw_end": 292034,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
   "YS09-22b_卷四之五_0046-02": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -36465,20 +30011,6 @@
    "notes": 0,
    "file": "重翻已上線_083.md"
   },
-  "YS09-22b_卷四之五_0048-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0048",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 292107,
-   "raw_end": 292174,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
   "YS09-22b_卷四之五_0048-02": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -36490,20 +30022,6 @@
    "field": "display_source+translation",
    "raw_start": 292107,
    "raw_end": 292174,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
-  "YS09-22b_卷四之五_0049-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0049",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 292174,
-   "raw_end": 292257,
    "notes": 0,
    "file": "重翻已上線_083.md"
   },
@@ -36521,20 +30039,6 @@
    "notes": 0,
    "file": "重翻已上線_083.md"
   },
-  "YS09-22b_卷四之五_0050-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0050",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 292257,
-   "raw_end": 292497,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
   "YS09-22b_卷四之五_0050-02": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -36548,62 +30052,6 @@
    "raw_end": 292497,
    "notes": 0,
    "file": "重翻已上線_083.md"
-  },
-  "YS09-22b_卷四之五_0051-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0051",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 292497,
-   "raw_end": 292581,
-   "notes": 0,
-   "file": "重翻已上線_083.md"
-  },
-  "YS09-22b_卷四之五_0051-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0051",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 292497,
-   "raw_end": 292581,
-   "notes": 0,
-   "file": "重翻已上線_084.md"
-  },
-  "YS09-22b_卷四之五_0052-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0052",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 292581,
-   "raw_end": 292728,
-   "notes": 0,
-   "file": "重翻已上線_084.md"
-  },
-  "YS09-22b_卷四之五_0052-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0052",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 292581,
-   "raw_end": 292728,
-   "notes": 0,
-   "file": "重翻已上線_084.md"
   },
   "YS09-22b_卷四之五_0053-01": {
    "book": "yeshu",
@@ -36703,20 +30151,6 @@
    "notes": 0,
    "file": "重翻已上線_084.md"
   },
-  "YS09-22b_卷四之五_0058-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0058",
-   "seg": 0,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 292950,
-   "raw_end": 292963,
-   "notes": 0,
-   "file": "重翻已上線_084.md"
-  },
   "YS09-22b_卷四之五_0059-01": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -36756,20 +30190,6 @@
    "field": "display_source+translation",
    "raw_start": 292969,
    "raw_end": 293008,
-   "notes": 0,
-   "file": "重翻已上線_084.md"
-  },
-  "YS09-22b_卷四之五_0061-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0061",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 293008,
-   "raw_end": 293064,
    "notes": 0,
    "file": "重翻已上線_084.md"
   },
@@ -36941,40 +30361,12 @@
    "notes": 0,
    "file": "重翻已上線_084.md"
   },
-  "YS09-22b_卷四之五_0067-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0067",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 293401,
-   "raw_end": 293471,
-   "notes": 0,
-   "file": "重翻已上線_084.md"
-  },
   "YS09-22b_卷四之五_0068-01": {
    "book": "yeshu",
    "book_name": "業疏",
    "key": "22b_卷四之五_0068",
    "seg": 0,
    "label": "疏文",
-   "chapter": "第9篇　懺六聚法",
-   "chapter_no": 9,
-   "field": "display_source+translation",
-   "raw_start": 293471,
-   "raw_end": 293742,
-   "notes": 0,
-   "file": "重翻已上線_084.md"
-  },
-  "YS09-22b_卷四之五_0068-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0068",
-   "seg": 1,
-   "label": "記文",
    "chapter": "第9篇　懺六聚法",
    "chapter_no": 9,
    "field": "display_source+translation",
@@ -37109,20 +30501,6 @@
    "notes": 0,
    "file": "重翻已上線_085.md"
   },
-  "YS10-22b_卷四之五_0074-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0074",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第10篇　雜法住持",
-   "chapter_no": 10,
-   "field": "display_source+translation",
-   "raw_start": 294082,
-   "raw_end": 294235,
-   "notes": 0,
-   "file": "重翻已上線_085.md"
-  },
   "YS10-22b_卷四之五_0075-01": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -37165,20 +30543,6 @@
    "notes": 0,
    "file": "重翻已上線_085.md"
   },
-  "YS10-22b_卷四之五_0076-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0076",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第10篇　雜法住持",
-   "chapter_no": 10,
-   "field": "display_source+translation",
-   "raw_start": 294305,
-   "raw_end": 294415,
-   "notes": 0,
-   "file": "重翻已上線_085.md"
-  },
   "YS10-22b_卷四之五_0077-01": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -37193,40 +30557,12 @@
    "notes": 0,
    "file": "重翻已上線_085.md"
   },
-  "YS10-22b_卷四之五_0077-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0077",
-   "seg": 1,
-   "label": "記文",
-   "chapter": "第10篇　雜法住持",
-   "chapter_no": 10,
-   "field": "display_source+translation",
-   "raw_start": 294415,
-   "raw_end": 294553,
-   "notes": 0,
-   "file": "重翻已上線_085.md"
-  },
   "YS10-22b_卷四之五_0078-01": {
    "book": "yeshu",
    "book_name": "業疏",
    "key": "22b_卷四之五_0078",
    "seg": 0,
    "label": "疏文",
-   "chapter": "第10篇　雜法住持",
-   "chapter_no": 10,
-   "field": "display_source+translation",
-   "raw_start": 294553,
-   "raw_end": 294727,
-   "notes": 0,
-   "file": "重翻已上線_085.md"
-  },
-  "YS10-22b_卷四之五_0078-02": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0078",
-   "seg": 1,
-   "label": "記文",
    "chapter": "第10篇　雜法住持",
    "chapter_no": 10,
    "field": "display_source+translation",
@@ -37277,20 +30613,6 @@
    "notes": 0,
    "file": "重翻已上線_085.md"
   },
-  "YS10-22b_卷四之五_0079-04": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0079",
-   "seg": 3,
-   "label": "記文",
-   "chapter": "第10篇　雜法住持",
-   "chapter_no": 10,
-   "field": "display_source+translation",
-   "raw_start": 294727,
-   "raw_end": 295166,
-   "notes": 0,
-   "file": "重翻已上線_085.md"
-  },
   "YS10-22b_卷四之五_0079-05": {
    "book": "yeshu",
    "book_name": "業疏",
@@ -37302,48 +30624,6 @@
    "field": "display_source+translation",
    "raw_start": 294727,
    "raw_end": 295166,
-   "notes": 0,
-   "file": "重翻已上線_085.md"
-  },
-  "YS10-22b_卷四之五_0079-06": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0079",
-   "seg": 5,
-   "label": "記文",
-   "chapter": "第10篇　雜法住持",
-   "chapter_no": 10,
-   "field": "display_source+translation",
-   "raw_start": 294727,
-   "raw_end": 295166,
-   "notes": 0,
-   "file": "重翻已上線_085.md"
-  },
-  "YS10-22b_卷四之五_0079-07": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0079",
-   "seg": 6,
-   "label": "記文",
-   "chapter": "第10篇　雜法住持",
-   "chapter_no": 10,
-   "field": "display_source+translation",
-   "raw_start": 294727,
-   "raw_end": 295166,
-   "notes": 0,
-   "file": "重翻已上線_085.md"
-  },
-  "YS10-22b_卷四之五_0080-01": {
-   "book": "yeshu",
-   "book_name": "業疏",
-   "key": "22b_卷四之五_0080",
-   "seg": 0,
-   "label": "疏文",
-   "chapter": "第10篇　雜法住持",
-   "chapter_no": 10,
-   "field": "display_source+translation",
-   "raw_start": 295166,
-   "raw_end": 295392,
    "notes": 0,
    "file": "重翻已上線_085.md"
   },

@@ -27,6 +27,27 @@ TITLE_RE = re.compile(r'<title>.*?</title>', re.S)
 DESC_RE = re.compile(r'<meta name="description" content="[^"]*">')
 BYLINE_RE = re.compile(r'<p class="byline">.*?</p>', re.S)
 ID_RE = re.compile(r'\bid="([^"]+)"')
+VOLNAV_RE = re.compile(r'<nav class="tb-volnav"[^>]*>.*?</nav>', re.S)
+
+
+def pian_nav_html(prv, cur, nxt):
+    """工具列篇導覽：← 上一篇／目前篇名／下一篇 →（取代原本的分卷導覽）。"""
+    parts = ['<nav class="tb-volnav tb-piannav" aria-label="篇導覽">']
+    if prv:
+        parts.append('<a class="tb-vol tb-volprev" rel="prev" href="%s.html" '
+                     'title="上一篇：%s">'
+                     '<span class="tb-vol-arrow" aria-hidden="true">←</span>'
+                     '<span class="tb-vol-name">上一篇</span></a>'
+                     % (prv[1], esc(prv[0])))
+    parts.append('<span class="tb-volcur" aria-current="page">%s</span>' % esc(cur))
+    if nxt:
+        parts.append('<a class="tb-vol tb-volnext" rel="next" href="%s.html" '
+                     'title="下一篇：%s">'
+                     '<span class="tb-vol-name">下一篇</span>'
+                     '<span class="tb-vol-arrow" aria-hidden="true">→</span></a>'
+                     % (nxt[1], esc(nxt[0])))
+    parts.append('</nav>')
+    return ''.join(parts)
 
 
 def read(p):
@@ -182,6 +203,8 @@ def main():
         pre = TITLE_RE.sub('<title>%s｜%s</title>' % (esc(r['label']), esc(book_title)),
                            base_pre, count=1)
         pre = DESC_RE.sub('<meta name="description" content="%s">' % esc(h1), pre, count=1)
+        # 工具列：原本「分卷導覽」換成「篇導覽」（上一篇／目前篇／下一篇）
+        pre = VOLNAV_RE.sub(lambda m: pian_nav_html(prv, r['label'], nxt), pre, count=1)
         byline = ('鈔文（淺褐）、記文（淺藍）與白話逐段並列；對位依文意判定，允許一對多。'
                   '原文 CBETA，白話本站。｜共 %d 段' % len(r['pairs']))
         main = ('<main id="main" tabindex="-1">'
@@ -199,6 +222,9 @@ def main():
     pre = TITLE_RE.sub('<title>%s｜全書篇目</title>' % esc(book_title), base_pre, count=1)
     pre = DESC_RE.sub('<meta name="description" content="%s 全書篇目">' % esc(book_title),
                       pre, count=1)
+    pre = VOLNAV_RE.sub('<nav class="tb-volnav tb-piannav" aria-label="篇導覽">'
+                        '<span class="tb-volcur" aria-current="page">全書篇目</span></nav>',
+                        pre, count=1)
     main = ('<main id="main" tabindex="-1">'
             '<h1>%s</h1>'
             '<p class="byline">鈔文（淺褐）、記文（淺藍）與白話逐段並列；對位依文意判定，'

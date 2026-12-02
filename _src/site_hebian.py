@@ -40,6 +40,9 @@ ARC_WORK = os.path.join(os.path.dirname(B), '三大部_ARCHIVE_20261122',
                         'AI語譯', '_work', 'hb_align.json')
 VOL_RE = re.compile(r'四分律刪繁補闕行事鈔卷([上中下])之([一二三四])')
 TITLE_RE = re.compile(r'^(.*?)篇第([一二三四五六七八九十]+)$')
+# 篇題錨點放寬：篇題後可帶附註（如「自恣宗要篇第十二(迦絺那衣法附)…」），只用來
+# 決定正文章界；是否視為篇題列（title_ids）仍用嚴格 TITLE_RE。
+TITLE_ANCHOR_RE = re.compile(r'^(.*?)篇第([一二三四五六七八九十]+)')
 SKIP_RE = re.compile(r'^\d+\s*[\u4e00-\u9fff]{2,10}篇(?:\([^)]*\))?$')
 MARK_RE = re.compile(r'釋([\u4e00-\u9fff]{1,6}?)(篇|題|文)')
 HAN_RE = re.compile(r'[\u4e00-\u9fff]')
@@ -320,8 +323,12 @@ def build_chao(xs, hraw, bounds):
     titles = {}
     for r in xs:
         src = (r.get('source') or '').strip()
-        m = TITLE_RE.match(src)
-        if not m or len(src) >= 30:
+        m = TITLE_ANCHOR_RE.match(src)
+        if not m:
+            continue
+        # 長標題僅接受篇題後緊接附註（（…）／〔…〕）者（第12篇「自恣宗要篇第十二(迦絺那衣法附)…」）
+        if len(src) >= 30 and not (len(m.group(0)) < len(src)
+                                  and src[len(m.group(0))] in '（(〔'):
             continue
         n = cn2int(m.group(2))
         pos = r.get('raw_start') or 0

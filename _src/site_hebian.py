@@ -39,7 +39,7 @@ OLD_WORK = os.path.join(B, 'AI語譯', '_work', 'hb_align.json')
 ARC_WORK = os.path.join(os.path.dirname(B), '三大部_ARCHIVE_20261122',
                         'AI語譯', '_work', 'hb_align.json')
 VOL_RE = re.compile(r'四分律刪繁補闕行事鈔卷([上中下])之([一二三四])')
-TITLE_RE = re.compile(r'^(.*?)篇第([一二三四五六七八九十]+)$')
+TITLE_RE = re.compile(r'^(.*?)篇第([一二三四五六七八九十]+)(?:〔[^〕]*〕)?$')
 # 篇題錨點放寬：篇題後可帶附註（如「自恣宗要篇第十二(迦絺那衣法附)…」），只用來
 # 決定正文章界；是否視為篇題列（title_ids）仍用嚴格 TITLE_RE。
 TITLE_ANCHOR_RE = re.compile(r'^(.*?)篇第([一二三四五六七八九十]+)')

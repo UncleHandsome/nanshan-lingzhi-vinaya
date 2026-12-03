@@ -118,15 +118,13 @@ def main():
                     continue
                 refs.append('- %s｜`%s`｜%s' % (s, ent[0], ent[1]))
             for code in jm_codes:
-                # 支援多層子段代號（如 J0317-3-1）：去掉尾端 -N 後到 segs 取對應子段文字。
-                m = re.match(r'^(J\d{4}(?:-\d+)*)-(\d+)$', code)
-                base = m.group(1) if m else code
+                base = code.rsplit('-', 1)[0] if re.match(r'^J\d{4}-\d+$', code) else code
                 txt = None
                 if code in segs and isinstance(segs[code], list):
                     txt = ''.join(segs[code]) if len(segs[code]) == 1 else None
-                if txt is None and m and base in segs and isinstance(segs[base], list):
+                if '-' in code and base in segs and isinstance(segs[base], list):
                     try:
-                        txt = segs[base][int(m.group(2)) - 1]
+                        txt = segs[base][int(code.rsplit('-', 1)[1]) - 1]
                     except (ValueError, IndexError):
                         txt = None
                 if txt is None:

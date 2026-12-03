@@ -133,9 +133,19 @@ def load_rows(book):
 def parts(row):
     segs = row.get('segments') or []
     if segs:
-        return [(s.get('label') or row.get('label') or '鈔文',
-                 s.get('display_source') or s.get('source') or '',
-                 s.get('translation') or '') for s in segs]
+        out = [(s.get('label') or row.get('label') or '鈔文',
+                s.get('display_source') or s.get('source') or '',
+                s.get('translation') or '') for s in segs]
+        # 2026-12-03：資持記卷中 1,060 個 CBETA 段落列（key 11396 起，第14篇等
+        # 12/1 併入）白話放在 row 層，segments 只帶 display_source、translation
+        # 全空；網站（合編）顯示 row.translation。此處若不回退，Word／PDF 會整段
+        # 漏掉白話（約 12.7 萬漢字）。只在「所有 segment 白話皆空、row 層有白話」
+        # 時回退，且掛回第一個 segment，pair 數不變。
+        row_tr = (row.get('translation') or '').strip()
+        if row_tr and not any(t.strip() for _l, _s, t in out):
+            lab, src, _old = out[0]
+            out[0] = (lab, src, row.get('translation') or '')
+        return out
     return [(row.get('label') or '鈔文',
              row.get('display_source') or row.get('source') or '',
              row.get('translation') or '')]

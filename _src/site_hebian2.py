@@ -36,6 +36,7 @@ import collections
 import io
 import json
 import os
+import re
 
 import site_assets as SA
 import site_hebian as SH
@@ -76,6 +77,31 @@ PART_TARGETS = {
     ('453', 1): ('114', 3),
     ('453', 2): ('114', 4),
 }
+
+
+# ── 補註掛載錨點（2026-12-04）─────────────────────────────────────
+# note 內第一個「…」或『…』的引號內文字，即 note_render 顯示的「對「…」」位置。
+NOTE_ANCHOR_RE = re.compile(r'[「『]([^」』]{1,40})[」』]')
+
+
+def note_anchor(note):
+    m = NOTE_ANCHOR_RE.search(note or '')
+    return m.group(1) if m else ''
+
+
+def pick_note_pair(pairs, note):
+    """決定 note 要掛在哪個 pair（回傳 (unit 索引, 是否錨點命中)）。
+
+    pairs：[(unit 索引, 該 pair 的 source), …]，依顯示順序。
+    有錨點且某 pair 的 source（顯示原文，已含 display_source）含錨點 → 該 pair；
+    否則退回最後一個 pair（原「掛該 row 最後一個句段」規則）。
+    """
+    anchor = note_anchor(note)
+    if anchor:
+        for i, src in pairs:
+            if anchor in (src or ''):
+                return i, True
+    return pairs[-1][0], False
 
 
 def split_ji_rows(ji):
@@ -222,29 +248,41 @@ def main():
     ji, _anchors = SH.build_ji(zc)
     ji = split_ji_rows(ji)
 
-    # ── 補註（2026-11-30）：定稿 row 的 note 只掛在該 row 的最後一個句段 pair ──
-    # 多句段 row（鈔文逐段切）不重複顯示；記文若被切段，掛在該 key 最後一段。
+    # ── 補註（2026-12-04）：依 note 第一個引號錨點掛到對應句段 pair ──
+    # 舊版一律掛該 row 最後一個句段 pair，造成審閱者看到「補註錯位」。
+    # 規則：從 note 找第一個「…」或『…』錨點，在該 row 的 pair source 中找
+    # 含錨點者，把 note 掛在該 pair（emit_pair 既有位置）；找不到才退回最後句段。
+    # 多句段 row（鈔文逐段切）不重複顯示；記文若被切段，掛在含錨點的那一段。
     chao_note = {str(r.get('key')): (r.get('note') or '').strip() for r in xs}
     ji_note = {str(r.get('key')): (r.get('note') or '').strip() for r in zc}
     if any(chao_note.values()) or any(ji_note.values()):
-        last_seq = {}
-        for u in chao:
-            k = str(u['key'])
-            last_seq[k] = max(last_seq.get(k, -1), u['seq'])
-        n_chao = n_ji = 0
-        for u in chao:
-            k = str(u['key'])
-            if chao_note.get(k) and u['seq'] == last_seq[k]:
-                u['note'] = chao_note[k]
-                n_chao += 1
-        last_ji = {}
+        chao_pairs = collections.defaultdict(list)
+        for i, u in enumerate(chao):
+            chao_pairs[str(u['key'])].append((i, u['source']))
+        ji_pairs = collections.defaultdict(list)
         for i, u in enumerate(ji):
-            last_ji[str(u['key'])] = i
-        for k, i in last_ji.items():
-            if ji_note.get(k):
-                ji[i]['note'] = ji_note[k]
-                n_ji += 1
-        print('補註掛載：鈔 %d 段、記 %d 段' % (n_chao, n_ji), flush=True)
+            ji_pairs[str(u['key'])].append((i, u['source']))
+        n_chao = n_ji = n_hit = n_back = 0
+        for k, pairs in chao_pairs.items():
+            note = chao_note.get(k)
+            if not note:
+                continue
+            i, hit = pick_note_pair(pairs, note)
+            chao[i]['note'] = note
+            n_chao += 1
+            n_hit += hit
+            n_back += (not hit)
+        for k, pairs in ji_pairs.items():
+            note = ji_note.get(k)
+            if not note:
+                continue
+            i, hit = pick_note_pair(pairs, note)
+            ji[i]['note'] = note
+            n_ji += 1
+            n_hit += hit
+            n_back += (not hit)
+        print('補註掛載：鈔 %d 段、記 %d 段（錨點命中 %d、退回末段 %d）'
+              % (n_chao, n_ji, n_hit, n_back), flush=True)
 
     idx = json.load(io.open(PAIRS, encoding='utf-8'))
     c2j = idx['chao2ji']

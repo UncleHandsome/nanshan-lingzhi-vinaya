@@ -306,16 +306,19 @@ def _build_pairs_two_col(doc, rows):
                 src = clean(src); tr = clean(tr)
                 if not src and not tr:
                     continue
-                p = _cell_para(left, first_l)
-                first_l = False
                 if src:
-                    set_run(p.add_run('【%s】' % lab), LABEL_PT, True,
-                            LABEL_COLORS.get(lab, SRC_COLOR))
-                    set_run(p.add_run(src), BODY_PT, False, SRC_COLOR)
+                    for si2, sp in enumerate(src.split('\n')):
+                        p = _cell_para(left, first_l)
+                        first_l = False
+                        if si2 == 0:
+                            set_run(p.add_run('【%s】' % lab), LABEL_PT, True,
+                                    LABEL_COLORS.get(lab, SRC_COLOR))
+                        set_run(p.add_run(sp), BODY_PT, False, SRC_COLOR)
                 if tr:
-                    p2 = _cell_para(right, first_r)
-                    first_r = False
-                    set_run(p2.add_run(tr), BODY_PT, False, TR_COLOR)
+                    for ti2, tp in enumerate(tr.split('\n')):
+                        p2 = _cell_para(right, first_r)
+                        first_r = False
+                        set_run(p2.add_run(tp), BODY_PT, False, TR_COLOR)
             _cell_bottom_border(left)
             _cell_bottom_border(right)
 
@@ -364,22 +367,25 @@ def build_volume(book, title, series, vol, rows, two, do_pdf=True):
                 src = clean(src); tr = clean(tr)
                 if not src and not tr:
                     continue
-                p = doc.add_paragraph()
-                p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-                p.paragraph_format.space_before = Pt(1)
-                p.paragraph_format.space_after = Pt(0)
-                p.paragraph_format.line_spacing = 1.15
-                set_run(p.add_run('【%s】' % lab), LABEL_PT, True,
-                        LABEL_COLORS.get(lab, SRC_COLOR))
-                set_run(p.add_run(src), BODY_PT, False, SRC_COLOR)
+                for si2, sp in enumerate((src or '').split('\n') if src else []):
+                    p = doc.add_paragraph()
+                    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+                    p.paragraph_format.space_before = Pt(1 if si2 == 0 else 0)
+                    p.paragraph_format.space_after = Pt(0)
+                    p.paragraph_format.line_spacing = 1.15
+                    if si2 == 0:
+                        set_run(p.add_run('【%s】' % lab), LABEL_PT, True,
+                                LABEL_COLORS.get(lab, SRC_COLOR))
+                    set_run(p.add_run(sp), BODY_PT, False, SRC_COLOR)
                 if tr:
-                    p2 = doc.add_paragraph()
-                    p2.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-                    p2.paragraph_format.left_indent = Cm(0.25)
-                    p2.paragraph_format.space_before = Pt(0)
-                    p2.paragraph_format.space_after = Pt(4)
-                    p2.paragraph_format.line_spacing = 1.15
-                    set_run(p2.add_run(tr), BODY_PT, False, TR_COLOR)
+                    for ti2, tp in enumerate(tr.split('\n')):
+                        p2 = doc.add_paragraph()
+                        p2.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+                        p2.paragraph_format.left_indent = Cm(0.25)
+                        p2.paragraph_format.space_before = Pt(0)
+                        p2.paragraph_format.space_after = Pt(4 if ti2 == len(tr.split('\n')) - 1 else 0)
+                        p2.paragraph_format.line_spacing = 1.15
+                        set_run(p2.add_run(tp), BODY_PT, False, TR_COLOR)
     layout = '雙欄' if two else '單欄'
     ddir, pdir = OUT[layout]
     os.makedirs(ddir, exist_ok=True); os.makedirs(pdir, exist_ok=True)

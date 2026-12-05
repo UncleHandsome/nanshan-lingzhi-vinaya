@@ -27,7 +27,7 @@ REVIEW = '''審核校閱 把備註併回各段後直接照此格式輸出：
 
 白話譯文
 
-**補註**：只留必要考證或存疑處（無則略）'''
+'''
 
 TOOLBAR_CSS = '''<style>
 body.page-prompt .prompt-toolbar {
@@ -100,7 +100,7 @@ FLOW_HTML = '''<ol class="flow-list">
 <li><b>Step 1 翻譯</b>：依對位或整篇，把原文＋提示詞做成材料（每段 <code>## 鈔N</code>／<code>## Pxxx</code>，
 鈔文在前、記文在後），整份交給 AI 翻譯；回覆另存（<code>xz*.txt</code>／<code>*_回.txt</code>）。</li>
 <li><b>Step 2 審閱</b>：回覆直接接上「審核校閱」提示詞；AI 把備註併回各段，照
-<code>## 代號</code>＋白話＋<code>**補註**</code>（只留必要考證或存疑，無則略）的格式輸出，即為定稿。</li>
+<code>## 代號</code>＋白話的格式輸出，即為定稿。</li>
 <li><b>句級重編材料</b>：把「白話＋原文」與記文原文做成材料，請 AI 依「記文所解釋的文意邊界」
 切分鈔文（不逐句硬切、也不整筆不動），並輸出 unit 模型 JSON：<code>segs</code>（每筆鈔文的原文段／白話段）
 ＋<code>units</code>（連續鈔段群×連續記文群；1:1、m:1、1:m、m:n 都用同一種表示；沒有記文的鈔文
@@ -137,8 +137,8 @@ def build():
                 '材料（原文，每段 <code>## 代號</code>）接在這句後面整份交給 AI；回覆另存，不直接改定稿。',
                 '<pre class="prompt-box" id="p-translate">%s</pre>' % html.escape(TRANSLATE)),
         section('review', '二、審閱提示詞',
-                '把翻譯回覆整份接在這句後面交給 AI：把備註併回各段、必要考證留補註，'
-                '直接照下列格式輸出（<code>## 代號</code>＋白話＋<code>**補註**</code>，無補註則略）。',
+                '把翻譯回覆整份接在這句後面交給 AI：把備註併回各段，'
+                '直接照下列格式輸出（<code>## 代號</code>＋白話）。',
                 '<pre class="prompt-box" id="p-review">%s</pre>' % html.escape(REVIEW)),
         section('seg', '三、句級重編提示詞（切鈔文＋句級對位）',
                 '把已譯好的鈔文依記文文意邊界切段，並將 CBETA 記文配到鈔段；輸出 unit 模型 JSON。'

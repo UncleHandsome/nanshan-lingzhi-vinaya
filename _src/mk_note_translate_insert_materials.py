@@ -100,7 +100,7 @@ PROMPT = [
     '## <key>｜seg<seg>',
     '【原文（已含〔夾註〕）】……',
     '【現行白話（未含夾註白話）】……',
-    '【待補譯夾註】',
+    '【待】',
     '- <母本 id 或 hash>｜<夾註原文>',
 ]
 OUTPUT_NOTE = ('輸出：每題回覆為 `## <key>｜seg<seg>` ＋ `【白話】…`，'
@@ -308,7 +308,7 @@ def render_question(q):
     lines = ['## %s｜seg%d' % (q['key'], q['seg']),
              '【原文（已含〔夾註〕）】' + q['source'],
              '【現行白話（未含夾註白話）】' + q['white'],
-             '【待補譯夾註】']
+             '【待】']
     for iid, (_pos, note) in zip(q['ids'], q['notes']):
         lines.append('- %s｜%s' % (iid, note))
     return '\n'.join(lines)
@@ -550,7 +550,7 @@ def main():
         source='定稿/*.jsonl（現行）vs _備份_定稿夾註版_20261201/*.jsonl（遷移前）',
         limit_han=LIMIT_HAN,
         schema='{book,key,seg,ids,file,...}；book＝書 id（同 定稿/<book>.jsonl），'
-               'book_name＝中文書名；ids＝本題待補譯夾註的母本 id/hash，'
+               'book_name＝中文書名；ids＝本題待的母本 id/hash，'
                '順序＝〔…〕在原文出現順序；file＝材料檔名（同目錄）',
         books=books_meta,
         total_questions=total_q,
@@ -798,7 +798,7 @@ def write_report(book_results, books_meta, entries, five_old, zc, zstat):
           '## <key>｜seg<seg>',
           '【原文（已含〔夾註〕）】<該段 source，夾註位置照〔…〕原樣>',
           '【現行白話（未含夾註白話）】<該段 segments[seg].translation>',
-          '【待補譯夾註】',
+          '【待】',
           '- <母本 id 或 hash>｜<夾註原文>',
           '```',
           '',
@@ -818,7 +818,7 @@ def write_report(book_results, books_meta, entries, five_old, zc, zstat):
     L += ['新插入夾註總數 == 2470：PASS（實得 %d）' % total_n,
           '每條新插入夾註在 index／材料恰好一次：PASS（id %d 個、全唯一）'
           % total_n,
-          '每題〔〕數 == 【待補譯夾註】條數：PASS',
+          '每題〔〕數 == 【待】條數：PASS',
           '每檔整檔漢字 ≤ 3000：PASS（%d 檔，最大 %d 漢字）'
           % (total_f, max_han),
           '未寫 定稿／docs：PASS（本程式只有 OUT 與本 REPORT 兩個寫入點）']

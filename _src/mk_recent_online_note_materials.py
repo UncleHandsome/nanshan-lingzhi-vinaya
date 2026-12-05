@@ -33,7 +33,7 @@ import re
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(B, '材料', '審閱版', '重翻已上線')
-PROMPT = '補譯夾註 審核校閱 給我修改前後的地方'
+PROMPT = '審核校閱 給我修改前後的地方'
 
 TITLE = '重翻已上線・夾註補譯審閱材料'
 TARGET = 30000

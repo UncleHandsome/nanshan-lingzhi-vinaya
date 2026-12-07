@@ -336,10 +336,18 @@ def build_chao(xs, hraw, bounds):
             titles[n] = (pos, m.group(1), r)
     if len(titles) != 30:
         raise SystemExit('篇題不足 30：%d' % len(titles))
+    # 只濾「正文篇題錨點」（每篇一筆，頁面已有 <h2> 篇題）與專案分卷標記行。
+    # 卷首三十篇目、卷上十二篇名、卷中四篇名、卷下十四篇名等「…篇第N」列
+    # 是原典正文（目次），必須渲染，不可整批濾掉。
+    # 注意：篇題錨點若夾帶長文（如第12篇「(迦絺那衣法附)(…)」）原本就照常渲染，
+    # 不可因為它是錨點就一起濾掉。
+    anchor_ids = {id(v[2]) for v in titles.values()}
     title_ids = set()
     for r in xs:
         src = (r.get('source') or '').strip()
-        if TITLE_RE.match(src) or SKIP_RE.match(src):
+        if SKIP_RE.match(src):
+            title_ids.add(id(r))
+        elif id(r) in anchor_ids and TITLE_RE.match(src):
             title_ids.add(id(r))
     # 卷首的重複作者題記只留第一筆
     seen_author = False

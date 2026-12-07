@@ -359,6 +359,27 @@ def main():
     units_by_ch = build_units(idx.get('units') or {}, chao, ji,
                               ch_by_key, ji_by_key, chao_chapter)
     if units_by_ch:
+        # 未收進 pairs_v2 units 的鈔段（例如新增的卷題列）：依原文位置插回該篇的
+        # unit 序列。否則 units 會先在篇首整批輸出，這些段會被排到該篇最後。
+        _in_units = {i for specs in units_by_ch.values()
+                     for s in specs for i in s['chao']}
+        _extra = collections.defaultdict(list)
+        for i, u in enumerate(chao):
+            ch = u['chapter']
+            if i not in _in_units and ch in units_by_ch:
+                _extra[ch].append(i)
+        for ch, idxs in _extra.items():
+            specs = units_by_ch[ch]
+            for i in sorted(idxs, key=lambda x: chao[x]['pos']):
+                pos = chao[i]['pos']
+                k = len(specs)
+                for j, sp in enumerate(specs):
+                    cs = [chao[c]['pos'] for c in sp['chao']]
+                    if cs and min(cs) > pos:
+                        k = j
+                        break
+                specs.insert(k, dict(chao=[i], ji=[]))
+            print('補入未對位鈔段：第 %s 篇 +%d' % (ch, len(idxs)), flush=True)
         print('units 篇：%s' % {k: len(v) for k, v in sorted(units_by_ch.items())},
               flush=True)
     # 篇題釋鏈：每篇從「釋○篇」head 起，到敘意／釋文之前的記段（通用判定）

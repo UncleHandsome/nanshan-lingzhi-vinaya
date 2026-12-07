@@ -72,7 +72,7 @@ BOOKS = {
         pat=r'【四分律拾毗尼義鈔(卷[上中下](?:之[一二三四])?)】'),
 }
 
-LABELS = ('疏文', '記文', '鈔文', '律文', '註文', '序文', '羯磨文')
+LABELS = ('疏文', '記文', '鈔文', '律文', '註文', '序文', '羯磨文', '說明')
 PC = {'疏文': 's', '記文': 'j', '註文': 'z', '律文': 'lv', '序文': 'x', '鈔文': 'c', '羯磨文': 'jm'}
 OC = {'疏文': 'shu', '記文': 'ji', '註文': 'zhu', '律文': 'lv', '序文': 'xu', '羯磨文': 'jm'}
 PUNCT = re.compile(r'[，。；：！？、]')
@@ -144,8 +144,19 @@ def pairs(book, row):
     錨點（main() 的 make_id）、標籤政策、section／卷篇邏輯均不變。
     """
     if book in WIRED_BOOKS:
-        return [(b.label, b.display_source, b.translation, b.note)
-                for b in EB.extract_blocks(book, row)]
+        res = [(b.label, b.display_source, b.translation, b.note)
+               for b in EB.extract_blocks(book, row)]
+        if book == 'yichao':
+            # 義鈔卷首的編者「版本說明」段別是「說明」，但
+            # extract_blocks.LABEL_SET 白名單沒有它，會被退回「疏文」；
+            # 這裡依定稿 segments 原 label 還原段別，只動標籤欄位，
+            # 原文／白話／補註／錨點皆不變（其他書沒有「說明」，不受影響）。
+            segs = row.get('segments') or []
+            seg_labs = ([(s.get('label') or '').strip() for s in segs]
+                        if segs else [(row.get('label') or '').strip()])
+            res = [((('說明' if seg_labs[i] == '說明' else lab) if i < len(seg_labs) else lab),
+                    s, t, n) for i, (lab, s, t, n) in enumerate(res)]
+        return res
     return pairs_legacy(row)
 
 
@@ -537,7 +548,9 @@ def main():
             labels = set()
             for r in sel:
                 for lab, _s, _t, _n in pairs(book, r):
-                    labels.add(lab if lab in LABELS else '疏文')
+                    lab = lab if lab in LABELS else '疏文'
+                    if lab != '說明':
+                        labels.add(lab)
             show_labels = len(labels) > 1
             body = ['<h1>%s・%s</h1>' % (html.escape(name), html.escape(v))]
             pairs_n = 0
@@ -579,7 +592,7 @@ def main():
                         empty_src += 1
                         continue
                     pc, oc = PC.get(lab, ''), OC.get(lab, '')
-                    ld = ('【%s】' % lab) if show_labels else ''
+                    ld = ('【%s】' % lab) if (show_labels or lab == '說明') else ''
                     pid = make_id(r.get('key'), si)
                     idattr = (' id="%s"' % pid) if pid else ''
                     note_html = NR.note_html(note)

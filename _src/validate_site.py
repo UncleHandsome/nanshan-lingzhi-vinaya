@@ -78,8 +78,8 @@ STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
                 'download.html', 'prompt.html']
 # 全站總數（2026-11-30 卷首～第03篇記文改 CBETA 段落單位：zhichi pairs -244、
 # 合編 -247；pairs 29443、search 29419）
-EXPECT_PAIRS = 25069  # 2026-12-06 義鈔卷首審閱修正（合併/新增目錄列、GAP02-7 與 24 改單段）
-EXPECT_SEARCH = 25069  # 同上
+EXPECT_PAIRS = 25133  # 2026-12-08 合編篇題列 60 列＋卷上／卷下卷題 2 列渲染、移除殘留 uc-180；義鈔補 3 卷題
+EXPECT_SEARCH = 25133  # 同上
 
 BOX = re.compile(r'[┌┐└┘│─├┤┬┴┼]')
 SIZE_WARN = 1.0 * 1024 * 1024

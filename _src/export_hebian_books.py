@@ -13,6 +13,7 @@ import argparse
 import glob
 import html as H
 import io
+import json
 import os
 import re
 import shutil
@@ -35,12 +36,6 @@ VOLS = ['卷上之一', '卷上之二', '卷上之三', '卷上之四',
         '卷中之一', '卷中之二', '卷中之三', '卷中之四',
         '卷下之一', '卷下之二', '卷下之三', '卷下之四']
 
-ITEM_RE = re.compile(
-    r'<h2 class="sec"[^>]*>(.*?)</h2>'
-    r'|<div class="pair ([cj])[^"]*"[^>]*>'
-    r'<div class="(?:o|o2)">(.*?)</div><div class="t">(.*?)'
-    r'(?:<div class="note">(.*?)</div>)?</div></div>', re.S)
-
 NOTE_LABEL_COLOR = RGBColor(0x8B, 0x5E, 0x3C)
 NOTE_COLOR = RGBColor(0x6B, 0x5B, 0x4A)
 
@@ -51,34 +46,95 @@ def _txt(s):
     return H.unescape(s).strip()
 
 
-def load_vol(vol, pages=None):
-    """回傳 [('h', 章名) 或 ('p', label, source, translation, note), ...]
+# 新版 docs/hebian：p001..p035 章節頁（h2.sec + div.pair c/j）
+PAIR_RE = re.compile(
+    r'<div class="pair ([cj])[^"]*"[^>]*><div class="(?:o|o2)[^"]*">(.*?)</div>'
+    r'<div class="t">(.*?)</div></div>', re.S)
+NAV = json.load(io.open(os.path.join(B, 'docs', 'nav.json'), encoding='utf-8'))
+HB_NAV = next(b for b in NAV['books'] if b.get('out') == 'hebian')
+VOLS = ['卷上之一', '卷上之二', '卷上之三', '卷上之四',
+        '卷中之一', '卷中之二', '卷中之三', '卷中之四',
+        '卷下之一', '卷下之二', '卷下之三', '卷下之四']
 
-    合編頁已一篇一頁，依 `卷__p1, __p2…` 順序串接。
-    pages 可指定只取某些篇頁（如 ['卷上之一__p2']）。
-    """
-    files = glob.glob(os.path.join(HB_DIR, vol + '__p*.html'))
-    files.sort(key=lambda p: int(re.search(r'__p(\d+)\.html$', p).group(1)))
-    if pages:
-        want = set(pages)
-        files = [f for f in files if os.path.splitext(os.path.basename(f))[0] in want]
+
+def _rows_chunks():
+    out = {}
+    for bid in ('xingshichao', 'zhichi'):
+        d = {}
+        for line in io.open(os.path.join(B, '定稿', bid + '.jsonl'), encoding='utf-8'):
+            r = json.loads(line)
+            d[str(r['key'])] = r.get('chunk') or ''
+        out[bid] = d
+    return out
+
+
+def _norm_zc(ch):
+    m = re.match(r'^\d+[a-z]?_(上|中|下)([一二三四])', ch or '')
+    if m:
+        return '卷%s之%s' % (m.group(1), m.group(2))
+    return ch if ch in VOLS else None
+
+
+def _chapter_vol_map():
+    from collections import Counter
+    chunks = _rows_chunks()
+    mp = {}
+    for cid, label, stem in HB_NAV['chapters']:
+        t = io.open(os.path.join(HB_DIR, stem + '.html'), encoding='utf-8').read()
+        c_cnt, z_cnt = Counter(), Counter()
+        for m in re.finditer(r'id="u([cj])-([^"]+)"', t):
+            side, rest = m.group(1), re.sub(r'-h$', '', m.group(2))
+            table = chunks['xingshichao' if side == 'c' else 'zhichi']
+            key = rest
+            if key not in table:
+                mm = re.match(r'^(.*)-\d+$', rest)
+                while mm:
+                    if mm.group(1) in table:
+                        key = mm.group(1)
+                        break
+                    mm = re.match(r'^(.*)-\d+$', mm.group(1))
+            ch = table.get(key, '')
+            if side == 'c':
+                if ch in VOLS:
+                    c_cnt[ch] += 1
+                elif ch == '卷首':
+                    c_cnt['卷上之一'] += 1
+            else:
+                zc = _norm_zc(ch)
+                if zc:
+                    z_cnt[zc] += 1
+        if c_cnt:
+            mp[stem] = c_cnt.most_common(1)[0][0]
+        elif z_cnt:
+            mp[stem] = z_cnt.most_common(1)[0][0]
+        else:
+            mp[stem] = None
+    return mp
+
+
+CHAPTER_VOL = _chapter_vol_map()
+
+
+def load_vol(vol, pages=None):
     items = []
-    for fp in files:
-        t = io.open(fp, encoding='utf-8').read()
-        for m in ITEM_RE.finditer(t):
-            if m.group(1) is not None:
-                items.append(('h', _txt(m.group(1))))
-                continue
-            body = _txt(m.group(3))
+    want = set(pages or [])
+    for cid, label, stem in HB_NAV['chapters']:
+        if CHAPTER_VOL.get(stem) != vol:
+            continue
+        if want and stem not in want:
+            continue
+        items.append(('h', label))
+        t = io.open(os.path.join(HB_DIR, stem + '.html'), encoding='utf-8').read()
+        for m in PAIR_RE.finditer(t):
+            side = m.group(1)
+            body = _txt(m.group(2))
             mm = re.match(r'^【([^】]+)】(.*)$', body, re.S)
             if mm:
-                label, src = mm.group(1), mm.group(2).strip()
+                lab, src = mm.group(1), mm.group(2).strip()
             else:
-                label = '鈔文' if m.group(2) == 'c' else '記文'
+                lab = '鈔文' if side == 'c' else '記文'
                 src = body
-            note = _txt(m.group(5)) if m.group(5) else ''
-            note = re.sub(r'^補註[^：]*：\s*', '', note)
-            items.append(('p', label, src, _txt(m.group(4)), note))
+            items.append(('p', lab, src, _txt(m.group(3)), ''))
     return items
 
 

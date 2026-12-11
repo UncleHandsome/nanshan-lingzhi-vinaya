@@ -718,3 +718,24 @@ _終審_拆回 926 單位（PASS 778、FIX 148）；其餘 3,256 單位未終審
 - 尼鈔：`05a_L0006` 未對上 page pair。
 - 義鈔：已完成；不要用 site2 重建。
 - `packaudit`：579／3,576，尚未完成。
+
+---
+
+## 14. 回覆套用標準流程（2026-12-11 起，必用）
+
+「各篇txt_合併」審閱回覆 → 定稿 → 網站，一律用標準工具，**不要再手寫一次性 apply 腳本**：
+
+```text
+_src/apply_gepian_reply.py   回覆 → 定稿（dry-run 預設；--apply 寫回＋備份＋稽核）
+_src/trim_gepian_txt.py      已回覆 txt 刪除／精簡、重新編號、更新 README
+_src/apply_reply_all.py      一鍵：dry-run → apply → trim → rebuild → validate
+```
+
+```powershell
+python -X utf8 _src/apply_reply_all.py --reply 各篇txt_合併_20261203/<tag>.txt          # 只檢查
+python -X utf8 _src/apply_reply_all.py --reply 各篇txt_合併_20261203/<tag>.txt --apply  # 全套
+```
+
+完整規則、異常處理、驗收判讀、禁止事項見 **`_src/回覆套用標準流程_20261211.md`**。
+重點：回覆的「無修正」不動；漏標標頭／重複代號／區塊內分析段與補註／篇題重複皆由工具處理；
+errors>0 不寫檔；pair 數變動先查是否篇題列／錨點被動到，修資料而非硬改 EXPECT。

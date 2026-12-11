@@ -1,30 +1,40 @@
 # -*- coding: utf-8 -*-
-"""定稿 source → 底本（TXT_句讀校定）同步回寫。
+"""定稿 source → 底本（TXT_句讀校定）同步回寫（v2：四書通用）。
 
 用途
 ====
-各批審閱回覆改了 `定稿/<book>.jsonl` 的 source（改錯字、補譯夾註、斷句調整等），
-但底本（`TXT_句讀校定/<book>.txt`）沒有同步，造成 `check_final_merge --final`
-第 1 項 source == raw 失敗。本腳本把底本回寫成與定稿 source 一致：
+各批審閱回覆改了 `定稿/<book>.jsonl` 的 source（改錯字、補夾註、斷句調整等），
+但底本（`TXT_句讀校定/<book>.txt`）沒有同步，`check_final_merge --final`
+第 1 項 source == raw 因而失敗。本腳本把底本回寫成與定稿 source 一致。
 
-1. 找出「source 漢字 != raw[raw_start:raw_end]」的 row。
-2. 對每筆以 difflib 比對 raw 原文字元區段（含列尾標點）與 source，
-   把差異套回底本；夾註等插入文字一併寫入（標點以 source 為準）。
-3. 更新 `定稿/<book>.jsonl` 的 `raw_start` / `raw_end`（只改這兩欄）：
-   被修補列 `raw_end = raw_start + len(han(source))`；其餘列依前面 patch 的累計 delta 位移。
-4. 同一 raw 區間的多筆 row（如行事鈔 557-1～557-5，原 row 557 手動切成 5 列但共用座標）
-   視為一個 block：驗證串接 source == 原 raw 切片後，只分配連續子區間，不動底本。
-5. 驗證：回寫後所有 row 的 source == raw 切片、無區間重疊、未定位 0、
-   未修補區段逐字元不變；跑 `check_final_merge.py --book <書> --final` 核對第 1 項。
+處理分類
+========
+1. **OK**：source == raw 切片，不動。
+2. **patch**：同段文字有差異（錯字／標點／夾註插入）→ 以 difflib 在 raw 原文字元區段
+   （含列尾標點）套用差異；夾註等插入文字一併寫入。
+3. **insert_extra / del_extra**：舊切片是 source 的子字串（或反之）→ 同 patch，插/刪差異。
+4. **trim**：舊切片以 source 開頭但長很多（如尼鈔 267）→ 只把座標縮到 source 長度，
+   底本不動（多出的原典文字成為未對位段，不刪底本）。
+5. **relocate**：source 全文完整出現在 raw 另一位置（如行事鈔 533）→ 只改座標。
+6. **reposition**：與鄰列重疊、起點偏前（如戒疏 16b_0017／21c_0044）→ 在 ±40 字內
+   找最佳起點後 patch；不得與前後列重疊。
+7. **group**：多列共用同一 raw 區間（如 557-1～557-5、義鈔 GAP13-14-*）：
+   - 串接 source == 切片 → 只重新分配連續子區間；
+   - 相似度 >= 0.9 → 整塊 patch 成串接 source 後分配子區間；
+   - 切片只是串接 source 的一小段（來源文字大量不在底本）→ 標 unresolved，不硬套。
+8. **unresolved**：無法安全對應者（如業疏卷四之四、之五 86 列疏文來源文字不在底本）
+   → 不動，列入報告；需 `--allow-unresolved` 才可繼續寫入其他列。
 
-- 可重跑（已同步時 no-op，不寫任何檔）。
+- 可重跑：已同步後再跑為 no-op。
 - 備份：`TXT_句讀校定/_備份_<book>_before_rawsync_<date>.txt`
 - 報告：`_src/REPORT_底本同步_<書>_<date>.md`
+- 定稿只改 `raw_start` / `raw_end` 兩欄。
 
 用法
 ====
     python -X utf8 _src/sync_dinggao_raw.py --book xingshichao            # dry-run
-    python -X utf8 _src/sync_dinggao_raw.py --book xingshichao --apply    # 寫入
+    python -X utf8 _src/sync_dinggao_raw.py --book xingshichao --apply
+    python -X utf8 _src/sync_dinggao_raw.py --book all --apply            # 有底本的五書
     # 資持記無可靠底本（定稿 raw 與 TXT_句讀校定 不同制），不支援。
 """
 import argparse
@@ -40,16 +50,25 @@ import sys
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HAN = re.compile(r'[\u4e00-\u9fff]')
 BOOK_INFO = {
-    'xingshichao': ('行事鈔', '行事鈔'),
-    'jieshu': ('戒疏', '戒疏'),
-    'yeshu': ('業疏', '業疏'),
-    'nicao': ('尼鈔', '尼鈔'),
-    'yichao': ('義鈔', '義鈔'),
+    'xingshichao': '行事鈔',
+    'jieshu': '戒疏',
+    'yeshu': '業疏',
+    'nicao': '尼鈔',
+    'yichao': '義鈔',
+}
+ALL_BOOKS = ['xingshichao', 'jieshu', 'yeshu', 'nicao', 'yichao']
+# 某些書的底本不使用段別標記；定稿 source 若夾帶這些標記，不寫入底本（列 unresolved）。
+MARKER_EXCLUDE = {
+    'nicao': ('【鈔文】', '【原文】', '【白話】', '【疏文】', '【記文】'),
 }
 
 
 def han(s):
     return ''.join(HAN.findall(s or ''))
+
+
+def natkey(k):
+    return [int(x) if x.isdigit() else x for x in re.split(r'(\d+)', k)]
 
 
 def load_rows(path):
@@ -63,7 +82,6 @@ def read_disk(path):
 
 
 def h2c_map(text):
-    """第 k 個漢字在 text 中的字元 index。"""
     return [i for i, c in enumerate(text) if HAN.match(c)]
 
 
@@ -71,196 +89,492 @@ def row_key(r):
     return str(r.get('key'))
 
 
-def build_plan(rows, disk):
+def pre_pairs(rows):
+    """目前即存在的重疊列組（OK 列之間的既有重疊；不改動，只記錄）。"""
+    pairs = set()
+    by_vol = {}
+    for r in rows:
+        a, b = int(r.get('raw_start', -1) or -1), int(r.get('raw_end', -1) or -1)
+        if a < 0 or b <= a:
+            continue
+        by_vol.setdefault(r.get('vol') or '', []).append((a, b, row_key(r)))
+    for vol, rs in by_vol.items():
+        rs.sort()
+        for x, y in zip(rs, rs[1:]):
+            if y[0] < x[1]:
+                pairs.add(frozenset((x[2], y[2])))
+    return pairs
+
+
+def _expand_ce(disk, ce):
+    """patch 區段吸收列尾同列標點（到下一個漢字或換行為止）。"""
+    while ce < len(disk) and disk[ce] not in '\r\n' and not HAN.match(disk[ce]):
+        ce += 1
+    return ce
+
+
+def _diff_region(disk, cs, ce, S, crlf):
+    """把 disk[cs:ce) 以 source 文字 S 為準，回傳新的區段文字（difflib opcode 等級）。"""
+    R = disk[cs:ce]
+    sm = difflib.SequenceMatcher(None, R, S, autojunk=False)
+    pieces = []
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == 'equal':
+            pieces.append(R[i1:i2])
+        elif tag in ('replace', 'insert'):
+            pieces.append(S[j1:j2])
+    region = ''.join(pieces)
+    if crlf:
+        region = region.replace('\r\n', '\n').replace('\n', '\r\n')
+    return region
+
+
+def plan_book(book, rows, disk):
+    raw_h = han(disk)
     h2c = h2c_map(disk)
-    raw_h = ''.join(HAN.findall(disk))
     crlf = '\r\n' in disk
     if len(h2c) != len(raw_h):
         raise SystemExit('ERROR: 漢字座標表長度不符')
-
-    mism = []
+    by = {row_key(r): r for r in rows}
     for r in rows:
-        a = int(r.get('raw_start', -1) or -1)
-        b = int(r.get('raw_end', -1) or -1)
+        a, b = int(r.get('raw_start', -1) or -1), int(r.get('raw_end', -1) or -1)
         if a < 0 or b <= a or b > len(raw_h):
-            raise SystemExit('ERROR %s: raw 座標無效 (%s,%s)' % (row_key(r), a, b))
-        h = han(r.get('source'))
-        if raw_h[a:b] != h:
-            mism.append(r)
+            return dict(book=book, fatal='row %s raw 座標無效 (%s,%s)' % (row_key(r), a, b))
 
-    if not mism:
-        return dict(rows=rows, disk=disk, patches=[], groups=[], relocated={},
-                    mismatch=[], raw_h=raw_h, crlf=crlf, noop=True)
+    # 依 raw_start 排序（併列群組以自然 key 排序）
+    spanmap = {}
+    for r in rows:
+        spanmap.setdefault((int(r['raw_start']), int(r['raw_end'])), []).append(r)
 
-    # 共用同一 raw 區間的多筆 row（block 特例）
-    by_span = {}
-    for r in mism:
-        by_span.setdefault((int(r['raw_start']), int(r['raw_end'])), []).append(r)
-    groups, normal = [], []
-    for (a, b), rs in by_span.items():
-        if len(rs) > 1:
-            groups.append((a, b, sorted(rs, key=row_key)))
-        else:
-            normal.append(rs[0])
-
-    plan_groups = []
-    for a, b, rs in groups:
-        new_han = ''.join(han(r.get('source')) for r in rs)
-        if new_han != raw_h[a:b]:
-            raise SystemExit('ERROR: 共用區間 %d:%d 的 row %s 串接 source 與 raw 切片不符'
-                             % (a, b, [row_key(r) for r in rs]))
-        plan_groups.append(dict(a=a, b=b, keys=[row_key(r) for r in rs],
-                                lens=[len(han(r.get('source'))) for r in rs]))
-
-    # 座標錯位：source 完整出現在 raw 其他位置（如 533：標到隔壁署名行）。
-    # 只做「完全相同」的搬移；搬移後區間不得與其他 row 現有區間重疊。
-    occupied = [(int(r['raw_start']), int(r['raw_end']), row_key(r))
-                for r in rows if int(r.get('raw_start', -1) or -1) >= 0]
-    occupied = [o for o in occupied if o[2] not in
-                {row_key(x) for _a, _b, rs in groups for x in rs}]
-    relocated = {}
-    for r in sorted(normal, key=lambda x: (-len(han(x.get('source'))), int(x['raw_start']))):
-        k = row_key(r)
-        src = han(r.get('source'))
-        a = int(r['raw_start'])
-        if not src:
+    status = {}     # key -> dict(kind, target=(p,L), patch=region_info|None, group=...)
+    groups = []
+    for (a, e), rs in spanmap.items():
+        if len(rs) == 1:
             continue
-        cand = None
-        for m in re.finditer(re.escape(src), raw_h):
-            p = m.start()
-            if p == a:
-                continue
-            if any(p < oe and p + len(src) > os_ for os_, oe, _ok in occupied):
-                continue
-            cand = p
-            break
-        if cand is not None:
-            relocated[k] = (cand, cand + len(src))
-            occupied = [o for o in occupied if o[2] != k]
-            occupied.append((cand, cand + len(src), k))
-    normal = [r for r in normal if row_key(r) not in relocated]
+        ok = all(han(r['source']) == raw_h[a:e] for r in rs)
+        if ok:
+            for r in rs:
+                status[row_key(r)] = dict(kind='ok-pre', target=(a, e - a))
+            continue
+        rs = sorted(rs, key=lambda r: natkey(row_key(r)))
+        concat = ''.join(han(r['source']) for r in rs)
+        sl = raw_h[a:e]
+        lens = [len(han(r['source'])) for r in rs]
+        g = dict(a=a, e=e, keys=[row_key(r) for r in rs], lens=lens,
+                 concat=concat, slice=sl)
+        if concat == sl:
+            g['kind'] = 'group_equal'
+            g['patch_region'] = None
+        elif sl and difflib.SequenceMatcher(None, concat, sl).ratio() >= 0.9:
+            g['kind'] = 'group_patch'
+            cs, ce = h2c[a], _expand_ce(disk, h2c[e - 1] + 1)
+            g['patch_region'] = (cs, ce, _diff_region(disk, cs, ce, concat, crlf))
+            if han(g['patch_region'][2]) != concat:
+                g['kind'] = 'group_unresolved'
+                g['patch_region'] = None
+        else:
+            g['kind'] = 'group_unresolved'
+            g['patch_region'] = None
+        groups.append(g)
+        for r, ln in zip(rs, lens):
+            status[row_key(r)] = dict(kind=g['kind'] if g['kind'] != 'group_unresolved'
+                                      else 'unresolved', group=g, target=None)
+    gkeys = {k for g in groups for k in g['keys']}
 
-    patches = []
-    for r in normal:
-        a, b = int(r['raw_start']), int(r['raw_end'])
-        old = raw_h[a:b]
-        new = han(r.get('source'))
-        # 安全檢查：差異必須是「同段文字的修補」（舊切片與 source 足夠相近）
-        sm0 = difflib.SequenceMatcher(None, old, new, autojunk=False)
-        if old and new and old not in new and new not in old and sm0.ratio() < 0.35:
-            raise SystemExit('ERROR %s: 舊 raw 切片與 source 差異過大（ratio=%.3f），'
-                             '疑似座標錯位；請人工確認' % (row_key(r), sm0.ratio()))
-        cs = h2c[a]
-        ce = h2c[b - 1] + 1
-        # 吸收列尾同列標點（到下一個漢字或換行為止）
-        while ce < len(disk) and disk[ce] not in '\r\n' and not HAN.match(disk[ce]):
-            ce += 1
-        R = disk[cs:ce]
-        S = r.get('source') or ''
-        sm = difflib.SequenceMatcher(None, R, S, autojunk=False)
-        pieces = []
-        ops = []
-        for tag, i1, i2, j1, j2 in sm.get_opcodes():
-            if tag == 'equal':
-                pieces.append(R[i1:i2])
-            elif tag == 'replace':
-                pieces.append(S[j1:j2])
-                ops.append(('replace', R[i1:i2], S[j1:j2]))
-            elif tag == 'delete':
-                ops.append(('delete', R[i1:i2], ''))
-            elif tag == 'insert':
-                pieces.append(S[j1:j2])
-                ops.append(('insert', '', S[j1:j2]))
+    # 單列
+    singles = []
+    for r in rows:
+        k = row_key(r)
+        if k in gkeys:
+            continue
+        a, e = int(r['raw_start']), int(r['raw_end'])
+        src = han(r['source'])
+        sl = raw_h[a:e]
+        if src == sl:
+            status[k] = dict(kind='ok', target=(a, e - a))
+            continue
+        # 底本不使用段別標記的書：source 夾帶標記者不寫入（列 unresolved）
+        toks = MARKER_EXCLUDE.get(book, ())
+        if any(t in (r.get('source') or '') for t in toks):
+            status[k] = dict(kind='unresolved', reason='source 夾帶段別標記')
+            continue
+        # trim：切片以 source 開頭、而且長很多
+        if sl.startswith(src) and (e - a) > len(src) + 8:
+            status[k] = dict(kind='trim', target=(a, len(src)))
+            singles.append((r, 'trim'))
+            continue
+        # relocate：source 完整出現在 raw 另一位置（長度 >= 12 才可信）
+        p = raw_h.find(src) if len(src) >= 12 else -1
+        if p >= 0 and p != a and not any(
+                p < int(r2['raw_end']) and p + len(src) > int(r2['raw_start'])
+                for r2 in rows if row_key(r2) != k):
+            status[k] = dict(kind='relocate', target=(p, len(src)))
+            singles.append((r, 'relocate'))
+            continue
+        status[k] = dict(kind='patch', target=(a, len(src)))
+        singles.append((r, 'patch'))
+
+    # reposition：處理與前一列（OK）重疊的 patch 列
+    ordered = sorted(rows, key=lambda r: (int(r['raw_start']), natkey(row_key(r))))
+    pos = {row_key(r): i for i, r in enumerate(ordered)}
+    for r, kind in singles:
+        if kind != 'patch':
+            continue
+        k = row_key(r)
+        a = int(r['raw_start'])
+        src = han(r['source'])
+        prev_ok = None
+        for j in range(pos[k] - 1, -1, -1):
+            pr = ordered[j]
+            pk = row_key(pr)
+            if status[pk]['kind'] in ('ok', 'ok-pre'):
+                prev_ok = (int(pr['raw_start']), int(pr['raw_end']))
+                break
+        if not prev_ok or prev_ok[1] <= a:
+            continue
+        # 有重疊：在 ±40 字內找最佳起點
+        best = None
+        prev_end, next_start = prev_ok[1], None
+        for j in range(pos[k] + 1, len(ordered)):
+            nr = ordered[j]
+            nk = row_key(nr)
+            if status[nk]['kind'] in ('ok', 'ok-pre'):
+                next_start = int(nr['raw_start'])
+                break
+        lim_hi = a + 60
+        if next_start is not None:
+            lim_hi = min(lim_hi, next_start + 60)
+        for p in range(max(0, a - 40), min(len(raw_h) - len(src), lim_hi) + 1):
+            if p < prev_end:
+                continue
+            if next_start is not None and p + len(src) > next_start + 60:
+                continue
+            win = raw_h[p:p + len(src) + 20]
+            if not win:
+                continue
+            ratio = difflib.SequenceMatcher(None, src, win).ratio()
+            if best is None or ratio > best[0]:
+                best = (ratio, p)
+        if best and best[0] >= 0.7:
+            status[k] = dict(kind='patch', target=(best[1], len(src)),
+                             repositioned=True,
+                             old_span=((next_start - best[1]) if next_start else (e - a)))
+            print('  重定位 %-22s %d → %d（ratio %.3f）' % (k, a, best[1], best[0]))
+
+    return dict(book=book, disk=disk, raw_h=raw_h, h2c=h2c, crlf=crlf,
+                rows=rows, by=by, status=status, groups=groups,
+                pre_pairs=pre_pairs(rows))
+
+
+def build_plan(plan):
+    raw_h = plan['raw_h']
+    disk = plan['disk']
+    h2c = plan['h2c']
+    crlf = plan['crlf']
+    status = plan['status']
+    rows = plan['rows']
+
+    # 檢查必要參數
+    for r in rows:
+        k = row_key(r)
+        st = status[k]
+        if st['kind'] == 'unresolved':
+            continue
+        if 'target' not in st:
+            st['target'] = None
+
+    # 群組 target
+    for g in plan['groups']:
+        if g['kind'] == 'group_unresolved':
+            continue
+        pos = g['a']
+        for k, ln in zip(g['keys'], g['lens']):
+            status[k]['target'] = (pos, ln)
+            status[k]['group'] = g
+            pos += ln
+
+    # 單列 target（patch/relocate/trim/ok 已設；reposition 已設）
+    patches = []   # dict(kind, hs, he, text, keys, delta, cs, ce, del_han, ins_han)
+    big_ins = []
+
+    def _patch_stats(R, region):
+        sm = difflib.SequenceMatcher(None, R, region, autojunk=False)
+        del_han = sum(len(han(R[i1:i2])) for tag, i1, i2, j1, j2 in sm.get_opcodes()
+                      if tag in ('delete', 'replace'))
+        ins_han = sum(len(han(region[j1:j2])) for tag, i1, i2, j1, j2 in sm.get_opcodes()
+                      if tag in ('insert', 'replace'))
+        return del_han, ins_han
+
+    for r in rows:
+        k = row_key(r)
+        st = status[k]
+        if st['kind'] in ('ok', 'ok-pre', 'unresolved', 'relocate', 'trim'):
+            continue
+        p, L = st['target']
+        if k not in {kk for g in plan['groups'] for kk in g['keys']}:
+            # 單列 patch
+            if st.get('repositioned'):
+                oldL = st['old_span']
+                if oldL is None or oldL <= 0:
+                    st['kind'] = 'unresolved'
+                    continue
+                cs = h2c[p]
+                ce = h2c[p + oldL - 1] + 1 if p + oldL - 1 < len(h2c) else len(disk)
             else:
-                raise SystemExit('unknown opcode ' + tag)
-        new_region = ''.join(pieces)
-        if han(new_region) != new:
-            raise SystemExit('ERROR %s: patch 後漢字 != source（R=%r）'
-                             % (row_key(r), R[:60]))
-        if new_region == R:
-            raise SystemExit('ERROR %s: 差異但 patch 無變化' % row_key(r))
-        if crlf:
-            new_region = new_region.replace('\r\n', '\n').replace('\n', '\r\n')
-        patches.append(dict(key=row_key(r), a=a, b=b, cs=cs, ce=ce, old=R,
-                            new=new_region, delta=len(new) - (b - a), ops=ops))
+                oldL = int(r['raw_end']) - int(r['raw_start'])
+                cs = h2c[p]
+                ce = h2c[p + oldL - 1] + 1
+            ce = _expand_ce(disk, ce)
+            S = r.get('source') or ''
+            region = _diff_region(disk, cs, ce, S, crlf)
+            new_han = han(region)
+            if new_han != han(S):
+                # 重新定位列用 alignment 取用長度可能不合，退回 unresolved
+                st['kind'] = 'unresolved'
+                continue
+            R = disk[cs:ce]
+            del_han, ins_han = _patch_stats(R, region)
+            # 安全護欄：不可大幅刪除底本既有文字、不可把不相干文字硬換
+            ratio = difflib.SequenceMatcher(None, han(S), han(R)).ratio() \
+                if (han(S) and han(R)) else 0
+            src_h, sl_h = han(S), han(R)
+            rel = (src_h in sl_h) or (sl_h in src_h)
+            if del_han > 30 or (ratio < 0.2 and not rel):
+                st['kind'] = 'unresolved'
+                st['reason'] = 'deletion %d / ratio %.2f' % (del_han, ratio)
+                continue
+            if ins_han > 300:
+                big_ins.append(k)
+            delta = len(new_han) - oldL
+            patches.append(dict(kind='row', keys=[k], cs=cs, ce=ce, text=region,
+                                hs=p, he=p + oldL, delta=delta,
+                                old_han_len=oldL, new_han_len=len(new_han),
+                                del_han=del_han, ins_han=ins_han))
+    # 群組 patch
+    for g in plan['groups']:
+        if g['kind'] != 'group_patch' or not g.get('patch_region'):
+            continue
+        cs, ce, region = g['patch_region']
+        new_han = han(region)
+        R = disk[cs:ce]
+        del_han, ins_han = _patch_stats(R, region)
+        if del_han > 30:
+            g['kind'] = 'group_unresolved'
+            for k in g['keys']:
+                status[k]['kind'] = 'unresolved'
+                status[k]['reason'] = 'group deletion %d' % del_han
+            continue
+        delta = len(new_han) - (g['e'] - g['a'])
+        patches.append(dict(kind='group', keys=g['keys'], cs=cs, ce=ce, text=region,
+                            hs=g['a'], he=g['e'], delta=delta,
+                            old_han_len=g['e'] - g['a'], new_han_len=len(new_han),
+                            del_han=del_han, ins_han=ins_han))
     patches.sort(key=lambda x: x['cs'])
-    rspan = sorted((h2c[rs], h2c[re_ - 1] + 1, k) for k, (rs, re_) in relocated.items())
-    allreg = [(p['cs'], p['ce'], 'patch:' + p['key']) for p in patches] + \
-             [(a_, b_, 'move:' + k) for a_, b_, k in rspan]
-    allreg.sort()
-    for x, y in zip(allreg, allreg[1:]):
-        if x[1] > y[0]:
-            raise SystemExit('ERROR: 修補/搬移區段重疊 %s / %s' % (x[2], y[2]))
-    return dict(rows=rows, disk=disk, patches=patches, groups=plan_groups,
-                relocated=relocated,
-                mismatch=[row_key(r) for r in mism], raw_h=raw_h, crlf=crlf,
-                noop=False)
+    for x, y in zip(patches, patches[1:]):
+        if x['ce'] > y['cs']:
+            return dict(ok=False, fatal='patch 區段重疊 %s / %s' % (x['keys'][0], y['keys'][0]),
+                        plan=plan, patches=patches)
+
+    # target 區間（舊座標；新座標的重疊檢查在 apply 後另做）
+    intervals = []
+    for r in rows:
+        k = row_key(r)
+        st = status[k]
+        if st['kind'] == 'unresolved':
+            p, L = int(r['raw_start']), int(r['raw_end']) - int(r['raw_start'])
+        else:
+            p, L = st['target']
+        intervals.append((p, p + L, k))
+    return dict(ok=True, plan=plan, patches=patches, intervals=intervals,
+                big_ins=big_ins)
 
 
-def apply_to_disk(disk, patches):
+def _overlap_pairs(rows):
+    pairs = {}
+    by_vol = {}
+    for r in rows:
+        by_vol.setdefault(r.get('vol') or '', []).append(
+            (int(r['raw_start']), int(r['raw_end']), row_key(r)))
+    for vol, rs in by_vol.items():
+        rs.sort()
+        for x, y in zip(rs, rs[1:]):
+            if y[0] < x[1] and x[2] != y[2]:
+                pairs[frozenset((x[2], y[2]))] = (x, y)
+    return pairs
+
+
+def apply_plan(plan, built):
+    disk = plan['disk']
+    h2c = plan['h2c']
+    status = plan['status']
+    patches = built['patches']
+
     out = disk
     for p in sorted(patches, key=lambda x: -x['cs']):
-        out = out[:p['cs']] + p['new'] + out[p['ce']:]
-    return out
-
-
-def new_coords(rows, plan, new_raw_h):
-    patched = {p['key']: p for p in plan['patches']}
-    rel = plan.get('relocated') or {}
-    shifts = []
-    for r in rows:
-        a = int(r['raw_start'])
-        shifts.append((a, sum(p['delta'] for p in plan['patches'] if p['b'] <= a)))
-    shift_at = {row_key(r): s for r, (_a, s) in zip(rows, shifts)}
-    off = {}
-    for g in plan['groups']:
-        pos = g['a'] + sum(p['delta'] for p in plan['patches'] if p['b'] <= g['a'])
-        for k, ln in zip(g['keys'], g['lens']):
-            off[k] = (pos, pos + ln)
-            pos += ln
-    rel_new = {}
-    for k, (p, _e) in rel.items():
-        sh = sum(x['delta'] for x in plan['patches'] if x['b'] <= p)
-        rel_new[k] = (p + sh, p + sh + len(han(
-            next(r for r in rows if row_key(r) == k).get('source'))))
-    out = []
-    for r in rows:
+        out = out[:p['cs']] + p['text'] + out[p['ce']:]
+    new_raw_h = han(out)
+    # 位移
+    def shift(x):
+        return sum(p['delta'] for p in patches if p['he'] <= x)
+    new_rows = []
+    bad = []
+    for r in plan['rows']:
         k = row_key(r)
+        st = status[k]
         rr = dict(r)
-        if k in patched:
-            p = patched[k]
-            na = p['a'] + shift_at[k]
-            nb = na + len(han(r.get('source')))
-        elif k in off:
-            na, nb = off[k]
-        elif k in rel_new:
-            na, nb = rel_new[k]
+        if st['kind'] == 'unresolved':
+            p, L = int(r['raw_start']), int(r['raw_end']) - int(r['raw_start'])
         else:
-            na = int(r['raw_start']) + shift_at[k]
-            nb = int(r['raw_end']) + shift_at[k]
-        rr['raw_start'], rr['raw_end'] = na, nb
-        out.append(rr)
-    return out
+            p, L = st['target']
+        np_ = p + shift(p)
+        rr['raw_start'], rr['raw_end'] = np_, np_ + L
+        new_rows.append(rr)
+        if st['kind'] != 'unresolved':
+            if new_raw_h[np_:np_ + L] != han(r.get('source')):
+                bad.append(k)
+    # 檢查未修補區段不變
+    prev_ce = 0
+    for p in sorted(patches, key=lambda x: x['cs']):
+        if p['cs'] < prev_ce:
+            return dict(ok=False, fatal='patch overlap', rows=new_rows, raw=out)
+        prev_ce = p['ce']
+    return dict(ok=True, rows=new_rows, raw=out, raw_h=new_raw_h, bad=bad)
 
 
-def check_rows(rows, raw_h):
-    bad = []
+def run_book(book, apply=False, allow_unresolved=False, quiet=False):
+    today = datetime.date.today().strftime('%Y%m%d')
+    tag = BOOK_INFO.get(book, book)
+    jl = os.path.join(B, '定稿', book + '.jsonl')
+    txt = os.path.join(B, 'TXT_句讀校定', book + '.txt')
+    bak = os.path.join(B, 'TXT_句讀校定', '_備份_%s_before_rawsync_%s.txt' % (book, today))
+    rec = os.path.join(B, '_src', 'REPORT_底本同步_%s_%s.md' % (tag, today))
+
+    rows = load_rows(jl)
+    disk = read_disk(txt)
+    plan = plan_book(book, rows, disk)
+    if plan.get('fatal'):
+        print('== %s：%s' % (tag, plan['fatal']))
+        return dict(book=book, ok=False, fatal=plan['fatal'])
+    status = plan['status']
+    n_mismatch = sum(1 for r in rows
+                     if status[row_key(r)]['kind'] not in ('ok', 'ok-pre'))
+    kinds = {}
     for r in rows:
-        a, b = int(r['raw_start']), int(r['raw_end'])
-        if not (0 <= a < b <= len(raw_h)) or raw_h[a:b] != han(r.get('source')):
-            bad.append(row_key(r))
-    return bad
-
-
-def overlaps(rows):
-    bad = []
-    for vol in {r.get('vol') or '' for r in rows}:
-        grp = sorted([r for r in rows if (r.get('vol') or '') == vol],
-                     key=lambda r: int(r['raw_start']))
-        for x, y in zip(grp, grp[1:]):
-            if int(y['raw_start']) < int(x['raw_end']):
-                bad.append('%s∩%s' % (x.get('key'), y.get('key')))
-    return bad
+        st = status[row_key(r)]
+        kinds[st['kind']] = kinds.get(st['kind'], 0) + 1
+    print('== 底本同步：%s（%s）：rows %d、mismatch %d'
+          % (tag, book, len(rows), n_mismatch))
+    print('   分類：%s' % kinds)
+    if n_mismatch == 0:
+        print('   已同步：所有 row source == raw 切片，無需動作（no-op）。')
+        return dict(book=book, ok=True, noop=True, kinds=kinds)
+    built = build_plan(plan)
+    if not built.get('ok'):
+        print('   ⛔ %s' % built['fatal'])
+        return dict(book=book, ok=False, fatal=built['fatal'])
+    kinds = {}
+    for r in rows:
+        st = status[row_key(r)]
+        kinds[st['kind']] = kinds.get(st['kind'], 0) + 1
+    ap = apply_plan(plan, built)
+    # 未修補列
+    unresolved = [row_key(r) for r in rows if status[row_key(r)]['kind'] == 'unresolved']
+    un_reason = {row_key(r): status[row_key(r)].get('reason', '')
+                 for r in rows if status[row_key(r)]['kind'] == 'unresolved'}
+    # trim 列
+    trimmed = [row_key(r) for r in rows if status[row_key(r)]['kind'] == 'trim']
+    # 重新定位列
+    repo = [row_key(r) for r in rows if status[row_key(r)].get('repositioned')]
+    print('   分類（安全護欄後）：%s' % kinds)
+    print('   patch %d 段（%s）、relocate %d、trim %d、reposition %d、unresolved %d%s'
+          % (len(built['patches']),
+             {k: sum(1 for p in built['patches'] if p['kind'] == k) for k in ('row', 'group')},
+             kinds.get('relocate', 0), kinds.get('trim', 0), len(repo), len(unresolved),
+             ('（大插入 %d 段）' % len(built.get('big_ins') or []))
+             if built.get('big_ins') else ''))
+    if ap.get('bad'):
+        print('   ⛔ 套用後仍有 %d 列不通過：%s' % (len(ap['bad']), ap['bad'][:10]))
+        return dict(book=book, ok=False, fatal='post-check', bad=ap['bad'])
+    ov_after = _overlap_pairs(ap['rows'])
+    new_ov = {p: v for p, v in ov_after.items() if p not in plan['pre_pairs']}
+    if new_ov:
+        sample = list(new_ov.values())[:5]
+        print('   ⛔ 產生 %d 組新重疊：%s' % (len(new_ov), sample))
+        return dict(book=book, ok=False, fatal='overlaps')
+    if unresolved and not allow_unresolved:
+        print('   ⛔ 有 %d 列 unresolved；需 --allow-unresolved 才能部分寫入' % len(unresolved))
+        return dict(book=book, ok=False, unresolved=unresolved)
+    if not apply:
+        print('   [DRY-RUN] 未寫入；加 --apply 才會寫入。')
+        return dict(book=book, ok=True, dry=True, kinds=kinds,
+                    unresolved=unresolved, patches=len(built['patches']),
+                    trimmed=trimmed, repo=repo)
+    # ---- apply ----
+    if os.path.exists(bak):
+        print('   ⛔ 備份已存在（避免覆蓋）：%s' % bak)
+        return dict(book=book, ok=False, fatal='backup exists')
+    with io.open(bak, 'wb') as f:
+        f.write(disk.encode('utf-8'))
+    with io.open(txt, 'wb') as f:
+        f.write(ap['raw'].encode('utf-8'))
+    for old, new in zip(rows, ap['rows']):
+        for f in old:
+            if f in ('raw_start', 'raw_end'):
+                continue
+            if old[f] != new[f]:
+                return dict(book=book, ok=False, fatal='欄位被改 %s' % f)
+    out = '\n'.join(json.dumps(r, ensure_ascii=False) for r in ap['rows']) + '\n'
+    with io.open(jl, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(out)
+    moved = sum(1 for a, b in zip(rows, ap['rows'])
+                if a['raw_start'] != b['raw_start'] or a['raw_end'] != b['raw_end'])
+    print('   已寫底本（%d 字元）與定稿（raw 座標位移 %d 列）；備份 %s'
+          % (len(ap['raw']), moved, os.path.relpath(bak, B)))
+    # 驗收
+    rc, out2, nums, item1 = run_check(tag)
+    print('   check_final_merge --book %s --final 第 1 項：%s' % (tag, nums))
+    # 報告
+    L = ['# 底本同步：%s（%s）' % (tag, today), '',
+         '- 底本：`%s`（%d 字元、%d 漢字、%s）'
+         % (os.path.relpath(txt, B), len(disk), len(plan['raw_h']),
+            'CRLF' if plan['crlf'] else 'LF'),
+         '- 定稿：`%s`（**只改** `raw_start`／`raw_end`）' % os.path.relpath(jl, B),
+         '- 腳本：`_src/sync_dinggao_raw.py`（可重跑；已同步時 no-op）',
+         '- 備份：`%s`' % os.path.relpath(bak, B),
+         '- 分類：`%s`' % kinds,
+         '- 實作：patch %d、relocate %d、trim %d、reposition %d、unresolved %d'
+         % (len(built['patches']), kinds.get('relocate', 0), kinds.get('trim', 0),
+            len(repo), len(unresolved)),
+         '- `check_final_merge --book %s --final` 第 1 項：%s' % (tag, item1 or ''),
+         '']
+    if trimmed:
+        L += ['## trim 列（底本不動，座標縮短）', ''] + ['- `%s`' % k for k in trimmed] + ['']
+    if repo:
+        L += ['## reposition 列（重疊修正）', ''] + ['- `%s`' % k for k in repo] + ['']
+    if unresolved:
+        L += ['## unresolved（無法安全對應，未處理；定稿 source 需人工核對）', '']
+        for k in unresolved:
+            L.append('- `%s`%s' % (k, ('（%s）' % un_reason[k]) if un_reason.get(k) else ''))
+        L.append('')
+    if built.get('big_ins'):
+        L += ['## 大插入 patch（Δ>300 漢字，建議抽查）', '']
+        L += ['- `%s`' % k for k in built['big_ins']] + ['']
+    L += ['## patch 明細', '',
+          '| # | 種類 | 起始漢字 | 舊長 | 新長 | Δ | 刪除 | 插入 |',
+          '|--:|:--|--:|--:|--:|--:|--:|--:|']
+    for i, p in enumerate(sorted(built['patches'], key=lambda x: x['hs']), 1):
+        L.append('| %d | %s | %d | %d | %d | %+d | %d | %d |'
+                 % (i, p['kind'], p['hs'], p['old_han_len'], p['new_han_len'], p['delta'],
+                    p.get('del_han', 0), p.get('ins_han', 0)))
+    L += ['', '## 重跑', '', '```powershell',
+          'python -X utf8 _src/sync_dinggao_raw.py --book %s' % book,
+          'python -X utf8 _src/sync_dinggao_raw.py --book %s --apply' % book, '```', '',
+          '已同步後重跑為 no-op。']
+    with io.open(rec, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('\n'.join(L) + '\n')
+    print('   已寫報告：%s' % os.path.relpath(rec, B))
+    return dict(book=book, ok=True, applied=True, kinds=kinds,
+                unresolved=unresolved, patches=len(built['patches']), nums=nums)
 
 
 def run_check(book_cn):
@@ -272,7 +586,7 @@ def run_check(book_cn):
     out = pr.stdout.decode('utf-8', 'replace')
     item1 = None
     for ln in out.splitlines():
-        if ln.startswith('| 1 |') or re.match(r'^\|\s*1\s*\|', ln):
+        if re.match(r'^\|\s*1\s*\|', ln):
             item1 = ln.strip()
     nums = None
     if item1:
@@ -285,145 +599,27 @@ def run_check(book_cn):
 def main(argv=None):
     ap = argparse.ArgumentParser(description='定稿 source → 底本同步回寫')
     ap.add_argument('--book', default='xingshichao',
-                    help='xingshichao|jieshu|yeshu|nicao|yichao（資持記無可靠底本）')
+                    help='xingshichao|jieshu|yeshu|nicao|yichao|all（all＝有底本五書）')
     ap.add_argument('--apply', action='store_true')
+    ap.add_argument('--allow-unresolved', action='store_true',
+                    help='有 unresolved 列時仍寫入其他列')
     args = ap.parse_args(argv)
-    if args.book not in BOOK_INFO:
-        raise SystemExit('不支援 --book %s（資持記無可靠底本）' % args.book)
-    book_cn, tag = BOOK_INFO[args.book]
-    today = datetime.date.today().strftime('%Y%m%d')
-    jl = os.path.join(B, '定稿', args.book + '.jsonl')
-    txt = os.path.join(B, 'TXT_句讀校定', args.book + '.txt')
-    bak = os.path.join(B, 'TXT_句讀校定', '_備份_%s_before_rawsync_%s.txt' % (args.book, today))
-    rec = os.path.join(B, '_src', 'REPORT_底本同步_%s_%s.md' % (book_cn, today))
-
-    rows = load_rows(jl)
-    disk = read_disk(txt)
-    plan = build_plan(rows, disk)
-    print('== 底本同步：%s（%s）==' % (tag, args.book))
-    print('底本：%s（%d 字元、%d 漢字、%s）'
-          % (os.path.relpath(txt, B), len(disk), len(plan['raw_h']),
-             'CRLF' if plan['crlf'] else 'LF'))
-    if plan['noop']:
-        print('已同步：所有 row 的 source == raw 切片，無需動作（no-op，不寫任何檔）。')
-        return 0
-    print('mismatch row：%d；共用區間群組：%d；座標搬移：%d；文字修補：%d'
-          % (len(plan['mismatch']), len(plan['groups']), len(plan['relocated']),
-             len(plan['patches'])))
-    print('patch 漢字 delta 合計：%+d；底本漢字 %d → %d'
-          % (sum(p['delta'] for p in plan['patches']), len(plan['raw_h']),
-             len(plan['raw_h']) + sum(p['delta'] for p in plan['patches'])))
+    books = ALL_BOOKS if args.book == 'all' else [args.book]
+    results = []
+    for b in books:
+        if b not in BOOK_INFO:
+            print('不支援 --book %s（資持記無可靠底本）' % b)
+            return 1
+        results.append(run_book(b, apply=args.apply,
+                                allow_unresolved=args.allow_unresolved))
     print()
-    for k, (p, e) in sorted(plan['relocated'].items(), key=lambda x: x[1][0]):
-        print('搬移 %-8s → %d:%d' % (k, p, e))
-    for p in plan['patches']:
-        print('%-10s raw %d:%d  Δ%+d  %s' % (p['key'], p['a'], p['b'], p['delta'],
-              '；'.join('%s「%s」→「%s」' % (k, o[:24], n[:24]) for k, o, n in p['ops'])[:220]))
-    for g in plan['groups']:
-        print('群組 %d:%d → %s 子區間 %s' % (g['a'], g['b'], g['keys'], g['lens']))
-
-    # 套用與驗證（記憶體）
-    new_disk = apply_to_disk(disk, plan['patches'])
-    new_raw_h = han(new_disk)
-    new_rows = new_coords(rows, plan, new_raw_h)
-    bad = check_rows(new_rows, new_raw_h)
-    ov = overlaps(new_rows)
-    if bad:
-        raise SystemExit('ERROR: 同步後仍有 %d row source != raw：%s' % (len(bad), bad[:10]))
-    if ov:
-        raise SystemExit('ERROR: 同步後仍有重疊：%s' % ov[:10])
-    # 未修補區段不變
-    prev = 0
-    for p in sorted(plan['patches'], key=lambda x: x['cs']):
-        assert new_disk[prev:prev + 0] == '', 'sanity'
-        prev = p['ce']
-    print()
-    print('驗證：全部 %d row source == raw 切片；無區間重疊；未定位 0。' % len(new_rows))
-    print('[DRY-RUN] 未寫入；加 --apply 才會寫入。')
-    if not args.apply:
-        return 0
-
-    # 備份
-    if os.path.exists(bak):
-        raise SystemExit('ERROR: 備份已存在（避免覆蓋）：%s' % bak)
-    with io.open(bak, 'wb') as f:
-        f.write(disk.encode('utf-8'))
-    print('已備份底本 → %s' % os.path.relpath(bak, B))
-
-    # 寫底本
-    with io.open(txt, 'wb') as f:
-        f.write(new_disk.encode('utf-8'))
-    print('已寫底本：%s（%d 字元）' % (os.path.relpath(txt, B), len(new_disk)))
-
-    # 寫定稿（只改 raw_start/raw_end）
-    for old, new in zip(rows, new_rows):
-        for f in old:
-            if f in ('raw_start', 'raw_end'):
-                continue
-            if old[f] != new[f]:
-                raise SystemExit('ERROR %s: 欄位 %s 被改' % (row_key(old), f))
-    out = '\n'.join(json.dumps(r, ensure_ascii=False) for r in new_rows) + '\n'
-    with io.open(jl, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(out)
-    moved = sum(1 for a, b in zip(rows, new_rows)
-                if a['raw_start'] != b['raw_start'] or a['raw_end'] != b['raw_end'])
-    print('已寫定稿：%s（raw 座標位移 %d 列）' % (os.path.relpath(jl, B), moved))
-
-    # 驗收
-    rc, out, nums, item1 = run_check(book_cn)
-    print()
-    print('== check_final_merge --book %s --final ==' % book_cn)
-    print('第 1 項 source == raw：%s' % (nums,))
-    if not nums or nums[0] != nums[1]:
-        print('!!! 注意：第 1 項未全數通過，請檢查（備份可回滾）')
-    # 報告
-    L = ['# 底本同步：%s（%s）' % (tag, today), '',
-         '- 底本：`%s`（原文句讀校定本；%d 字元、%d 漢字、%s）'
-         % (os.path.relpath(txt, B), len(disk), len(plan['raw_h']),
-            'CRLF' if plan['crlf'] else 'LF'),
-         '- 定稿：`%s`（**只改** `raw_start`／`raw_end`）' % os.path.relpath(jl, B),
-         '- 腳本：`_src/sync_dinggao_raw.py`（可重跑；已同步時 no-op）',
-         '- 備份：`%s`' % os.path.relpath(bak, B),
-         '- 背景：各批審閱回覆改了定稿 source，底本未同步；本批一次回寫。', '',
-         '## 規模', '',
-         '- mismatch row：**%d**（共用 raw 區間群組 %d 組／%d 列；座標搬移 %d 列；'
-         '文字修補 %d 列）'
-         % (len(plan['mismatch']), len(plan['groups']),
-            sum(len(g['keys']) for g in plan['groups']), len(plan['relocated']),
-            len(plan['patches'])),
-         '- patch 數：%d；漢字 delta 合計：**%+d**；底本漢字 %d → %d'
-         % (len(plan['patches']), sum(p['delta'] for p in plan['patches']),
-            len(plan['raw_h']), len(new_raw_h)),
-         '- raw 座標位移列數：%d' % moved,
-         '- 驗證：全部 row source == raw 切片、無區間重疊',
-         '- `check_final_merge --book %s --final` 第 1 項：%s' % (book_cn, item1 or ''),
-         '', '## 修補明細', '',
-         '| # | key | raw 座標 | Δ漢字 | 修補 |', '|--:|:--|:--|--:|:--|']
-    for i, p in enumerate(sorted(plan['patches'], key=lambda x: x['a']), 1):
-        L.append('| %d | %s | %d:%d | %+d | %s |'
-                 % (i, p['key'], p['a'], p['b'], p['delta'],
-                    '；'.join('%s「%s」→「%s」' % (k, o[:40], n[:40])
-                              for k, o, n in p['ops'])))
-    if plan['relocated']:
-        L += ['', '## 座標搬移（source 完整出現在 raw 另一位置，底本不動）', '',
-              '| key | 原 raw 座標 | 新 raw 座標 |', '|:--|:--|:--|']
-        for k, (p, e) in sorted(plan['relocated'].items(), key=lambda x: x[1][0]):
-            L.append('| %s | %s | %d:%d |' % (k, dict(
-                (row_key(r), '%s:%s' % (r.get('raw_start'), r.get('raw_end')))
-                for r in rows).get(k, ''), p, e))
-    if plan['groups']:
-        L += ['', '## 共用區間群組（只重新分配子區間，底本不動）', '']
-        for g in plan['groups']:
-            L.append('- `%d:%d` → %s（各段漢字 %s）'
-                     % (g['a'], g['b'], g['keys'], g['lens']))
-    L += ['', '## 重跑', '', '```powershell',
-          'python -X utf8 _src/sync_dinggao_raw.py --book %s' % args.book,
-          'python -X utf8 _src/sync_dinggao_raw.py --book %s --apply' % args.book, '```', '',
-          '已同步後重跑為 no-op。']
-    with io.open(rec, 'w', encoding='utf-8', newline='\n') as f:
-        f.write('\n'.join(L) + '\n')
-    print('已寫報告：%s' % os.path.relpath(rec, B))
-    return 0
+    print('== 彙總 ==')
+    for r in results:
+        print(' %-12s ok=%s %s' % (r.get('book'), r.get('ok'),
+                                   ('unresolved %d' % len(r['unresolved']))
+                                   if r.get('unresolved') else
+                                   ('patches %d' % r['patches']) if r.get('patches') else ''))
+    return 0 if all(r.get('ok') for r in results) else 1
 
 
 if __name__ == '__main__':

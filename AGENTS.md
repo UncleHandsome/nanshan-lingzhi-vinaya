@@ -727,8 +727,9 @@ _終審_拆回 926 單位（PASS 778、FIX 148）；其餘 3,256 單位未終審
 
 ```text
 _src/apply_gepian_reply.py   回覆 → 定稿（dry-run 預設；--apply 寫回＋備份＋稽核）
+_src/sync_dinggao_raw.py     定稿 source → 底本 TXT_句讀校定（raw 座標重算；dry-run 預設）
 _src/trim_gepian_txt.py      已回覆 txt 刪除／精簡、重新編號、更新 README
-_src/apply_reply_all.py      一鍵：dry-run → apply → trim → rebuild → validate
+_src/apply_reply_all.py      一鍵：dry-run → apply → rawsync → trim → rebuild → validate
 ```
 
 ```powershell
@@ -739,3 +740,4 @@ python -X utf8 _src/apply_reply_all.py --reply 各篇txt_合併_20261203/<tag>.t
 完整規則、異常處理、驗收判讀、禁止事項見 **`_src/回覆套用標準流程_20261211.md`**。
 重點：回覆的「無修正」不動；漏標標頭／重複代號／區塊內分析段與補註／篇題重複皆由工具處理；
 errors>0 不寫檔；pair 數變動先查是否篇題列／錨點被動到，修資料而非硬改 EXPECT。
+底本同步方向固定「定稿 source → 底本」；有底本者：行事鈔／戒疏／業疏／尼鈔／義鈔（資持記無可靠底本，不同步）。

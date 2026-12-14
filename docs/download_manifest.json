@@ -1,32 +1,32 @@
 {
- "tag": "books-20261214-b665390",
- "commit": "b665390",
- "generated": "2026-12-14 13:20",
- "release_url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/tag/books-20261214-b665390",
+ "tag": "books-20261214-1c7192c",
+ "commit": "1c7192c",
+ "generated": "2026-12-14 20:49",
+ "release_url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/tag/books-20261214-1c7192c",
  "files": [
   {
    "name": "四分律刪繁補闕行事鈔_卷上_白話對照本_單欄.docx",
    "asset": "xingshichao-shang-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 458419,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/xingshichao-shang-single.docx"
+   "size": 458089,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/xingshichao-shang-single.docx"
   },
   {
    "name": "四分律刪繁補闕行事鈔_卷下_白話對照本_單欄.docx",
    "asset": "xingshichao-xia-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 535110,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/xingshichao-xia-single.docx"
+   "size": 534653,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/xingshichao-xia-single.docx"
   },
   {
    "name": "四分律刪繁補闕行事鈔_卷中_白話對照本_單欄.docx",
    "asset": "xingshichao-zhong-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 593057,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/xingshichao-zhong-single.docx"
+   "size": 592938,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/xingshichao-zhong-single.docx"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷一_白話對照本_單欄.docx",
@@ -34,7 +34,7 @@
    "kind": "docx",
    "layout": "單欄",
    "size": 423963,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-01-single.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-01-single.docx"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷三_白話對照本_單欄.docx",
@@ -42,7 +42,7 @@
    "kind": "docx",
    "layout": "單欄",
    "size": 495013,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-03-single.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-03-single.docx"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷二_白話對照本_單欄.docx",
@@ -50,7 +50,7 @@
    "kind": "docx",
    "layout": "單欄",
    "size": 386560,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-02-single.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-02-single.docx"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷四_白話對照本_單欄.docx",
@@ -58,15 +58,15 @@
    "kind": "docx",
    "layout": "單欄",
    "size": 491749,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-04-single.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-04-single.docx"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷一_白話對照本_單欄.docx",
    "asset": "jieshu-01-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 510159,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-01-single.docx"
+   "size": 510158,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-01-single.docx"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷三_白話對照本_單欄.docx",
@@ -74,7 +74,7 @@
    "kind": "docx",
    "layout": "單欄",
    "size": 620530,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-03-single.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-03-single.docx"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷二_白話對照本_單欄.docx",
@@ -82,7 +82,7 @@
    "kind": "docx",
    "layout": "單欄",
    "size": 569745,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-02-single.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-02-single.docx"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷四_白話對照本_單欄.docx",
@@ -90,7 +90,7 @@
    "kind": "docx",
    "layout": "單欄",
    "size": 768052,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-04-single.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-04-single.docx"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷首_白話對照本_單欄.docx",
@@ -98,7 +98,7 @@
    "kind": "docx",
    "layout": "單欄",
    "size": 43833,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-shou-single.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-shou-single.docx"
   },
   {
    "name": "四分律拾毗尼義鈔_卷上_白話對照本_單欄.docx",
@@ -106,7 +106,7 @@
    "kind": "docx",
    "layout": "單欄",
    "size": 170757,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yichao-shang-single.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yichao-shang-single.docx"
   },
   {
    "name": "四分律拾毗尼義鈔_卷中_白話對照本_單欄.docx",
@@ -114,119 +114,119 @@
    "kind": "docx",
    "layout": "單欄",
    "size": 192604,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yichao-zhong-single.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yichao-zhong-single.docx"
   },
   {
    "name": "四分律行事鈔資持記_卷上_白話對照本_單欄.docx",
    "asset": "zhichi-shang-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 1067847,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/zhichi-shang-single.docx"
+   "size": 1068119,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/zhichi-shang-single.docx"
   },
   {
    "name": "四分律行事鈔資持記_卷下_白話對照本_單欄.docx",
    "asset": "zhichi-xia-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 751426,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/zhichi-xia-single.docx"
+   "size": 751904,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/zhichi-xia-single.docx"
   },
   {
    "name": "四分律行事鈔資持記_卷中_白話對照本_單欄.docx",
    "asset": "zhichi-zhong-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 1143508,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/zhichi-zhong-single.docx"
+   "size": 1023001,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/zhichi-zhong-single.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之一_白話對照本_單欄.docx",
    "asset": "hebian-shang-1-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 708452,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-1-single.docx"
+   "size": 708620,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-1-single.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之三_白話對照本_單欄.docx",
    "asset": "hebian-shang-3-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 333217,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-3-single.docx"
+   "size": 333364,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-3-single.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之二_白話對照本_單欄.docx",
    "asset": "hebian-shang-2-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 335329,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-2-single.docx"
+   "size": 337104,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-2-single.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之四_白話對照本_單欄.docx",
    "asset": "hebian-shang-4-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 132689,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-4-single.docx"
+   "size": 132419,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-4-single.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之一_白話對照本_單欄.docx",
    "asset": "hebian-xia-1-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 689804,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-1-single.docx"
+   "size": 689687,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-1-single.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之三_白話對照本_單欄.docx",
    "asset": "hebian-xia-3-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 97518,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-3-single.docx"
+   "size": 97568,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-3-single.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之二_白話對照本_單欄.docx",
    "asset": "hebian-xia-2-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 454342,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-2-single.docx"
+   "size": 454984,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-2-single.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之四_白話對照本_單欄.docx",
    "asset": "hebian-xia-4-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 38557,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-4-single.docx"
+   "size": 38556,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-4-single.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之一_白話對照本_單欄.docx",
    "asset": "hebian-zhong-1-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 800726,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-1-single.docx"
+   "size": 881315,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-1-single.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之三_白話對照本_單欄.docx",
    "asset": "hebian-zhong-3-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 203806,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-3-single.docx"
+   "size": 302289,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-3-single.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之二_白話對照本_單欄.docx",
    "asset": "hebian-zhong-2-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 671577,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-2-single.docx"
+   "size": 408253,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-2-single.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之四_白話對照本_單欄.docx",
@@ -234,15 +234,15 @@
    "kind": "docx",
    "layout": "單欄",
    "size": 38559,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-4-single.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-4-single.docx"
   },
   {
    "name": "四分比丘尼鈔_卷上_白話對照本_單欄.docx",
    "asset": "nicao-shang-single.docx",
    "kind": "docx",
    "layout": "單欄",
-   "size": 167091,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/nicao-shang-single.docx"
+   "size": 167090,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/nicao-shang-single.docx"
   },
   {
    "name": "四分比丘尼鈔_卷下_白話對照本_單欄.docx",
@@ -250,7 +250,7 @@
    "kind": "docx",
    "layout": "單欄",
    "size": 181887,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/nicao-xia-single.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/nicao-xia-single.docx"
   },
   {
    "name": "四分比丘尼鈔_卷中_白話對照本_單欄.docx",
@@ -258,287 +258,287 @@
    "kind": "docx",
    "layout": "單欄",
    "size": 183833,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/nicao-zhong-single.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/nicao-zhong-single.docx"
   },
   {
    "name": "四分律刪繁補闕行事鈔_卷上_白話對照本_單欄.pdf",
    "asset": "xingshichao-shang-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 4161099,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/xingshichao-shang-single.pdf"
+   "size": 4153408,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/xingshichao-shang-single.pdf"
   },
   {
    "name": "四分律刪繁補闕行事鈔_卷下_白話對照本_單欄.pdf",
    "asset": "xingshichao-xia-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 4854070,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/xingshichao-xia-single.pdf"
+   "size": 4839784,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/xingshichao-xia-single.pdf"
   },
   {
    "name": "四分律刪繁補闕行事鈔_卷中_白話對照本_單欄.pdf",
    "asset": "xingshichao-zhong-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 5432923,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/xingshichao-zhong-single.pdf"
+   "size": 5425876,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/xingshichao-zhong-single.pdf"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷一_白話對照本_單欄.pdf",
    "asset": "yeshu-01-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 3796264,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-01-single.pdf"
+   "size": 3795664,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-01-single.pdf"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷三_白話對照本_單欄.pdf",
    "asset": "yeshu-03-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 4211219,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-03-single.pdf"
+   "size": 4210397,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-03-single.pdf"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷二_白話對照本_單欄.pdf",
    "asset": "yeshu-02-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 3409931,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-02-single.pdf"
+   "size": 3409389,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-02-single.pdf"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷四_白話對照本_單欄.pdf",
    "asset": "yeshu-04-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 4380880,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-04-single.pdf"
+   "size": 4380071,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-04-single.pdf"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷一_白話對照本_單欄.pdf",
    "asset": "jieshu-01-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 4817620,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-01-single.pdf"
+   "size": 4816885,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-01-single.pdf"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷三_白話對照本_單欄.pdf",
    "asset": "jieshu-03-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 5564369,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-03-single.pdf"
+   "size": 5563499,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-03-single.pdf"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷二_白話對照本_單欄.pdf",
    "asset": "jieshu-02-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 5024120,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-02-single.pdf"
+   "size": 5023323,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-02-single.pdf"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷四_白話對照本_單欄.pdf",
    "asset": "jieshu-04-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 7016355,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-04-single.pdf"
+   "size": 7015289,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-04-single.pdf"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷首_白話對照本_單欄.pdf",
    "asset": "jieshu-shou-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 419567,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-shou-single.pdf"
+   "size": 419465,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-shou-single.pdf"
   },
   {
    "name": "四分律拾毗尼義鈔_卷上_白話對照本_單欄.pdf",
    "asset": "yichao-shang-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 1768404,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yichao-shang-single.pdf"
+   "size": 1768116,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yichao-shang-single.pdf"
   },
   {
    "name": "四分律拾毗尼義鈔_卷中_白話對照本_單欄.pdf",
    "asset": "yichao-zhong-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 1805251,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yichao-zhong-single.pdf"
+   "size": 1804951,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yichao-zhong-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記_卷上_白話對照本_單欄.pdf",
    "asset": "zhichi-shang-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 8616118,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/zhichi-shang-single.pdf"
+   "size": 8615507,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/zhichi-shang-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記_卷下_白話對照本_單欄.pdf",
    "asset": "zhichi-xia-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 6147932,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/zhichi-xia-single.pdf"
+   "size": 6150485,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/zhichi-xia-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記_卷中_白話對照本_單欄.pdf",
    "asset": "zhichi-zhong-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 9178247,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/zhichi-zhong-single.pdf"
+   "size": 8229729,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/zhichi-zhong-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之一_白話對照本_單欄.pdf",
    "asset": "hebian-shang-1-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 4935435,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-1-single.pdf"
+   "size": 4934581,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-1-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之三_白話對照本_單欄.pdf",
    "asset": "hebian-shang-3-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 2509974,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-3-single.pdf"
+   "size": 2510601,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-3-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之二_白話對照本_單欄.pdf",
    "asset": "hebian-shang-2-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 2616038,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-2-single.pdf"
+   "size": 2634449,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-2-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之四_白話對照本_單欄.pdf",
    "asset": "hebian-shang-4-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 1180051,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-4-single.pdf"
+   "size": 1174656,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-4-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之一_白話對照本_單欄.pdf",
    "asset": "hebian-xia-1-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 4866135,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-1-single.pdf"
+   "size": 4865843,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-1-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之三_白話對照本_單欄.pdf",
    "asset": "hebian-xia-3-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 1029663,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-3-single.pdf"
+   "size": 1030634,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-3-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之二_白話對照本_單欄.pdf",
    "asset": "hebian-xia-2-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 3537444,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-2-single.pdf"
+   "size": 3541377,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-2-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之四_白話對照本_單欄.pdf",
    "asset": "hebian-xia-4-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 227425,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-4-single.pdf"
+   "size": 227455,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-4-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之一_白話對照本_單欄.pdf",
    "asset": "hebian-zhong-1-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 5506243,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-1-single.pdf"
+   "size": 6205561,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-1-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之三_白話對照本_單欄.pdf",
    "asset": "hebian-zhong-3-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 1646133,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-3-single.pdf"
+   "size": 2344791,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-3-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之二_白話對照本_單欄.pdf",
    "asset": "hebian-zhong-2-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 5216809,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-2-single.pdf"
+   "size": 3233662,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-2-single.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之四_白話對照本_單欄.pdf",
    "asset": "hebian-zhong-4-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 227342,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-4-single.pdf"
+   "size": 227323,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-4-single.pdf"
   },
   {
    "name": "四分比丘尼鈔_卷上_白話對照本_單欄.pdf",
    "asset": "nicao-shang-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 1891360,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/nicao-shang-single.pdf"
+   "size": 1890967,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/nicao-shang-single.pdf"
   },
   {
    "name": "四分比丘尼鈔_卷下_白話對照本_單欄.pdf",
    "asset": "nicao-xia-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 1993819,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/nicao-xia-single.pdf"
+   "size": 1993414,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/nicao-xia-single.pdf"
   },
   {
    "name": "四分比丘尼鈔_卷中_白話對照本_單欄.pdf",
    "asset": "nicao-zhong-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 1952752,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/nicao-zhong-single.pdf"
+   "size": 1952338,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/nicao-zhong-single.pdf"
   },
   {
    "name": "四分律刪繁補闕行事鈔_卷上_白話對照本_雙欄.docx",
    "asset": "xingshichao-shang-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 465664,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/xingshichao-shang-double.docx"
+   "size": 465347,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/xingshichao-shang-double.docx"
   },
   {
    "name": "四分律刪繁補闕行事鈔_卷下_白話對照本_雙欄.docx",
    "asset": "xingshichao-xia-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 543092,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/xingshichao-xia-double.docx"
+   "size": 542612,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/xingshichao-xia-double.docx"
   },
   {
    "name": "四分律刪繁補闕行事鈔_卷中_白話對照本_雙欄.docx",
    "asset": "xingshichao-zhong-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 600305,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/xingshichao-zhong-double.docx"
+   "size": 600176,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/xingshichao-zhong-double.docx"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷一_白話對照本_雙欄.docx",
@@ -546,7 +546,7 @@
    "kind": "docx",
    "layout": "雙欄",
    "size": 432282,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-01-double.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-01-double.docx"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷三_白話對照本_雙欄.docx",
@@ -554,7 +554,7 @@
    "kind": "docx",
    "layout": "雙欄",
    "size": 503236,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-03-double.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-03-double.docx"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷二_白話對照本_雙欄.docx",
@@ -562,7 +562,7 @@
    "kind": "docx",
    "layout": "雙欄",
    "size": 393443,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-02-double.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-02-double.docx"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷四_白話對照本_雙欄.docx",
@@ -570,15 +570,15 @@
    "kind": "docx",
    "layout": "雙欄",
    "size": 499950,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-04-double.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-04-double.docx"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷一_白話對照本_雙欄.docx",
    "asset": "jieshu-01-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 520860,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-01-double.docx"
+   "size": 520859,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-01-double.docx"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷三_白話對照本_雙欄.docx",
@@ -586,7 +586,7 @@
    "kind": "docx",
    "layout": "雙欄",
    "size": 634941,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-03-double.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-03-double.docx"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷二_白話對照本_雙欄.docx",
@@ -594,15 +594,15 @@
    "kind": "docx",
    "layout": "雙欄",
    "size": 582273,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-02-double.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-02-double.docx"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷四_白話對照本_雙欄.docx",
    "asset": "jieshu-04-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 786134,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-04-double.docx"
+   "size": 786135,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-04-double.docx"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷首_白話對照本_雙欄.docx",
@@ -610,7 +610,7 @@
    "kind": "docx",
    "layout": "雙欄",
    "size": 44088,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-shou-double.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-shou-double.docx"
   },
   {
    "name": "四分律拾毗尼義鈔_卷上_白話對照本_雙欄.docx",
@@ -618,7 +618,7 @@
    "kind": "docx",
    "layout": "雙欄",
    "size": 172666,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yichao-shang-double.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yichao-shang-double.docx"
   },
   {
    "name": "四分律拾毗尼義鈔_卷中_白話對照本_雙欄.docx",
@@ -626,119 +626,119 @@
    "kind": "docx",
    "layout": "雙欄",
    "size": 194775,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yichao-zhong-double.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yichao-zhong-double.docx"
   },
   {
    "name": "四分律行事鈔資持記_卷上_白話對照本_雙欄.docx",
    "asset": "zhichi-shang-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 1085227,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/zhichi-shang-double.docx"
+   "size": 1085553,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/zhichi-shang-double.docx"
   },
   {
    "name": "四分律行事鈔資持記_卷下_白話對照本_雙欄.docx",
    "asset": "zhichi-xia-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 765548,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/zhichi-xia-double.docx"
+   "size": 766024,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/zhichi-xia-double.docx"
   },
   {
    "name": "四分律行事鈔資持記_卷中_白話對照本_雙欄.docx",
    "asset": "zhichi-zhong-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 1168080,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/zhichi-zhong-double.docx"
+   "size": 1049050,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/zhichi-zhong-double.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之一_白話對照本_雙欄.docx",
    "asset": "hebian-shang-1-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 725017,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-1-double.docx"
+   "size": 725170,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-1-double.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之三_白話對照本_雙欄.docx",
    "asset": "hebian-shang-3-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 341058,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-3-double.docx"
+   "size": 341212,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-3-double.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之二_白話對照本_雙欄.docx",
    "asset": "hebian-shang-2-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 342754,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-2-double.docx"
+   "size": 344574,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-2-double.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之四_白話對照本_雙欄.docx",
    "asset": "hebian-shang-4-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 135455,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-4-double.docx"
+   "size": 135182,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-4-double.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之一_白話對照本_雙欄.docx",
    "asset": "hebian-xia-1-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 705751,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-1-double.docx"
+   "size": 705642,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-1-double.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之三_白話對照本_雙欄.docx",
    "asset": "hebian-xia-3-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 98871,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-3-double.docx"
+   "size": 98934,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-3-double.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之二_白話對照本_雙欄.docx",
    "asset": "hebian-xia-2-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 465990,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-2-double.docx"
+   "size": 466602,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-2-double.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之四_白話對照本_雙欄.docx",
    "asset": "hebian-xia-4-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 38557,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-4-double.docx"
+   "size": 38556,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-4-double.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之一_白話對照本_雙欄.docx",
    "asset": "hebian-zhong-1-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 821613,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-1-double.docx"
+   "size": 907533,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-1-double.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之三_白話對照本_雙欄.docx",
    "asset": "hebian-zhong-3-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 207963,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-3-double.docx"
+   "size": 309651,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-3-double.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之二_白話對照本_雙欄.docx",
    "asset": "hebian-zhong-2-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 690739,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-2-double.docx"
+   "size": 420633,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-2-double.docx"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之四_白話對照本_雙欄.docx",
@@ -746,351 +746,351 @@
    "kind": "docx",
    "layout": "雙欄",
    "size": 38559,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-4-double.docx"
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-4-double.docx"
   },
   {
    "name": "四分比丘尼鈔_卷上_白話對照本_雙欄.docx",
    "asset": "nicao-shang-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 170906,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/nicao-shang-double.docx"
+   "size": 170904,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/nicao-shang-double.docx"
   },
   {
    "name": "四分比丘尼鈔_卷下_白話對照本_雙欄.docx",
    "asset": "nicao-xia-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 185054,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/nicao-xia-double.docx"
+   "size": 185053,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/nicao-xia-double.docx"
   },
   {
    "name": "四分比丘尼鈔_卷中_白話對照本_雙欄.docx",
    "asset": "nicao-zhong-double.docx",
    "kind": "docx",
    "layout": "雙欄",
-   "size": 186012,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/nicao-zhong-double.docx"
+   "size": 186013,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/nicao-zhong-double.docx"
   },
   {
    "name": "四分律刪繁補闕行事鈔_卷上_白話對照本_雙欄.pdf",
    "asset": "xingshichao-shang-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 4754445,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/xingshichao-shang-double.pdf"
+   "size": 4747783,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/xingshichao-shang-double.pdf"
   },
   {
    "name": "四分律刪繁補闕行事鈔_卷下_白話對照本_雙欄.pdf",
    "asset": "xingshichao-xia-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 5527364,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/xingshichao-xia-double.pdf"
+   "size": 5508988,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/xingshichao-xia-double.pdf"
   },
   {
    "name": "四分律刪繁補闕行事鈔_卷中_白話對照本_雙欄.pdf",
    "asset": "xingshichao-zhong-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 6131142,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/xingshichao-zhong-double.pdf"
+   "size": 6122254,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/xingshichao-zhong-double.pdf"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷一_白話對照本_雙欄.pdf",
    "asset": "yeshu-01-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 4346929,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-01-double.pdf"
+   "size": 4346315,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-01-double.pdf"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷三_白話對照本_雙欄.pdf",
    "asset": "yeshu-03-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 4852821,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-03-double.pdf"
+   "size": 4851967,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-03-double.pdf"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷二_白話對照本_雙欄.pdf",
    "asset": "yeshu-02-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 3891733,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-02-double.pdf"
+   "size": 3891138,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-02-double.pdf"
   },
   {
    "name": "四分律刪補隨機羯磨疏_卷四_白話對照本_雙欄.pdf",
    "asset": "yeshu-04-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 4995139,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu-04-double.pdf"
+   "size": 4994285,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu-04-double.pdf"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷一_白話對照本_雙欄.pdf",
    "asset": "jieshu-01-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 5490607,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-01-double.pdf"
+   "size": 5489873,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-01-double.pdf"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷三_白話對照本_雙欄.pdf",
    "asset": "jieshu-03-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 6515246,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-03-double.pdf"
+   "size": 6514301,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-03-double.pdf"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷二_白話對照本_雙欄.pdf",
    "asset": "jieshu-02-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 5828965,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-02-double.pdf"
+   "size": 5828094,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-02-double.pdf"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷四_白話對照本_雙欄.pdf",
    "asset": "jieshu-04-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 8278858,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-04-double.pdf"
+   "size": 8277672,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-04-double.pdf"
   },
   {
    "name": "四分律含注戒本疏行宗記_卷首_白話對照本_雙欄.pdf",
    "asset": "jieshu-shou-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 425603,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu-shou-double.pdf"
+   "size": 425502,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu-shou-double.pdf"
   },
   {
    "name": "四分律拾毗尼義鈔_卷上_白話對照本_雙欄.pdf",
    "asset": "yichao-shang-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 1915273,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yichao-shang-double.pdf"
+   "size": 1915012,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yichao-shang-double.pdf"
   },
   {
    "name": "四分律拾毗尼義鈔_卷中_白話對照本_雙欄.pdf",
    "asset": "yichao-zhong-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 1997461,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yichao-zhong-double.pdf"
+   "size": 1997141,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yichao-zhong-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記_卷上_白話對照本_雙欄.pdf",
    "asset": "zhichi-shang-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 9712862,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/zhichi-shang-double.pdf"
+   "size": 9710479,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/zhichi-shang-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記_卷下_白話對照本_雙欄.pdf",
    "asset": "zhichi-xia-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 7151262,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/zhichi-xia-double.pdf"
+   "size": 7158623,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/zhichi-xia-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記_卷中_白話對照本_雙欄.pdf",
    "asset": "zhichi-zhong-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 10916184,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/zhichi-zhong-double.pdf"
+   "size": 9996785,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/zhichi-zhong-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之一_白話對照本_雙欄.pdf",
    "asset": "hebian-shang-1-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 6403736,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-1-double.pdf"
+   "size": 6404031,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-1-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之三_白話對照本_雙欄.pdf",
    "asset": "hebian-shang-3-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 3256864,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-3-double.pdf"
+   "size": 3260361,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-3-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之二_白話對照本_雙欄.pdf",
    "asset": "hebian-shang-2-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 3341100,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-2-double.pdf"
+   "size": 3364785,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-2-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷上之四_白話對照本_雙欄.pdf",
    "asset": "hebian-shang-4-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 1435950,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-shang-4-double.pdf"
+   "size": 1429965,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-shang-4-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之一_白話對照本_雙欄.pdf",
    "asset": "hebian-xia-1-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 6439992,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-1-double.pdf"
+   "size": 6441891,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-1-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之三_白話對照本_雙欄.pdf",
    "asset": "hebian-xia-3-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 1169874,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-3-double.pdf"
+   "size": 1170828,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-3-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之二_白話對照本_雙欄.pdf",
    "asset": "hebian-xia-2-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 4609247,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-2-double.pdf"
+   "size": 4614119,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-2-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷下之四_白話對照本_雙欄.pdf",
    "asset": "hebian-xia-4-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 227425,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-xia-4-double.pdf"
+   "size": 227455,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-xia-4-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之一_白話對照本_雙欄.pdf",
    "asset": "hebian-zhong-1-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 7489982,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-1-double.pdf"
+   "size": 8591119,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-1-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之三_白話對照本_雙欄.pdf",
    "asset": "hebian-zhong-3-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 2079488,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-3-double.pdf"
+   "size": 3034237,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-3-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之二_白話對照本_雙欄.pdf",
    "asset": "hebian-zhong-2-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 7143620,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-2-double.pdf"
+   "size": 4350030,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-2-double.pdf"
   },
   {
    "name": "四分律行事鈔資持記合編_卷中之四_白話對照本_雙欄.pdf",
    "asset": "hebian-zhong-4-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 227342,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian-zhong-4-double.pdf"
+   "size": 227323,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian-zhong-4-double.pdf"
   },
   {
    "name": "四分比丘尼鈔_卷上_白話對照本_雙欄.pdf",
    "asset": "nicao-shang-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 2134950,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/nicao-shang-double.pdf"
+   "size": 2134560,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/nicao-shang-double.pdf"
   },
   {
    "name": "四分比丘尼鈔_卷下_白話對照本_雙欄.pdf",
    "asset": "nicao-xia-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 2171190,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/nicao-xia-double.pdf"
+   "size": 2170897,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/nicao-xia-double.pdf"
   },
   {
    "name": "四分比丘尼鈔_卷中_白話對照本_雙欄.pdf",
    "asset": "nicao-zhong-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 2140806,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/nicao-zhong-double.pdf"
+   "size": 2140390,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/nicao-zhong-double.pdf"
   },
   {
    "name": "白話對照本_全部.zip",
    "asset": "all.zip",
    "kind": "zip",
    "layout": "",
-   "size": 291777824,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/all.zip"
+   "size": 288159307,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/all.zip"
   },
   {
    "name": "白話對照本_合編本.zip",
    "asset": "hebian.zip",
    "kind": "zip",
    "layout": "",
-   "size": 86450941,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/hebian.zip"
+   "size": 85012769,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/hebian.zip"
   },
   {
    "name": "白話對照本_尼鈔.zip",
    "asset": "nicao.zip",
    "kind": "zip",
    "layout": "",
-   "size": 13361854,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/nicao.zip"
+   "size": 13359540,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/nicao.zip"
   },
   {
    "name": "白話對照本_戒疏.zip",
    "asset": "jieshu.zip",
    "kind": "zip",
    "layout": "",
-   "size": 54466167,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/jieshu.zip"
+   "size": 54458759,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/jieshu.zip"
   },
   {
    "name": "白話對照本_業疏.zip",
    "asset": "yeshu.zip",
    "kind": "zip",
    "layout": "",
-   "size": 37514414,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yeshu.zip"
+   "size": 37508724,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yeshu.zip"
   },
   {
    "name": "白話對照本_義鈔.zip",
    "asset": "yichao.zip",
    "kind": "zip",
    "layout": "",
-   "size": 8218757,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/yichao.zip"
+   "size": 8217588,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/yichao.zip"
   },
   {
    "name": "白話對照本_行事鈔.zip",
    "asset": "xingshichao.zip",
    "kind": "zip",
    "layout": "",
-   "size": 34059172,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/xingshichao.zip"
+   "size": 33994390,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/xingshichao.zip"
   },
   {
    "name": "白話對照本_資持記.zip",
    "asset": "zhichi.zip",
    "kind": "zip",
    "layout": "",
-   "size": 57706651,
-   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-b665390/zhichi.zip"
+   "size": 55607669,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261214-1c7192c/zhichi.zip"
   }
  ]
 }

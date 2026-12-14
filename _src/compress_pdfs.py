@@ -18,8 +18,8 @@ import time
 
 B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
 GS = os.path.join(os.environ.get('LOCALAPPDATA', ''), 'gs', 'bin', 'gswin64c.exe')
-DIRS = [os.path.join(B, '白話對照本_標楷_單欄_PDF'),
-        os.path.join(B, '白話對照本_標楷_雙欄_PDF')]
+DIRS = [os.path.join(B, '白話對照本', '標楷_單欄_PDF'),
+        os.path.join(B, '白話對照本', '標楷_雙欄_PDF')]
 
 
 def main():

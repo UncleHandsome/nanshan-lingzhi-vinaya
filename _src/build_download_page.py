@@ -2,7 +2,7 @@
 """產生「下載」頁：把六書白話對照本（單欄／雙欄、DOCX／PDF）整理成表。
 
 流程：
-  1. 掃 白話對照本_標楷_{單欄,雙欄}_{DOCX,PDF}/
+  1. 掃 白話對照本/標楷_{單欄,雙欄}_{DOCX,PDF}/
   2. 複製到 docs/download/（若檔案已存在且大小相同就跳過）
   3. 產生 docs/download.html
 
@@ -22,10 +22,10 @@ B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
 DOCS = os.path.join(B, 'docs')
 DL = os.path.join(DOCS, 'download')
 SRC = {
-    ('單欄', 'DOCX'): os.path.join(B, '白話對照本_標楷_單欄_DOCX'),
-    ('單欄', 'PDF'): os.path.join(B, '白話對照本_標楷_單欄_PDF'),
-    ('雙欄', 'DOCX'): os.path.join(B, '白話對照本_標楷_雙欄_DOCX'),
-    ('雙欄', 'PDF'): os.path.join(B, '白話對照本_標楷_雙欄_PDF'),
+    ('單欄', 'DOCX'): os.path.join(B, '白話對照本', '標楷_單欄_DOCX'),
+    ('單欄', 'PDF'): os.path.join(B, '白話對照本', '標楷_單欄_PDF'),
+    ('雙欄', 'DOCX'): os.path.join(B, '白話對照本', '標楷_雙欄_DOCX'),
+    ('雙欄', 'PDF'): os.path.join(B, '白話對照本', '標楷_雙欄_PDF'),
 }
 BOOK_ORDER = ['行事鈔', '戒本疏', '業疏', '尼鈔', '義鈔', '資持記', '合編']
 BOOK_LABEL = {

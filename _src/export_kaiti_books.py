@@ -63,8 +63,8 @@ BOOKS = [
 ]
 LABELS = tuple(LABEL_COLORS)
 OUT = {
-    '單欄': (os.path.join(B, '白話對照本_標楷_單欄_DOCX'), os.path.join(B, '白話對照本_標楷_單欄_PDF')),
-    '雙欄': (os.path.join(B, '白話對照本_標楷_雙欄_DOCX'), os.path.join(B, '白話對照本_標楷_雙欄_PDF')),
+    '單欄': (os.path.join(B, '白話對照本', '標楷_單欄_DOCX'), os.path.join(B, '白話對照本', '標楷_單欄_PDF')),
+    '雙欄': (os.path.join(B, '白話對照本', '標楷_雙欄_DOCX'), os.path.join(B, '白話對照本', '標楷_雙欄_PDF')),
 }
 
 

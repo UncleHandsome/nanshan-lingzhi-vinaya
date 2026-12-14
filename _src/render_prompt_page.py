@@ -115,7 +115,7 @@ FLOW_HTML = '''<ol class="flow-list">
 同步更新 <code>validate_site.py</code> 的 EXPECT 常數並註明原因。</li>
 <li><b>出書</b>：<code>export_hebian_books.py --vol 卷上之一</code>（單欄＋雙欄 DOCX／PDF）；
 需要單篇 Word 時加 <code>--page 卷上之一__pN --label …</code>；產物放
-<code>白話對照本_標楷_{單欄,雙欄}_{DOCX,PDF}/</code>。</li>
+<code>白話對照本/標楷_{單欄,雙欄}_{DOCX,PDF}/</code>。</li>
 <li><b>Release</b>：用 <code>_src/gh_release.py --upload-release &lt;tag&gt; --file …</code>（token 讀
 <code>.gh_token</code>，勿外印），同檔名刪舊上傳新，再回查大小。</li>
 <li><b>記錄與清理</b>：材料與結果放同一資料夾；用畢的階段材料標作廢或移入

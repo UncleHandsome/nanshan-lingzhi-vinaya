@@ -29,10 +29,10 @@ B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
 DOCS = os.path.join(B, 'docs')
 MANIFEST = os.path.join(DOCS, 'download_manifest.json')
 DIRS = [
-    ('白話對照本_標楷_單欄_DOCX', 'docx', '單欄'),
-    ('白話對照本_標楷_單欄_PDF', 'pdf', '單欄'),
-    ('白話對照本_標楷_雙欄_DOCX', 'docx', '雙欄'),
-    ('白話對照本_標楷_雙欄_PDF', 'pdf', '雙欄'),
+    ('白話對照本/標楷_單欄_DOCX', 'docx', '單欄'),
+    ('白話對照本/標楷_單欄_PDF', 'pdf', '單欄'),
+    ('白話對照本/標楷_雙欄_DOCX', 'docx', '雙欄'),
+    ('白話對照本/標楷_雙欄_PDF', 'pdf', '雙欄'),
 ]
 BUNDLE_DIR = os.path.join(B, '打包下載_ZIP')
 BUNDLE_ASCII = {'全部': 'all', '單欄': 'single-all', '雙欄': 'double-all',

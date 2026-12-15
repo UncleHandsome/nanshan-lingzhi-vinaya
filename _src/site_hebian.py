@@ -370,7 +370,8 @@ def build_chao(xs, hraw, bounds):
         # 原文位置在前篇題與後篇題之間，依 bisect 會誤歸前篇。
         _src1 = (r.get('source') or '').strip()
         if (re.match(r'^四分律刪繁補闕行事鈔卷(中|下)', _src1)
-                or re.match(r'^.+篇第[〇一二三四五六七八九十]+', _src1)):
+                or re.match(r'^.+篇第[〇一二三四五六七八九十]+', _src1)
+                or _src1 == '京兆崇義寺沙門釋道宣撰述'):
             if vol.startswith('卷中') and ch == 12:
                 ch = 13
             elif vol.startswith('卷下') and ch == 16:

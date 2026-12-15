@@ -94,6 +94,41 @@ def pair_blocks(main):
     return out
 
 
+def pair_tokens(main):
+    """依序回傳 ('h2', html) / ('pair', html)：h2.sec 標題與 pair 交錯。"""
+    out = []
+    pos = 0
+    while pos < len(main):
+        i_pair = main.find('<div class="pair', pos)
+        i_h2 = main.find('<h2 class="sec"', pos)
+        cand = [x for x in (i_pair, i_h2) if x >= 0]
+        if not cand:
+            break
+        i = min(cand)
+        if i == i_h2:
+            j = main.find('</h2>', i)
+            j = len(main) if j < 0 else j + 5
+            out.append(('h2', main[i:j]))
+            pos = j
+            continue
+        depth = 0
+        j = i
+        while j < len(main):
+            if main.startswith('<div', j):
+                depth += 1
+                j += 4
+            elif main.startswith('</div>', j):
+                depth -= 1
+                j += 6
+                if depth == 0:
+                    break
+            else:
+                j += 1
+        out.append(('pair', main[i:j]))
+        pos = j
+    return out
+
+
 def pager_html(prev, nxt):
     parts = ['<nav class="pager" aria-label="篇導覽">']
     if prev:
@@ -161,21 +196,41 @@ def main():
         pre, main_html, post = split_page(t)
         vol_pages.append(dict(vol=vol, pre=pre, main=main_html, post=post,
                               pairs=pair_blocks(main_html)))
+    label2idx = {}
+    for ci, c in enumerate(merged):
+        mm = re.match(r'^第(\d+)篇', c['label'])
+        if mm:
+            label2idx.setdefault(int(mm.group(1)), ci)
     all_pairs = []
     for vp in vol_pages:
-        for h in vp['pairs']:
-            m = ID_RE.search(h)
-            all_pairs.append((vp['vol'], h, m.group(1) if m else ''))
-    print('合編 pair', len(all_pairs))
+        for kind, h in pair_tokens(vp['main']):
+            if kind == 'h2':
+                mm = re.search(r'id="p(\d+)"', h)
+                all_pairs.append((vp['vol'], 'h2', int(mm.group(1)) if mm else None))
+            else:
+                m = ID_RE.search(h)
+                all_pairs.append((vp['vol'], 'pair', (h, m.group(1) if m else '')))
+    print('合編 pair', sum(1 for x in all_pairs if x[1] == 'pair'))
 
     assigned = [[] for _ in merged]
     cur = 0
     drops = 0
-    for vol, h, pid in all_pairs:
+    h2_idx = None
+    fresh = False
+    for vol, kind, pay in all_pairs:
+        if kind == 'h2':
+            if pay in label2idx:
+                h2_idx = label2idx[pay]
+                fresh = True
+            continue
+        h, pid = pay
         ci = None
         m = re.match(r'^uj-(\d+)', pid)
         if m:
             ci = key2ch.get(m.group(1))
+            fresh = False
+        elif fresh and h2_idx is not None:
+            ci = h2_idx
         if ci is None:
             ci = cur
         elif ci < cur:

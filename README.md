@@ -28,7 +28,7 @@
 - `docs/hebian/`：合編本，共 35 章（卷首＋第1–30篇；第14篇拆為五章）。
 - `docs/jieshu/`、`docs/yeshu/`、`docs/nicao/`、`docs/yichao/`：單書頁。
 
-全站驗收基準（2026-12-15）：117 頁、25,134 組對照、搜尋索引 25,134 條、errors 0。
+全站驗收基準（2026-12-15）：117 頁、24,896 組對照、搜尋索引 24,896 條、errors 0。
 
 ## 下載（Word / PDF）
 
@@ -39,7 +39,7 @@
 | 單欄 | `白話對照本/標楷_單欄_DOCX/` | `白話對照本/標楷_單欄_PDF/` |
 | 雙欄 | `白話對照本/標楷_雙欄_DOCX/` | `白話對照本/標楷_雙欄_PDF/` |
 
-- 最新 Release：[`books-20261215-1167f6a`](https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/tag/books-20261215-1167f6a)（136 個 assets：128 個書檔＋8 個 ZIP）。
+- 最新 Release：[`books-20261215-8d33324`](https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/tag/books-20261215-8d33324)（136 個 assets：128 個書檔＋8 個 ZIP）。
 - 下載頁：`docs/download.html`（由 `make_release.py` 與 `build_download_page.py` 同步產生）。
 - 產生程式：`_src/export_kaiti_books.py`（六書）、`_src/export_hebian_books.py`（合編）、`_src/make_bundles.py`（ZIP）。
 - 合編本逐章簡單 TXT（原文＋白話）可由 `_src/export_hebian_chapter_txt.py` 產生（本機產物，不納入版控）。
@@ -71,9 +71,9 @@
 
 ## 目前狀態（2026-12-15）
 
-- 全站驗收：117 頁、25,134 組對照、errors 0。
+- 全站驗收：117 頁、24,896 組對照、errors 0。
 - Git 追蹤檔：429 檔（`_src` 僅保留現行管線的 30 支核心程式與必要資產）。
-- 待辦：合編本文段結構重排剩 10 項（鈔記順序、卷首歸屬、圖表合併、補批文等）。
+- 待辦：合編本文段結構重排剩 4 項（鈔記順序、卷首歸屬、圖表合併、補批文等）。
 
 ## 體例說明
 

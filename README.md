@@ -42,23 +42,21 @@
 - 最新 Release：[`books-20261215-1167f6a`](https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/tag/books-20261215-1167f6a)（136 個 assets：128 個書檔＋8 個 ZIP）。
 - 下載頁：`docs/download.html`（由 `make_release.py` 與 `build_download_page.py` 同步產生）。
 - 產生程式：`_src/export_kaiti_books.py`（六書）、`_src/export_hebian_books.py`（合編）、`_src/make_bundles.py`（ZIP）。
-- 合編本逐章簡單 TXT（原文＋白話）可由 `_src/export_hebian_chapter_txt.py` 產生至本機目錄 `合編本TXT_20261214/`（本機產物，不納入版控）。
+- 合編本逐章簡單 TXT（原文＋白話）可由 `_src/export_hebian_chapter_txt.py` 產生（本機產物，不納入版控）。
 
 ## 專案結構
 
 ```text
-三大部/
-├─ 定稿/                 唯一資料來源（各書 .jsonl；網站與書檔由此生成）
-├─ _src/                 現行管線核心程式（回覆套用、底本同步、網站、匯出、Release）
-├─ docs/                 網站輸出（生成器產物，勿手改）
-├─ TXT/、TXT_分卷/、TXT_分卷_標點/、TXT_句讀/、TXT_句讀校定/   原文底本（句讀校定為網站原文）
-├─ 各篇txt_合併_20261203/   審閱回覆工作區（修訂經標準工具寫回定稿）
-├─ 白話對照本/     Word/PDF 成品（32 檔 × 4）
-├─ 打包下載_ZIP/     ZIP 打包產物（8 個，本機）
-├─ 合編本TXT_20261214/   合編本逐章 TXT（本機產物）
-├─ _母本/                 母本序列
-├─ _清理歸檔_20261214/    暫存／log／備份與舊工作副本歸檔（未刪除）
-└─ 三大部_ARCHIVE_20261122/  2026-11-22 根目錄清理歸檔
+三大部/（GitHub 追蹤 429 檔）
+├─ 定稿/                 唯一資料來源（六書 .jsonl 與對位索引；網站與書檔由此生成）
+├─ _src/                 現行管線程式（30 支核心 py＋必要資產）
+├─ docs/                 網站（hebian／jieshu／yeshu／nicao／yichao／search）
+├─ 白話對照本/            Word/PDF 成品（標楷_單欄_DOCX 等 4 目錄，各 32 檔）
+├─ README.md
+├─ README_專案結構.md
+├─ AGENTS.md
+├─ LICENSE
+└─ .gitignore
 ```
 
 ## 資料流程
@@ -69,7 +67,7 @@
 ```
 
 - 回覆套用一律用標準工具（禁止一次性腳本）：`_src/apply_reply_all.py`（定稿寫回、底本同步、txt 精簡、網站重建、驗收）。
-- 定稿 `source` 為準同步回寫底本 `TXT_句讀校定/`（資持記無可靠底本，不同步）。
+- 定稿 `source` 為準同步回寫底本（資持記無可靠底本，不同步）。
 
 ## 目前狀態（2026-12-15）
 
@@ -81,7 +79,7 @@
 
 1. 文字以底本為準；疑訛須有版本依據，無依據者從底本，不擅改。
 2. 戒疏、業疏採會本體例，段別標示【疏文】【記文】【律文】等。
-3. 網站原文用句讀校定本（`TXT_句讀校定/`），標點齊全。
+3. 網站原文用句讀校定本，標點齊全。
 
 ## 資料來源
 

@@ -366,6 +366,15 @@ def build_chao(xs, hraw, bounds):
         k = bisect.bisect_right(tstart, pos) - 1
         ch = tpos[k][1] if k >= 0 else 0
         vol = volume_of(pos, bounds)
+        # 卷題/卷署/卷末目次（如「四分律…卷下之一…」與「…篇第十七」列）歸下一篇：
+        # 原文位置在前篇題與後篇題之間，依 bisect 會誤歸前篇。
+        _src1 = (r.get('source') or '').strip()
+        if (re.match(r'^四分律刪繁補闕行事鈔卷(中|下)', _src1)
+                or re.match(r'^.+篇第[〇一二三四五六七八九十]+', _src1)):
+            if vol.startswith('卷中') and ch == 12:
+                ch = 13
+            elif vol.startswith('卷下') and ch == 16:
+                ch = 17
         end = r.get('raw_end') or pos + len(han(r.get('source')))
         for si, u in enumerate(seg_units(r)):
             chao.append(dict(chapter=ch, vol=vol, pos=pos, end=end,

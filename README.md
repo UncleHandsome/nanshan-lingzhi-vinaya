@@ -39,7 +39,7 @@
 | 單欄 | `白話對照本/標楷_單欄_DOCX/` | `白話對照本/標楷_單欄_PDF/` |
 | 雙欄 | `白話對照本/標楷_雙欄_DOCX/` | `白話對照本/標楷_雙欄_PDF/` |
 
-- 最新 Release：[`books-20261215-1a9e618`](https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/tag/books-20261215-1a9e618)（136 個 assets：128 個書檔＋8 個 ZIP）。
+- 最新 Release：[`books-20261217-03e21ea`](https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/tag/books-20261217-03e21ea)（138 個 assets：128 個書檔＋8 個書籍 ZIP＋網站離線版 ZIP 與單一 HTML）。
 - 下載頁：`docs/download.html`（由 `make_release.py` 與 `build_download_page.py` 同步產生）。
 - 產生程式：`_src/export_kaiti_books.py`（六書）、`_src/export_hebian_books.py`（合編）、`_src/make_bundles.py`（ZIP）。
 - 合編本逐章簡單 TXT（原文＋白話）可由 `_src/export_hebian_chapter_txt.py` 產生（本機產物，不納入版控）。
@@ -47,7 +47,7 @@
 ## 專案結構
 
 ```text
-三大部/（GitHub 追蹤 429 檔）
+三大部/（GitHub 追蹤 432 檔）
 ├─ 定稿/                 唯一資料來源（六書 .jsonl 與對位索引；網站與書檔由此生成）
 ├─ _src/                 現行管線程式（30 支核心 py＋必要資產）
 ├─ docs/                 網站（hebian／jieshu／yeshu／nicao／yichao／search）
@@ -72,7 +72,7 @@
 ## 目前狀態（2026-12-15）
 
 - 全站驗收：117 頁、24,896 組對照、errors 0。
-- Git 追蹤檔：429 檔（`_src` 僅保留現行管線的 30 支核心程式與必要資產）。
+- Git 追蹤檔：432 檔（`_src` 僅保留現行管線的 32 支核心程式與必要資產）。
 
 ## 體例說明
 

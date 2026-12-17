@@ -244,6 +244,15 @@ def build_from_manifest(man):
         L.append('</div>')
     L.append('</div>')
 
+    # 網站離線版 ZIP（make_offline_site.py 產生，make_release.py 上傳）
+    if '南山律典網站離線版' in zips:
+        url, sz = zips['南山律典網站離線版']
+        L.append('<section class="dl-book"><div class="dl-head"><h2>網站離線版</h2>'
+                 '<span class="dl-meta">完整網站打包</span>%s</div>'
+                 '<p class="dl-note">解壓縮後用瀏覽器開啟 index.html 即可離線瀏覽，'
+                 '章節目錄與全文搜尋皆已內嵌，不需網路也不需安裝伺服器。</p></section>'
+                 % zip_chip('南山律典網站離線版'))
+
     docs_files = [f for f in man.get('files', []) if f.get('kind') != 'zip']
     tot = sum(f['size'] for f in docs_files)
     L.append('<p class="dl-note">共 %d 個 Word／PDF、%s；另有 %d 個 ZIP 打包檔。下載位置為 GitHub Releases 資產。</p>'

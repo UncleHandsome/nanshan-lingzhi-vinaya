@@ -143,9 +143,15 @@ def main():
     # 打包 ZIP
     for p in sorted(glob.glob(os.path.join(BUNDLE_DIR, '*.zip'))):
         files.append((p, os.path.basename(p), 'zip', ''))
+    # 網站離線版（單一 HTML；make_single_file_site.py 產生）
+    offline_html = os.path.join(BUNDLE_DIR, '南山律典網站離線版.html')
+    if os.path.exists(offline_html):
+        files.append((offline_html, os.path.basename(offline_html), 'offline', ''))
     print('待上傳 %d 檔' % len(files))
 
     def asset_name(fn, kind):
+        if kind == 'offline':
+            return 'offline-site.html'
         if kind == 'zip':
             key = fn.replace('白話對照本_', '').replace('.zip', '')
             return BUNDLE_ASCII.get(key, 'bundle') + '.zip'

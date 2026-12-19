@@ -93,7 +93,8 @@ function render(){
     NAV.books.forEach(function(b){
       html+='<div class="sf-card"><a href="#/'+esc(b.out)+'/'+esc(b.chapters[0][2])+'">'+esc(b.title)+'</a><br>共 '+b.chapters.length+' 章</div>';
     });
-    html+='<p><a href="#/appendix">附錄</a>　<a href="#/prompt">譯例與說明</a></p>';
+    html+='<p><a href="#/download">下載 Word／PDF</a>　<a href="#/search">搜尋說明</a>　'
+         +'<a href="#/appendix">附錄</a>　<a href="#/prompt">譯例與說明</a></p>';
     main.innerHTML=html; window.scrollTo(0,0); return;
   }
   var key=r.book+(r.file?('/'+r.file):'');
@@ -217,7 +218,9 @@ def main():
             html = re.sub(r'href="([^"]+)"',
                           lambda m: 'href="%s"' % rewrite_href(m.group(1), out, file), html)
             pages['%s/%s' % (out, file)] = {'t': title, 'h': html}
-    for special in ('appendix', 'prompt'):
+    # 2026-12-20：連同線上版的「下載」「搜尋」頁一併內嵌，
+    # 讓單一 HTML 的首頁也有相同入口，不必回到線上才能找下載清單。
+    for special in ('appendix', 'prompt', 'download', 'search'):
         p = os.path.join(DOCS, special + '.html')
         if os.path.exists(p):
             html, title = extract_main(p)

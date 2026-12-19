@@ -198,6 +198,21 @@ def main():
                 dropped_total += _d
         if dropped_total:
             print('  dedupe 跨頁重複 pair：%d' % dropped_total)
+        # 去重後 0 段的章節（多為跨卷邊界重疊造成的空「卷首」）不立章，避免空頁
+        empty_rows = [r for r in rows if r['pairs'] == 0]
+        if empty_rows:
+            rows = [r for r in rows if r['pairs'] > 0]
+            print('  略過 0 段章節：%s' % '、'.join('%s(%s)' % (r['label'], r['vol']) for r in empty_rows))
+            # 去掉空章後，相鄰同名章節（原被空章隔開）補回（一）（二）…
+            i = 0
+            while i < len(rows):
+                j = i + 1
+                while j < len(rows) and rows[j]['label'] == rows[i]['label']:
+                    j += 1
+                if j - i > 1:
+                    for k, r in enumerate(rows[i:j]):
+                        r['label'] = '%s（%s）' % (r['label'], NUM[k] if k < len(NUM) else str(k + 1))
+                i = j
         total_pairs = sum(r['pairs'] for r in rows)
         # 章節頁
         for i, r in enumerate(rows):

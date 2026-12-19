@@ -13,3 +13,12 @@ __pycache__/
 
 # GitHub token（本機用，不入版控）
 .gh_token
+
+# 原文材料 junction（實體在 原文材料/）
+/TXT
+/TXT_句讀校定
+/TXT_分卷
+/TXT_分卷_標點
+/TXT_句讀
+/_母本
+/原文

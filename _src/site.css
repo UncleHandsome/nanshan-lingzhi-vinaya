@@ -35,9 +35,9 @@
   --zhu-bg: #f3f8e8;
   --zhu-border: #6b8e23;
   --zhu-fg: #3f5413;
-  --lv-bg: #f4f4f4;
-  --lv-border: #6f6f6f;
-  --lv-fg: #3d3d3d;
+  --lv-bg: #e8f3ec;
+  --lv-border: #4f8a63;
+  --lv-fg: #1f5b3a;
   --xu-bg: #fbf0fa;
   --xu-border: #a05a9a;
   --xu-fg: #5e2a59;
@@ -1081,9 +1081,9 @@ main .card .grp a:hover { background: var(--surface-4); border-color: var(--acce
     --zhu-bg: #1e2618;
     --zhu-border: #8fae63;
     --zhu-fg: #cfe0b0;
-    --lv-bg: #232322;
-    --lv-border: #8a8a8a;
-    --lv-fg: #d2d2d2;
+    --lv-bg: #e8f3ec;
+    --lv-border: #4f8a63;
+    --lv-fg: #1f5b3a;
     --xu-bg: #2a1f2a;
     --xu-border: #a97aa3;
     --xu-fg: #e0b8dc;

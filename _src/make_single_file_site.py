@@ -3,6 +3,9 @@
 
 做法：把 docs/ 各頁的 <main> 內容、style.css、nav.json、搜尋索引全部內嵌，
 頁內連結改寫為 hash 路由（#/hebian/p001@段落id），用內嵌的輕量檢視器切頁與搜尋。
+並帶入線上版同源的閱讀工具（原文／白話、並排、字級、段別隱藏、書目切換、
+側欄開合、複製段落連結、進度條），設定寫入與線上相同的 localStorage 鍵；
+日後定稿更新只要重跑本腳本，工具列就會自動一起更新，不需手動改輸出 HTML。
 不動 docs/ 原檔。
 
 輸出：打包下載_ZIP/南山律典網站離線版.html（由 make_release.py 上傳為 offline-site.html）
@@ -40,7 +43,41 @@ html,body{margin:0;padding:0}
 .sf-card{display:inline-block;width:280px;vertical-align:top;margin:0 14px 14px 0;padding:12px 14px;border:1px solid #ccc;border-radius:8px;background:#fff}
 .sf-card a{color:#234;font-weight:700;text-decoration:none;font-size:16px}
 @media(max-width:760px){#sf-side{display:none}#sf-main{padding:12px 12px 50px}}
+
+/* ── 與線上版相同的閱讀工具（單一 HTML 離線版）──────────── */
+#sf-navtoggle,#sf-bookpick,#sf-tools button,#sf-tools a{
+  padding:4px 8px;border:1px solid #b9b09a;border-radius:6px;background:#fff;color:#234;
+  font:12.5px/1.2 "Microsoft YaHei","PingFang SC",sans-serif;text-decoration:none;cursor:pointer;
+  white-space:nowrap;
+}
+#sf-navtoggle:hover,#sf-bookpick:hover,#sf-tools button:hover,#sf-tools a:hover{background:#efe9da;border-color:#8a7c5c}
+#sf-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none}
+#sf-tools::-webkit-scrollbar{display:none}
+#sf-tools .sf-seg{display:inline-flex;align-items:center;gap:0;overflow:hidden;border-radius:6px}
+#sf-tools .sf-seg button{border-radius:0;border-right:1px solid #d8d0bd}
+#sf-tools .sf-seg button:last-child{border-right:1px solid #b9b09a}
+#sf-tools button[aria-pressed="true"],#sf-tools a[aria-pressed="true"]{background:#234;color:#fff;border-color:#234;font-weight:700}
+#sf-tools button[aria-pressed="false"]{opacity:.5}
+#sf-tools button:disabled{opacity:.4;cursor:not-allowed}
+#sf-tools .sf-labelseg button{font-size:12px;padding:4px 6px}
+#sf-hitswrap{position:relative;flex:1;min-width:220px;max-width:520px}
+#sf-progress{position:fixed;left:0;top:0;height:3px;background:#c06a2b;z-index:80;width:0}
+#sf-layout.sf-noside #sf-side{display:none}
+html.twocol #sf-main{max-width:none;padding-left:1.4rem;padding-right:1.4rem}
+html.twocol #sf-main .pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);gap:.2rem 1.6rem;align-items:start;max-width:none}
+html.twocol #sf-main .pair>.o,html.twocol #sf-main .pair>.o2,html.twocol #sf-main .pair>.t{min-width:0;overflow-wrap:anywhere}
+html.twocol #sf-main .pair>.o,html.twocol #sf-main .pair>.o2{grid-column:1}
+html.twocol #sf-main .pair>.t{grid-column:2;grid-row:auto;margin-top:0}
+html.twocol #sf-main .pair .note{grid-column:2;max-width:none;margin-top:.15rem}
+html.twocol #sf-main .pair.ko{display:block}
+html.twocol #sf-main .pair.j.tie{padding-left:0!important;border-left:0!important}
+html.twocol #sf-main .pair.j.tie::before{left:-.55em}
+#sf-toast{position:fixed;right:18px;bottom:18px;z-index:90;background:#234;color:#fff;padding:8px 14px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none}
+#sf-toast.show{opacity:1}
+@media(max-width:1100px){#sf-tools{order:9;flex-basis:100%}}
 """
+
+PREF_JS = """<script>try{var h=document.documentElement;var o=localStorage.getItem("dsh-show-o"),t=localStorage.getItem("dsh-show-t");if(o===null&&t===null){var m=localStorage.getItem("dsh-read-mode")||"";if(m==="o"){o="1";t="0";}else if(m==="t"){o="0";t="1";}}if(o==="0")h.classList.add("hide-o");if(t==="0")h.classList.add("hide-t");var tw=localStorage.getItem("dsh-twocol");if(tw!=="0" && (!window.matchMedia || window.matchMedia("(min-width: 1200px)").matches))h.classList.add("twocol");var f=parseInt(localStorage.getItem("dsh-fs")||"100",10);if(f>=80&&f<=170){document.documentElement.style.setProperty("--fs",(18*f/100).toFixed(1)+"px");}var l=JSON.parse(localStorage.getItem("dsh-hide-labels-v1")||"{}")||{};["j","z","lv","x","s","c","jm"].forEach(function(k){if(l[k])h.classList.add("hide-"+k);});}catch(e){}</script>"""
 
 VIEWER_JS = r"""
 (function(){
@@ -49,7 +86,69 @@ var NAV=window.__NAV__, PAGES=window.__PAGES__, SIDX=window.SIDX||{};
 var byOut={}; NAV.books.forEach(function(b){byOut[b.out]=b;});
 var main=document.getElementById('sf-main'), side=document.getElementById('sf-side');
 var q=document.getElementById('sf-search'), hits=document.getElementById('sf-hits');
+var tools=document.getElementById('sf-tools'), layout=document.getElementById('sf-layout');
+var sel=document.getElementById('sf-bookpick'), toastEl=document.getElementById('sf-toast');
+var LABEL_CLS=['j','z','lv','x','s','c','jm'];
+var hideState={}; try{hideState=JSON.parse(localStorage.getItem('dsh-hide-labels-v1')||'{}')||{};}catch(e){}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return '';}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function getFS(){var v=parseInt(ls('dsh-fs')||'',10);return (v>=80&&v<=170)?v:100;}
+function applyFS(pct){document.documentElement.style.setProperty('--fs',(18*pct/100).toFixed(1)+'px');ls('dsh-fs',String(pct));syncReadButtons();}
+function showState(){var h=document.documentElement;return {o:!h.classList.contains('hide-o'),t:!h.classList.contains('hide-t')};}
+function setShow(sideName,on){var h=document.documentElement;h.classList.toggle(sideName==='o'?'hide-o':'hide-t',!on);ls(sideName==='o'?'dsh-show-o':'dsh-show-t',on?'1':'0');syncReadButtons();}
+function setTwocol(on){document.documentElement.classList.toggle('twocol',!!on);ls('dsh-twocol',on?'1':'0');syncReadButtons();}
+function syncReadButtons(){
+  var st=showState(),h=document.documentElement;
+  if(tools){
+    tools.querySelectorAll('button[data-show]').forEach(function(b){
+      var isO=b.getAttribute('data-show')==='o',on=isO?st.o:st.t;
+      b.setAttribute('aria-pressed',on?'true':'false');
+      b.title=(on?'隱藏':'顯示')+(isO?'原文':'白話');
+    });
+    var two=tools.querySelector('button[data-twocol-toggle]');
+    if(two){
+      var wide=!window.matchMedia||window.matchMedia('(min-width: 1200px)').matches;
+      two.disabled=!wide;
+      two.title=wide?'原文與白話左右並排':'視窗需至少 1200px 才能並排';
+      two.setAttribute('aria-pressed',h.classList.contains('twocol')?'true':'false');
+    }
+    var reset=tools.querySelector('[data-fs="reset"]'); if(reset)reset.textContent=getFS()+'%';
+    var dec=tools.querySelector('[data-fs="dec"]'),inc=tools.querySelector('[data-fs="inc"]');
+    if(dec)dec.disabled=getFS()<=80; if(inc)inc.disabled=getFS()>=170;
+    tools.querySelectorAll('button[data-hide-label]').forEach(function(b){
+      var c=b.getAttribute('data-hide-label');
+      b.setAttribute('aria-pressed',h.classList.contains('hide-'+c)?'false':'true');
+    });
+  }
+}
+function updateLabelButtons(){
+  if(!tools)return;
+  tools.querySelectorAll('button[data-hide-label]').forEach(function(b){
+    var c=b.getAttribute('data-hide-label');
+    b.hidden=!main.querySelector('.pair.'+c);
+  });
+  var seg=tools.querySelector('.sf-labelseg');
+  if(seg)seg.hidden=!tools.querySelector('button[data-hide-label]:not([hidden])');
+  syncReadButtons();
+}
+function toast(msg){if(!toastEl)return;toastEl.textContent=msg||'已複製本段連結';toastEl.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){toastEl.classList.remove('show');},1600);}
+function copyText(s){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){toast('已複製本段連結');},function(){fallbackCopy(s);});}else fallbackCopy(s);}
+function fallbackCopy(s){var ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);toast('已複製本段連結');}
+function topVisibleAnchor(){
+  var list=main.querySelectorAll('.pair[id], h2.sec[id]'),best=null,y=window.pageYOffset+70;
+  for(var i=0;i<list.length;i++){var top=list[i].getBoundingClientRect().top+window.pageYOffset;if(top<=y)best=list[i];else break;}
+  return best||(list.length?list[0]:null);
+}
+function currentCopyUrl(){
+  var h=location.hash.replace(/^#\/?/,''),at=h.indexOf('@');
+  if(at<0){var el=topVisibleAnchor();if(el&&el.id)h+='@'+el.id;}
+  return location.href.split('#')[0]+'#'+h;
+}
+function postRender(b){
+  if(sel)sel.value=b||'';
+  updateLabelButtons();
+  var p=document.getElementById('sf-progress');if(p)p.style.width='0';
+}
 function parseHash(){
   var h=location.hash.replace(/^#\/?/,'');
   var at=h.indexOf('@'), anchor='';
@@ -95,7 +194,7 @@ function render(){
     });
     html+='<p><a href="#/download">下載 Word／PDF</a>　<a href="#/search">搜尋說明</a>　'
          +'<a href="#/appendix">附錄</a>　<a href="#/prompt">譯例與說明</a></p>';
-    main.innerHTML=html; window.scrollTo(0,0); return;
+    main.innerHTML=html; postRender(''); window.scrollTo(0,0); return;
   }
   var key=r.book+(r.file?('/'+r.file):'');
   var page=PAGES[key];
@@ -103,7 +202,7 @@ function render(){
   renderSide(book);
   if(!page){
     if(book&&book.chapters.length){ location.hash='#/'+book.out+'/'+book.chapters[0][2]; return; }
-    main.innerHTML='<p>找不到此頁。</p>'; return;
+    main.innerHTML='<p>找不到此頁。</p>'; postRender(book?book.out:''); return;
   }
   document.title=(page.t||'')+'｜南山律典離線版';
   var pn='';
@@ -115,6 +214,7 @@ function render(){
        '</span><span>'+(next?'<a href="#/'+esc(book.out)+'/'+esc(next[2])+'">'+esc(next[1])+' →</a>':'')+'</span></div>';
   }
   main.innerHTML=page.h+pn;
+  postRender(book?book.out:'');
   markActive(r.file);
   if(r.anchor){
     requestAnimationFrame(function(){
@@ -160,8 +260,77 @@ function doSearch(){
   hits.style.display='block';
 }
 q.addEventListener('keydown',function(ev){ if(ev.key==='Escape') hideHits(); });
-document.addEventListener('click',function(ev){ if(!hits.contains(ev.target)&&ev.target!==q) hideHits(); });
+
+// 閱讀工具：與線上版共用同一組 localStorage 設定
+if(tools){
+  tools.addEventListener('click',function(ev){
+    var b=ev.target.closest?ev.target.closest('button'):null;
+    if(!b)return;
+    if(b.hasAttribute('data-fs')){
+      var pct=getFS(),act=b.getAttribute('data-fs');
+      if(act==='inc')pct=Math.min(170,pct+10);
+      else if(act==='dec')pct=Math.max(80,pct-10);
+      else pct=100;
+      applyFS(pct);
+    }else if(b.hasAttribute('data-show')){
+      var side=b.getAttribute('data-show'),st=showState();
+      setShow(side,side==='o'?!st.o:!st.t);
+    }else if(b.hasAttribute('data-twocol-toggle')){
+      setTwocol(!document.documentElement.classList.contains('twocol'));
+    }else if(b.hasAttribute('data-hide-label')){
+      var c=b.getAttribute('data-hide-label');
+      var hidden=!document.documentElement.classList.contains('hide-'+c);
+      document.documentElement.classList.toggle('hide-'+c,hidden);
+      hideState[c]=hidden;ls('dsh-hide-labels-v1',JSON.stringify(hideState));
+      b.title=(hidden?'顯示':'隱藏')+b.textContent.trim();
+      syncReadButtons();
+    }else if(b.hasAttribute('data-copy-anchor')){
+      copyText(currentCopyUrl());
+    }
+  });
+}
+var navtoggle=document.getElementById('sf-navtoggle');
+if(navtoggle)navtoggle.addEventListener('click',function(){
+  var off=layout.classList.toggle('sf-noside');
+  navtoggle.setAttribute('aria-pressed',off?'false':'true');
+  navtoggle.title=off?'顯示目錄':'隱藏目錄';
+});
+if(sel){
+  NAV.books.forEach(function(b){
+    var o=document.createElement('option');o.value=b.out;o.textContent=b.title.split('・')[0]||b.title;sel.appendChild(o);
+  });
+  sel.addEventListener('change',function(){
+    var b=byOut[sel.value];
+    if(b&&b.chapters.length)location.hash='#/'+b.out+'/'+b.chapters[0][2];
+  });
+}
+window.addEventListener('resize',syncReadButtons);
+var progress=document.getElementById('sf-progress');
+function updateProgress(){
+  if(!progress)return;
+  var h=document.documentElement,max=h.scrollHeight-h.clientHeight;
+  progress.style.width=(max>0?Math.max(0,Math.min(100,window.pageYOffset/max*100)):0)+'%';
+}
+window.addEventListener('scroll',updateProgress,{passive:true});
+document.addEventListener('keydown',function(ev){
+  if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  var tag=(ev.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea'||tag==='select'||ev.target.isContentEditable)return;
+  var links=main.querySelectorAll('.sf-pn a');
+  if(ev.key==='j'||ev.key==='k'){
+    for(var i=0;i<links.length;i++){
+      var tx=links[i].textContent||'';
+      if((ev.key==='j'&&/下一|→/.test(tx))||(ev.key==='k'&&/上一|←/.test(tx))){
+        var href=links[i].getAttribute('href');if(href)location.hash=href;break;
+      }
+    }
+    ev.preventDefault();
+  }else if(ev.key==='t'&&navtoggle){navtoggle.click();ev.preventDefault();}
+});
+document.addEventListener('click',function(ev){ if(!hits.contains(ev.target)&&ev.target!==q&&!(tools&&tools.contains(ev.target))) hideHits(); });
 window.addEventListener('hashchange',render);
+applyFS(getFS());
+syncReadButtons();
 render();
 })();
 """
@@ -247,13 +416,38 @@ def main():
         '<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         '<title>南山律典｜離線版</title>\n'
+        + PREF_JS + '\n'
         '<style>\n' + css + '\n</style>\n<style>\n' + VIEWER_CSS + '\n</style>\n'
         '</head>\n<body>\n'
-        '<header id="sf-top"><a class="sf-title" href="#/">南山律典・白話對照本</a>'
-        '<span>離線版（單一檔案）</span>'
+        '<div id="sf-progress"></div>\n'
+        '<header id="sf-top">'
+        '<a class="sf-title" href="#/">南山律典・白話對照本</a>'
+        '<span>離線版</span>'
+        '<button id="sf-navtoggle" type="button" aria-pressed="true" title="開合目錄">☰ 目錄</button>'
+        '<select id="sf-bookpick" aria-label="切換書目"><option value="">選書…</option></select>'
         '<span id="sf-hitswrap"><input id="sf-search" type="search" placeholder="全文搜尋（原文與白話）…" autocomplete="off">'
-        '<div id="sf-hits" style="display:none"></div></span></header>\n'
+        '<div id="sf-hits" style="display:none"></div></span>'
+        '<div id="sf-tools" class="sf-tools" role="group" aria-label="閱讀設定">'
+        '<span class="sf-seg"><button type="button" data-show="o" aria-pressed="true" title="顯示／隱藏原文">原文</button>'
+        '<button type="button" data-show="t" aria-pressed="true" title="顯示／隱藏白話">白話</button></span>'
+        '<button type="button" data-twocol-toggle aria-pressed="false" title="原文與白話左右並排">並排</button>'
+        '<span class="sf-seg"><button type="button" data-fs="dec" title="縮小字級">A－</button>'
+        '<button type="button" data-fs="reset" title="重設字級">100%</button>'
+        '<button type="button" data-fs="inc" title="放大字級">A＋</button></span>'
+        '<span class="sf-seg sf-labelseg">'
+        '<button type="button" data-hide-label="j" aria-pressed="true" title="隱藏記文">記文</button>'
+        '<button type="button" data-hide-label="z" aria-pressed="true" title="隱藏註文">註文</button>'
+        '<button type="button" data-hide-label="lv" aria-pressed="true" title="隱藏律文">律文</button>'
+        '<button type="button" data-hide-label="x" aria-pressed="true" title="隱藏序文">序文</button>'
+        '<button type="button" data-hide-label="s" aria-pressed="true" title="隱藏疏文">疏文</button>'
+        '<button type="button" data-hide-label="c" aria-pressed="true" title="隱藏鈔文">鈔文</button>'
+        '<button type="button" data-hide-label="jm" aria-pressed="true" title="隱藏羯磨文">羯磨</button>'
+        '</span>'
+        '<button type="button" data-copy-anchor title="複製目前段落的網址">複製</button>'
+        '<a href="#/download" title="下載 Word／PDF">下載</a>'
+        '</div></header>\n'
         '<div id="sf-layout"><aside id="sf-side"></aside><main id="sf-main"></main></div>\n'
+        '<div id="sf-toast"></div>\n'
         '<script>window.__NAV__=' + nav_json + ';</script>\n'
         '<script>window.__PAGES__=' + pages_json + ';</script>\n'
         + ''.join('<script>\n' + s + '\n</script>\n' for s in sidx_js) +

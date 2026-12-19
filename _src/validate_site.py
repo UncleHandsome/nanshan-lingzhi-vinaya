@@ -78,8 +78,8 @@ STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
                 'download.html', 'prompt.html']
 # 全站總數（2026-11-30 卷首～第03篇記文改 CBETA 段落單位：zhichi pairs -244、
 # 合編 -247；pairs 29443、search 29419）
-EXPECT_PAIRS = 24909  # 2026-12-19 戒疏補入律文段 13（24896→24909）；前值 2026-12-15 結構#13 -238
-EXPECT_SEARCH = 24909  # 同上
+EXPECT_PAIRS = 25010  # 2026-12-19 戒疏補入律文段 114（24896→25010）；前值 2026-12-15 結構#13 -238
+EXPECT_SEARCH = 25010  # 同上
 
 BOX = re.compile(r'[┌┐└┘│─├┤┬┴┼]')
 SIZE_WARN = 1.0 * 1024 * 1024

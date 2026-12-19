@@ -246,14 +246,16 @@ def _cell_bottom_border(cell):
     tcPr.append(borders)
 
 
-def _cell_para(cell, first):
+def _cell_para(cell, first, gap=1):
     if first and cell.paragraphs:
         p = cell.paragraphs[0]
     else:
         p = cell.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    # 2026-12-20：不要用 JUSTIFY。LibreOffice 轉 PDF 時會把段落最後一行
+    # 也拉開字距（「荒 謬 ！ 〕」），改用靠左對齊，右緣自然不齊。
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     p.paragraph_format.space_before = Pt(0)
-    p.paragraph_format.space_after = Pt(1)
+    p.paragraph_format.space_after = Pt(gap)
     p.paragraph_format.line_spacing = 1.12
     return p
 
@@ -296,18 +298,22 @@ def _build_pairs_two_col(doc, rows):
         tbl.autofit = False
         for i, w in enumerate((7.2, 10.8)):
             tbl.columns[i].width = Cm(w)
+        # 2026-12-20：改為「每個 segment 一列」。原本一列放整筆 row 的所有
+        # segments，遇到多段同標籤（如連續多段鈔文）時，右欄白話會黏成一大塊，
+        # 看不出與左欄各段的對應；逐段成列後，每段都有底線分隔，排版不再跑掉。
         for r in rs:
-            row = tbl.add_row()
-            no_row_split(row)
-            left, right = row.cells[0], row.cells[1]
-            left.width = Cm(7.2); right.width = Cm(10.8)
-            first_l = first_r = True
             for lab, src, tr in parts(r):
                 src = clean(src); tr = clean(tr)
                 if not src and not tr:
                     continue
+                row = tbl.add_row()
+                no_row_split(row)
+                left, right = row.cells[0], row.cells[1]
+                left.width = Cm(7.2); right.width = Cm(10.8)
+                first_l = first_r = True
                 if src:
-                    for si2, sp in enumerate(src.split('\n')):
+                    src_lines = src.split('\n')
+                    for si2, sp in enumerate(src_lines):
                         p = _cell_para(left, first_l)
                         first_l = False
                         if si2 == 0:
@@ -315,12 +321,12 @@ def _build_pairs_two_col(doc, rows):
                                     LABEL_COLORS.get(lab, SRC_COLOR))
                         set_run(p.add_run(sp), BODY_PT, False, SRC_COLOR)
                 if tr:
-                    for ti2, tp in enumerate(tr.split('\n')):
+                    for tp in tr.split('\n'):
                         p2 = _cell_para(right, first_r)
                         first_r = False
                         set_run(p2.add_run(tp), BODY_PT, False, TR_COLOR)
-            _cell_bottom_border(left)
-            _cell_bottom_border(right)
+                _cell_bottom_border(left)
+                _cell_bottom_border(right)
 
 
 def build_volume(book, title, series, vol, rows, two, do_pdf=True):
@@ -367,23 +373,26 @@ def build_volume(book, title, series, vol, rows, two, do_pdf=True):
                 src = clean(src); tr = clean(tr)
                 if not src and not tr:
                     continue
-                for si2, sp in enumerate((src or '').split('\n') if src else []):
+                src_lines = (src or '').split('\n') if src else []
+                for si2, sp in enumerate(src_lines):
                     p = doc.add_paragraph()
-                    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+                    # 2026-12-20：改用靠左，避免 LibreOffice PDF 拉伸最後一行
+                    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                     p.paragraph_format.space_before = Pt(1 if si2 == 0 else 0)
-                    p.paragraph_format.space_after = Pt(0)
+                    p.paragraph_format.space_after = Pt(4 if si2 == len(src_lines) - 1 else 0)
                     p.paragraph_format.line_spacing = 1.15
                     if si2 == 0:
                         set_run(p.add_run('【%s】' % lab), LABEL_PT, True,
                                 LABEL_COLORS.get(lab, SRC_COLOR))
                     set_run(p.add_run(sp), BODY_PT, False, SRC_COLOR)
                 if tr:
-                    for ti2, tp in enumerate(tr.split('\n')):
+                    tr_lines = tr.split('\n')
+                    for ti2, tp in enumerate(tr_lines):
                         p2 = doc.add_paragraph()
-                        p2.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+                        p2.alignment = WD_ALIGN_PARAGRAPH.LEFT
                         p2.paragraph_format.left_indent = Cm(0.25)
                         p2.paragraph_format.space_before = Pt(0)
-                        p2.paragraph_format.space_after = Pt(4 if ti2 == len(tr.split('\n')) - 1 else 0)
+                        p2.paragraph_format.space_after = Pt(4 if ti2 == len(tr_lines) - 1 else 0)
                         p2.paragraph_format.line_spacing = 1.15
                         set_run(p2.add_run(tp), BODY_PT, False, TR_COLOR)
     layout = '雙欄' if two else '單欄'

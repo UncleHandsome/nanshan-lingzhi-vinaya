@@ -57,8 +57,8 @@ BOOKS = [
     ('xingshichao', '四分律刪繁補闕行事鈔', '南山三大部之一'),
     ('jieshu', '四分律含注戒本疏行宗記', '南山三大部之二'),
     ('yeshu', '四分律刪補隨機羯磨疏', '南山三大部之三'),
-    ('nicao', '四分比丘尼鈔', '南山五大部之四'),
-    ('yichao', '四分律拾毗尼義鈔', '南山五大部之五'),
+    ('nicao', '四分比丘尼鈔', '南山五大部之五'),
+    ('yichao', '四分律拾毗尼義鈔', '南山五大部之四'),
     ('zhichi', '四分律行事鈔資持記', '南山三大部之記'),
 ]
 LABELS = tuple(LABEL_COLORS)
@@ -329,6 +329,9 @@ def _build_pairs_two_col(doc, rows):
                 _cell_bottom_border(right)
 
 
+BOOK_AUTHORS = {'zhichi': '原著：唐·道宣律師（《行事鈔》）／撰記：宋·元照律師（《資持記》）'}
+
+
 def build_volume(book, title, series, vol, rows, two, do_pdf=True):
     doc = Document()
     # Normal style
@@ -343,7 +346,7 @@ def build_volume(book, title, series, vol, rows, two, do_pdf=True):
     sec.page_width = Cm(21.0); sec.page_height = Cm(29.7)
     sec.top_margin = Cm(1.5); sec.bottom_margin = Cm(1.4)
     sec.left_margin = Cm(1.5); sec.right_margin = Cm(1.5)
-    add_title(doc, title, series, vol)
+    add_title(doc, title, series, vol, BOOK_AUTHORS.get(book))
     # 標題頁單欄；內文另起 section
     body = doc.add_section(WD_SECTION.NEW_PAGE)
     for si, section in enumerate(doc.sections):

@@ -50,6 +50,9 @@ def _txt(s):
 PAIR_RE = re.compile(
     r'<div class="pair ([cj])[^"]*"[^>]*><div class="(?:o|o2)[^"]*">(.*?)</div>'
     r'<div class="t">(.*?)</div></div>', re.S)
+# 同一段 pair 的 id 出現在開頭標籤；用來逐段判定所屬卷別，
+# 不再用「整篇章節多數決」（同一章可能跨卷，舊做法會讓卷中之四／卷下之四變空檔）。
+PAIR_ID_RE = re.compile(r'id="u([cj])-([^"]+)"')
 NAV = json.load(io.open(os.path.join(B, 'docs', 'nav.json'), encoding='utf-8'))
 HB_NAV = next(b for b in NAV['books'] if b.get('out') == 'hebian')
 VOLS = ['卷上之一', '卷上之二', '卷上之三', '卷上之四',
@@ -75,58 +78,64 @@ def _norm_zc(ch):
     return ch if ch in VOLS else None
 
 
-def _chapter_vol_map():
-    from collections import Counter
-    chunks = _rows_chunks()
-    mp = {}
-    for cid, label, stem in HB_NAV['chapters']:
-        t = io.open(os.path.join(HB_DIR, stem + '.html'), encoding='utf-8').read()
-        c_cnt, z_cnt = Counter(), Counter()
-        for m in re.finditer(r'id="u([cj])-([^"]+)"', t):
-            side, rest = m.group(1), re.sub(r'-h$', '', m.group(2))
-            table = chunks['xingshichao' if side == 'c' else 'zhichi']
-            key = rest
-            if key not in table:
-                mm = re.match(r'^(.*)-\d+$', rest)
-                while mm:
-                    if mm.group(1) in table:
-                        key = mm.group(1)
-                        break
-                    mm = re.match(r'^(.*)-\d+$', mm.group(1))
-            ch = table.get(key, '')
-            if side == 'c':
-                if ch in VOLS:
-                    c_cnt[ch] += 1
-                elif ch == '卷首':
-                    c_cnt['卷上之一'] += 1
-            else:
-                zc = _norm_zc(ch)
-                if zc:
-                    z_cnt[zc] += 1
-        if c_cnt:
-            mp[stem] = c_cnt.most_common(1)[0][0]
-        elif z_cnt:
-            mp[stem] = z_cnt.most_common(1)[0][0]
+def _lookup_key(table, rest):
+    key = re.sub(r'-h$', '', rest or '')
+    if key in table:
+        return key
+    mm = re.match(r'^(.*)-\d+$', key)
+    while mm:
+        key = mm.group(1)
+        if key in table:
+            return key
+        mm = re.match(r'^(.*)-\d+$', key)
+    return None
+
+
+def _pair_vol(side, rest, chunks):
+    """逐段判定卷別：鈔文看行事鈔 chunk，記文看資持記 chunk。"""
+    table = chunks['xingshichao' if side == 'c' else 'zhichi']
+    key = _lookup_key(table, rest)
+    if not key:
+        return None
+    ch = table.get(key, '')
+    if side == 'c':
+        if ch == '卷首':
+            return '卷上之一'
+        return ch if ch in VOLS else _norm_zc(ch)
+    return _norm_zc(ch)
+
+
+def _norm_pages(pages):
+    """--page 可用 p2／p002／卷上之一__p2，統一轉成 nav 的 p002。"""
+    out = set()
+    for p in (pages or []):
+        m = re.search(r'(?:__)?p0*(\d+)$', p)
+        if m:
+            out.add('p%03d' % int(m.group(1)))
         else:
-            mp[stem] = None
-    return mp
-
-
-CHAPTER_VOL = _chapter_vol_map()
+            out.add(p)
+    return out
 
 
 def load_vol(vol, pages=None):
     items = []
-    want = set(pages or [])
+    chunks = _rows_chunks()
+    want = _norm_pages(pages)
     for cid, label, stem in HB_NAV['chapters']:
-        if CHAPTER_VOL.get(stem) != vol:
-            continue
         if want and stem not in want:
             continue
-        items.append(('h', label))
         t = io.open(os.path.join(HB_DIR, stem + '.html'), encoding='utf-8').read()
+        added = False
         for m in PAIR_RE.finditer(t):
-            side = m.group(1)
+            idm = PAIR_ID_RE.search(t, m.start(), m.start() + 300)
+            if not idm:
+                continue
+            side, rest = idm.group(1), idm.group(2)
+            if _pair_vol(side, rest, chunks) != vol:
+                continue
+            if not added:
+                items.append(('h', label))
+                added = True
             body = _txt(m.group(2))
             mm = re.match(r'^【([^】]+)】(.*)$', body, re.S)
             if mm:
@@ -135,6 +144,9 @@ def load_vol(vol, pages=None):
                 lab = '鈔文' if side == 'c' else '記文'
                 src = body
             items.append(('p', lab, src, _txt(m.group(3)), ''))
+    pairs = sum(1 for it in items if it[0] == 'p')
+    if not pairs:
+        raise RuntimeError('合編卷別 %s 沒有任何段落，拒絕產生空檔' % vol)
     return items
 
 

@@ -39,6 +39,14 @@ KEY_VOL = re.compile(r'^\d+[a-z]?_(卷[一二三四]|上|中|下)')
 KEY_JY = re.compile(r'^\d+[a-z]?_卷([一二三四])')
 JIESHU_BOUNDS = [(4860, '卷首'), (95429, '卷一'),
                  (196644, '卷二'), (304670, '卷三'), (10 ** 12, '卷四')]
+# 已知 OCR／轉檔污染的高確定性錯字，出現在即可判定（不涵蓋合法異體或上下文例外）
+BAD_PATTERNS = [
+    '昆尼', '捷度', '拘晱彌', '闇梨', '誰惑', '禪褲', '馬鞦', '長翰',
+    '墐油', '篹橜', '蚊蛇', '痰病', '二百二十六', '彌摶', '季少',
+    '通通俗者', '同意益', '稀稗', '廣成本', '闇語', '闇亂', '跋閣子',
+    '眏盲', '映盲',
+]
+MD_RESIDUE = [('**', '粗體語法'), ('###', '標題語法'), ('> ', '引言語法')]
 
 
 def jieshu_vol(raw):
@@ -67,6 +75,21 @@ def errors_of(book):
                 errs.append('%s 原文與底本切片不符' % k)
         if not (r.get('source') or '').strip():
             errs.append('%s 原文為空' % k)
+        if re.match(r'^\s*【(疏文|記文|鈔文|律文|註文|序文|羯磨文|說明)】', r.get('translation') or ''):
+            errs.append('%s 譯文開頭殘留段別標籤' % k)
+        t_all = r.get('translation') or ''
+        t_all += '\n' + '\n'.join(s.get('translation') or '' for s in (r.get('segments') or []))
+        # Markdown 殘留與合編專屬錯字只在合編兩書檢查；
+        # 戒疏／業疏既有表格型條列（- 開頭）是合法內容。
+        if book in ('xingshichao', 'zhichi'):
+            for tok, name in MD_RESIDUE:
+                if tok in t_all:
+                    errs.append('%s 譯文殘留 Markdown %s' % (k, name))
+            if re.search(r'(?m)^\s*-\s', t_all) or re.search(r'(?m)^\s*）\s*$', t_all):
+                errs.append('%s 譯文殘留條列符號或孤立括號' % k)
+            for bad in BAD_PATTERNS:
+                if bad in (r.get('source') or '') or bad in t_all:
+                    errs.append('%s 殘留已知錯字：%s' % (k, bad))
         if (r.get('label') or '') not in LABELS:
             errs.append('%s label 異常：%s' % (k, r.get('label')))
         segs = r.get('segments') or []
@@ -97,6 +120,11 @@ def errors_of(book):
         for i in range(1, len(rows)):
             if rows[i]['raw_start'] < rows[i - 1]['raw_end']:
                 errs.append('%s 與前列重疊' % rows[i]['key'])
+
+    for i in range(1, len(rows)):
+        if rows[i]['source'] == rows[i - 1]['source'] and \
+           rows[i]['translation'] == rows[i - 1]['translation']:
+            errs.append('%s 與前列完全重複' % rows[i]['key'])
 
     cnt = collections.Counter(r.get('vol') or '' for r in rows)
     for v in ALLOWED[book]:

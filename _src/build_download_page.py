@@ -86,6 +86,46 @@ def load_manifest():
     return None
 
 
+def load_pian_map():
+    """篇→卷映射（build_pian_volume_map.py 產生）。"""
+    p = os.path.join(DOCS, 'pian_volume_map.json')
+    if os.path.exists(p):
+        return json.load(io.open(p, encoding='utf-8'))
+    return {}
+
+
+def vol_anchor(bk, vol):
+    """卷下載行的穩定錨點 id，與篇頁「下載本篇」共用。"""
+    return 'dl-' + re.sub(r'[^0-9A-Za-z\u4e00-\u9fff]+', '-', bk + '-' + vol).strip('-')
+
+
+def pian_find_html(pmap):
+    """「按篇找」：每個篇名連結到其所在卷的下載行錨點（跨卷篇列多個）。"""
+    if not pmap:
+        return ''
+    # 映射 JSON 的 key 是 slug（jieshu…），SLUG2BOOK 正是 slug → 中文書名
+    L = ['<section class="dl-pianfind">',
+         '<h2>按篇找下載</h2>',
+         '<p class="dl-note">點篇名直接跳到它所在的卷（跨卷篇會列出多個卷）。'
+         '篇名與網站章節目錄一致；單欄適合閱讀，雙欄適合列印。</p>',
+         '<div class="dl-pian-cols">']
+    for slug, items in pmap.items():
+        bk = SLUG2BOOK.get(slug)
+        if not bk or not items:
+            continue
+        L.append('<div class="dl-pian-col"><h3>%s</h3><ul>' % BOOK_LABEL.get(bk, bk))
+        for it in items:
+            label = it['label']
+            links = []
+            for v in it.get('vols') or []:
+                links.append('<a href="#%s">%s</a>' % (vol_anchor(bk, v), v))
+            L.append('<li><span class="dl-pian-name">%s</span> %s</li>'
+                     % (label, '　'.join(links) if links else '<span class="dl-na">—</span>'))
+        L.append('</ul></div>')
+    L.append('</div></section>')
+    return '\n'.join(L)
+
+
 def main():
     man = load_manifest()
     if man:
@@ -217,6 +257,9 @@ def build_from_manifest(man):
          % (man.get('tag', ''), man.get('commit', ''), man.get('generated', ''),
             man.get('release_url', '#'))]
 
+    # 按篇找：篇名 → 卷下載行錨點（解決「不知道第N篇在哪一卷」）
+    L.append(pian_find_html(load_pian_map()))
+
     # ZIP 打包：一併放進大標題與各書卡標題列
     def card(bk, vols):
         L.append('<section class="dl-book">')
@@ -226,7 +269,9 @@ def build_from_manifest(man):
         L.append('<table class="dl-table"><thead><tr><th>卷</th>'
                  '<th>單欄</th><th>雙欄</th></tr></thead><tbody>')
         for vol, m in vols:
-            L.append('<tr><td class="dl-vol">%s</td>%s</tr>' % (vol or '全書', cells(m)))
+            anchor = vol_anchor(bk, vol)
+            L.append('<tr id="%s"><td class="dl-vol">%s</td>%s</tr>'
+                     % (anchor, vol or '全書', cells(m)))
         L.append('</tbody></table></section>')
 
     # 排法跟首頁一致：左欄 行事鈔系列（行事鈔／資持記／合編）；右欄 其他（戒疏／業疏／尼鈔／義鈔）

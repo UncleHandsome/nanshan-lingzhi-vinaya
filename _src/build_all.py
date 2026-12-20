@@ -35,8 +35,29 @@ def main():
     a = ap.parse_args()
 
     run('定稿守門', [PY, '-X', 'utf8', os.path.join(S, 'canonical_guard.py')])
+    # 靜態資源同步：_src/ 是源（site.css/nav.js/search.js/ui.js），docs/ 是副本。
+    # 改源後必須同步，否則 validate 的 ASSETDIFF 會攔下（且離線版會用到舊副本）。
+    for src, dst in (('site.css', 'style.css'), ('nav.js', 'nav.js'),
+                     ('search.js', 'search.js'), ('ui.js', 'ui.js')):
+        import shutil
+        shutil.copyfile(os.path.join(S, src), os.path.join(B, 'docs', dst))
+    print('靜態資源已同步 _src → docs')
+    # 篇→卷映射：渲染器先匯出 key→(卷,篇)，再據此建立 pian_volume_map.json。
+    # 必須在章節頁產生「之前」完成，篇頁的「下載本篇」按鈕才會讀到最新映射。
+    for bk in ('jieshu', 'yeshu', 'nicao', 'yichao'):
+        run('渲染 %s（產生 key→篇映射）' % bk,
+            [PY, '-X', 'utf8', os.path.join(S, 'render_canonical_cb.py'), '--book', bk, '--apply'])
+    run('篇→卷映射 JSON', [PY, '-X', 'utf8', os.path.join(S, 'build_pian_volume_map.py')])
     run('合編卷頁（定稿→docs/hebian）', [PY, '-X', 'utf8', os.path.join(S, 'site_hebian2.py')])
-    run('網站重建', [PY, '-X', 'utf8', os.path.join(S, 'yf22_rebuild_20261219.py')])
+    # yf22 的 hebian 分支會走通用 site_chapters.py，會覆掉 site_hebian_chapters.py
+    # 所做的「被卷切斷短段併回」；合編必須只交給自己的章節產生器。
+    # yf22 內部會再跑一次渲染器（key→篇映射冪等，不怕重複）。
+    run('網站重建（四書）', [PY, '-X', 'utf8', os.path.join(S, 'yf22_rebuild_20261219.py'),
+                        'yeshu', 'jieshu', 'nicao', 'yichao'])
+    run('合編章節頁（含短段併回）', [PY, '-X', 'utf8', os.path.join(S, 'site_hebian_chapters.py')])
+    run('全站搜尋索引', [PY, '-X', 'utf8', os.path.join(S, 'build_search_index.py')])
+    # 內嵌目錄資料：nav_data.js 由 nav.json 產生，供線上／離線共用同一份 JS 讀取。
+    run('內嵌目錄資料 nav_data.js', [PY, '-X', 'utf8', os.path.join(S, 'build_nav_data.py')])
     run('網站驗證', [PY, '-X', 'utf8', os.path.join(S, 'validate_site.py')])
     run('六書 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_kaiti_books.py')])
     run('合編 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_hebian_books.py')])

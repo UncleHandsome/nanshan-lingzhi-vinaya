@@ -11,6 +11,8 @@ import glob
 import os
 import zipfile
 
+from retire_files import retire
+
 B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
 OUT = os.path.join(B, '打包下載_ZIP')
 DIRS = [
@@ -64,7 +66,7 @@ def write_zip(name, items):
 def main():
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(os.path.join(OUT, '*.zip')):
-        os.remove(f)
+        retire(f, 'bundles')
     items = collect()
     print('來源檔案', len(items))
     write_zip('白話對照本_全部.zip', items)

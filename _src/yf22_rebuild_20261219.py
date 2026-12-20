@@ -6,6 +6,8 @@ import os
 import subprocess
 import sys
 
+from retire_files import retire
+
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 NAV = os.path.join(DOCS, 'nav.json')
@@ -36,7 +38,7 @@ def main(books=('yeshu', 'jieshu', 'nicao', 'yichao', 'hebian')):
             d = os.path.join(DOCS, book)
             for f in os.listdir(d):
                 if (f.startswith('p0') or f == 'index.html') and f.endswith('.html'):
-                    os.remove(os.path.join(d, f))
+                    retire(os.path.join(d, f), 'yf22_' + book)
             nav = json.load(io.open(NAV, encoding='utf-8'))
             for x in nav['books']:
                 if x.get('out') == book:

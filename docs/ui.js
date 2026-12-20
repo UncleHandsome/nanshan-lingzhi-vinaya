@@ -161,7 +161,11 @@
     if (!h1) return;
     var a = document.createElement('a');
     a.className = 'ui-dl-inline';
-    a.href = 'download.html';
+    // 讀頁面頂部工具列的下載連結（site_assets.py 用 prefix 正確產生，如 hebian 頁是
+    // ../download.html）。不可寫死 'download.html'：在子目錄頁會解析成
+    // hebian/download.html → 404。線上與離線版共用此 js，一併修正。
+    var topDl = document.querySelector('.tb-dl');
+    a.href = topDl ? topDl.getAttribute('href') : 'download.html';
     a.textContent = '⬇ 下載 Word／PDF';
     a.title = '下載六書白話對照本（Word／PDF）';
     h1.parentNode.insertBefore(a, h1);

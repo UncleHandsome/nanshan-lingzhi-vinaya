@@ -268,7 +268,11 @@ def page(title, body, prefix='', prev_url=None, next_url=None,
     else:
         pager_s = ''
     scripts = ['nav.js', 'ui.js'] + list(extra_scripts or [])
-    tags = ''.join('<script defer src="' + asset(prefix, s) + '"></script>' for s in scripts)
+    # nav_data.js 內嵌 nav.json，必須在 nav.js/search.js 之前同步載入（不加 defer），
+    # 讓線上與離線版共用同一份 JS：離線 file:// 下不靠 fetch 也能讀到目錄。
+    nav_data = '<script src="' + asset(prefix, 'nav_data.js') + '"></script>'
+    tags = nav_data + ''.join(
+        '<script defer src="' + asset(prefix, s) + '"></script>' for s in scripts)
     desc = ('<meta name="description" content="' + e(description) + '">') if description else ''
     classes = [c for c in (body_class, 'page-reader' if tools else '') if c]
     bc = (' class="%s"' % e(' '.join(classes))) if classes else ''

@@ -152,6 +152,11 @@
 
   function loadNav() {
     if (navData) return Promise.resolve(navData);
+    // 內嵌資料優先（與 nav.js 同源）；離線版 file:// 下用此路徑，不需 patch。
+    if (window.__NAV_DATA__) {
+      navData = window.__NAV_DATA__;
+      return Promise.resolve(navData);
+    }
     return fetch('nav.json?v=' + navVersion, { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) { navData = d; return d; })

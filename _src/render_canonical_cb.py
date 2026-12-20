@@ -39,6 +39,10 @@ import site_assets as SA
 B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
 C = os.path.join(B, '定稿')
 
+# 渲染時順帶收集 key → (vol, 篇顯示名)，供下載頁「按篇找」與篇頁「下載本篇」用。
+# 只收集、不改動任何頁面輸出；於 main() 末尾寫出 定稿/<book>_key_pian.json。
+KEY_PIAN = {}
+
 BOOKS = {
     'xingshichao': dict(
         name='四分律刪繁補闕行事鈔', short='行事鈔',
@@ -581,6 +585,10 @@ def main():
             sec_no = 0
             for r in sel:
                 ck = chunk_of(r['raw_start'], per_vol_marks[v], '卷首')
+                # 篇→卷映射（供下載頁「按篇找」與篇頁「下載本篇」用）：
+                # 記錄每個定稿 key 所屬的卷與篇顯示名；只收集不改頁面內容。
+                KEY_PIAN.setdefault(book, {})[str(r.get('key'))] = dict(
+                    vol=v, pian=vol_display[v].get(ck, ck))
                 if ck != last_ck:
                     # 戒疏：卷題前的書名／作者頁不另立「卷首」節，維持每卷 4–6 節
                     if not (book == 'jieshu' and ck == '卷首'):
@@ -636,6 +644,13 @@ def main():
                 print('applied ' + p)
 
     print('TOTAL pairs %d missing %d' % (total_pairs, total_missing))
+
+    # 匯出 key→(卷,篇) 映射：與頁面同源，渲染一次即更新，供下載頁導航用。
+    for book, kp in KEY_PIAN.items():
+        out = os.path.join(C, book + '_key_pian.json')
+        io.open(out, 'w', encoding='utf-8', newline='\n').write(
+            json.dumps(kp, ensure_ascii=False, indent=1) + '\n')
+        print('key→篇映射 %s：%d 列 → %s' % (book, len(kp), out))
 
 
 if __name__ == '__main__':

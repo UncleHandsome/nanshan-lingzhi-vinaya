@@ -16,6 +16,9 @@ import os
 import re
 import shutil
 
+from retire_files import retire
+import pian_link
+
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 NAV = os.path.join(DOCS, 'nav.json')
@@ -28,6 +31,7 @@ DESC_RE = re.compile(r'<meta name="description" content="[^"]*">')
 BYLINE_RE = re.compile(r'<p class="byline">.*?</p>', re.S)
 ID_RE = re.compile(r'\bid="([^"]+)"')
 VOLNAV_RE = re.compile(r'<nav class="tb-volnav"[^>]*>.*?</nav>', re.S)
+NUM = '一二三四五六七八九十'
 
 
 def pian_nav_html(prv, cur, nxt):
@@ -178,6 +182,48 @@ def main():
         if merged and merged[0]['label'].startswith('卷首（'):
             merged[0]['label'] = '卷首'
     print('資持記章節', len(chs), '→ 合併後', len(merged))
+
+    # ── 1b) 被卷切斷的短尾段併回相鄰篇（產生器層，重跑不失效）──
+    def _base(lab):
+        return re.sub(r'（[一二三四五六七八九十]+）$', '', lab).strip()
+
+    MERGE_MAX_PAIRS = 200
+    MERGE_MAX_RATIO = 0.25
+    groups = []
+    cur = []
+    for c in merged:
+        if cur and _base(cur[-1]['label']) != _base(c['label']):
+            groups.append(cur)
+            cur = []
+        cur.append(c)
+    if cur:
+        groups.append(cur)
+    merged2 = []
+    for g in groups:
+        if len(g) > 1:
+            total = sum(c['pairs'] for c in g)
+            short = [i for i, c in enumerate(g)
+                     if c['pairs'] < MERGE_MAX_PAIRS and c['pairs'] < total * MERGE_MAX_RATIO]
+            changed = []
+            for i in short:
+                tgt = next((j for j in (i - 1, i + 1)
+                            if 0 <= j < len(g) and j not in short and j not in changed), None)
+                if tgt is None:
+                    continue
+                g[tgt]['keys'] |= g[i]['keys']
+                g[tgt]['pairs'] += g[i]['pairs']
+                changed.append(i)
+                print('  併回 %s(%d段) → %s' % (g[i]['label'], g[i]['pairs'], g[tgt]['label']))
+            g = [c for i, c in enumerate(g) if i not in changed]
+            if len(g) == 1:
+                g[0]['label'] = _base(g[0]['label'])
+            else:
+                base = _base(g[0]['label'])
+                for k, c in enumerate(g):
+                    c['label'] = '%s（%s）' % (base, NUM[k] if k < len(NUM) else str(k + 1))
+        merged2.extend(g)
+    merged = merged2
+
     for c in merged:
         if c['pairs'] <= 1:
             print('  WARN 章節段數過少：', c['label'], c['pairs'])
@@ -262,10 +308,11 @@ def main():
         pre = VOLNAV_RE.sub(lambda m: pian_nav_html(prv, r['label'], nxt), pre, count=1)
         byline = ('鈔文（淺褐）、記文（淺藍）與白話逐段並列；對位依文意判定，允許一對多。'
                   '原文 CBETA，白話本站。｜共 %d 段' % len(r['pairs']))
+        dlbtn = pian_link.download_button('hebian', r['label'], prefix='../')
         main = ('<main id="main" tabindex="-1">'
-                '<h1>%s</h1><p class="byline">%s</p>'
+                '<h1>%s</h1>%s<p class="byline">%s</p>'
                 '<h2 class="sec" id="p%d">%s</h2>%s</main>'
-                % (esc(h1), esc(byline), i + 1, esc(r['label']), ''.join(r['pairs'])))
+                % (esc(h1), dlbtn, esc(byline), i + 1, esc(r['label']), ''.join(r['pairs'])))
         post = PAGER_RE.sub('', base_post, count=1)
         write(os.path.join(d, r['stem'] + '.html'),
               pre + main + pager_html(prv, nxt) + post)
@@ -297,13 +344,13 @@ def main():
     keep = {r['stem'] + '.html' for r in rows} | {'index.html'}
     for f in old_files:
         if f not in keep:
-            os.remove(os.path.join(d, f))
+            retire(os.path.join(d, f), 'site_hebian_chapters')
 
     # ── 4) 移除單獨的行事鈔／資持記；nav 更新 ────────────────────
     for out in ('xingshichao', 'zhichi'):
         p = os.path.join(DOCS, out)
         if os.path.isdir(p):
-            shutil.rmtree(p)
+            retire(p, 'site_hebian_chapters')
     nav['books'] = [b for b in nav['books'] if b.get('out') not in ('xingshichao', 'zhichi')]
     for b in nav['books']:
         if b['out'] == 'hebian':

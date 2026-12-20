@@ -17,6 +17,9 @@ import json
 import os
 import re
 
+from retire_files import retire
+import pian_link
+
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 NAV = os.path.join(DOCS, 'nav.json')
@@ -38,6 +41,10 @@ DESC_RE = re.compile(r'<meta name="description" content="[^"]*">')
 BYLINE_RE = re.compile(r'<p class="byline">.*?</p>', re.S)
 NUM = '一二三四五六七八九十'
 H2_RE = re.compile(r'(<h2 class="sec"[^>]*>)(.*?)(</h2>)', re.S)
+
+# 跨卷切出的短尾段併回相鄰段（「被卷切斷」的篇）：段數極少且不及同篇 1/4 才併。
+MERGE_MAX_PAIRS = 200     # 低於此段數視為短尾
+MERGE_MAX_RATIO = 0.25    # 且不及同篇總段的 1/4 才併，避免把兩大段硬併成超長頁
 
 
 def read(p):
@@ -85,6 +92,78 @@ def build_rows(entries):
             lab = g['base'] if n == 1 else '%s（%s）' % (
                 g['base'], NUM[k] if k < len(NUM) else str(k + 1))
             out.append(dict(vol=vol, sid=sid, label=lab, src=stem))
+    return out
+
+
+def base_label(label):
+    """去掉（一）（二）…尾綴，取篇名主體。"""
+    return re.sub(r'（[一二三四五六七八九十]+）$', '', label).strip()
+
+
+def merge_short_parts(rows, log):
+    """把被卷切斷的短尾段（同篇、段數少）併回相鄰段。
+
+    rows 已含 r['main']（含 h1/byline/h2/pairs）與 r['pairs']。
+    併法：把短段的 pair 區塊接到相鄰較大段 main 的 </main> 前，
+    更新段數、移除短段，再把同篇剩下段重新編號（一）（二）…。
+    若併完同篇只剩一段，則去掉（一）尾綴。
+    """
+    # 依 base_label 分組（只處理相鄰且同篇者）
+    groups = []
+    cur = []
+    for r in rows:
+        b = base_label(r['label'])
+        if cur and base_label(cur[-1]['label']) != b:
+            groups.append(cur)
+            cur = []
+        cur.append(r)
+    if cur:
+        groups.append(cur)
+
+    changed = []
+    out = []
+    for g in groups:
+        if len(g) > 1:
+            total = sum(r['pairs'] for r in g)
+            # 短段：段數 < 閾值 且 明顯小於同篇（< 1/4）
+            short_idx = [i for i, r in enumerate(g)
+                         if r['pairs'] < MERGE_MAX_PAIRS
+                         and r['pairs'] < total * MERGE_MAX_RATIO]
+            for i in short_idx:
+                # 目標：相鄰較大段（優先前一段，其次後一段）
+                tgt = None
+                for j in (i - 1, i + 1):
+                    if 0 <= j < len(g) and j not in short_idx:
+                        tgt = j
+                        break
+                if tgt is None:
+                    continue
+                if tgt in changed:      # 已被合併掉的目標不再用
+                    continue
+                src = g[i]
+                m = re.search(r'(<h2 class="sec"[^>]*>.*?</h2>)(.*)(</main>)', src['main'], re.S)
+                if not m:
+                    continue
+                frag = m.group(2)
+                dst = g[tgt]
+                if i < tgt:
+                    # 短段在目標之前 → 以原文順序插在目標 pair 區塊前
+                    dm = re.search(r'(<h2 class="sec"[^>]*>.*?</h2>)(.*)(</main>)', dst['main'], re.S)
+                    dst['main'] = dm.group(1) + frag + dm.group(2) + dm.group(3)
+                else:
+                    dst['main'] = dst['main'].replace('</main>', frag + '</main>', 1)
+                dst['pairs'] += src['pairs']
+                changed.append(i)
+                log.append('  併回 %s(%d段) → %s' % (src['label'], src['pairs'], dst['label']))
+
+        kept = [r for i, r in enumerate(g) if i not in changed]
+        if len(kept) == 1:
+            kept[0]['label'] = base_label(kept[0]['label'])
+        elif len(kept) > 1:
+            base = base_label(kept[0]['label'])
+            for k, r in enumerate(kept):
+                r['label'] = '%s（%s）' % (base, NUM[k] if k < len(NUM) else str(k + 1))
+        out.extend(kept)
     return out
 
 
@@ -213,6 +292,11 @@ def main():
                     for k, r in enumerate(rows[i:j]):
                         r['label'] = '%s（%s）' % (r['label'], NUM[k] if k < len(NUM) else str(k + 1))
                 i = j
+        # 被卷切斷的短尾段併回相鄰篇（產生器層修正，重跑不失效）
+        merge_log = []
+        rows = merge_short_parts(rows, log=merge_log)
+        for line in merge_log:
+            print('  ' + line)
         total_pairs = sum(r['pairs'] for r in rows)
         # 章節頁
         for i, r in enumerate(rows):
@@ -239,8 +323,16 @@ def main():
                         out.append(x[3:])
                     else:
                         out.append(x)
+                # 合併短尾段後，byline 的「共 N 段」必須同步為合併後的段數，
+                # 否則目錄與頁首段數不一致（p007 曾顯示 1410 實為 1507）。
+                out = [re.sub(r'共\s*\d+\s*段', '共 %d 段' % r['pairs'], x)
+                       for x in out]
                 main = main.replace(bm1.group(0),
                                     '<p class="byline">%s</p>' % esc('｜'.join(out)), 1)
+            # 「下載本篇」：讀 pian_volume_map，連結到含本篇的卷下載行（跨卷篇列多个）。
+            dlbtn = pian_link.download_button(book, r['label'], prefix='../')
+            if dlbtn:
+                main = main.replace('</h1>', '</h1>' + dlbtn, 1)
             new = pre + main + pager_html(prv, nxt) + r['post']
             write(os.path.join(d, r['stem'] + '.html'), new)
 
@@ -277,7 +369,7 @@ def main():
         keep = {r['stem'] + '.html' for r in rows} | {'index.html'}
         for f in old_files:
             if f not in keep:
-                os.remove(os.path.join(d, f))
+                retire(os.path.join(d, f), 'site_chapters_' + book)
 
         nb.pop('vols', None)
         nb['title'] = title

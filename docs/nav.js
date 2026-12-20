@@ -726,7 +726,12 @@
   // ── 載入 ─────────────────────────────────────────────────
   function loadTree() {
     box.innerHTML = '<div class="navloading" role="status">目錄載入中…</div>';
-    fetch(root + 'nav.json?v=' + version, { cache: 'no-cache' })
+    // 內嵌資料（nav_data.js）優先：線上與離線版共用同一份 js，
+    // file:// 下 fetch 會被瀏覽器阻擋，改讀頁面已內嵌的 window.__NAV_DATA__。
+    var req = window.__NAV_DATA__
+      ? Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(window.__NAV_DATA__); } })
+      : fetch(root + 'nav.json?v=' + version, { cache: 'no-cache' });
+    req
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (data) {
         DATA = data;

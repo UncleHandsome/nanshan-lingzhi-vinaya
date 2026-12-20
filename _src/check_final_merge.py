@@ -29,8 +29,10 @@ import sys
 
 B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
 sys.path.insert(0, os.path.join(B, '_src'))
-import book_config as BC  # noqa: E402
 import structural_rows as SR  # noqa: E402  共用結構行索引（定稿/_結構行）
+
+UNIT = {'業疏': '疏文', '戒疏': '疏文', '尼鈔': '鈔文',
+        '行事鈔': '鈔文', '義鈔': '鈔文', '資持記': '記文'}
 
 BOOKS = {'業疏': 'yeshu', '戒疏': 'jieshu', '尼鈔': 'nicao',
          '行事鈔': 'xingshichao', '義鈔': 'yichao', '資持記': 'zhichi'}
@@ -109,7 +111,7 @@ def check_rows(book, all_rows=False):
     p = os.path.join(B, '定稿', bid + '.jsonl')
     if not os.path.exists(p):
         return ['NOFILE %s' % p], 0, 0
-    unit = BC.cfg(book).get('unit') or '鈔文'
+    unit = UNIT.get(book) or '鈔文'
     rows = _rows(p)
     hard, warn = [], []
     n = 0
@@ -149,7 +151,7 @@ def check_rows(book, all_rows=False):
 
 
 def check_replies(book, rel):
-    unit = BC.cfg(book).get('unit') or '鈔文'
+    unit = UNIT.get(book) or '鈔文'
     d = os.path.join(B, rel.replace('/', os.sep))
     bad = []
     if not os.path.isdir(d):

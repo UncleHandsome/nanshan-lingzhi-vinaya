@@ -58,10 +58,47 @@ def clean(x):
     return html.unescape(x).strip()
 
 
+def _chapter_list(book):
+    entry = BOOKS[book]
+    def from_vols():
+        seq = []
+        for vol in entry.get('vols', []):
+            for sec in vol['secs']:
+                stem = sec[2] if len(sec) > 2 else '%s__%s' % (vol['v'], sec[0])
+                seq.append((sec[1], stem))
+        return seq
+
+    def existing(seq):
+        return all(os.path.exists(os.path.join(B, 'docs', book, stem + '.html')) for _l, stem in seq)
+
+    if 'chapters' in entry:
+        seq = [(label, stem) for _sid, label, stem in entry['chapters']]
+        if seq and existing(seq):
+            return seq
+        if 'vols' in entry:
+            vseq = from_vols()
+            if vseq and existing(vseq):
+                return vseq
+            # mixed state (rebuild in progress): keep whichever stems exist, vols order first
+            seen = set()
+            merged = []
+            for lab, stem in vseq + seq:
+                if stem not in seen and os.path.exists(os.path.join(B, 'docs', book, stem + '.html')):
+                    seen.add(stem)
+                    merged.append((lab, stem))
+            return merged
+        return seq
+    return from_vols()
+
+
 def docs_pairs(book):
     out = []
-    for sid, label, stem in BOOKS[book]['chapters']:
-        t = io.open(os.path.join(B, 'docs', book, stem + '.html'), encoding='utf-8').read()
+    for label, stem in _chapter_list(book):
+        path = os.path.join(B, 'docs', book, stem + '.html')
+        if not os.path.exists(path):
+            print('  WARN missing docs page skipped: %s/%s.html' % (book, stem))
+            continue
+        t = io.open(path, encoding='utf-8').read()
         for m in re.finditer(r'<div class="pair([^"]*)" id="([^"]+)"[^>]*>(.*?)(?=<div class="pair|$)', t, re.S):
             cls = m.group(1).strip()
             pid = m.group(2)

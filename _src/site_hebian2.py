@@ -443,6 +443,12 @@ def main():
         orphan_by_vol[HB[0]] = [i for i in orphan_by_vol[HB[0]]
                                 if ji[i]['ch'] != 0]
 
+    first_vol_of_ch = {}
+    for u in chao:
+        ch0, v0 = u['chapter'], u['vol']
+        if ch0 not in first_vol_of_ch or HB.index(v0) < HB.index(first_vol_of_ch[ch0]):
+            first_vol_of_ch[ch0] = v0
+
     emitted_ji = set()
     emitted_chao = set()
     stats = dict(vols=0, sections=0, pairs=0, chao=0, ji=0, orphan=0, multi=0,
@@ -482,12 +488,26 @@ def main():
                 body.append('<div class="pair j"><div class="t">（%s）</div></div>' % note)
 
         def emit_units(ch):
-            """依 units 交錯輸出該篇：每個 unit 先出全部鈔段，再出全部記文段。"""
+            """依 units 交錯輸出該篇：每個 unit 先出全部鈔段，再出全部記文段。
+
+            2026-12-20：同一篇可能跨卷（第14篇跨中一～中三）。原本一次輸出整篇
+            所有 units，導致卷中之一吃掉全部、卷中之二／三只剩空頁；改為只輸出
+            屬於目前卷的 units，篇頭（無鈔段）unit 只在本篇第一卷輸出。
+            """
             specs = units_by_ch.get(ch)
             if not specs:
                 return False
             for spec in specs:
-                cidx = [i for i in spec['chao'] if i not in covered_chao]
+                spec_vols = {chao[i]['vol'] for i in spec['chao']}
+                if spec_vols:
+                    if vol not in spec_vols:
+                        continue
+                    cidx = [i for i in spec['chao']
+                            if i not in covered_chao and chao[i]['vol'] == vol]
+                else:
+                    if vol != first_vol_of_ch.get(ch):
+                        continue
+                    cidx = []
                 jidx = [i for i in spec['ji'] if i not in emitted_ji]
                 if not cidx and not jidx:
                     continue

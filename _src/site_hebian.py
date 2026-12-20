@@ -43,7 +43,7 @@ TITLE_RE = re.compile(r'^(.*?)篇第([一二三四五六七八九十]+)(?:〔[^�
 # 篇題錨點放寬：篇題後可帶附註（如「自恣宗要篇第十二(迦絺那衣法附)…」），只用來
 # 決定正文章界；是否視為篇題列（title_ids）仍用嚴格 TITLE_RE。
 TITLE_ANCHOR_RE = re.compile(r'^(.*?)篇第([一二三四五六七八九十]+)')
-SKIP_RE = re.compile(r'^\d+\s*[\u4e00-\u9fff]{2,10}篇(?:\([^)]*\))?$')
+SKIP_RE = re.compile(r'^\d+\s*[\u4e00-\u9fff]{2,10}篇(?:[（(][^）)]*[）)])?$')
 MARK_RE = re.compile(r'釋([\u4e00-\u9fff]{1,6}?)(篇|題|文)')
 HAN_RE = re.compile(r'[\u4e00-\u9fff]')
 CN = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8,
@@ -326,16 +326,26 @@ def build_chao(xs, hraw, bounds):
         m = TITLE_ANCHOR_RE.match(src)
         if not m:
             continue
-        # 長標題僅接受篇題後緊接附註（（…）／〔…〕）者（第12篇「自恣宗要篇第十二(迦絺那衣法附)…」）
-        if len(src) >= 30 and not (len(m.group(0)) < len(src)
-                                  and src[len(m.group(0))] in '（(〔'):
-            continue
+        # 長標題僅接受兩種：篇題後緊接附註（第12篇「自恣宗要篇第十二(迦絺那衣法附)…」），
+        # 或篇題就在字串末尾（第14篇「（此篇來意…）隨戒釋相篇第十四」）。
+        # 2026-12-20：原條件漏掉後者，使第14篇篇題被卷中目次列（raw 較小）取代，
+        # 導致卷中之二／之三全部被歸入第13篇、卷別錯亂。
+        if len(src) >= 30:
+            _rest = src[len(m.group(0)):]
+            if _rest and _rest[0] not in '（(〔':
+                continue
         n = cn2int(m.group(2))
         pos = r.get('raw_start') or 0
         if n not in titles or pos > titles[n][0]:
             titles[n] = (pos, m.group(1), r)
     if len(titles) != 30:
         raise SystemExit('篇題不足 30：%d' % len(titles))
+    # 2026-12-20：篇題若帶前綴（第14篇「（此篇來意…）隨戒釋相篇第十四」），
+    # 只取末尾的篇名，避免目次與篇題出現整段前綴。
+    for n, (pos, name, row) in list(titles.items()):
+        mm = re.search(r'([\u4e00-\u9fff]{2,8})$', name)
+        if mm and len(mm.group(1)) < len(name):
+            titles[n] = (pos, mm.group(1), row)
     # 只濾「正文篇題錨點」（每篇一筆，頁面已有 <h2> 篇題）與專案分卷標記行。
     # 卷首三十篇目、卷上十二篇名、卷中四篇名、卷下十四篇名等「…篇第N」列
     # 是原典正文（目次），必須渲染，不可整批濾掉。
@@ -365,7 +375,17 @@ def build_chao(xs, hraw, bounds):
         pos = r.get('raw_start') or 0
         k = bisect.bisect_right(tstart, pos) - 1
         ch = tpos[k][1] if k >= 0 else 0
-        vol = volume_of(pos, bounds)
+        # 2026-12-20：卷別改以定稿 chunk 為準。原本用 raw_start 比對
+        # TXT/01_四分律刪繁補闕行事鈔.txt 的卷題位置，但定稿 raw 座標屬另一套
+        # 底本，兩者不對齊，導致卷上之三夾帶上四、卷中之二／三幾乎全被併入
+        # 卷中之一。定稿 chunk 已校正為真正的卷別，直接採用最可靠。
+        chunk = (r.get('chunk') or '').strip()
+        if chunk in HB:
+            vol = chunk
+        elif chunk == '卷首':
+            vol = HB[0]
+        else:
+            vol = volume_of(pos, bounds)
         # 卷題/卷署/卷末目次（如「四分律…卷下之一…」與「…篇第十七」列）歸下一篇：
         # 原文位置在前篇題與後篇題之間，依 bisect 會誤歸前篇。
         _src1 = (r.get('source') or '').strip()

@@ -55,6 +55,26 @@ RAW_FILES = {
 _HAN = re.compile(r'[\u4e00-\u9fff]')
 
 
+def _span(r):
+    """raw 座標；0 是合法起點，不可用 `or -1`。"""
+    out = []
+    for f in ('raw_start', 'raw_end'):
+        v = r.get(f)
+        out.append(int(v) if v not in (None, '') else -1)
+    return out[0], out[1]
+
+
+# 底本不使用段別標記的書：比對 source 時先移除顯示標記。
+MARKER_EXCLUDE = {'nicao': ('【鈔文】', '【原文】', '【白話】', '【疏文】', '【記文】')}
+
+
+def _source_for_raw(book, r):
+    s = r.get('source') or ''
+    for t in MARKER_EXCLUDE.get(book, ()):
+        s = s.replace(t, '')
+    return s
+
+
 def han(s):
     return ''.join(_HAN.findall(s or ''))
 
@@ -166,11 +186,10 @@ def final_checks(book, plan_path='', revise_dir='', strict=False):
     # 1) source == raw[raw_start:raw_end]
     bad1, ok1 = [], 0
     for r in rows:
-        a = int(r.get('raw_start', -1) or -1)
-        b = int(r.get('raw_end', -1) or -1)
+        a, b = _span(r)
         if raw_h is None:
             continue
-        if 0 <= a < b <= len(raw_h) and raw_h[a:b] == han(r.get('source')):
+        if 0 <= a < b <= len(raw_h) and raw_h[a:b] == han(_source_for_raw(bid, r)):
             ok1 += 1
         else:
             bad1.append((r.get('key') or '?', a, b))
@@ -184,9 +203,9 @@ def final_checks(book, plan_path='', revise_dir='', strict=False):
 
     # 2) 未定位
     bad2 = [r.get('key') or '?' for r in rows
-            if int(r.get('raw_start', -1) or -1) < 0
-            or int(r.get('raw_end', -1) or -1) <= int(r.get('raw_start', -1) or -1)
-            or (raw_h is not None and int(r.get('raw_end', -1) or -1) > len(raw_h))]
+            if _span(r)[0] < 0
+            or _span(r)[1] <= _span(r)[0]
+            or (raw_h is not None and _span(r)[1] > len(raw_h))]
     items.append(('未定位', 'OK' if not bad2 else 'FAIL', len(rows) - len(bad2),
                   len(rows), '、'.join(str(x) for x in bad2[:10])))
 

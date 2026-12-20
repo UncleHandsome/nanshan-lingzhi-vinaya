@@ -1,6 +1,14 @@
 # -*- coding: utf-8 -*-
 """六書白話對照本：標楷體 14pt、緊湊排版、單欄／雙欄 DOCX＋PDF。
 
+2026-12-20 排版體例根源改造：
+- 封面→凡例→目錄（含頁碼）→正文→版權說明；封面無頁首頁尾頁碼。
+- 標題使用 Heading 1／2（大綱層級），LibreOffice 轉 PDF 自動產生書籤。
+- 頁眉以 STYLEREF 動態顯示當前分卷／篇名。
+- 目錄頁碼以兩趟產生（先轉 PDF 讀書籤頁碼，再回填目錄重轉）。
+- 白話段落略縮字級、縮排並加淡色左邊線，與原文視覺區隔。
+- 各分卷（篇）另起新頁；末頁寡行時自動微調行距重排一次。
+
 執行：
   python -X utf8 _src/export_kaiti_books.py
 """
@@ -8,6 +16,7 @@ import argparse
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,7 +25,8 @@ from collections import OrderedDict
 
 from docx import Document
 from docx.enum.section import WD_SECTION
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import (WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT,
+                            WD_TAB_LEADER)
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
@@ -24,27 +34,17 @@ from docx.shared import Cm, Pt, RGBColor
 B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
 
 
-def build_stamp():
-    """回傳 (commit 短碼, 產生時間字串)。
-
-    `BOOKS_STAMP` 環境變數可指定 commit（區域修補單卷時，讓頁尾仍記同一版定稿）。
-    """
-    import subprocess, time
-    h = (os.environ.get('BOOKS_STAMP') or '').strip()
-    if not h:
-        try:
-            h = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=B,
-                               capture_output=True, text=True).stdout.strip()
-        except Exception:
-            pass
-    return (h or 'nogit'), time.strftime('%Y-%m-%d %H:%M')
 SOFFICE = r'C:\Program Files\LibreOffice\program\soffice.exe'
 FONT = 'DFKai-SB'  # 標楷體
 BODY_PT = 14
+TR_PT = 13.5
 LABEL_PT = 10.5
 SRC_COLOR = RGBColor(0x6B, 0x5B, 0x4A)
 TR_COLOR = RGBColor(0x1F, 0x1B, 0x16)
 GREY = RGBColor(0x66, 0x66, 0x66)
+VOL_COLOR = RGBColor(0x8B, 0x5E, 0x3C)
+CHUNK_COLOR = RGBColor(0x6B, 0x5B, 0x4A)
+TR_BORDER = 'C9BFAE'
 LABEL_COLORS = {
     '疏文': RGBColor(0x8B, 0x5E, 0x3C),
     '記文': RGBColor(0x3F, 0x6F, 0x8F),
@@ -52,6 +52,13 @@ LABEL_COLORS = {
     '律文': RGBColor(0x7A, 0x6A, 0x3A),
     '註文': RGBColor(0x6B, 0x6B, 0x6B),
     '序文': RGBColor(0x8A, 0x5A, 0x7A),
+    '跋文': RGBColor(0x7A, 0x5A, 0x8A),
+    '羯磨文': RGBColor(0x5A, 0x6F, 0x7A),
+}
+LABELS = tuple(LABEL_COLORS)
+OUT = {
+    '單欄': (os.path.join(B, '白話對照本', '標楷_單欄_DOCX'), os.path.join(B, '白話對照本', '標楷_單欄_PDF')),
+    '雙欄': (os.path.join(B, '白話對照本', '標楷_雙欄_DOCX'), os.path.join(B, '白話對照本', '標楷_雙欄_PDF')),
 }
 BOOKS = [
     ('xingshichao', '四分律刪繁補闕行事鈔', '南山三大部之一'),
@@ -61,11 +68,6 @@ BOOKS = [
     ('yichao', '四分律拾毗尼義鈔', '南山五大部之四'),
     ('zhichi', '四分律行事鈔資持記', '南山三大部之記'),
 ]
-LABELS = tuple(LABEL_COLORS)
-OUT = {
-    '單欄': (os.path.join(B, '白話對照本', '標楷_單欄_DOCX'), os.path.join(B, '白話對照本', '標楷_單欄_PDF')),
-    '雙欄': (os.path.join(B, '白話對照本', '標楷_雙欄_DOCX'), os.path.join(B, '白話對照本', '標楷_雙欄_PDF')),
-}
 
 
 def set_run(run, size=BODY_PT, bold=False, color=None):
@@ -96,6 +98,21 @@ def bottom_border(par, color='D9D2C5', sz='6'):
     pPr.append(pbdr)
 
 
+def left_border(par, color=TR_BORDER, sz='12'):
+    """白話段落淡色左邊線。"""
+    pPr = par._p.get_or_add_pPr()
+    pbdr = pPr.find(qn('w:pBdr'))
+    if pbdr is None:
+        pbdr = OxmlElement('w:pBdr')
+        pPr.append(pbdr)
+    left = OxmlElement('w:left')
+    left.set(qn('w:val'), 'single')
+    left.set(qn('w:sz'), sz)
+    left.set(qn('w:space'), '4')
+    left.set(qn('w:color'), color)
+    pbdr.append(left)
+
+
 def page_number(par):
     run = par.add_run()
     f1 = OxmlElement('w:fldChar'); f1.set(qn('w:fldCharType'), 'begin')
@@ -103,6 +120,20 @@ def page_number(par):
     f2 = OxmlElement('w:fldChar'); f2.set(qn('w:fldCharType'), 'end')
     run._r.append(f1); run._r.append(it); run._r.append(f2)
     set_run(run, 9, False, GREY)
+
+
+def add_field(par, instr, placeholder='', size=8.5, color=None):
+    """插入 Word 域（STYLEREF 等），LibreOffice 轉 PDF 亦會解析。"""
+    run = par.add_run()
+    f1 = OxmlElement('w:fldChar'); f1.set(qn('w:fldCharType'), 'begin')
+    it = OxmlElement('w:instrText'); it.set(qn('xml:space'), 'preserve'); it.text = instr
+    f2 = OxmlElement('w:fldChar'); f2.set(qn('w:fldCharType'), 'separate')
+    t = OxmlElement('w:t'); t.text = placeholder
+    f3 = OxmlElement('w:fldChar'); f3.set(qn('w:fldCharType'), 'end')
+    for el in (f1, it, f2, t, f3):
+        run._r.append(el)
+    set_run(run, size, False, color)
+    return run
 
 
 def columns(section, num):
@@ -158,44 +189,9 @@ def clean(s):
     return s.strip()
 
 
-def header_footer(section, title, vol):
-    # 解除與前一 section 的連結，並清空既有內容，避免頁首頁尾重複疊加
-    try:
-        section.header.is_linked_to_previous = False
-        section.footer.is_linked_to_previous = False
-    except Exception:
-        pass
-    hp = section.header.paragraphs[0]
-    for r in list(hp.runs):
-        r._element.getparent().remove(r._element)
-    hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    set_run(hp.add_run('%s　%s' % (title, vol)), 8.5, False, GREY)
-    bottom_border(hp)
-    fp = section.footer.paragraphs[0]
-    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    for r in list(fp.runs):
-        r._element.getparent().remove(r._element)
-    _h, _ts = build_stamp()
-    set_run(fp.add_run('定稿 %s　' % _h), 8, False, GREY)
-    page_number(fp)
-
-
-def add_title(doc, title, series, vol='', author=None):
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(100)
-    set_run(p.add_run(title), 24, True, RGBColor(0x3C, 0x2A, 0x1A))
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_after = Pt(8)
-    set_run(p.add_run('白話對照本'), 16, True, RGBColor(0x8B, 0x5E, 0x3C))
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    if vol:
-        p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        set_run(p.add_run(vol), 15, True, RGBColor(0x6B, 0x5B, 0x4A))
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    set_run(p.add_run(series + '　' + (author or '唐·道宣律師　撰／述')), 10.5, False, GREY)
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    _h, _ts = build_stamp()
-    set_run(p.add_run('標楷體 14pt‧緊湊排版‧定稿 commit %s‧%s' % (_h, _ts)), 9.5, False, GREY)
+def chunk_label(ch):
+    """去掉 chunk 的內部切片代碼前綴（如 06a_中一上 → 中一上）。"""
+    return re.sub(r'^\d+[a-z]?_', '', (ch or '').strip())
 
 
 def _clear_part(part):
@@ -212,25 +208,203 @@ def _clear_part(part):
         p0._element.remove(child)
 
 
-def rewrite_headers(doc, title, vol):
-    """統一重寫所有 section 的頁首頁尾，確保不重複。"""
-    _h, _ts = build_stamp()
-    for section in doc.sections:
+def setup_styles(doc, tight=False):
+    """Normal 與 Heading 1／2 樣式：大綱層級供 PDF 書籤與動態頁眉使用。"""
+    st = doc.styles['Normal']
+    st.font.name = FONT
+    st.element.rPr.rFonts.set(qn('w:eastAsia'), FONT)
+    st.font.size = Pt(BODY_PT)
+    st.paragraph_format.space_before = Pt(0)
+    st.paragraph_format.space_after = Pt(0)
+    st.paragraph_format.line_spacing = 1.10 if tight else 1.15
+    for name, size, color, sb, sa in (
+            ('Heading 1', 16, VOL_COLOR, 10, 3),
+            ('Heading 2', 11, CHUNK_COLOR, 5, 2)):
+        try:
+            hs = doc.styles[name]
+        except KeyError:
+            continue
+        hs.font.name = FONT
+        hs.element.rPr.rFonts.set(qn('w:eastAsia'), FONT)
+        hs.font.size = Pt(size)
+        hs.font.bold = True
+        hs.font.color.rgb = color
+        hs.paragraph_format.space_before = Pt(sb)
+        hs.paragraph_format.space_after = Pt(sa)
+        hs.paragraph_format.keep_with_next = True
+        hs.paragraph_format.line_spacing = 1.15
+
+
+def page_setup(doc):
+    sec = doc.sections[0]
+    sec.page_width = Cm(21.0); sec.page_height = Cm(29.7)
+    sec.top_margin = Cm(1.5); sec.bottom_margin = Cm(1.4)
+    sec.left_margin = Cm(1.5); sec.right_margin = Cm(1.5)
+
+
+def _section_header(section, title, right_text, dynamic=False, placeholder=''):
+    try:
+        section.header.is_linked_to_previous = False
+        section.footer.is_linked_to_previous = False
+    except Exception:
+        pass
+    _clear_part(section.header)
+    hp = section.header.paragraphs[0]
+    hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    set_run(hp.add_run('%s　' % title), 8.5, False, GREY)
+    if dynamic:
+        add_field(hp, 'STYLEREF "Heading 2" \\* MERGEFORMAT', placeholder, 8.5, GREY)
+    else:
+        set_run(hp.add_run(right_text), 8.5, False, GREY)
+    bottom_border(hp)
+    _clear_part(section.footer)
+    fp = section.footer.paragraphs[0]
+    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    page_number(fp)
+
+
+def header_footer(section, title, vol, cover=False, kind='body', placeholder=''):
+    """kind: cover / fanli / toc / body"""
+    if cover:
         try:
             section.header.is_linked_to_previous = False
             section.footer.is_linked_to_previous = False
         except Exception:
             pass
         _clear_part(section.header)
-        hp = section.header.paragraphs[0]
-        hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        set_run(hp.add_run('%s　%s' % (title, vol)), 8.5, False, GREY)
-        bottom_border(hp)
         _clear_part(section.footer)
-        fp = section.footer.paragraphs[0]
-        fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        set_run(fp.add_run('定稿 %s　' % _h), 8, False, GREY)
-        page_number(fp)
+        return
+    if kind == 'fanli':
+        _section_header(section, title, '凡　例')
+    elif kind == 'toc':
+        _section_header(section, title, '目　錄')
+    else:
+        _section_header(section, title, vol, dynamic=True, placeholder=placeholder)
+
+
+def add_title(doc, title, series, vol='', author=None, subtitle=None):
+    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(100)
+    set_run(p.add_run(title), 24, True, RGBColor(0x3C, 0x2A, 0x1A))
+    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_after = Pt(8)
+    set_run(p.add_run('白話對照本'), 16, True, RGBColor(0x8B, 0x5E, 0x3C))
+    if subtitle:
+        p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_after = Pt(4)
+        set_run(p.add_run(subtitle), 11, False, GREY)
+    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    if vol:
+        p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        set_run(p.add_run(vol), 15, True, RGBColor(0x6B, 0x5B, 0x4A))
+    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    set_run(p.add_run(series + '　' + (author or '唐·道宣律師　撰／述')), 10.5, False, GREY)
+
+
+LABEL_DESC = {
+    '疏文': '道宣律師疏文',
+    '記文': '宋·元照律師記文',
+    '鈔文': '道宣律師《四分律刪繁補闕行事鈔》',
+    '律文': '《四分律》戒本原文',
+    '註文': '底本夾註',
+    '序文': '序、跋、題記等',
+    '跋文': '跋文',
+    '羯磨文': '《隨機羯磨》原文',
+    '說明': '底本說明與編例',
+}
+
+FANLI_LINES = [
+    '一、本書為白話對照本，原文依底本分卷分段，逐段以「原文／白話」對照編排。',
+    '二、段別標籤：{labels}。各標籤以不同顏色標示，白話段落另加淡色左邊線以資區別。',
+    '三、校勘體例：底本異體字、古字原則保留；底本明顯訛脫或異文，於白話以「（按：…）」說明，原文欄保留底本字形。',
+    '四、注音體例：反切、直音保留原文；今讀一律以注音符號標示；梵語等外文轉寫保留拉丁字母。',
+    '五、譯文體例：以現代語體翻譯；譯者補充說明一律置於「（按：…）」內，補充資料另標「補註：」。',
+    '六、書名簡稱：首次或需要時用全稱，其後或用通行簡稱，如《薩婆多論》（《薩婆多毘尼毘婆沙》）、《多論》、《事鈔》（《行事鈔》）、《業疏》（《隨機羯磨疏》）、《戒疏》（《含注戒本疏》）、《濟緣記》、《行宗記》、《資持記》、《見》（《善見律毘婆沙》）、《母論》（《毘尼母論》）等。',
+    '七、本電子版由定稿資料自動排版，Word 與 PDF 同源；封面、凡例、目錄、書籤與頁眉均為自動產生。',
+]
+
+
+def add_fanli(doc, title, labels, extra=None):
+    """凡例頁：說明段別標籤、校勘、注音、譯文與書名簡稱體例。"""
+    p = doc.add_paragraph(style='Heading 1')
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(14)
+    set_run(p.add_run('凡　例'), 18, True, VOL_COLOR)
+    labs = '、'.join('【%s】%s' % (x, LABEL_DESC.get(x, '')) for x in labels)
+    lines = list(FANLI_LINES)
+    lines[1] = lines[1].format(labels=labs or '【疏文】【記文】')
+    if extra:
+        lines.insert(0, extra)
+    nums = '一二三四五六七八九十'
+    lines = [re.sub(r'^[一二三四五六七八九十]、', '%s、' % nums[i], ln)
+             for i, ln in enumerate(lines)]
+    for ln in lines:
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(7)
+        p.paragraph_format.line_spacing = 1.25
+        p.paragraph_format.first_line_indent = Cm(0.0)
+        set_run(p.add_run(ln), 12, False, TR_COLOR)
+
+
+def add_toc(doc, entries, pages):
+    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(14)
+    set_run(p.add_run('目　錄'), 18, True, VOL_COLOR)
+    for i, (text, level) in enumerate(entries):
+        p = doc.add_paragraph()
+        pf = p.paragraph_format
+        pf.space_before = Pt(2)
+        pf.space_after = Pt(2)
+        pf.line_spacing = 1.15
+        pf.left_indent = Cm(0 if level == 1 else 0.7)
+        pf.tab_stops.add_tab_stop(Cm(17.5), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+        set_run(p.add_run(text), 12 if level == 1 else 10.5, level == 1,
+                VOL_COLOR if level == 1 else CHUNK_COLOR)
+        pg = (pages or {}).get(i, '0')
+        set_run(p.add_run('\t' + str(pg)), 10.5, False, GREY)
+
+
+def add_colophon(doc, title, series, author, layout):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.page_break_before = True
+    p.paragraph_format.space_before = Pt(120)
+    p.paragraph_format.space_after = Pt(10)
+    set_run(p.add_run(title), 18, True, RGBColor(0x3C, 0x2A, 0x1A))
+    lines = [
+        '白話對照本',
+        series,
+        author,
+        '底本：CBETA 電子佛典（詳見各卷卷首說明）',
+        '排版：標楷體、A4、%s' % layout,
+        '本版由定稿資料自動排版產生，Word 與 PDF 同源。',
+    ]
+    for ln in lines:
+        p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(5)
+        set_run(p.add_run(ln), 10.5, False, GREY)
+
+
+def _heading_par(doc, text, level, first=False, page_break=False):
+    p = doc.add_paragraph(style='Heading %d' % level)
+    pf = p.paragraph_format
+    pf.space_before = Pt(0 if (first and level == 1) else (10 if level == 1 else 5))
+    pf.space_after = Pt(3 if level == 1 else 2)
+    pf.line_spacing = 1.15
+    pf.keep_with_next = True
+    if page_break:
+        pf.page_break_before = True
+    if level == 1:
+        set_run(p.add_run(text), 16, True, VOL_COLOR)
+        bottom_border(p, 'B9AD95', '8')
+    else:
+        set_run(p.add_run(text), 11, True, CHUNK_COLOR)
+    return p
 
 
 def _cell_bottom_border(cell):
@@ -244,6 +418,20 @@ def _cell_bottom_border(cell):
     bottom.set(qn('w:color'), 'D9D0BE')
     borders.append(bottom)
     tcPr.append(borders)
+
+
+def _cell_left_border(cell, color=TR_BORDER, sz='12'):
+    tcPr = cell._tc.get_or_add_tcPr()
+    borders = tcPr.find(qn('w:tcBorders'))
+    if borders is None:
+        borders = OxmlElement('w:tcBorders')
+        tcPr.append(borders)
+    left = OxmlElement('w:left')
+    left.set(qn('w:val'), 'single')
+    left.set(qn('w:sz'), sz)
+    left.set(qn('w:space'), '0')
+    left.set(qn('w:color'), color)
+    borders.append(left)
 
 
 def _cell_para(cell, first, gap=1):
@@ -262,116 +450,165 @@ def _cell_para(cell, first, gap=1):
 
 def no_row_split(row):
     """避免 Word 表格列跨頁拆開（雙欄一列＝一對原文／白話）。"""
-    from docx.oxml import OxmlElement
     trPr = row._tr.get_or_add_trPr()
     el = OxmlElement('w:cantSplit')
     trPr.append(el)
 
 
-def _build_pairs_two_col(doc, rows):
-    """雙欄版：左原文、右白話，逐段一列（和網站「並排」一致）。
-
-    每篇（chunk）一張無框線表格，欄寬 原文 7.2cm／白話 10.8cm（2:3；A4 內文寬 18cm），
-    段與段之間用淡底線分隔；每列左格放原文（含段別），右格放白話。
-    """
-    groups = OrderedDict()
-    for r in rows:
-        groups.setdefault(r.get('chunk') or '', []).append(r)
-    vols = []
+def collect_entries(rows):
+    """與正文標題同步：凡例、各卷（Heading 1）、各分卷（Heading 2）。"""
+    entries = [('凡　例', 1)]
+    seen_vol = None
+    seen_chunk = None
     for r in rows:
         v = r.get('vol') or '卷首'
-        if v not in vols:
-            vols.append(v)
-    for vi, v in enumerate(vols):
-        p = doc.add_paragraph()
-        p.paragraph_format.space_before = Pt(0 if vi == 0 else 10)
-        p.paragraph_format.space_after = Pt(3)
-        set_run(p.add_run(v), 16, True, RGBColor(0x8B, 0x5E, 0x3C))
-        bottom_border(p, 'B9AD95', '8')
-    for ch, rs in groups.items():
-        if ch:
-            p = doc.add_paragraph()
-            p.paragraph_format.space_before = Pt(6)
-            p.paragraph_format.space_after = Pt(2)
-            set_run(p.add_run(ch), 11, True, RGBColor(0x6B, 0x5B, 0x4A))
-        tbl = doc.add_table(rows=0, cols=2)
-        tbl.autofit = False
-        for i, w in enumerate((7.2, 10.8)):
-            tbl.columns[i].width = Cm(w)
-        # 2026-12-20：改為「每個 segment 一列」。原本一列放整筆 row 的所有
-        # segments，遇到多段同標籤（如連續多段鈔文）時，右欄白話會黏成一大塊，
-        # 看不出與左欄各段的對應；逐段成列後，每段都有底線分隔，排版不再跑掉。
-        for r in rs:
-            for lab, src, tr in parts(r):
-                src = clean(src); tr = clean(tr)
-                if not src and not tr:
-                    continue
-                row = tbl.add_row()
-                no_row_split(row)
-                left, right = row.cells[0], row.cells[1]
-                left.width = Cm(7.2); right.width = Cm(10.8)
-                first_l = first_r = True
-                if src:
-                    src_lines = src.split('\n')
-                    for si2, sp in enumerate(src_lines):
-                        p = _cell_para(left, first_l)
-                        first_l = False
-                        if si2 == 0:
-                            set_run(p.add_run('【%s】' % lab), LABEL_PT, True,
-                                    LABEL_COLORS.get(lab, SRC_COLOR))
-                        set_run(p.add_run(sp), BODY_PT, False, SRC_COLOR)
-                if tr:
-                    for tp in tr.split('\n'):
-                        p2 = _cell_para(right, first_r)
-                        first_r = False
-                        set_run(p2.add_run(tp), BODY_PT, False, TR_COLOR)
-                _cell_bottom_border(left)
-                _cell_bottom_border(right)
+        if v != seen_vol:
+            entries.append((v, 1))
+            seen_vol = v
+            seen_chunk = None
+        ch = chunk_label(r.get('chunk') or '')
+        if not ch:
+            if seen_chunk is None:
+                ch = v
+            else:
+                continue
+        if ch != seen_chunk:
+            entries.append((ch, 2))
+            seen_chunk = ch
+    return entries
 
 
-BOOK_AUTHORS = {'zhichi': '原著：唐·道宣律師（《行事鈔》）／撰記：宋·元照律師（《資持記》）'}
+def _iter_headings(rows):
+    """產生 ('vol', v) / ('chunk', ch) / ('row', r) 序列。"""
+    last_vol = last_chunk = None
+    for r in rows:
+        v = r.get('vol') or '卷首'
+        ch = chunk_label(r.get('chunk') or '')
+        if v != last_vol:
+            yield ('vol', v)
+            last_vol = v
+            last_chunk = None
+        if not ch:
+            if last_chunk is None:
+                ch = v
+            else:
+                ch = None
+        if ch and ch != last_chunk:
+            yield ('chunk', ch)
+            last_chunk = ch
+        yield ('row', r)
 
 
-def build_volume(book, title, series, vol, rows, two, do_pdf=True):
+def _build_pairs_two_col(doc, rows):
+    """雙欄版：左原文、右白話，逐段一列（和網站「並排」一致）。"""
+    tbl = None
+    first_vol = True
+    first_chunk = True
+    for kind, obj in _iter_headings(rows):
+        if kind == 'vol':
+            tbl = None
+            _heading_par(doc, obj, 1, first=first_vol, page_break=(not first_vol))
+            first_vol = False
+            first_chunk = True
+            continue
+        if kind == 'chunk':
+            tbl = None
+            _heading_par(doc, obj, 2, page_break=(not first_chunk))
+            first_chunk = False
+            continue
+        r = obj
+        if tbl is None:
+            tbl = doc.add_table(rows=0, cols=2)
+            tbl.autofit = False
+            for i, w in enumerate((7.2, 10.8)):
+                tbl.columns[i].width = Cm(w)
+        # 2026-12-20：改為「每個 segment 一列」。
+        for lab, src, tr in parts(r):
+            src = clean(src); tr = clean(tr)
+            if not src and not tr:
+                continue
+            row = tbl.add_row()
+            no_row_split(row)
+            left, right = row.cells[0], row.cells[1]
+            left.width = Cm(7.2); right.width = Cm(10.8)
+            first_l = first_r = True
+            if src:
+                for si2, sp in enumerate(src.split('\n')):
+                    p = _cell_para(left, first_l)
+                    first_l = False
+                    if si2 == 0:
+                        set_run(p.add_run('【%s】' % lab), LABEL_PT, True,
+                                LABEL_COLORS.get(lab, SRC_COLOR))
+                    set_run(p.add_run(sp), BODY_PT, False, SRC_COLOR)
+            if tr:
+                for tp in tr.split('\n'):
+                    p2 = _cell_para(right, first_r)
+                    p2.paragraph_format.left_indent = Cm(0.1)
+                    first_r = False
+                    set_run(p2.add_run(tp), TR_PT, False, TR_COLOR)
+                _cell_left_border(right)
+            _cell_bottom_border(left)
+            _cell_bottom_border(right)
+
+
+BOOK_AUTHORS = {
+    'xingshichao': '唐·道宣律師　撰',
+    'jieshu': '原著：唐·道宣律師（《含注戒本疏》）／撰記：宋·元照律師（《行宗記》）',
+    'yeshu': '原著：唐·道宣律師（《隨機羯磨疏》）／撰記：宋·元照律師（《濟緣記》）',
+    'nicao': '唐·道宣律師　撰',
+    'yichao': '唐·道宣律師　撰',
+    'zhichi': '原著：唐·道宣律師（《行事鈔》）／撰記：宋·元照律師（《資持記》）',
+}
+
+# 封面副題：說明實際合排內容，避免讀者誤以為只是單一書。
+BOOK_SUBTITLES = {
+    'yeshu': '《隨機羯磨》原文＋道宣《業疏》＋元照《濟緣記》三書合排對照',
+    'jieshu': '《含注戒本疏》＋元照《行宗記》合排對照',
+}
+
+
+def _labels_in(rows):
+    labs = []
+    for r in rows:
+        for lab, _s, _t in parts(r):
+            if lab and lab not in labs:
+                labs.append(lab)
+    return labs
+
+
+def _build_doc(book, title, series, vol, rows, two, pages, tight=False):
     doc = Document()
-    # Normal style
-    st = doc.styles['Normal']
-    st.font.name = FONT
-    st.element.rPr.rFonts.set(qn('w:eastAsia'), FONT)
-    st.font.size = Pt(BODY_PT)
-    st.paragraph_format.space_before = Pt(0)
-    st.paragraph_format.space_after = Pt(0)
-    st.paragraph_format.line_spacing = 1.15
-    sec = doc.sections[0]
-    sec.page_width = Cm(21.0); sec.page_height = Cm(29.7)
-    sec.top_margin = Cm(1.5); sec.bottom_margin = Cm(1.4)
-    sec.left_margin = Cm(1.5); sec.right_margin = Cm(1.5)
-    add_title(doc, title, series, vol, BOOK_AUTHORS.get(book))
-    # 標題頁單欄；內文另起 section
-    body = doc.add_section(WD_SECTION.NEW_PAGE)
-    for si, section in enumerate(doc.sections):
-        header_footer(section, title, vol)
+    setup_styles(doc, tight=tight)
+    page_setup(doc)
+    subtitle = BOOK_SUBTITLES.get(book)
+    if book == 'jieshu' and vol == '卷首':
+        subtitle = '附錄：《四分律比丘含注戒本序》　唐·太一山沙門釋道宣述（底本《卍續藏》X39n0714-E，參校《大正藏》T40n1806）'
+    add_title(doc, title, series, vol, BOOK_AUTHORS.get(book), subtitle)
+    # 凡例
+    doc.add_section(WD_SECTION.NEW_PAGE)
+    add_fanli(doc, title, _labels_in(rows))
+    # 目錄
+    doc.add_section(WD_SECTION.NEW_PAGE)
+    entries = collect_entries(rows)
+    add_toc(doc, entries, pages)
+    # 正文
+    doc.add_section(WD_SECTION.NEW_PAGE)
     if two:
-        # 雙欄＝左原文、右白話，逐段對照（與網站並排一致）
         _build_pairs_two_col(doc, rows)
     else:
-        last_vol = last_chunk = None
-        for r in rows:
-            v = r.get('vol') or '卷首'
-            ch = r.get('chunk') or ''
-            if v != last_vol:
-                p = doc.add_paragraph()
-                p.paragraph_format.space_before = Pt(10 if last_vol else 0)
-                p.paragraph_format.space_after = Pt(3)
-                set_run(p.add_run(v), 16, True, RGBColor(0x8B, 0x5E, 0x3C))
-                bottom_border(p, 'B9AD95', '8')
-                last_vol = v; last_chunk = None
-            if ch and ch != last_chunk:
-                p = doc.add_paragraph()
-                p.paragraph_format.space_before = Pt(5)
-                p.paragraph_format.space_after = Pt(2)
-                set_run(p.add_run(ch), 11, True, RGBColor(0x6B, 0x5B, 0x4A))
-                last_chunk = ch
+        first_vol = True
+        first_chunk = True
+        for kind, obj in _iter_headings(rows):
+            if kind == 'vol':
+                _heading_par(doc, obj, 1, first=first_vol, page_break=(not first_vol))
+                first_vol = False
+                first_chunk = True
+                continue
+            if kind == 'chunk':
+                _heading_par(doc, obj, 2, page_break=(not first_chunk))
+                first_chunk = False
+                continue
+            r = obj
             for lab, src, tr in parts(r):
                 src = clean(src); tr = clean(tr)
                 if not src and not tr:
@@ -382,8 +619,8 @@ def build_volume(book, title, series, vol, rows, two, do_pdf=True):
                     # 2026-12-20：改用靠左，避免 LibreOffice PDF 拉伸最後一行
                     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                     p.paragraph_format.space_before = Pt(1 if si2 == 0 else 0)
-                    p.paragraph_format.space_after = Pt(4 if si2 == len(src_lines) - 1 else 0)
-                    p.paragraph_format.line_spacing = 1.15
+                    p.paragraph_format.space_after = Pt(3 if si2 == len(src_lines) - 1 else 0)
+                    p.paragraph_format.line_spacing = 1.10 if tight else 1.15
                     if si2 == 0:
                         set_run(p.add_run('【%s】' % lab), LABEL_PT, True,
                                 LABEL_COLORS.get(lab, SRC_COLOR))
@@ -393,45 +630,149 @@ def build_volume(book, title, series, vol, rows, two, do_pdf=True):
                     for ti2, tp in enumerate(tr_lines):
                         p2 = doc.add_paragraph()
                         p2.alignment = WD_ALIGN_PARAGRAPH.LEFT
-                        p2.paragraph_format.left_indent = Cm(0.25)
+                        p2.paragraph_format.left_indent = Cm(0.35)
                         p2.paragraph_format.space_before = Pt(0)
-                        p2.paragraph_format.space_after = Pt(4 if ti2 == len(tr_lines) - 1 else 0)
-                        p2.paragraph_format.line_spacing = 1.15
-                        set_run(p2.add_run(tp), BODY_PT, False, TR_COLOR)
+                        p2.paragraph_format.space_after = Pt(3 if ti2 == len(tr_lines) - 1 else 0)
+                        p2.paragraph_format.line_spacing = 1.10 if tight else 1.15
+                        left_border(p2)
+                        set_run(p2.add_run(tp), TR_PT, False, TR_COLOR)
+    layout = '雙欄' if two else '單欄'
+    add_colophon(doc, title, series, BOOK_AUTHORS.get(book) or '唐·道宣律師　撰', layout)
+    return doc, entries
+
+
+def _setup_doc_headers(doc, title, vol, placeholder):
+    for si, section in enumerate(doc.sections):
+        if si == 0:
+            header_footer(section, title, vol, cover=True)
+        elif si == 1:
+            header_footer(section, title, vol, kind='fanli')
+        elif si == 2:
+            header_footer(section, title, vol, kind='toc')
+        else:
+            header_footer(section, title, vol, kind='body', placeholder=placeholder)
+
+
+def _convert_pdf(docx_path, out_pdf, timeout=1800):
+    prof = 'file:///C:/Temp/lo_kaiti_' + uuid.uuid4().hex[:8]
+    tmpdir = os.path.join(os.environ.get('TEMP', r'C:\Temp'),
+                          'lo_pdf_' + uuid.uuid4().hex[:8])
+    os.makedirs(tmpdir, exist_ok=True)
+    cmd = [SOFFICE, '--headless', '--norestore', '-env:UserInstallation=' + prof,
+           '--convert-to', 'pdf', '--outdir', tmpdir, docx_path]
+    try:
+        subprocess.run(cmd, capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+        return False
+    src = os.path.join(tmpdir, os.path.splitext(os.path.basename(docx_path))[0] + '.pdf')
+    moved = False
+    if os.path.exists(src):
+        try:
+            shutil.move(src, out_pdf)
+            moved = True
+        except Exception:
+            moved = False
+    shutil.rmtree(tmpdir, ignore_errors=True)
+    return moved
+
+
+def _outline_pages(pdf_path):
+    from pypdf import PdfReader
+    r = PdfReader(pdf_path)
+    items = []
+
+    def walk(o):
+        for it in o:
+            if isinstance(it, list):
+                walk(it)
+            else:
+                try:
+                    items.append((it.title, r.get_destination_page_number(it) + 1))
+                except Exception:
+                    pass
+    walk(r.outline)
+    return items, len(r.pages)
+
+
+def _norm_title(s):
+    return re.sub(r'\s+', '', s or '')
+
+
+def _map_pages(outline, entries):
+    res = {}
+    oi = 0
+    for ei, (text, _lvl) in enumerate(entries):
+        nt = _norm_title(text)
+        for j in range(oi, len(outline)):
+            if _norm_title(outline[j][0]) == nt:
+                res[ei] = outline[j][1]
+                oi = j + 1
+                break
+    return res
+
+
+def build_volume(book, title, series, vol, rows, two, do_pdf=True):
     layout = '雙欄' if two else '單欄'
     ddir, pdir = OUT[layout]
     os.makedirs(ddir, exist_ok=True); os.makedirs(pdir, exist_ok=True)
     safe_vol = vol.replace('/', '_').replace('\\', '_')
     base = '%s_%s_白話對照本_%s' % (title, safe_vol, layout)
     docx = os.path.join(ddir, base + '.docx')
-    rewrite_headers(doc, title, vol)
-    doc.save(docx)
-    prof = 'file:///C:/Temp/lo_kaiti_' + uuid.uuid4().hex[:8]
-    if not do_pdf:
-        return docx, None, 'docx-only'
-    # 先轉到暫存目錄再搬進目標目錄：OneDrive 目錄偶爾會讓 LibreOffice
-    # 直接寫入失敗（Io Abort 27），轉到 C:\Temp 後複製可避開。
-    tmpdir = os.path.join(os.environ.get('TEMP', r'C:\Temp'),
-                          'lo_pdf_' + uuid.uuid4().hex[:8])
-    os.makedirs(tmpdir, exist_ok=True)
-    cmd = [SOFFICE, '--headless', '--norestore', '-env:UserInstallation=' + prof,
-           '--convert-to', 'pdf', '--outdir', tmpdir, docx]
-    try:
-        subprocess.run(cmd, capture_output=True, timeout=1200)
-    except subprocess.TimeoutExpired:
-        shutil.rmtree(tmpdir, ignore_errors=True)
-        return docx, None, 'timeout'
     pdf = os.path.join(pdir, base + '.pdf')
-    src = os.path.join(tmpdir, base + '.pdf')
-    moved = False
-    if os.path.exists(src):
+    entries0 = collect_entries(rows)
+    placeholder = entries0[1][0] if len(entries0) > 1 else vol
+
+    if not do_pdf:
+        doc, entries = _build_doc(book, title, series, vol, rows, two, {}, tight=False)
+        _setup_doc_headers(doc, title, vol, placeholder)
+        doc.save(docx)
+        return docx, None, 'docx-only'
+
+    tmpdir = os.path.join(os.environ.get('TEMP', r'C:\Temp'),
+                          'lo_kt_' + uuid.uuid4().hex[:8])
+    os.makedirs(tmpdir, exist_ok=True)
+    tight = False
+    pages = {}
+    for attempt in range(3):
+        # pass 1：佔位目錄 → 轉 PDF → 讀書籤頁碼
+        doc1, entries = _build_doc(book, title, series, vol, rows, two, {}, tight=tight)
+        _setup_doc_headers(doc1, title, vol, placeholder)
+        p1docx = os.path.join(tmpdir, 'p1.docx')
+        p1pdf = os.path.join(tmpdir, 'p1.pdf')
+        doc1.save(p1docx)
+        if not _convert_pdf(p1docx, p1pdf):
+            shutil.rmtree(tmpdir, ignore_errors=True)
+            return docx, None, 'pdf-fail'
+        outline, _n = _outline_pages(p1pdf)
+        pages = _map_pages(outline, entries)
+        # 末頁寡行偵測（版權頁固定最後一頁，倒數第二頁為正文末頁）
         try:
-            shutil.move(src, pdf)
-            moved = True
+            from pypdf import PdfReader
+            rr = PdfReader(p1pdf)
+            body_last = rr.pages[-2] if len(rr.pages) >= 2 else rr.pages[-1]
+            nchar = len((body_last.extract_text() or '').strip())
         except Exception:
-            moved = False
+            nchar = 9999
+        if nchar < 110 and not tight and attempt < 2:
+            tight = True
+            continue
+        break
+    # pass 2：回填頁碼（最多再修正一次，確保目錄頁碼穩定）
+    for fix in range(2):
+        doc2, entries = _build_doc(book, title, series, vol, rows, two, pages, tight=tight)
+        _setup_doc_headers(doc2, title, vol, placeholder)
+        doc2.save(docx)
+        if not _convert_pdf(docx, pdf):
+            shutil.rmtree(tmpdir, ignore_errors=True)
+            return docx, None, 'pdf-fail'
+        outline2, _n = _outline_pages(pdf)
+        pages2 = _map_pages(outline2, entries)
+        if pages2 == pages:
+            break
+        pages = pages2
     shutil.rmtree(tmpdir, ignore_errors=True)
-    return docx, (pdf if moved else None), ('ok' if moved else 'pdf-fail')
+    return docx, pdf, 'ok'
 
 
 def main():
@@ -461,6 +802,7 @@ def main():
                 print('build', book, vol, '雙欄' if two else '單欄', flush=True)
                 docx, pdf, st = build_volume(book, title, series, vol, rs, two, not a.no_pdf)
                 print('->', docx, pdf or 'PDF FAIL', st, flush=True)
+
 
 if __name__ == '__main__':
     main()

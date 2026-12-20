@@ -78,8 +78,12 @@ STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
                 'download.html', 'prompt.html']
 # 全站總數（2026-11-30 卷首～第03篇記文改 CBETA 段落單位：zhichi pairs -244、
 # 合編 -247；pairs 29443、search 29419）
-EXPECT_PAIRS = 24925  # 2026-12-20 yf32：尼鈔刪除重複書目列，24926→24925
-EXPECT_SEARCH = 24925  # 同上
+# 2026-12-20 A15 根源重建：戒疏篇界改以 TXT_句讀校定 對齊定稿座標；
+# yeshu 搜尋索引重建成與 HTML 一致（舊索引多 20 筆已不存在於頁面）；
+# yichao 重建後補回 13 個實際存在的分段 pair（GAP02-7、24 等 key 的多段）。
+# 24924 → 24917，皆為索引/分段對齊，非內容流失。
+EXPECT_PAIRS = 24917
+EXPECT_SEARCH = 24917
 
 BOX = re.compile(r'[┌┐└┘│─├┤┬┴┼]')
 SIZE_WARN = 1.0 * 1024 * 1024

@@ -89,12 +89,33 @@ def row_key(r):
     return str(r.get('key'))
 
 
+def clean_source(book, r):
+    """底本不使用段別標記的書：比對／回寫時先移除【鈔文】等顯示標記。
+
+    標記只存在於定稿 source／display_source，不屬於底本；移除後其餘文字
+    （含校訂補入）仍可安全 patch，不必整列判 unresolved。
+    """
+    s = r.get('source') or ''
+    for t in MARKER_EXCLUDE.get(book, ()):
+        s = s.replace(t, '')
+    return s
+
+
+def span(r):
+    """讀取 raw 座標；0 是合法起點，不可用 `or -1`（會把 0 誤判成 -1）。"""
+    out = []
+    for f in ('raw_start', 'raw_end'):
+        v = r.get(f)
+        out.append(int(v) if v not in (None, '') else -1)
+    return out[0], out[1]
+
+
 def pre_pairs(rows):
     """目前即存在的重疊列組（OK 列之間的既有重疊；不改動，只記錄）。"""
     pairs = set()
     by_vol = {}
     for r in rows:
-        a, b = int(r.get('raw_start', -1) or -1), int(r.get('raw_end', -1) or -1)
+        a, b = span(r)
         if a < 0 or b <= a:
             continue
         by_vol.setdefault(r.get('vol') or '', []).append((a, b, row_key(r)))
@@ -137,7 +158,7 @@ def plan_book(book, rows, disk):
         raise SystemExit('ERROR: 漢字座標表長度不符')
     by = {row_key(r): r for r in rows}
     for r in rows:
-        a, b = int(r.get('raw_start', -1) or -1), int(r.get('raw_end', -1) or -1)
+        a, b = span(r)
         if a < 0 or b <= a or b > len(raw_h):
             return dict(book=book, fatal='row %s raw 座標無效 (%s,%s)' % (row_key(r), a, b))
 
@@ -188,15 +209,10 @@ def plan_book(book, rows, disk):
         if k in gkeys:
             continue
         a, e = int(r['raw_start']), int(r['raw_end'])
-        src = han(r['source'])
+        src = han(clean_source(book, r))
         sl = raw_h[a:e]
         if src == sl:
             status[k] = dict(kind='ok', target=(a, e - a))
-            continue
-        # 底本不使用段別標記的書：source 夾帶標記者不寫入（列 unresolved）
-        toks = MARKER_EXCLUDE.get(book, ())
-        if any(t in (r.get('source') or '') for t in toks):
-            status[k] = dict(kind='unresolved', reason='source 夾帶段別標記')
             continue
         # trim：切片以 source 開頭、而且長很多
         if sl.startswith(src) and (e - a) > len(src) + 8:
@@ -325,7 +341,7 @@ def build_plan(plan):
                 cs = h2c[p]
                 ce = h2c[p + oldL - 1] + 1
             ce = _expand_ce(disk, ce)
-            S = r.get('source') or ''
+            S = clean_source(plan['book'], r)
             region = _diff_region(disk, cs, ce, S, crlf)
             new_han = han(region)
             if new_han != han(S):
@@ -430,7 +446,7 @@ def apply_plan(plan, built):
         rr['raw_start'], rr['raw_end'] = np_, np_ + L
         new_rows.append(rr)
         if st['kind'] != 'unresolved':
-            if new_raw_h[np_:np_ + L] != han(r.get('source')):
+            if new_raw_h[np_:np_ + L] != han(clean_source(plan['book'], r)):
                 bad.append(k)
     # 檢查未修補區段不變
     prev_ce = 0

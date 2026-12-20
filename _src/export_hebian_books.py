@@ -5,6 +5,10 @@
 輸出到與六書相同的四個資料夾，檔名：
   四分律行事鈔資持記合編_<卷>_白話對照本_單欄.docx／pdf（雙欄同）
 
+2026-12-20 排版體例根源改造：沿用 export_kaiti_books 的凡例、目錄（含頁碼）、
+PDF 書籤、STYLEREF 動態頁眉（顯示當前篇名）、白話左邊線／縮排、篇另起新頁、
+末頁寡行微調與版權頁。
+
 用法：
   python -X utf8 _src/export_hebian_books.py                 # 全部 12 卷、兩種版面
   python -X utf8 _src/export_hebian_books.py --vol 卷上之一 --layout double --no-pdf
@@ -150,33 +154,21 @@ def load_vol(vol, pages=None):
     return items
 
 
-def _style_doc(doc):
-    st = doc.styles['Normal']
-    st.font.name = EK.FONT
-    st.element.rPr.rFonts.set(EK.qn('w:eastAsia'), EK.FONT)
-    st.font.size = Pt(EK.BODY_PT)
-    st.paragraph_format.space_before = Pt(0)
-    st.paragraph_format.space_after = Pt(0)
-    st.paragraph_format.line_spacing = 1.15
-    sec = doc.sections[0]
-    sec.page_width = Cm(21.0); sec.page_height = Cm(29.7)
-    sec.top_margin = Cm(1.5); sec.bottom_margin = Cm(1.4)
-    sec.left_margin = Cm(1.5); sec.right_margin = Cm(1.5)
-
-
 def _heading(doc, text, first=False):
-    p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(0 if first else 10)
-    p.paragraph_format.space_after = Pt(3)
-    EK.set_run(p.add_run(text), 16, True, RGBColor(0x8B, 0x5E, 0x3C))
-    EK.bottom_border(p, 'B9AD95', '8')
+    return EK._heading_par(doc, text, 1, first=first, page_break=(not first))
 
 
-def _chapter(doc, text):
-    p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(8)
-    p.paragraph_format.space_after = Pt(3)
+def _chapter(doc, text, page_break=True):
+    p = doc.add_paragraph(style='Heading 2')
+    pf = p.paragraph_format
+    pf.space_before = Pt(8)
+    pf.space_after = Pt(3)
+    pf.keep_with_next = True
+    pf.line_spacing = 1.15
+    if page_break:
+        pf.page_break_before = True
     EK.set_run(p.add_run(text), 12.5, True, RGBColor(0x6B, 0x5B, 0x4A))
+    return p
 
 
 def _note_lines(note):
@@ -184,9 +176,11 @@ def _note_lines(note):
 
 
 def _single_body(doc, items):
+    first_chapter = True
     for it in items:
         if it[0] == 'h':
-            _chapter(doc, it[1])
+            _chapter(doc, it[1], page_break=(not first_chapter))
+            first_chapter = False
             continue
         _h, label, src, tr, note = it
         p = doc.add_paragraph()
@@ -200,11 +194,12 @@ def _single_body(doc, items):
         if tr:
             p2 = doc.add_paragraph()
             p2.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            p2.paragraph_format.left_indent = Cm(0.25)
+            p2.paragraph_format.left_indent = Cm(0.35)
             p2.paragraph_format.space_before = Pt(0)
-            p2.paragraph_format.space_after = Pt(4)
+            p2.paragraph_format.space_after = Pt(3)
             p2.paragraph_format.line_spacing = 1.15
-            EK.set_run(p2.add_run(tr), EK.BODY_PT, False, EK.TR_COLOR)
+            EK.left_border(p2)
+            EK.set_run(p2.add_run(tr), EK.TR_PT, False, EK.TR_COLOR)
         if note:
             p3 = doc.add_paragraph()
             p3.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -238,7 +233,9 @@ def _flush_two_col(doc, pairs):
         EK.set_run(p.add_run(src), EK.BODY_PT, False, EK.SRC_COLOR)
         if tr:
             p2 = EK._cell_para(right, first_r)
-            EK.set_run(p2.add_run(tr), EK.BODY_PT, False, EK.TR_COLOR)
+            p2.paragraph_format.left_indent = Cm(0.1)
+            EK.set_run(p2.add_run(tr), EK.TR_PT, False, EK.TR_COLOR)
+            EK._cell_left_border(right)
         if note:
             p3 = EK._cell_para(right, False)
             p3.paragraph_format.left_indent = Cm(0.15)
@@ -255,30 +252,66 @@ def _flush_two_col(doc, pairs):
 
 def _two_col_body(doc, items):
     cur = []
+    first_chapter = True
     for it in items:
         if it[0] == 'h':
             _flush_two_col(doc, cur)
             cur = []
-            _chapter(doc, it[1])
+            _chapter(doc, it[1], page_break=(not first_chapter))
+            first_chapter = False
         else:
             cur.append((it[1], it[2], it[3], it[4]))
     _flush_two_col(doc, cur)
 
 
-def build(vol, two, do_pdf=True, pages=None, label=None, outdir=None):
-    label = label or vol
-    items = load_vol(vol, pages)
+def _entries(items, label):
+    entries = [('凡　例', 1), (label, 1)]
+    for it in items:
+        if it[0] == 'h':
+            entries.append((it[1], 2))
+    return entries
+
+
+def _build_doc(label, items, two, pages):
     doc = Document()
-    _style_doc(doc)
+    EK.setup_styles(doc)
+    EK.page_setup(doc)
     EK.add_title(doc, TITLE, SERIES, label, '唐·道宣律師　撰／宋·元照律師　述')
+    # 凡例
     doc.add_section(WD_SECTION.NEW_PAGE)
-    for section in doc.sections:
-        EK.header_footer(section, TITLE, label)
+    EK.add_fanli(doc, TITLE, ['鈔文', '記文'],
+                 extra='一、本書為《四分律刪繁補闕行事鈔》（道宣）與《四分律行事鈔資持記》（元照）句級合編白話對照本，逐段以【鈔文】／【記文】對照編排。')
+    # 目錄
+    doc.add_section(WD_SECTION.NEW_PAGE)
+    entries = _entries(items, label)
+    EK.add_toc(doc, entries, pages)
+    # 正文
+    doc.add_section(WD_SECTION.NEW_PAGE)
     _heading(doc, label, first=True)
     if two:
         _two_col_body(doc, items)
     else:
         _single_body(doc, items)
+    layout = '雙欄' if two else '單欄'
+    EK.add_colophon(doc, TITLE, SERIES, '唐·道宣律師　撰／宋·元照律師　述', layout)
+    return doc, entries
+
+
+def _setup_headers(doc, label, placeholder):
+    for si, section in enumerate(doc.sections):
+        if si == 0:
+            EK.header_footer(section, TITLE, label, cover=True)
+        elif si == 1:
+            EK.header_footer(section, TITLE, label, kind='fanli')
+        elif si == 2:
+            EK.header_footer(section, TITLE, label, kind='toc')
+        else:
+            EK.header_footer(section, TITLE, label, kind='body', placeholder=placeholder)
+
+
+def build(vol, two, do_pdf=True, pages=None, label=None, outdir=None):
+    label = label or vol
+    items = load_vol(vol, pages)
     layout = '雙欄' if two else '單欄'
     ddir, pdir = OUT[layout]
     if outdir:
@@ -287,31 +320,57 @@ def build(vol, two, do_pdf=True, pages=None, label=None, outdir=None):
     slug = label.replace('　', '').replace('・', '_').replace(' ', '')
     base = ('%s_%s' % (TITLE, slug)) if outdir else ('%s_%s_白話對照本_%s' % (TITLE, slug, layout))
     docx = os.path.join(ddir, base + '.docx')
-    EK.rewrite_headers(doc, TITLE, label)
-    doc.save(docx)
-    if not do_pdf:
-        return docx, None, 'docx-only'
-    prof = 'file:///C:/Temp/lo_hb_' + uuid.uuid4().hex[:8]
-    tmpdir = os.path.join(os.environ.get('TEMP', r'C:\Temp'), 'lo_hb_' + uuid.uuid4().hex[:8])
-    os.makedirs(tmpdir, exist_ok=True)
-    cmd = [EK.SOFFICE, '--headless', '--norestore', '-env:UserInstallation=' + prof,
-           '--convert-to', 'pdf', '--outdir', tmpdir, docx]
-    try:
-        subprocess.run(cmd, capture_output=True, timeout=1800)
-    except subprocess.TimeoutExpired:
-        shutil.rmtree(tmpdir, ignore_errors=True)
-        return docx, None, 'timeout'
     pdf = os.path.join(pdir, base + '.pdf')
-    src = os.path.join(tmpdir, base + '.pdf')
-    moved = False
-    if os.path.exists(src):
+    entries0 = _entries(items, label)
+    placeholder = entries0[2][0] if len(entries0) > 2 else label
+
+    if not do_pdf:
+        doc, entries = _build_doc(label, items, two, {})
+        _setup_headers(doc, label, placeholder)
+        doc.save(docx)
+        return docx, None, 'docx-only'
+
+    tmpdir = os.path.join(os.environ.get('TEMP', r'C:\Temp'),
+                          'lo_hb2_' + uuid.uuid4().hex[:8])
+    os.makedirs(tmpdir, exist_ok=True)
+    tight = False
+    pages_map = {}
+    for attempt in range(3):
+        doc1, entries = _build_doc(label, items, two, {})
+        _setup_headers(doc1, label, placeholder)
+        p1docx = os.path.join(tmpdir, 'p1.docx')
+        p1pdf = os.path.join(tmpdir, 'p1.pdf')
+        doc1.save(p1docx)
+        if not EK._convert_pdf(p1docx, p1pdf):
+            shutil.rmtree(tmpdir, ignore_errors=True)
+            return docx, None, 'pdf-fail'
+        outline, _n = EK._outline_pages(p1pdf)
+        pages_map = EK._map_pages(outline, entries)
         try:
-            shutil.move(src, pdf)
-            moved = True
+            from pypdf import PdfReader
+            rr = PdfReader(p1pdf)
+            body_last = rr.pages[-2] if len(rr.pages) >= 2 else rr.pages[-1]
+            nchar = len((body_last.extract_text() or '').strip())
         except Exception:
-            moved = False
+            nchar = 9999
+        if nchar < 110 and not tight and attempt < 2:
+            tight = True
+            continue
+        break
+    for fix in range(2):
+        doc2, entries = _build_doc(label, items, two, pages_map)
+        _setup_headers(doc2, label, placeholder)
+        doc2.save(docx)
+        if not EK._convert_pdf(docx, pdf):
+            shutil.rmtree(tmpdir, ignore_errors=True)
+            return docx, None, 'pdf-fail'
+        outline2, _n = EK._outline_pages(pdf)
+        pages2 = EK._map_pages(outline2, entries)
+        if pages2 == pages_map:
+            break
+        pages_map = pages2
     shutil.rmtree(tmpdir, ignore_errors=True)
-    return docx, (pdf if moved else None), ('ok' if moved else 'pdf-fail')
+    return docx, pdf, 'ok'
 
 
 def main():

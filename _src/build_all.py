@@ -35,6 +35,7 @@ def main():
     a = ap.parse_args()
 
     run('定稿守門', [PY, '-X', 'utf8', os.path.join(S, 'canonical_guard.py')])
+    run('合編卷頁（定稿→docs/hebian）', [PY, '-X', 'utf8', os.path.join(S, 'site_hebian2.py')])
     run('網站重建', [PY, '-X', 'utf8', os.path.join(S, 'yf22_rebuild_20261219.py')])
     run('網站驗證', [PY, '-X', 'utf8', os.path.join(S, 'validate_site.py')])
     run('六書 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_kaiti_books.py')])

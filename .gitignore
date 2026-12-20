@@ -1,5 +1,8 @@
 .gemini_key
 .qwen_key
+.qwen_key.bak_*
+.cbeta_key
+.deepseek_key
 __pycache__/
 *.pyc
 # 工作備份（僅本機保留，不入版控）

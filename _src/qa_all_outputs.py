@@ -26,6 +26,10 @@ from pypdf import PdfReader
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(B, '_src'))
 import export_hebian_books as EB
+from canonical_guard import validate_all
+
+if not validate_all():
+    raise SystemExit('定稿守門失敗，QA 中止')
 
 errors = []
 

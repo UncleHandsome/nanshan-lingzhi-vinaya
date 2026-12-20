@@ -459,7 +459,12 @@ def main():
     sz = os.path.getsize(OUT)
     print('已寫 %s（%.1f MB）' % (OUT, sz / 1048576))
 
-    # 簡易驗證：路由鍵齊、無殘留相對連結、script 標籤成對
+    # 簡易驗證：路由鍵齊、無殘留相對連結、script 標籤成對、閱讀工具不可缺
+    need = ['data-twocol-toggle', 'data-show="o"', 'data-show="t"',
+            'data-hide-label', 'data-fs="inc"', 'sf-bookpick', 'sf-navtoggle']
+    missing = [x for x in need if x not in html]
+    if missing:
+        raise SystemExit('離線版缺少閱讀工具：%s' % missing)
     left = len(re.findall(r'href="(?!#|https?://)[^"]*\.html', html))
     print('殘留相對 .html 連結：%d' % left)
     print('script 標籤：open=%d close=%d' % (html.count('<script'), html.count('</script>')))

@@ -315,6 +315,10 @@ def build(vol, two, do_pdf=True, pages=None, label=None, outdir=None):
 
 
 def main():
+    from canonical_guard import validate_all
+    if not validate_all():
+        raise SystemExit('定稿守門失敗，拒絕產生合編 Word/PDF')
+
     ap = argparse.ArgumentParser()
     ap.add_argument('--vol', default='')
     ap.add_argument('--layout', choices=('single', 'double'), default='')

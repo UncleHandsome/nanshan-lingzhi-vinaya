@@ -432,6 +432,10 @@ def build_volume(book, title, series, vol, rows, two, do_pdf=True):
 
 
 def main():
+    from canonical_guard import validate_all
+    if not validate_all():
+        raise SystemExit('定稿守門失敗，拒絕產生 Word/PDF')
+
     ap = argparse.ArgumentParser()
     ap.add_argument('--book', default='')
     ap.add_argument('--vol', default='', help='只重建指定卷（如 卷上）')

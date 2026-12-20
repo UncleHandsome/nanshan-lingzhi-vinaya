@@ -16,7 +16,7 @@ import re
 import shutil
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROMPT = ('幫我看看有沒有甚麼問題 反覆確認直到確定沒有問題 補譯夾註 照下面格式輸出\n\n'
+PROMPT = ('檢查看看有沒有甚麼問題 反覆確認直到沒有問題為止\n\n'
           '## 代號\n\n'
           '【原文】修正後的完整原文(無修正輸出"無修正")\n\n'
           '【白話】修正後的完整白話(無修正輸出"無修正")')

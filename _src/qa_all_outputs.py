@@ -11,6 +11,7 @@
   - 9 個 ZIP：testzip 通過
   - manifest：128 份 Word/PDF 名稱與大小與本機一致
 """
+import collections
 import glob
 import io
 import json
@@ -102,6 +103,21 @@ for f in man['files']:
         check(os.path.getsize(p) == f['size'],
               'manifest 大小不符：%s (%d≠%d)' % (f['name'], os.path.getsize(p), f['size']))
 print('manifest files', len(man['files']))
+
+print('== 戒疏卷別 ==')
+jrows = [json.loads(x) for x in io.open(os.path.join(B, '定稿', 'jieshu.jsonl'), encoding='utf-8') if x.strip()]
+BOUNDS = [4860, 95429, 196644, 304670]
+VOLS_J = ['卷首', '卷一', '卷二', '卷三', '卷四']
+def jvol(raw):
+    for i, b in enumerate(BOUNDS):
+        if raw < b:
+            return VOLS_J[i]
+    return '卷四'
+jbad = [r['key'] for r in jrows if (r.get('vol') or '') != jvol(r['raw_start'])]
+check(not jbad, '戒疏 vol 與 raw 邊界不符 %d 列：%s' % (len(jbad), jbad[:3]))
+jcnt = collections.Counter(r.get('vol') or '' for r in jrows)
+check(jcnt.get('卷首', 0) >= 58, '戒疏卷首列數過少：%d' % jcnt.get('卷首', 0))
+print('戒疏卷別', dict(jcnt))
 
 print('== 結果 ==')
 if errors:

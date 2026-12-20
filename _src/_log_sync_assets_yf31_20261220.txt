@@ -1,0 +1,26 @@
+release books-20261220-67cda1b 需更新 23 / 138 檔
+  1 jieshu-01-single.docx            520591 ->     504324
+  2 jieshu-03-single.docx            626866 ->     629460
+  3 jieshu-02-single.docx            577924 ->     580427
+  4 jieshu-04-single.docx            760413 ->     762122
+  5 jieshu-shou-single.docx           43828 ->      58273
+  6 jieshu-01-single.pdf            4488852 ->    4183006
+  7 jieshu-03-single.pdf            5006143 ->    5065150
+  8 jieshu-02-single.pdf            4491539 ->    4532383
+  9 jieshu-04-single.pdf            6157175 ->    6173390
+ 10 jieshu-shou-single.pdf           416632 ->     771552
+ 11 jieshu-01-double.docx            536401 ->     519220
+ 12 jieshu-03-double.docx            647806 ->     648709
+ 13 jieshu-02-double.docx            595373 ->     596465
+ 14 jieshu-04-double.docx            785643 ->     786425
+ 15 jieshu-shou-double.docx           44082 ->      58898
+ 16 jieshu-01-double.pdf            5495736 ->    4942487
+ 17 jieshu-03-double.pdf            6333460 ->    6411346
+ 18 jieshu-02-double.pdf            5666943 ->    5726835
+ 19 jieshu-04-double.pdf            7760680 ->    7780530
+ 20 jieshu-shou-double.pdf           422590 ->     812568
+ 21 offline-site.zip               16249205 ->   16249206
+ 22 all.zip                       274060397 ->  274225290
+ 23 jieshu.zip                     51382919 ->   51547812
+manifest 已寫入
+EXIT=0

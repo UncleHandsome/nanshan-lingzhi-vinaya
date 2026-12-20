@@ -310,7 +310,8 @@ def main():
                   '原文 CBETA，白話本站。｜共 %d 段' % len(r['pairs']))
         dlbtn = pian_link.download_button('hebian', r['label'], prefix='../')
         main = ('<main id="main" tabindex="-1">'
-                '<h1>%s</h1>%s<p class="byline">%s</p>'
+                '<div class="pian-head"><h1>%s</h1>%s</div>'
+                '<p class="byline">%s</p>'
                 '<h2 class="sec" id="p%d">%s</h2>%s</main>'
                 % (esc(h1), dlbtn, esc(byline), i + 1, esc(r['label']), ''.join(r['pairs'])))
         post = PAGER_RE.sub('', base_post, count=1)

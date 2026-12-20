@@ -157,6 +157,9 @@
   // ── 頁面右上角的大下載鈕 ───────────────────────────────
   function addDownloadCta() {
     if (/download\.html?$/.test(location.pathname)) return;
+    // 篇頁已由產生器放上「四顆直接下載鈕」（.pian-dl），不再插入舊的單一按鈕，
+    // 避免同一頁出現兩個下載入口（線上與離線共用此 js，一併生效）。
+    if (document.querySelector('.pian-dl')) return;
     var h1 = document.querySelector('main h1');
     if (!h1) return;
     var a = document.createElement('a');

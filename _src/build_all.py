@@ -62,10 +62,16 @@ def main():
     run('六書 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_kaiti_books.py')])
     run('合編 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_hebian_books.py')])
     run('打包 ZIP', [PY, '-X', 'utf8', os.path.join(S, 'make_bundles.py')])
+    # 下載頁必須在離線打包「之前」產生，否則離線包裡會帶到舊下載頁；
+    # 離線檔大小又寫在 manifest 裡，故先同步大小→出下載頁→打包離線→再同步→再出下載頁。
+    run('manifest 大小同步（第一輪）',
+        [PY, '-X', 'utf8', os.path.join(S, 'yf30_sync_release_assets.py'), '--local-only'])
+    run('下載頁（第一輪）', [PY, '-X', 'utf8', os.path.join(S, 'build_download_page.py')])
     run('離線 ZIP', [PY, '-X', 'utf8', os.path.join(S, 'make_offline_site.py')])
     run('離線單一 HTML', [PY, '-X', 'utf8', os.path.join(S, 'make_single_file_site.py')])
-    run('manifest 大小同步', [PY, '-X', 'utf8', os.path.join(S, 'yf30_sync_release_assets.py'), '--local-only'])
-    run('下載頁', [PY, '-X', 'utf8', os.path.join(S, 'build_download_page.py')])
+    run('manifest 大小同步（第二輪）',
+        [PY, '-X', 'utf8', os.path.join(S, 'yf30_sync_release_assets.py'), '--local-only'])
+    run('下載頁（第二輪）', [PY, '-X', 'utf8', os.path.join(S, 'build_download_page.py')])
     run('全量 QA', [PY314, '-X', 'utf8', os.path.join(S, 'qa_all_outputs.py')])
     if a.release:
         run('Release 同步', [PY, '-X', 'utf8', os.path.join(S, 'yf30_sync_release_assets.py')])

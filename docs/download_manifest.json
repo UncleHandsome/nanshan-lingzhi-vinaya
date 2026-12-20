@@ -1033,7 +1033,7 @@
    "asset": "offline-site.zip",
    "kind": "zip",
    "layout": "",
-   "size": 16228207,
+   "size": 16258616,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/offline-site.zip"
   },
   {
@@ -1105,7 +1105,7 @@
    "asset": "offline-site.html",
    "kind": "offline",
    "layout": "",
-   "size": 44462021,
+   "size": 44651230,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/offline-site.html"
   }
  ]

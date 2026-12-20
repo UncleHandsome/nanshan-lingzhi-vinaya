@@ -1836,22 +1836,77 @@ details.vol li a { font-size: 14px; }
   .home-grid .card .grp a { font-size: clamp(12.5px, 1.6vh, 14px); }
 }
 
-/* 下載頁「按篇找」：篇名 → 卷下載行錨點 */
-.dl-pianfind { margin: 1.2rem 0 1.6rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
-body.page-download .dl-pianfind h2 { font-size: 1.15rem; margin: 0 0 .35rem; }
-.dl-pian-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem 1.6rem; margin-top: .7rem; }
-.dl-pian-col h3 { font-size: .95rem; margin: 0 0 .4rem; color: var(--fg2); font-weight: 600; }
-.dl-pian-col ul { list-style: none; margin: 0; padding: 0; }
-.dl-pian-col li { font-size: 12.5px; line-height: 1.9; border-bottom: 1px solid var(--line); padding: .1rem 0; }
-.dl-pian-name { color: var(--fg); }
-.dl-pian-col li a { color: var(--accent); text-decoration: none; margin-right: .5rem; border-bottom: 1px dashed var(--accent2); }
-.dl-pian-col li a:hover { color: var(--accent2); }
-.dl-pian-col li a::before { content: '↗ '; }
+/* ── 下載頁 v82：離線版與頁標題同行靠右＋單行按篇找 ── */
+body.page-download .dl-oi { display: inline-flex; align-items: center; gap: .3rem; flex-wrap: wrap; margin-left: auto; }
+body.page-download .dl-oi-k { font-size: 11.5px; color: var(--fg2); white-space: nowrap; margin-right: .1rem; }
+body.page-download .dl-oi .dl-zip { padding: .16rem .5rem; }
+body.page-download .dl-oi .dl-oi-html { border-color: var(--accent2); background: var(--surface-3); }
+body.page-download .dl-oi .dl-oi-html:hover { background: var(--accent); border-color: var(--accent); }
+body.page-download .dl-oi .dl-oi-html:hover .dl-k,
+body.page-download .dl-oi .dl-oi-html:hover .dl-s { color: var(--bg); }
+
+.dl-pianfind { margin: .2rem 0 .7rem; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.pf-bar { display: flex; align-items: center; gap: .45rem .65rem; flex-wrap: wrap; }
+.pf-bar h2 { margin: 0; font-size: 13px; white-space: nowrap; color: var(--fg); }
+.pf-q {
+  flex: 1 1 12rem; min-width: 9rem; max-width: 22rem; padding: .28rem .55rem;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--bg);
+  color: var(--fg); font: inherit; font-size: 12.5px; line-height: 1.4;
+}
+.pf-q:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--surface-3); }
+.pf-tabs { display: flex; gap: .22rem; flex-wrap: wrap; margin-left: auto; }
+.pf-tab {
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--fg2);
+  border-radius: 999px; padding: .16rem .55rem; font: inherit; font-size: 11.5px;
+  line-height: 1.4; cursor: pointer;
+}
+.pf-tab:hover { border-color: var(--accent); color: var(--accent); }
+.pf-tab.is-on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.pf-res { margin-top: .45rem; padding-top: .4rem; border-top: 1px solid var(--line); }
+.pf-res-head { margin: 0 0 .28rem; font-size: 11.5px; color: var(--fg2); }
+.pf-rows {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: .06rem .45rem; max-height: 15rem; overflow: auto; padding-right: .2rem;
+}
+.pf-row {
+  display: flex; align-items: baseline; gap: .35rem;
+  padding: .16rem .38rem; border-radius: 5px;
+  color: var(--fg); text-decoration: none; font-size: 12px; line-height: 1.5;
+}
+.pf-row:hover { background: var(--surface-3); color: var(--accent); text-decoration: none; }
+.pf-b { flex: 0 0 auto; font-size: 10.5px; color: var(--fg2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 .25rem; }
+.pf-name { flex: 0 1 auto; }
+.pf-dots { flex: 1 1 .6rem; min-width: .6rem; border-bottom: 1px dotted var(--line); transform: translateY(-.2em); }
+.pf-vol { flex: 0 0 auto; font-size: 10.5px; color: var(--accent); background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 .28rem; white-space: nowrap; }
+.pf-empty { margin: .45rem 0 0; font-size: 12px; color: var(--fg2); }
 .dl-table tr[id] { scroll-margin-top: 4rem; }
 .dl-table tr:target { background: var(--surface-3); outline: 1px solid var(--accent2); }
 
-/* 篇頁「下載本篇」 */
-.pian-dl { margin: .35rem 0 .6rem; font-size: 12.5px; color: var(--fg2); }
-.pian-dl-vol a { color: var(--accent); text-decoration: none; border-bottom: 1px dashed var(--accent2); margin-right: .6rem; }
-.pian-dl-vol a:hover { color: var(--accent2); }
-.pian-dl-vol a::after { content: ' ↗'; }
+/* ── 篇頁右上「下載本篇」四顆按鈕（單／雙欄 × Word／PDF） ── */
+.pian-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem 1.1rem; flex-wrap: wrap; }
+.pian-head h1 { flex: 1 1 auto; min-width: 0; margin-bottom: .25rem; }
+.pian-dl { display: flex; align-items: stretch; gap: .28rem; flex-wrap: wrap; flex: 0 0 auto; padding-top: .28rem; }
+.pian-dl-cap { align-self: center; margin-right: .1rem; font-size: 11px; color: var(--fg2); white-space: nowrap; }
+.pian-dl-btn {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 3.15rem; padding: .22rem .42rem .25rem;
+  border: 1px solid var(--line); border-radius: 7px;
+  background: var(--surface); color: var(--fg); text-decoration: none;
+  line-height: 1.12;
+}
+.pian-dl-btn:hover { border-color: var(--accent); background: var(--surface-3); text-decoration: none; }
+.pian-dl-btn .pl { font-size: 10px; color: var(--fg2); letter-spacing: .02em; }
+.pian-dl-btn .pk { font-size: 12px; font-weight: 700; color: var(--accent); }
+.pian-dl-btn.is-pdf .pk { color: #a33a2a; }
+.pian-dl-btn.is-pdf:hover { border-color: #a33a2a; }
+.pian-dl-vol { align-self: center; font-size: 11px; color: var(--fg2); margin-right: .15rem; }
+.pian-dl-vol a { color: var(--accent); }
+@media (max-width: 700px) {
+  .pian-head { flex-direction: column; }
+  .pian-dl { padding-top: 0; }
+  .pian-dl-cap { display: none; }
+}
+@media (prefers-color-scheme: dark) {
+  .pian-dl-btn.is-pdf .pk { color: #e08a72; }
+  .pian-dl-btn.is-pdf:hover { border-color: #e08a72; }
+}

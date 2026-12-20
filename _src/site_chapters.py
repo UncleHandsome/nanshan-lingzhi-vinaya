@@ -329,10 +329,13 @@ def main():
                        for x in out]
                 main = main.replace(bm1.group(0),
                                     '<p class="byline">%s</p>' % esc('｜'.join(out)), 1)
-            # 「下載本篇」：讀 pian_volume_map，連結到含本篇的卷下載行（跨卷篇列多个）。
+            # 「下載本篇」：右上四顆按鈕（單／雙欄 × Word／PDF），直接連 Release 檔。
             dlbtn = pian_link.download_button(book, r['label'], prefix='../')
             if dlbtn:
-                main = main.replace('</h1>', '</h1>' + dlbtn, 1)
+                mh = re.search(r'<h1>.*?</h1>', main, re.S)
+                if mh:
+                    main = (main[:mh.start()] + '<div class="pian-head">' + mh.group(0)
+                            + dlbtn + '</div>' + main[mh.end():])
             new = pre + main + pager_html(prv, nxt) + r['post']
             write(os.path.join(d, r['stem'] + '.html'), new)
 

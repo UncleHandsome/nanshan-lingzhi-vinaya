@@ -9,6 +9,7 @@
 執行：python -X utf8 _src/build_download_page.py
 """
 import glob
+import html
 import io
 import json
 import os
@@ -100,30 +101,114 @@ def vol_anchor(bk, vol):
 
 
 def pian_find_html(pmap):
-    """「按篇找」：每個篇名連結到其所在卷的下載行錨點（跨卷篇列多個）。"""
+    """「按篇找」：預設只佔一行（搜尋框＋書籤），有輸入或選書才展開結果，不浪費版面。"""
     if not pmap:
         return ''
-    # 映射 JSON 的 key 是 slug（jieshu…），SLUG2BOOK 正是 slug → 中文書名
-    L = ['<section class="dl-pianfind">',
-         '<h2>按篇找下載</h2>',
-         '<p class="dl-note">點篇名直接跳到它所在的卷（跨卷篇會列出多個卷）。'
-         '篇名與網站章節目錄一致；單欄適合閱讀，雙欄適合列印。</p>',
-         '<div class="dl-pian-cols">']
-    for slug, items in pmap.items():
-        bk = SLUG2BOOK.get(slug)
-        if not bk or not items:
+    slug_of_bk = {v: k for k, v in SLUG2BOOK.items()}
+    order = [slug_of_bk[bk] for bk in BOOK_ORDER if slug_of_bk.get(bk) in pmap]
+    tabs = ['<button type="button" class="pf-tab is-on" data-book="all">全部</button>']
+    rows = []
+    total = 0
+    for slug in order:
+        items = pmap.get(slug) or []
+        if not items:
             continue
-        L.append('<div class="dl-pian-col"><h3>%s</h3><ul>' % BOOK_LABEL.get(bk, bk))
+        bk = SLUG2BOOK.get(slug, slug)
+        title = BOOK_LABEL.get(bk, bk)
+        tabs.append('<button type="button" class="pf-tab" data-book="%s">%s</button>'
+                    % (slug, html.escape(bk)))
         for it in items:
             label = it['label']
-            links = []
-            for v in it.get('vols') or []:
-                links.append('<a href="#%s">%s</a>' % (vol_anchor(bk, v), v))
-            L.append('<li><span class="dl-pian-name">%s</span> %s</li>'
-                     % (label, '　'.join(links) if links else '<span class="dl-na">—</span>'))
-        L.append('</ul></div>')
-    L.append('</div></section>')
-    return '\n'.join(L)
+            vols = it.get('vols') or []
+            if not vols:
+                continue
+            total += 1
+            vtags = ''.join('<span class="pf-vol">%s</span>' % html.escape(v)
+                            for v in vols)
+            key = ' '.join([label, ' '.join(vols), bk, title])
+            rows.append(
+                '<a class="pf-row" href="#%s" data-book="%s" data-k="%s">'
+                '<span class="pf-b">%s</span><span class="pf-name">%s</span>'
+                '<span class="pf-dots"></span>%s</a>'
+                % (vol_anchor(bk, vols[0]), slug, html.escape(key, quote=True),
+                   html.escape(bk), html.escape(label), vtags))
+    if not rows:
+        return ''
+    script = """<script>
+(function () {
+  var sec = document.getElementById('pianfind');
+  if (!sec) return;
+  var q = document.getElementById('pf-q');
+  var res = document.getElementById('pf-res');
+  var cnt = document.getElementById('pf-n');
+  var empty = document.getElementById('pf-empty');
+  var tabs = [].slice.call(sec.querySelectorAll('.pf-tab'));
+  var rows = [].slice.call(sec.querySelectorAll('.pf-row'));
+  var cur = 'all';
+  function norm(s) { return (s || '').replace(/\\s+/g, '').toLowerCase(); }
+  function apply() {
+    var k = norm(q ? q.value : '');
+    var show = !!(k || cur !== 'all');
+    var n = 0;
+    rows.forEach(function (r) {
+      var ok = (cur === 'all' || r.getAttribute('data-book') === cur) &&
+               (!k || norm(r.getAttribute('data-k')).indexOf(k) >= 0);
+      r.hidden = !ok;
+      if (ok) n++;
+    });
+    if (res) res.hidden = !show;
+    if (cnt) cnt.textContent = n;
+    if (empty) empty.hidden = !(show && n === 0);
+  }
+  if (q) q.addEventListener('input', apply);
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      cur = t.getAttribute('data-book');
+      tabs.forEach(function (x) { x.classList.toggle('is-on', x === t); });
+      apply();
+    });
+  });
+})();
+</script>"""
+    return '\n'.join([
+        '<section class="dl-pianfind" id="pianfind">',
+        '<div class="pf-bar"><h2>按篇找</h2>'
+        '<input class="pf-q" id="pf-q" type="search" '
+        'placeholder="輸入篇名，例如：捨墮、隨戒釋相、卷三…" '
+        'aria-label="搜尋篇名" autocomplete="off">'
+        '<div class="pf-tabs" role="group" aria-label="依書篩選">%s</div></div>'
+        % ''.join(tabs),
+        '<div class="pf-res" id="pf-res" hidden>'
+        '<div class="pf-res-head">符合 <b id="pf-n">0</b> 篇，點篇名跳到該卷下載列：</div>'
+        '<div class="pf-rows">%s</div></div>' % ''.join(rows),
+        '<p class="pf-empty" id="pf-empty" hidden>找不到符合的篇名，請換個關鍵字。</p>',
+        script,
+        '</section>',
+    ])
+
+
+def offline_inline_html(man, zips):
+    """網站離線版：與頁標題同一行、靠右的兩個小按鈕（單一 HTML／ZIP）。"""
+    offline = next((f for f in man.get('files', []) if f.get('kind') == 'offline'), None)
+    z = zips.get('南山律典網站離線版')
+    if not offline and not z:
+        return ''
+    out = ['<span class="dl-oi"><span class="dl-oi-k">網站離線版</span>']
+    if offline:
+        out.append(
+            '<a class="dl-zip dl-oi-html" href="%s" title="%s">'
+            '<span class="dl-k">單一 HTML</span>'
+            '<span class="dl-s">%s</span></a>'
+            % (offline['url'], html.escape(offline['name'], quote=True),
+               fmt_size(offline['size'])))
+    if z:
+        url, sz = z
+        out.append(
+            '<a class="dl-zip" href="%s" title="南山律典網站離線版.zip">'
+            '<span class="dl-k">ZIP</span><span class="dl-s">%s</span></a>'
+            % (url, fmt_size(sz)))
+    out.append('</span>')
+    return ''.join(out)
 
 
 def main():
@@ -249,7 +334,7 @@ def build_from_manifest(man):
                 '<span class="dl-s">%s</span></a>' % (extra, url, label, fmt_size(sz)))
 
     L = ['<div class="dl-title-row"><h1>下載・白話對照本</h1>'
-         + zip_chip('全部', ' dl-zip-all') + '</div>',
+         + zip_chip('全部', ' dl-zip-all') + offline_inline_html(man, zips) + '</div>',
          '<p class="dl-note">五部白話對照本，標楷體 14pt。單欄適合手機與平板，雙欄適合列印與對讀；'
          'DOCX 可自行編輯，PDF 為排版完成版。檔案存放於 GitHub Releases。<br>'
          '版本：<b>%s</b>　定稿 commit <code>%s</code>　產生 %s　'
@@ -257,7 +342,7 @@ def build_from_manifest(man):
          % (man.get('tag', ''), man.get('commit', ''), man.get('generated', ''),
             man.get('release_url', '#'))]
 
-    # 按篇找：篇名 → 卷下載行錨點（解決「不知道第N篇在哪一卷」）
+    # 按篇找：篇名 → 卷下載列錨點（解決「不知道第N篇在哪一卷」）
     L.append(pian_find_html(load_pian_map()))
 
     # ZIP 打包：一併放進大標題與各書卡標題列
@@ -288,21 +373,6 @@ def build_from_manifest(man):
             card(bk, sorted(groups[bk].items(), key=lambda kv: volkey(kv[0])))
         L.append('</div>')
     L.append('</div>')
-
-    # 網站離線版（make_offline_site.py / make_single_file_site.py 產生，make_release.py 上傳）
-    offline = next((f for f in man.get('files', []) if f.get('kind') == 'offline'), None)
-    if '南山律典網站離線版' in zips or offline:
-        chips = zip_chip('南山律典網站離線版')
-        if offline:
-            chips += ('<a class="dl-zip" href="%s" title="%s"><span class="dl-k">單一 HTML</span>'
-                      '<span class="dl-s">%s</span></a>'
-                      % (offline['url'], offline['name'], fmt_size(offline['size'])))
-        L.append('<section class="dl-book"><div class="dl-head"><h2>網站離線版</h2>'
-                 '<span class="dl-meta">完整網站打包</span>%s</div>'
-                 '<p class="dl-note">「單一 HTML」是一個檔案含整站（約 42 MB），'
-                 '雙擊即可離線瀏覽；「ZIP」為多檔案網站目錄，解壓後開 index.html。'
-                 '章節目錄與全文搜尋皆已內嵌，不需網路也不需安裝伺服器。</p></section>'
-                 % chips)
 
     docs_files = [f for f in man.get('files', []) if f.get('kind') != 'zip']
     tot = sum(f['size'] for f in docs_files)

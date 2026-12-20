@@ -20,7 +20,7 @@ PROMPT = ('幫我看看有沒有甚麼問題 反覆確認直到確定沒有問�
           '## 代號\n\n'
           '【原文】修正後的完整原文(無修正輸出"無修正")\n\n'
           '【白話】修正後的完整白話(無修正輸出"無修正")')
-OUT = os.path.join(B, '各篇txt_合併_20261203')
+OUT = os.path.join(B, '各篇審閱稿6000_20261220')
 LOW, HIGH = 5000, 6000
 HAN = re.compile(r'[\u4e00-\u9fff]')
 nav = json.load(io.open(os.path.join(B, 'docs', 'nav.json'), encoding='utf-8'))

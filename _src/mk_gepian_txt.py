@@ -186,18 +186,20 @@ def row_block(bk, key):
                       r.get('translation') or ''))
     rowtr = (r.get('translation') or '').strip()
     all_empty = all(not (t or '').strip() for _l, _s, t in parts)
-    lines = ['## %s' % key]
+    if all_empty and rowtr and parts:
+        lab0, src0, _t0 = parts[0]
+        parts[0] = (lab0, src0, rowtr)
+    lines = ['## %s' % key, '', '【原文】']
     chars = 0
     hs = ''
-    for i, (lab, src, tr) in enumerate(parts):
+    for lab, src, tr in parts:
         lines.append('【%s】%s' % (lab, src))
-        if not (tr or '').strip() and all_empty and rowtr and i == 0:
-            tr = rowtr
-        if tr:
-            lines += ['', tr]
-        lines += ['']
         chars += len(hn(src)) + len(hn(tr))
         hs += hn(src)
+    lines += ['', '【白話】']
+    for lab, src, tr in parts:
+        if tr and tr.strip():
+            lines.append('【%s】%s' % (lab, tr))
     return '\n'.join(lines).rstrip(), chars, hs
 
 

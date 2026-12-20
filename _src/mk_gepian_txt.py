@@ -95,28 +95,54 @@ def _variants(body):
     return vs
 
 
-def resolve(book, pid):
+def _all_hits(cands, rows):
+    hits = []
+    for cand in cands:
+        c = cand
+        while True:
+            if c in rows:
+                hits.append(c)
+                break
+            mm = re.match(r'^(.*)-\d+$', c)
+            if not mm:
+                break
+            c = mm.group(1)
+    return hits
+
+
+def resolve_candidates(book, pid):
     body = pid[1:] if pid.startswith('u') else pid
+    out = []
+
+    def add(bk, key):
+        if key and (bk, key) not in out:
+            out.append((bk, key))
+
     if book == 'hebian':
         if body.startswith('c-'):
             bk, rest = 'xingshichao', body[2:]
         elif body.startswith('j-'):
             bk, rest = 'zhichi', body[2:]
         else:
-            return None
+            return out
         rest = re.sub(r'-h$', '', rest)
         hit = _strip_seg_suffix([rest], ROWS[bk])
-        return (bk, hit) if hit else None
+        add(bk, hit)
+        return out
     if book in ('yeshu', 'jieshu'):
         pn = PN[book]
+        # letter-aware PN first (e.g. u06a-0001a -> 06a_..._0001a, not stripped 0001)
+        m = re.match(r'^([0-9]{2}[a-z]?)-([0-9]{4}[a-z]?(?:-\d+)?)$', body)
+        if m and (m.group(1), m.group(2)) in pn:
+            add(book, pn[(m.group(1), m.group(2))])
         for var in _variants(body):
             m = re.match(r'^([0-9]{2}[a-z]?)-([0-9]{4}(?:-\d+)?)$', var)
             if m:
                 if (m.group(1), m.group(2)) in pn:
-                    return book, pn[(m.group(1), m.group(2))]
+                    add(book, pn[(m.group(1), m.group(2))])
                 mm = re.match(r'^(\d{4})(?:-\d+)?$', m.group(2))
                 if mm and (m.group(1), mm.group(1)) in pn:
-                    return book, pn[(m.group(1), mm.group(1))]
+                    add(book, pn[(m.group(1), mm.group(1))])
             cands = [var]
             if book == 'yeshu':
                 cands.append('業疏-' + var)
@@ -125,17 +151,24 @@ def resolve(book, pid):
                 if var.startswith('YE-'):
                     cands.append('業疏-' + var[3:])
             else:
-                cands += ['JE-' + var, '戒疏-' + var]
-            hit = _strip_seg_suffix(cands, ROWS[book])
-            if hit:
-                return (book, hit)
-        return None
+                # GAP ambiguity (uG05 could be JE-G05 or 戒疏-G05): both candidates,
+                # build_items disambiguates by content verification
+                cands += ['戒疏-' + var, 'JE-' + var]
+            for hit in _all_hits(cands, ROWS[book]):
+                add(book, hit)
+        return out
     # nicao / yichao：u1 / uGAP01-2 / uBLIND-G01-1-2 等
     cands = [body]
     if body.startswith('BLIND-G'):
         cands.append('BLIND-尼鈔-' + body[len('BLIND-'):])
-    hit = _strip_seg_suffix(cands, ROWS[book])
-    return (book, hit) if hit else None
+    for hit in _all_hits(cands, ROWS[book]):
+        add(book, hit)
+    return out
+
+
+def resolve(book, pid):
+    c = resolve_candidates(book, pid)
+    return c[0] if c else None
 
 
 def row_block(bk, key):
@@ -178,21 +211,45 @@ def build_items(book):
     used = set()
     used_pid = set()
     fallback = 0
+    trusted = 0
+    skipped_title = 0
     for p in pairs:
-        r = resolve(book, p['pid'])
-        block = chars = None
-        if r:
-            bk, key = r
+        raw = '\n'.join(p['srcs'])
+        raw = re.sub(r'^【[^】]*】', '', raw)
+        psrc = hn(raw)
+        chosen = None
+        first = None
+        saw_used = False
+        for bk, key in resolve_candidates(book, p['pid']):
             if (bk, key) in used:
+                saw_used = True
                 continue
-            used.add((bk, key))
             block, chars, hs = row_block(bk, key)
-            raw = '\n'.join(p['srcs'])
-            raw = re.sub(r'^【[^】]*】', '', raw)
-            psrc = hn(raw)
-            ok = bool(block) and (not psrc or psrc[:24] in hs or hs[:24] in psrc)
-            if not ok:
-                block = None
+            if not block:
+                continue
+            if first is None:
+                first = (bk, key, block, chars)
+            ok = (not psrc or psrc[:24] in hs or hs[:24] in psrc or psrc in hs)
+            if ok:
+                chosen = (bk, key, block, chars)
+                break
+        if chosen is None and saw_used and first is None:
+            continue  # subsequent segment pair of an already-used row
+        if chosen is None and first is not None:
+            # exact-id candidate exists but docs text drifted (variant chars /
+            # post-docs定稿修正): trust the定稿 row over stale website text
+            chosen = first
+            trusted += 1
+        block = chars = None
+        r = None
+        if chosen is not None:
+            bk, key, block, chars = chosen
+            used.add((bk, key))
+            r = (bk, key)
+        if block is None and psrc and len(psrc) <= 20 and re.search(r'篇第[一二三四五六七八九十]+$', psrc):
+            # chapter-title pair emitted by renderer, no定稿 row
+            skipped_title += 1
+            continue
         if block is None:
             if p['pid'] in used_pid:
                 continue
@@ -238,7 +295,7 @@ def build_items(book):
                     pos_of[kk] += 1
             pos_of[(bk, key)] = ins
             extras += 1
-    return items, fallback, extras, len(pairs)
+    return items, fallback, extras, len(pairs), trusted, skipped_title
 
 
 def pack(items):
@@ -262,11 +319,11 @@ def main():
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
     for book, cn in (('yeshu', '業疏'), ('jieshu', '戒疏'), ('nicao', '尼鈔'), ('yichao', '義鈔'), ('hebian', '合編')):
-        items, fallback, extras, npairs = build_items(book)
+        items, fallback, extras, npairs, trusted, skipped_title = build_items(book)
         groups = pack(items)
         cnts = [sum(it['chars'] for it in g) for g in groups]
-        print('%s pairs=%d items=%d fallback=%d 補遺=%d files=%d 字數 han=%s' % (
-            cn, npairs, len(items), fallback, extras, len(groups),
+        print('%s pairs=%d items=%d fallback=%d trusted=%d skipTitle=%d 補遺=%d files=%d 字數 han=%s' % (
+            cn, npairs, len(items), fallback, trusted, skipped_title, extras, len(groups),
             ('%d–%d' % (min(cnts), max(cnts))) if cnts else '-'))
         if args.dry_run:
             continue

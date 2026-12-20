@@ -180,7 +180,7 @@ def header_footer(section, title, vol):
     page_number(fp)
 
 
-def add_title(doc, title, series, vol=''):
+def add_title(doc, title, series, vol='', author=None):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(100)
     set_run(p.add_run(title), 24, True, RGBColor(0x3C, 0x2A, 0x1A))
@@ -192,7 +192,7 @@ def add_title(doc, title, series, vol=''):
         p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         set_run(p.add_run(vol), 15, True, RGBColor(0x6B, 0x5B, 0x4A))
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    set_run(p.add_run(series + '　唐·道宣律師　撰／述'), 10.5, False, GREY)
+    set_run(p.add_run(series + '　' + (author or '唐·道宣律師　撰／述')), 10.5, False, GREY)
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     _h, _ts = build_stamp()
     set_run(p.add_run('標楷體 14pt‧緊湊排版‧定稿 commit %s‧%s' % (_h, _ts)), 9.5, False, GREY)

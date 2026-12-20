@@ -270,7 +270,7 @@ def build(vol, two, do_pdf=True, pages=None, label=None, outdir=None):
     items = load_vol(vol, pages)
     doc = Document()
     _style_doc(doc)
-    EK.add_title(doc, TITLE, SERIES, label)
+    EK.add_title(doc, TITLE, SERIES, label, '唐·道宣律師　撰／宋·元照律師　述')
     doc.add_section(WD_SECTION.NEW_PAGE)
     for section in doc.sections:
         EK.header_footer(section, TITLE, label)

@@ -114,7 +114,7 @@ git status --short
 - 第 3 行是尚未提交的修改清單：交接時可能有一批未提交修改（見第 7 節），**不要 `git add -A` 整包提交**，先看懂再選擇性提交。
 - 任何一行報錯：先停手，保留完整錯誤訊息，回報交付者，不要自行改資料／改網頁硬湊通過。
 
-環境需求：Python 3（腳本只用標準函式庫、無第三方套件要安裝）；PDF 轉檔需要本機裝 LibreOffice；發 GitHub Release（`build_all.py --release`）才需要 `GH_TOKEN` 環境變數，一般維護不用。專案在 OneDrive 時，檔案可能是雲端佔位符，執行前可對資料夾右鍵選「永遠保留在本裝置上」，避免慢速下載／缺檔錯誤。
+環境需求：Python 3，網站／守門腳本只用標準函式庫；Word/PDF 產出、QA 與 Word 回流（`docx_to_reply.py`）需額外套件 `python-docx`（`pip install -r requirements.txt`）；PDF 轉檔需要本機裝 LibreOffice；發 GitHub Release（`build_all.py --release`）才需要 `GH_TOKEN` 環境變數，一般維護不用。專案在 OneDrive 時，檔案可能是雲端佔位符，執行前可對資料夾右鍵選「永遠保留在本裝置上」，避免慢速下載／缺檔錯誤。
 
 ---
 
@@ -176,7 +176,7 @@ python -X utf8 _src/build_all.py --release  # 另同步 GitHub Release（需 GH_
 - 不推 `.new`、暫存頁、log、備份目錄、生成審閱 txt、金鑰／Token、PDF（除非明確要求）。
 - 推前確認：`canonical_guard.py` 0 錯、`validate_site.py` errors 0、頁面 pair 數正確、非目標內容仍在。
 - remote：`origin/main`（GitHub `UncleHandsome/nanshan-lingzhi-vinaya`）。
-- 已知限制：`_src/` 多支腳本硬編本機絕對路徑（`B = r'C:\Users\lionc\...'`，共約 17 處）。換機器／換路徑接手時，須先全域搜出並改為相對路徑或目標機相同路徑，再跑 `build_all.py`。
+- 路徑已於交接前改為相對推導：`_src/` 腳本以 `__file__` 推導專案根目錄（`B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))`），換機器／換路徑不需改路徑，指令請在專案根目錄執行。若仍報路徑錯誤，先全域搜尋 `lionc` 確認無殘留舊字串。`build_all.py` 的 Word 步驟解譯器可用環境變數 `PY314` 指定，預設使用執行 `build_all.py` 的當前 Python。
 
 ---
 
@@ -229,9 +229,10 @@ python -X utf8 _src/build_all.py --release  # 另同步 GitHub Release（需 GH_
 | trim 報 `list index out of range`、kept=0 | 已知問題：剩餘 0 檔時 README 更新出錯 | 刪檔其實已完成，忽略此 error，手動補 README 即可（手冊 §2.6） |
 | `build_all` 在 PDF 步驟失敗 | 未裝 LibreOffice 或 OneDrive 佔位符未下載 | 裝 LibreOffice／對資料夾右鍵「永遠保留在本裝置上」，再重跑 |
 | `--release` 失敗找不到 token | 未設定 `GH_TOKEN` 環境變數 | 一般維護不用 `--release`；需要時才向交付者索取並設在本機環境變數，不要寫進任何檔案 |
-| 路徑錯誤、找不到專案資料夾 | 腳本硬編舊機器絕對路徑（約 17 處） | 依第 4 節改路徑為新機器相同路徑或相對路徑，再重跑 |
+| 路徑錯誤、找不到專案資料夾 | 指令不在專案根目錄執行，或殘留舊版腳本 | 在專案根目錄重跑；再搜尋 `lionc` 確認無殘留硬編字串（現行腳本已改相對推導，見第 4 節） |
 | 中文輸出變亂碼 | PowerShell 編碼問題 | 用 §1.3 指令形式（`python -X utf8 ...`）執行，不要改用其他呼叫方式 |
 | OneDrive 跳出同步衝突／檔案遺失 | 多裝置同時改檔或大量刪檔同步 | 停手，先在 OneDrive 網頁版確認版本；重要目錄（`定稿/`、`TXT_句讀校定/`）建議另存一份專案外備份 |
+| `check_final_merge.py --final` 第 5 項「缺開頭標籤」整項 FAIL、第 6 項待跑 | 該腳本是舊再審時代的檢查，第 5 項期待譯文以段別標籤開頭，與現行定稿格式不合；第 6 項要舊拆回計畫檔（已刪） | 已知落差，不要因此改定稿湊標籤；日常驗收以 `build_all.py` 內建的 `canonical_guard.py`＋`validate_site.py` 為準（兩者皆過才算完成）。該腳本第 1–4 項（source==raw、未定位、重疊、空白譯文）仍可作參考，五書有底本者應全過、資持記第 1 項未驗屬正常 |
 
 **總原則：看不懂的錯誤不要猜、不要硬改。保留完整錯誤訊息與當下指令，回報交付者；資料類檔案（定稿／底本）改壞救不回，產出（docs／PDF）重跑就能再生。**
 

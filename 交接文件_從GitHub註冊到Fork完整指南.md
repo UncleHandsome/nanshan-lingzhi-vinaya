@@ -45,7 +45,7 @@ Agent 檢查點：開始執行 C 之前，先向使用者確認 A-1（最新 com
 ### B-3 安裝本機軟體（Windows）
 
 1. **Git for Windows**：<https://git-scm.com/download/win>，安裝時保持預設。
-2. **Python 3**：<https://www.python.org/downloads/>，安裝時**務必勾選「Add python.exe to PATH」**。專案腳本只用 Python 標準函式庫，不用另外安裝任何套件。
+2. **Python 3**：<https://www.python.org/downloads/>，安裝時**務必勾選「Add python.exe to PATH」**。網站／守門腳本只用標準函式庫，但 Word/PDF 產出、QA 與 Word 回流步驟需要 `python-docx` 套件：Python 裝好後執行 `pip install -r requirements.txt`（requirements.txt 在專案根目錄，clone 後就能執行）。
 3. **LibreOffice**（選配但建議）：<https://www.libreoffice.org/download/>。`build_all.py` 的 PDF 轉檔步驟需要它；沒裝會在那一步失敗，其餘步驟不受影響，可事後補裝。
 4. （選配）VS Code 或其他文字編輯器，方便看文件與修改路徑設定。
 
@@ -103,24 +103,22 @@ _母本\
 
 放好後執行 `git status --short`：這些目錄應被 `.gitignore` 擋下、**不應出現在狀態清單中**。若出現，代表放錯位置或 `.gitignore` 被改，停下回報，不要 commit。
 
-### 第 3 步：修正硬編絕對路徑（換機器必做）
+### 第 3 步：確認硬編絕對路徑（交付前已預先修正，只需驗證）
 
-舊維護者部分腳本把本機絕對路徑寫死（`B = r'C:\Users\lionc\...'`，全專案約 17 處）。在新機器上不改會直接報「找不到路徑」。
-
-1. 先搜出全部位置：
+交付前已把舊維護者寫死的本機絕對路徑（`B = r'C:\Users\lionc\...'`，共 16 支腳本）全數改為「依腳本自身位置推導專案根目錄」的相對推導，換機器／換路徑不需改程式碼；`build_all.py` 的 Word 步驟解譯器也改為環境變數 `PY314` 或當前 Python。Agent 只需驗證殘留為 0：
 
 ```powershell
-Select-String -Path _src\*.py -Pattern 'C:\\Users\\lionc' | ForEach-Object { "$($_.Filename):$($_.LineNumber): $($_.Line.Trim())" }
+Select-String -Path _src\*.py -Pattern 'lionc'
 ```
 
-2. 逐一修正：優先改成「以專案根目錄為基準的相對路徑」（腳本多半已有 `B` 常數表示根目錄，把絕對前綴換成新機器的實際 clone 路徑也可以，但相對路徑較耐用）；一個一個檔案改，不要整批亂取代。
-3. 改完再搜一次，結果應為 0 筆，才往下一步走。修改清單留到第 6 步回報。
+結果應為 0 筆（無輸出）。若搜到殘留：停下回報（不要自行整批取代），把檔案與行號列入第 6 步回報。後續所有指令請在專案根目錄執行。
 
 ### 第 4 步：環境與第一次驗收（照抄執行，結果原樣回報）
 
 ```powershell
 python --version
 git --version
+pip install -r requirements.txt
 python -X utf8 _src/canonical_guard.py
 python -X utf8 _src/validate_site.py
 git status --short
@@ -130,7 +128,7 @@ git status --short
 
 - `canonical_guard.py` 顯示六書列數 4611／2799／2118／4345／808／364 並寫「定稿守門通過：六書 6 本、0 錯」。
 - `validate_site.py` 結尾 `errors 0`（SIZE 警告可忽略）。
-- `git status --short` 只應列出第 3 步改過的路徑檔案（若有）；不應出現原文材料目錄、不應出現金鑰檔。
+- `git status --short` 只應是乾淨或僅列第 3 步若有修正的檔案；不應出現原文材料目錄、不應出現金鑰檔。
 
 任何一項不符（含缺檔、列數不同、errors > 0）：停手，把完整輸出貼回報給使用者，不要自行修定稿或 `docs/`。
 
@@ -175,7 +173,7 @@ python -X utf8 _src/build_all.py
 | clone 到一半停住很久 | 倉庫含 `docs/`＋`白話對照本/` 共數百 MB，慢屬正常；等候期間不要重複 clone |
 | push 時 403／要求輸入密碼 | Token 未設定、過期或權限不足：回 B-4 重新產生並在本機設 `GH_TOKEN`；不要把 Token 貼給 Agent |
 | `canonical_guard` 說底本找不到 | 第 2 步原文材料沒放對位置或只 clone 了 git：依 A-2 向交付者索取並核對 7 目錄名稱 |
-| 腳本報找不到舊路徑 | 第 3 步硬編路徑還沒改完：重新搜尋 `C:\Users\lionc` 改到歸零 |
+| 腳本報找不到路徑 | 指令不在專案根目錄執行，或第 3 步搜尋發現殘留硬編字串 | 在專案根目錄重跑；搜尋 `lionc` 確認殘留（現行腳本已改相對推導，正常應為 0 筆） |
 | PDF 步驟失敗 | 未裝 LibreOffice：依 B-3 安裝後重跑，不是資料損壞 |
 | OneDrive 同步衝突、檔案變慢或消失 | 第 C 節總原則第 5 點：改放本機非 OneDrive 路徑；重要目錄另存專案外備份 |
 

@@ -13,7 +13,7 @@ import zipfile
 
 from retire_files import retire
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(B, '打包下載_ZIP')
 DIRS = [
     ('白話對照本/標楷_單欄_DOCX', '單欄'),

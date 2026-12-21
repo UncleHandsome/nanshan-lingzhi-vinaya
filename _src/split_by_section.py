@@ -51,7 +51,7 @@ import sys
 
 import site_assets as SA
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 NAV = os.path.join(DOCS, 'nav.json')
 

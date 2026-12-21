@@ -19,7 +19,7 @@ import zipfile
 
 from retire_files import retire
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 OUT_DIR = os.path.join(B, '打包下載_ZIP')
 ZIP_PATH = os.path.join(OUT_DIR, '南山律典網站離線版.zip')

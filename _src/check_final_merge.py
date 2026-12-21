@@ -27,7 +27,7 @@ import os
 import re
 import sys
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(B, '_src'))
 import structural_rows as SR  # noqa: E402  共用結構行索引（定稿/_結構行）
 

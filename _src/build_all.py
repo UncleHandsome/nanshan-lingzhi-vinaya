@@ -17,7 +17,7 @@ import time
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = os.path.join(B, '_src')
 PY = sys.executable
-PY314 = os.environ.get('PY314', r'C:\Users\lionc\AppData\Local\Programs\Python\Python314\python.exe')
+PY314 = os.environ.get('PY314', sys.executable)  # Word/QA 步驟的解譯器；預設用當前 python，裝了 python-docx 的特定版本可用環境變數 PY314 指定
 
 
 def run(name, cmd):

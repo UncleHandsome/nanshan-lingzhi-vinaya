@@ -7,7 +7,7 @@ import re
 import threading
 from glob import glob
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 YUAN = os.path.join(B, '原文')
 TXT = os.path.join(B, 'TXT')
 

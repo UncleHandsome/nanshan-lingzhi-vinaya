@@ -17,7 +17,7 @@ import json
 import os
 import re
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 OUT = os.path.join(B, '打包下載_ZIP', '南山律典網站離線版.html')
 

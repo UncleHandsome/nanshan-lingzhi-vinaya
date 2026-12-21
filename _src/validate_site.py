@@ -60,7 +60,7 @@ def structural_ids(book):
     _STRUCT_IDS[book] = ids
     return ids
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 MAIN_OPEN = '<main id="main" tabindex="-1">'
 MAIN_CLOSE = '</main>'

@@ -21,7 +21,7 @@ import json
 import os
 import re
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOKS = {
     '業疏': 'yeshu',
     '戒疏': 'jieshu',

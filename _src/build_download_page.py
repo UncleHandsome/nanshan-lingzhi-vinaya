@@ -19,7 +19,7 @@ import urllib.parse
 
 import site_assets as SA
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 DL = os.path.join(DOCS, 'download')
 SRC = {

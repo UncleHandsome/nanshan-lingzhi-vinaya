@@ -36,7 +36,7 @@ import extract_blocks as EB
 import note_render as NR
 import site_assets as SA
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = os.path.join(B, '定稿')
 
 # 渲染時順帶收集 key → (vol, 篇顯示名)，供下載頁「按篇找」與篇頁「下載本篇」用。

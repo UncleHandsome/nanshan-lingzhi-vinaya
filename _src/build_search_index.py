@@ -34,7 +34,7 @@ import os
 import re
 import sys
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(B, 'docs')
 
 # 書名沿用站上目錄頁（docs/index.html）既有的顯示名稱；nav.json 只當後備。

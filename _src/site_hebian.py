@@ -25,7 +25,7 @@ import site_assets as SA
 import canon_titles as CT
 import note_render as NR
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(B, 'docs')
 OUT = os.path.join(SITE, 'hebian')
 C = os.path.join(B, '定稿')

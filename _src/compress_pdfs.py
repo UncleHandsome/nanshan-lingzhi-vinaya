@@ -16,7 +16,7 @@ import subprocess
 import sys
 import time
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GS = os.path.join(os.environ.get('LOCALAPPDATA', ''), 'gs', 'bin', 'gswin64c.exe')
 DIRS = [os.path.join(B, '白話對照本', '標楷_單欄_PDF'),
         os.path.join(B, '白話對照本', '標楷_雙欄_PDF')]

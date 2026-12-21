@@ -1,0 +1,2 @@
+# Word/PDF 產出與 QA、Word 回流步驟需要（其餘網站／守門腳本只用標準函式庫）
+python-docx>=1.1

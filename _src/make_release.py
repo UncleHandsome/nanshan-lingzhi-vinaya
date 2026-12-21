@@ -25,7 +25,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 MANIFEST = os.path.join(DOCS, 'download_manifest.json')
 DIRS = [

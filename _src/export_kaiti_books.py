@@ -31,10 +31,10 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
-B = r'C:\Users\lionc\OneDrive\桌面\XW\三大部'
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-SOFFICE = r'C:\Program Files\LibreOffice\program\soffice.exe'
+SOFFICE = shutil.which('soffice') or r'C:\Program Files\LibreOffice\program\soffice.exe'
 FONT = 'DFKai-SB'  # 標楷體
 BODY_PT = 14
 TR_PT = 13.5

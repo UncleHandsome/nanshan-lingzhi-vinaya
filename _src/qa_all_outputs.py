@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""全量交付物 QA：128 份 DOCX/PDF、9 個 ZIP、manifest 與本機檔案一致性。
+"""全量交付物 QA：128 份 DOCX/PDF、17 個 ZIP（含 8 個影印版）、manifest 與本機檔案一致性。
 
 用 Python 3.14 執行（需 python-docx／pypdf）：
   python -X utf8 _src/qa_all_outputs.py
@@ -88,7 +88,7 @@ for layout in ('單欄', '雙欄'):
 
 print('== ZIP ==')
 zips = sorted(glob.glob(os.path.join(B, '打包下載_ZIP', '*.zip')))
-check(len(zips) == 9, 'ZIP 數量 %d ≠ 9' % len(zips))
+check(len(zips) == 17, 'ZIP 數量 %d ≠ 17' % len(zips))
 for p in zips:
     with zipfile.ZipFile(p) as z:
         check(z.testzip() is None, 'ZIP 損壞：%s' % os.path.basename(p))

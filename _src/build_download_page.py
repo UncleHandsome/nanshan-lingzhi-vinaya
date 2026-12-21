@@ -95,6 +95,14 @@ def load_pian_map():
     return {}
 
 
+def load_photo_index():
+    """影印版索引（冊數、最大頁數），由 export_photocopy_books.py 產生。"""
+    p = os.path.join(B, '白話對照本', '影印版', 'index.json')
+    if os.path.exists(p):
+        return json.load(io.open(p, encoding='utf-8'))
+    return {}
+
+
 def vol_anchor(bk, vol):
     """卷下載行的穩定錨點 id，與篇頁「下載本篇」共用。"""
     return 'dl-' + re.sub(r'[^0-9A-Za-z\u4e00-\u9fff]+', '-', bk + '-' + vol).strip('-')
@@ -370,6 +378,32 @@ def build_from_manifest(man):
 
     # 按篇找：篇名 → 卷下載列錨點（解決「不知道第N篇在哪一卷」）
     L.append(pian_find_html(load_pian_map()))
+
+    # 黑白影印版：每冊 ≤300 頁、封面首頁、雙面裝訂邊
+    pc_idx = load_photo_index()
+    if pc_idx.get('items'):
+        pc_links = []
+        for label, key in [('全部', '影印版_全部')] + [
+            (bk, '影印版_' + zlab) for bk, zlab in [
+                ('行事鈔', '行事鈔'), ('戒疏', '戒疏'), ('業疏', '業疏'),
+                ('尼鈔', '尼鈔'), ('義鈔', '義鈔'), ('資持記', '資持記'),
+                ('合編', '合編本')]]:
+            it = zips.get(key)
+            if it:
+                pc_links.append(
+                    '<a class="dl-zip" href="%s" title="%s ZIP"><span class="dl-k">%s</span>'
+                    '<span class="dl-s">%s</span></a>'
+                    % (it[0], key, label, fmt_size(it[1])))
+        if pc_links:
+            L.append('<section class="dl-photo">'
+                     '<div class="dl-head"><h2>黑白影印版</h2>'
+                     '<span class="dl-meta">%d 冊・最多 %d 頁</span></div>'
+                     '<p class="dl-note">篇章重新分配，每冊不超過 300 頁；首頁封面、'
+                     '黑白印刷、雙面裝訂邊（奇頁左／偶頁右）。含各冊 DOCX 與 PDF。</p>'
+                     '<div class="dl-photo-links">%s</div></section>'
+                     % (len(pc_idx['items']),
+                        max([x['pages'] for x in pc_idx['items']] or [0]),
+                        ''.join(pc_links)))
 
     # ZIP 打包：一併放進大標題與各書卡標題列
     def card(bk, vols):

@@ -9,6 +9,8 @@
   python -X utf8 _src/build_all.py --release     # 完整重建並同步 Release 資產
 """
 import argparse
+import io
+import json
 import os
 import subprocess
 import sys
@@ -61,6 +63,8 @@ def main():
     run('網站驗證', [PY, '-X', 'utf8', os.path.join(S, 'validate_site.py')])
     run('六書 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_kaiti_books.py')])
     run('合編 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_hebian_books.py')])
+    run('黑白影印版 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_photocopy_books.py')])
+    run('黑白影印版 QA', [PY314, '-X', 'utf8', os.path.join(S, 'qa_photocopy.py')])
     run('打包 ZIP', [PY, '-X', 'utf8', os.path.join(S, 'make_bundles.py')])
     # 下載頁必須在離線打包「之前」產生，否則離線包裡會帶到舊下載頁；
     # 離線檔大小又寫在 manifest 裡，故先同步大小→出下載頁→打包離線→再同步→再出下載頁。
@@ -74,6 +78,11 @@ def main():
     run('下載頁（第二輪）', [PY, '-X', 'utf8', os.path.join(S, 'build_download_page.py')])
     run('全量 QA', [PY314, '-X', 'utf8', os.path.join(S, 'qa_all_outputs.py')])
     if a.release:
+        # 沿用既有 release tag（manifest 裡的 tag），只補新資產，不另開新版
+        man0 = json.load(io.open(os.path.join(B, 'docs', 'download_manifest.json'),
+                                 encoding='utf-8'))
+        os.environ['REL_TAG'] = man0['tag']
+        run('Release 清單更新', [PY, '-X', 'utf8', os.path.join(S, 'make_release.py')])
         run('Release 同步', [PY, '-X', 'utf8', os.path.join(S, 'yf30_sync_release_assets.py')])
         run('下載頁（最終）', [PY, '-X', 'utf8', os.path.join(S, 'build_download_page.py')])
         run('最終 QA', [PY314, '-X', 'utf8', os.path.join(S, 'qa_all_outputs.py')])

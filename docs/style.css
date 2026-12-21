@@ -1910,3 +1910,20 @@ body.page-download .dl-oi .dl-oi-html:hover .dl-s { color: var(--bg); }
   .pian-dl-btn.is-pdf .pk { color: #e08a72; }
   .pian-dl-btn.is-pdf:hover { border-color: #e08a72; }
 }
+
+/* 黑白影印版下載區 */
+body.page-download .dl-photo {
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); padding: .42rem .62rem .5rem;
+  margin: .55rem 0;
+}
+body.page-download .dl-photo .dl-note { margin: .1rem 0 .32rem; }
+body.page-download .dl-photo-links { display: flex; flex-wrap: wrap; gap: .3rem; }
+body.page-download .dl-photo-links .dl-zip {
+  display: inline-flex; align-items: baseline; gap: .3rem;
+  padding: .2rem .5rem; border: 1px solid var(--line);
+  border-radius: 7px; text-decoration: none;
+}
+body.page-download .dl-photo-links .dl-zip:hover {
+  border-color: var(--accent); background: var(--surface-3); text-decoration: none;
+}

@@ -40,7 +40,15 @@ BUNDLE_DIR = os.path.join(B, '打包下載_ZIP')
 BUNDLE_ASCII = {'全部': 'all', '單欄': 'single-all', '雙欄': 'double-all',
                 '行事鈔': 'xingshichao', '戒疏': 'jieshu', '業疏': 'yeshu',
                 '尼鈔': 'nicao', '義鈔': 'yichao', '資持記': 'zhichi', '合編本': 'hebian',
-                '南山律典網站離線版': 'offline-site'}
+                '南山律典網站離線版': 'offline-site',
+                '影印版_全部': 'photocopy-all',
+                '影印版_行事鈔': 'photocopy-xingshichao',
+                '影印版_戒疏': 'photocopy-jieshu',
+                '影印版_業疏': 'photocopy-yeshu',
+                '影印版_尼鈔': 'photocopy-nicao',
+                '影印版_義鈔': 'photocopy-yichao',
+                '影印版_資持記': 'photocopy-zhichi',
+                '影印版_合編本': 'photocopy-hebian'}
 API = 'https://api.github.com'
 
 

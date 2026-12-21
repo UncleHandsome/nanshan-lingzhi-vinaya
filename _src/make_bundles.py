@@ -28,8 +28,9 @@ BOOKS = [
     ('尼鈔', '四分比丘尼鈔'),
     ('義鈔', '四分律拾毗尼義鈔'),
     ('資持記', '四分律行事鈔資持記'),
-    ('合編本', '四分律行事鈔資持記・句級合編'),
+    ('合編本', '四分律行事鈔資持記合編'),
 ]
+PHOTO_DIRS = ['白話對照本/影印版/PDF', '白話對照本/影印版/DOCX']
 
 
 def book_of(fn):
@@ -50,6 +51,15 @@ def collect():
         for p in sorted(glob.glob(os.path.join(B, d, '*'))):
             if os.path.isfile(p) and p.lower().endswith(('.docx', '.pdf')):
                 items.append((p, layout))
+    return items
+
+
+def collect_photo():
+    items = []
+    for d in PHOTO_DIRS:
+        for p in sorted(glob.glob(os.path.join(B, d, '*'))):
+            if os.path.isfile(p) and p.lower().endswith(('.docx', '.pdf')):
+                items.append((p, '影印版'))
     return items
 
 
@@ -74,6 +84,14 @@ def main():
         sub = [(p, l) for p, l in items if book_of(os.path.basename(p)) == short]
         if sub:
             write_zip('白話對照本_%s.zip' % short, sub)
+    # 黑白影印版：全部一包＋各書一包
+    photo = collect_photo()
+    if photo:
+        write_zip('影印版_全部.zip', photo)
+        for short, _full in BOOKS:
+            sub = [(p, l) for p, l in photo if book_of(os.path.basename(p)) == short]
+            if sub:
+                write_zip('影印版_%s.zip' % short, sub)
     tot = sum(os.path.getsize(p) for p in glob.glob(os.path.join(OUT, '*.zip')))
     print('全部 ZIP %d 個，合計 %.1f MB' % (len(glob.glob(os.path.join(OUT, '*.zip'))), tot / 1048576))
 

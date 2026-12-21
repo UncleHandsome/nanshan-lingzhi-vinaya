@@ -1,7 +1,7 @@
 {
  "tag": "books-20261220-67cda1b",
- "commit": "67cda1b",
- "generated": "2026-12-20 05:22",
+ "commit": "b63b549",
+ "generated": "2026-12-21 20:00",
  "release_url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/tag/books-20261220-67cda1b",
  "files": [
   {
@@ -49,7 +49,7 @@
    "asset": "xingshichao-zhong-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 5583768,
+   "size": 5583765,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/xingshichao-zhong-single.pdf"
   },
   {
@@ -81,7 +81,7 @@
    "asset": "xingshichao-xia-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 5049724,
+   "size": 5049714,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/xingshichao-xia-single.pdf"
   },
   {
@@ -97,15 +97,23 @@
    "asset": "xingshichao-xia-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 5984431,
+   "size": 5984424,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/xingshichao-xia-double.pdf"
+  },
+  {
+   "name": "影印版_行事鈔.zip",
+   "asset": "photocopy-xingshichao.zip",
+   "kind": "zip",
+   "layout": "",
+   "size": 17751831,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/photocopy-xingshichao.zip"
   },
   {
    "name": "白話對照本_行事鈔.zip",
    "asset": "xingshichao.zip",
    "kind": "zip",
    "layout": "",
-   "size": 36450493,
+   "size": 36450486,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/xingshichao.zip"
   },
   {
@@ -121,7 +129,7 @@
    "asset": "zhichi-shang-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 7946048,
+   "size": 7946045,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/zhichi-shang-single.pdf"
   },
   {
@@ -137,7 +145,7 @@
    "asset": "zhichi-shang-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 9302928,
+   "size": 9302935,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/zhichi-shang-double.pdf"
   },
   {
@@ -185,7 +193,7 @@
    "asset": "zhichi-xia-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 6140512,
+   "size": 6140515,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/zhichi-xia-single.pdf"
   },
   {
@@ -201,15 +209,23 @@
    "asset": "zhichi-xia-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 7185757,
+   "size": 7185754,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/zhichi-xia-double.pdf"
+  },
+  {
+   "name": "影印版_資持記.zip",
+   "asset": "photocopy-zhichi.zip",
+   "kind": "zip",
+   "layout": "",
+   "size": 29536447,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/photocopy-zhichi.zip"
   },
   {
    "name": "白話對照本_資持記.zip",
    "asset": "zhichi.zip",
    "kind": "zip",
    "layout": "",
-   "size": 54473806,
+   "size": 54473799,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/zhichi.zip"
   },
   {
@@ -225,7 +241,7 @@
    "asset": "hebian-shang-1-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 4833628,
+   "size": 4833630,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/hebian-shang-1-single.pdf"
   },
   {
@@ -401,7 +417,7 @@
    "asset": "hebian-zhong-2-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 3900467,
+   "size": 3900468,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/hebian-zhong-2-double.pdf"
   },
   {
@@ -497,7 +513,7 @@
    "asset": "hebian-xia-1-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 3735727,
+   "size": 3735724,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/hebian-xia-1-double.pdf"
   },
   {
@@ -561,7 +577,7 @@
    "asset": "hebian-xia-3-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 3949388,
+   "size": 3949385,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/hebian-xia-3-double.pdf"
   },
   {
@@ -597,11 +613,19 @@
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/hebian-xia-4-double.pdf"
   },
   {
+   "name": "影印版_合編本.zip",
+   "asset": "photocopy-hebian.zip",
+   "kind": "zip",
+   "layout": "",
+   "size": 46133289,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/photocopy-hebian.zip"
+  },
+  {
    "name": "白話對照本_合編本.zip",
    "asset": "hebian.zip",
    "kind": "zip",
    "layout": "",
-   "size": 97981472,
+   "size": 97981467,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/hebian.zip"
   },
   {
@@ -617,7 +641,7 @@
    "asset": "jieshu-shou-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 1102628,
+   "size": 1102636,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/jieshu-shou-single.pdf"
   },
   {
@@ -649,7 +673,7 @@
    "asset": "jieshu-01-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 4765844,
+   "size": 4765852,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/jieshu-01-single.pdf"
   },
   {
@@ -681,7 +705,7 @@
    "asset": "jieshu-02-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 5186116,
+   "size": 5186106,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/jieshu-02-single.pdf"
   },
   {
@@ -697,7 +721,7 @@
    "asset": "jieshu-02-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 6443683,
+   "size": 6443682,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/jieshu-02-double.pdf"
   },
   {
@@ -713,7 +737,7 @@
    "asset": "jieshu-03-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 5660231,
+   "size": 5660228,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/jieshu-03-single.pdf"
   },
   {
@@ -729,7 +753,7 @@
    "asset": "jieshu-03-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 7108824,
+   "size": 7108818,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/jieshu-03-double.pdf"
   },
   {
@@ -745,7 +769,7 @@
    "asset": "jieshu-04-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 6894253,
+   "size": 6894255,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/jieshu-04-single.pdf"
   },
   {
@@ -761,15 +785,23 @@
    "asset": "jieshu-04-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 8590632,
+   "size": 8590635,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/jieshu-04-double.pdf"
+  },
+  {
+   "name": "影印版_業疏.zip",
+   "asset": "photocopy-yeshu.zip",
+   "kind": "zip",
+   "layout": "",
+   "size": 18642971,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/photocopy-yeshu.zip"
   },
   {
    "name": "白話對照本_業疏.zip",
    "asset": "yeshu.zip",
    "kind": "zip",
    "layout": "",
-   "size": 41750835,
+   "size": 41750850,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/yeshu.zip"
   },
   {
@@ -817,7 +849,7 @@
    "asset": "nicao-zhong-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 2306634,
+   "size": 2306642,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/nicao-zhong-single.pdf"
   },
   {
@@ -833,7 +865,7 @@
    "asset": "nicao-zhong-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 2613929,
+   "size": 2613937,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/nicao-zhong-double.pdf"
   },
   {
@@ -869,11 +901,19 @@
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/nicao-xia-double.pdf"
   },
   {
+   "name": "影印版_尼鈔.zip",
+   "asset": "photocopy-nicao.zip",
+   "kind": "zip",
+   "layout": "",
+   "size": 7005587,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/photocopy-nicao.zip"
+  },
+  {
    "name": "白話對照本_尼鈔.zip",
    "asset": "nicao.zip",
    "kind": "zip",
    "layout": "",
-   "size": 15897727,
+   "size": 15897714,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/nicao.zip"
   },
   {
@@ -941,6 +981,14 @@
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/yichao-zhong-double.pdf"
   },
   {
+   "name": "影印版_義鈔.zip",
+   "asset": "photocopy-yichao.zip",
+   "kind": "zip",
+   "layout": "",
+   "size": 4114214,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/photocopy-yichao.zip"
+  },
+  {
    "name": "白話對照本_義鈔.zip",
    "asset": "yichao.zip",
    "kind": "zip",
@@ -993,7 +1041,7 @@
    "asset": "yeshu-02-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 3744253,
+   "size": 3744259,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/yeshu-02-single.pdf"
   },
   {
@@ -1009,7 +1057,7 @@
    "asset": "yeshu-02-double.pdf",
    "kind": "pdf",
    "layout": "雙欄",
-   "size": 4553341,
+   "size": 4553342,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/yeshu-02-double.pdf"
   },
   {
@@ -1057,7 +1105,7 @@
    "asset": "yeshu-04-single.pdf",
    "kind": "pdf",
    "layout": "單欄",
-   "size": 4534886,
+   "size": 4534894,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/yeshu-04-single.pdf"
   },
   {
@@ -1081,7 +1129,7 @@
    "asset": "offline-site.html",
    "kind": "offline",
    "layout": "",
-   "size": 44651230,
+   "size": 44651921,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/offline-site.html"
   },
   {
@@ -1089,15 +1137,31 @@
    "asset": "offline-site.zip",
    "kind": "zip",
    "layout": "",
-   "size": 16258617,
+   "size": 16258712,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/offline-site.zip"
+  },
+  {
+   "name": "影印版_全部.zip",
+   "asset": "photocopy-all.zip",
+   "kind": "zip",
+   "layout": "",
+   "size": 151544103,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/photocopy-all.zip"
+  },
+  {
+   "name": "影印版_戒疏.zip",
+   "asset": "photocopy-jieshu.zip",
+   "kind": "zip",
+   "layout": "",
+   "size": 28359896,
+   "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/photocopy-jieshu.zip"
   },
   {
    "name": "白話對照本_全部.zip",
    "asset": "all.zip",
    "kind": "zip",
    "layout": "",
-   "size": 314009828,
+   "size": 314009808,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/all.zip"
   },
   {
@@ -1105,7 +1169,7 @@
    "asset": "jieshu.zip",
    "kind": "zip",
    "layout": "",
-   "size": 57955786,
+   "size": 57955783,
    "url": "https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/download/books-20261220-67cda1b/jieshu.zip"
   }
  ]

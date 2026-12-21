@@ -49,6 +49,12 @@ def main():
     for f in man['files']:
         p = local_path(f)
         if not os.path.exists(p):
+            if local_only:
+                # 乾淨狀態第一輪同步時離線包尚未產生：保留 manifest 原大小，警告後繼續，
+                # 第二輪同步（離線包產生後）會補上正確大小。
+                print('警告（local-only）：缺檔，保留 manifest 原大小：%s' % p)
+                changed.append(f)
+                continue
             raise SystemExit('缺檔：%s' % p)
         f['size'] = os.path.getsize(p)
         changed.append(f)

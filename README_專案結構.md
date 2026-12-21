@@ -6,8 +6,8 @@
 
 | 路徑 | 檔案數 | 作用 |
 |:--|:--:|:--|
-| `定稿/` | 121 | **唯一資料來源**：六書 `.jsonl`（`xingshichao`、`zhichi`、`jieshu`、`yeshu`、`nicao`、`yichao`）及對位索引 `對位結果_20261125/` |
-| `_src/` | 43 支 py＋資產 | 現行管線程式（含 `hb_align.json` 對齊資料與離線版打包器） |
+| `定稿/` | 125 | **唯一資料來源**：六書 `.jsonl`（`xingshichao`、`zhichi`、`jieshu`、`yeshu`、`nicao`、`yichao`）及對位索引 `對位結果_20261125/` |
+| `_src/` | 45 支 py＋資產 | 現行管線程式（含 `docx_to_reply.py`、`cleanup_workspace.py`、`hb_align.json`） |
 | `docs/` | 136 | 網站：`hebian/`（合編 35 章）、`jieshu/`、`yeshu/`、`nicao/`、`yichao/`、`search/` |
 | `白話對照本/` | 129 | WORD/PDF 成品：`標楷_單欄_DOCX/`、`標楷_單欄_PDF/`、`標楷_雙欄_DOCX/`、`標楷_雙欄_PDF/`（各 32 檔）＋`說明.md` |
 | `README.md`、`README_專案結構.md`、`AGENTS.md`、`LICENSE`、`.gitignore` | 各 1 | 說明、手冊、授權、忽略規則 |

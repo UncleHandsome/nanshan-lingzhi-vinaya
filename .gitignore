@@ -49,3 +49,6 @@ docs/**/*.new
 
 # 待更新 Word 收件夾（處理完畢的原件備份到專案外再清）
 /待更新WORD/
+
+# 重建流程退役區（build_all 產出，驗證通過後由 cleanup_workspace.py 清除）
+/_退役頁面/

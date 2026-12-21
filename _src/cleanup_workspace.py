@@ -67,6 +67,9 @@ def is_auto(rel):
     # 套用工具的執行記錄（定稿備份另由工具寫在 定稿/_舊_*，不在此限）
     if parts and parts[0] == '_apply_log':
         return True
+    # 重建流程退役區（make_offline_site / 章節切分把被取代頁面移到此處）
+    if parts and parts[0] == '_退役頁面':
+        return True
     return False
 
 

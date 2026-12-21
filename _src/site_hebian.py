@@ -36,8 +36,7 @@ HB = ['卷上之一', '卷上之二', '卷上之三', '卷上之四',
       '卷下之一', '卷下之二', '卷下之三', '卷下之四']
 RAW = os.path.join(B, 'TXT', '01_四分律刪繁補闕行事鈔.txt')
 OLD_WORK = os.path.join(B, 'AI語譯', '_work', 'hb_align.json')
-ARC_WORK = os.path.join(os.path.dirname(B), '三大部_ARCHIVE_20261122',
-                        'AI語譯', '_work', 'hb_align.json')
+ARC_WORK = os.path.join(B, '_src', 'hb_align.json')  # 2026-12-20 交接清理：原讀兄弟歸檔，改讀 _src/ 內副本
 VOL_RE = re.compile(r'四分律刪繁補闕行事鈔卷([上中下])之([一二三四])')
 TITLE_RE = re.compile(r'^(.*?)篇第([一二三四五六七八九十]+)(?:〔[^〕]*〕)?$')
 # 篇題錨點放寬：篇題後可帶附註（如「自恣宗要篇第十二(迦絺那衣法附)…」），只用來

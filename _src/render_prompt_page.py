@@ -118,8 +118,7 @@ FLOW_HTML = '''<ol class="flow-list">
 <code>白話對照本/標楷_{單欄,雙欄}_{DOCX,PDF}/</code>。</li>
 <li><b>Release</b>：用 <code>_src/gh_release.py --upload-release &lt;tag&gt; --file …</code>（token 讀
 <code>.gh_token</code>，勿外印），同檔名刪舊上傳新，再回查大小。</li>
-<li><b>記錄與清理</b>：材料與結果放同一資料夾；用畢的階段材料標作廢或移入
-<code>三大部_ARCHIVE_*</code>；commit 只 add 本次真正改的檔案，不 <code>git add -A</code>，備份檔不進版控。</li>
+<li><b>記錄與清理</b>：材料與結果放同一資料夾；用畢的階段材料標作廢後刪除（備份只留本機、不進版控）；commit 只 add 本次真正改的檔案，不 <code>git add -A</code>。</li>
 </ol>'''
 
 

@@ -17,7 +17,7 @@ __pycache__/
 # GitHub token（本機用，不入版控）
 .gh_token
 
-# 原文材料 junction（實體在 原文材料/）
+# 原文材料實體目錄（不入版控；交接以整個工作資料夾為準）
 /TXT
 /TXT_句讀校定
 /TXT_分卷
@@ -25,3 +25,27 @@ __pycache__/
 /TXT_句讀
 /_母本
 /原文
+
+# 生成審閱稿與打包產出（可由 mk_gepian_txt.py / build_all.py 重出）
+/各篇審閱稿6000_20261220/
+/各篇txt_合併_*/
+/打包下載_ZIP/
+/_apply_log/
+
+# 暫存與執行垃圾（定期跑 _src/cleanup_workspace.py --apply 清除）
+*.tmp
+~$*.docx
+~$*.doc
+_src/_log_*.txt
+_src/_shot_*.png
+_src/_REVIEW_*.txt
+_src/_val_btn.txt
+_src/_download_online.html
+_src/_p002_online.html
+docs/**/*.new
+定稿/_舊_*.jsonl
+定稿/*_before_*.jsonl
+定稿/*.bak*
+
+# 待更新 Word 收件夾（處理完畢的原件備份到專案外再清）
+/待更新WORD/

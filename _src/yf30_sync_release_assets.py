@@ -14,6 +14,8 @@ import os
 import sys
 import urllib.request
 
+from build_download_page import filekey
+
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(B, 'docs', 'download_manifest.json')
 API = 'https://api.github.com'
@@ -43,7 +45,12 @@ def req(method, url, data=None, ctype='application/json'):
 
 def main():
     local_only = '--local-only' in sys.argv
+    # 大小相同但內容變了（例如只調換順序）時，可用 --force-asset <資產名> 強制重傳
+    force = {sys.argv[i + 1] for i, a in enumerate(sys.argv)
+             if a == '--force-asset' and i + 1 < len(sys.argv)}
     man = json.load(io.open(MANIFEST, encoding='utf-8'))
+    # 依法排序：卷上→卷中→卷下、卷一→卷二→卷三（字串排序會讓「下」跑到「中」前）
+    man['files'].sort(key=lambda f: filekey(f['name']))
     tag = man['tag']
     changed = []
     for f in man['files']:
@@ -72,7 +79,7 @@ def main():
     todo = []
     for f in changed:
         a = remote.get(f['asset'])
-        if a is None or a['size'] != f['size']:
+        if a is None or a['size'] != f['size'] or f['asset'] in force:
             todo.append((f, a))
     print('release', tag, '需更新 %d / %d 檔' % (len(todo), len(changed)), flush=True)
     for i, (f, a) in enumerate(todo, 1):

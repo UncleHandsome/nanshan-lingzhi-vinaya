@@ -100,6 +100,47 @@ def vol_anchor(bk, vol):
     return 'dl-' + re.sub(r'[^0-9A-Za-z\u4e00-\u9fff]+', '-', bk + '-' + vol).strip('-')
 
 
+_CN_NUM = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5,
+           '六': 6, '七': 7, '八': 8, '九': 9, '十': 10}
+_UPDOWN = {'上': 0, '中': 1, '下': 2}
+
+
+def volkey(v):
+    """卷序：卷首 → 上/中/下（含之N）→ 一～十（含之N）。
+
+    不可直接用字串排序：Unicode 碼位「下(U+4E0B) < 中(U+4E2D)」、
+    「三(U+4E09) < 二(U+4E8C)」，會把卷下排在卷中前、卷三排在卷二前。
+    """
+    v = v or ''
+    if v == '卷首':
+        return (0, 0, 0, 0)
+    m = re.search(r'卷([上中下])(?:之([一二三四五六七八九十]))?', v)
+    if m:
+        return (1, _UPDOWN[m.group(1)],
+                _CN_NUM.get(m.group(2), 0) if m.group(2) else 0, 0)
+    m = re.search(r'卷([一二三四五六七八九十])(?:之([一二三四五六七八九十]))?', v)
+    if m:
+        return (2, _CN_NUM.get(m.group(1), 99),
+                _CN_NUM.get(m.group(2), 0) if m.group(2) else 0, 0)
+    return (3, 0, 0, v)
+
+
+# 偵測要先認合編、資持記（「資持記」檔名也含「行事鈔」）
+FILE_BOOK_DETECT = ['合編', '資持記', '行事鈔', '戒本疏', '業疏', '尼鈔', '義鈔']
+FILE_BOOK_ORDER = ['行事鈔', '資持記', '合編', '戒本疏', '業疏', '尼鈔', '義鈔', '其他']
+
+
+def filekey(fn):
+    """輸出檔名排序：依書→卷（上中下／一～十）→單雙欄→DOCX/PDF。"""
+    fn = os.path.basename(fn or '')
+    bk = next((k for k in FILE_BOOK_DETECT if k in fn), '其他')
+    layout = '單欄' if '單欄' in fn else ('雙欄' if '雙欄' in fn else '')
+    kind = 'DOCX' if fn.lower().endswith('.docx') else (
+        'PDF' if fn.lower().endswith('.pdf') else '')
+    return (FILE_BOOK_ORDER.index(bk), volkey(vol_of(fn)),
+            layout, kind, fn)
+
+
 def pian_find_html(pmap):
     """「按篇找」：預設只佔一行（搜尋框＋書籤），有輸入或選書才展開結果，不浪費版面。"""
     if not pmap:
@@ -235,11 +276,6 @@ def main():
                 copied += 1
             rows.setdefault((book_of(fn), vol_of(fn)), {})[key] = (fn, os.path.getsize(p))
 
-    def volkey(v):
-        order = {'卷首': 0}
-        m = re.search(r'卷([一二三四五六七八九十])', v)
-        return (order.get(v, 1), m.group(1) if m else v)
-
     groups = {}
     for (bk, vol), m in rows.items():
         groups.setdefault(bk, {})[vol] = m
@@ -289,16 +325,6 @@ def build_from_manifest(man):
         fn = f['name']
         bk, vol = split_asset(f.get('asset', ''), fn)
         rows.setdefault((bk, vol), {})[(f['layout'], f['kind'].upper())] = (fn, f['size'], f['url'])
-
-    def volkey(v):
-        mhb = re.search(r'卷([上中下])之([一二三四])', v)
-        if mhb:
-            return (0, {'上': 0, '中': 1, '下': 2}[mhb.group(1)],
-                    {'一': 1, '二': 2, '三': 3, '四': 4}[mhb.group(2)])
-        order = {'卷首': 0}
-        m = re.search(r'卷([一二三四五六七八九十])', v)
-        j = re.search(r'之([一二三四])', v)
-        return (order.get(v, 1), m.group(1) if m else v, j.group(1) if j else '')
 
     groups = {}
     for (bk, vol), m in rows.items():

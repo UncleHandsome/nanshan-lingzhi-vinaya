@@ -25,6 +25,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from build_download_page import filekey
+
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 MANIFEST = os.path.join(DOCS, 'download_manifest.json')
@@ -147,6 +149,8 @@ def main():
     offline_html = os.path.join(BUNDLE_DIR, '南山律典網站離線版.html')
     if os.path.exists(offline_html):
         files.append((offline_html, os.path.basename(offline_html), 'offline', ''))
+    # 依書／卷正確次序上傳與寫入 manifest（字串排序會讓「下」跑到「中」前）
+    files.sort(key=lambda t: filekey(t[1]))
     print('待上傳 %d 檔' % len(files))
 
     def asset_name(fn, kind):

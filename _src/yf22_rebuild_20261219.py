@@ -16,6 +16,7 @@ BOOKS = {
     'jieshu': ['卷一', '卷二', '卷三', '卷四'],
     'nicao': ['卷上', '卷中', '卷下'],
     'yichao': ['卷上', '卷中'],
+    'beilan': ['全書'],
     'hebian': [],  # 合編由 export_hebian_books 產生，這裡只重建章節頁與索引
 }
 
@@ -30,7 +31,7 @@ def run(*args):
         raise SystemExit('FAIL ' + ' '.join(args))
 
 
-def main(books=('yeshu', 'jieshu', 'nicao', 'yichao', 'hebian')):
+def main(books=('yeshu', 'jieshu', 'nicao', 'yichao', 'beilan', 'hebian')):
     for book in books:
         vols = BOOKS[book]
         if vols:
@@ -40,6 +41,9 @@ def main(books=('yeshu', 'jieshu', 'nicao', 'yichao', 'hebian')):
                 if (f.startswith('p0') or f == 'index.html') and f.endswith('.html'):
                     retire(os.path.join(d, f), 'yf22_' + book)
             nav = json.load(io.open(NAV, encoding='utf-8'))
+            if not any(x.get('out') == book for x in nav.get('books', [])):
+                nav.setdefault('books', []).append(
+                    {'out': book, 'title': {'beilan': '南山律在家備覽略編'}.get(book, book)})
             for x in nav['books']:
                 if x.get('out') == book:
                     x.pop('chapters', None)
@@ -51,4 +55,4 @@ def main(books=('yeshu', 'jieshu', 'nicao', 'yichao', 'hebian')):
 
 
 if __name__ == '__main__':
-    main(tuple(sys.argv[1:]) or ('yeshu', 'jieshu', 'nicao', 'yichao', 'hebian'))
+    main(tuple(sys.argv[1:]) or ('yeshu', 'jieshu', 'nicao', 'yichao', 'beilan', 'hebian'))

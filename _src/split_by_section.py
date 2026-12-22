@@ -55,7 +55,7 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 NAV = os.path.join(DOCS, 'nav.json')
 
-BOOKS = ['xingshichao', 'jieshu', 'yeshu', 'zhichi', 'nicao', 'yichao', 'hebian']
+BOOKS = ['xingshichao', 'jieshu', 'yeshu', 'zhichi', 'nicao', 'yichao', 'beilan', 'hebian']
 
 MAIN_OPEN = '<main id="main" tabindex="-1">'
 MAIN_CLOSE = '</main>'

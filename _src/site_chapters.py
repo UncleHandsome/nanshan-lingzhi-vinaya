@@ -24,7 +24,7 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 NAV = os.path.join(DOCS, 'nav.json')
 
-FLAT_BOOKS = ['jieshu', 'yeshu', 'nicao', 'yichao']
+FLAT_BOOKS = ['jieshu', 'yeshu', 'nicao', 'yichao', 'beilan']
 BOOK_TITLES = {
     'xingshichao': '四分律刪繁補闕行事鈔',
     'jieshu': '四分律含注戒本疏',
@@ -32,6 +32,7 @@ BOOK_TITLES = {
     'zhichi': '四分律行事鈔資持記',
     'nicao': '四分律比丘尼鈔',
     'yichao': '四分律拾毗尼義鈔',
+    'beilan': '南山律在家備覽略編',
 }
 MAIN_OPEN = '<main id="main" tabindex="-1">'
 PAGER_RE = re.compile(r'<nav class="pager"[^>]*>.*?</nav>', re.S)

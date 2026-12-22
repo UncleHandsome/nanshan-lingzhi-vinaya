@@ -72,6 +72,7 @@ BOOKS = {
     'yeshu': ['_flat'],
     'nicao': ['_flat'],
     'yichao': ['_flat'],
+    'beilan': ['_flat'],
 }
 
 STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
@@ -82,8 +83,14 @@ STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
 # yeshu 搜尋索引重建成與 HTML 一致（舊索引多 20 筆已不存在於頁面）；
 # yichao 重建後補回 13 個實際存在的分段 pair（GAP02-7、24 等 key 的多段）。
 # 24924 → 24917，皆為索引/分段對齊，非內容流失。
-EXPECT_PAIRS = 24917
-EXPECT_SEARCH = 24917
+# 2026-12-22 篇界座標根源修正：yeshu/nicao/yichao 的 render_canonical_cb.py 原用
+# TXT/ CBETA 座標算篇界，但定稿 raw_start 是 TXT_句讀校定 底本座標，兩者相差約四萬字，
+# 導致篇界系統性錯位、yeshu 尾部約 253 行被舊座標丟棄。改回底本座標並以 rows.vol 推卷界後，
+# 被誤丟的尾部 pair 全部恢復（三書定稿 2799/808/364 列 100% 被 key_pian 覆蓋，0 未覆蓋）。
+# 24917 → 25170，為舊座標丟棄內容的恢復，非內容流失。
+# 2026-12-23 備覽略編（beilan）整本上線：新增 2344 pairs/search（BL0001–BL2344，空譯文以 missing 計入），非內容流失。
+EXPECT_PAIRS = 27514
+EXPECT_SEARCH = 27514
 
 BOX = re.compile(r'[┌┐└┘│─├┤┬┴┼]')
 SIZE_WARN = 1.0 * 1024 * 1024
@@ -92,7 +99,7 @@ H2_RE = re.compile(r'<h2 class="sec"([^>]*)>(.*?)</h2>', re.S)
 ID_RE = re.compile(r'\bid="([^"]+)"')
 STEM_RE = re.compile(r'^.+__p\d+\.html$')
 H1_RE = re.compile(r'<h1[^>]*>')
-FLAT_BOOKS = {'hebian', 'jieshu', 'yeshu', 'nicao', 'yichao'}
+FLAT_BOOKS = {'hebian', 'jieshu', 'yeshu', 'nicao', 'yichao', 'beilan'}
 
 
 def han(s):
@@ -538,7 +545,7 @@ def main():
             bad.append(('ROOTHTML', root_html))
         for p in sorted(glob.glob(os.path.join(DOCS, '**', '*.html'), recursive=True)):
             rel = os.path.relpath(p, DOCS)
-            if rel.split(os.sep)[0].startswith(('_backup', '_備份', 'beilan')):
+            if rel.split(os.sep)[0].startswith(('_backup', '_備份')):
                 continue
             n_pages_all += 1
             t = read(p)

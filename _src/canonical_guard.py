@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """定稿守門：所有下游產出前先執行，錯誤直接擋下，不再逐案補檔。
 
-檢查（六書）：
+檢查（七書）：
   1. key 不重複
   2. han(source) == TXT_句讀校定/<book>.txt 的 [raw_start:raw_end]
   3. 列序 raw_start 單調且不重疊
@@ -34,6 +34,7 @@ ALLOWED = {
     'zhichi': ['卷上', '卷中', '卷下'],
     'nicao': ['卷上', '卷中', '卷下'],
     'yichao': ['卷上', '卷中'],
+    'beilan': ['全書'],  # 全書一冊，不依掃描冊界分卷
 }
 KEY_VOL = re.compile(r'^\d+[a-z]?_(卷[一二三四]|上|中|下)')
 KEY_JY = re.compile(r'^\d+[a-z]?_卷([一二三四])')
@@ -285,12 +286,13 @@ def errors_of(book):
     for r in rows:
         k = r['key']
         # 底本座標只對兩大部有定義；其餘書的 raw 座標属另一套底本，不在此強制。
-        if book in ('jieshu', 'yeshu'):
+        if book in ('jieshu', 'yeshu', 'beilan'):
             if han(r.get('source', '')) != base[r['raw_start']:r['raw_end']]:
                 errs.append('%s 原文與底本切片不符' % k)
         if not (r.get('source') or '').strip():
             errs.append('%s 原文為空' % k)
-        if not (r.get('translation') or '').strip():
+        # beilan（備覽略編）整本尚未翻譯，空譯文為既定政策（網站顯示「（本段尚未白話）」），不計錯
+        if book != 'beilan' and not (r.get('translation') or '').strip():
             errs.append('%s 譯文為空' % k)
         if re.match(r'^\s*【(疏文|記文|鈔文|律文|註文|序文|羯磨文|說明)】', r.get('translation') or ''):
             errs.append('%s 譯文開頭殘留段別標籤' % k)
@@ -464,7 +466,7 @@ def errors_of(book):
         if not any('卷上四終' in (r.get('source') or '') for r in rows):
             errs.append('xingshichao 缺卷上卷終題記')
 
-    if book in ('jieshu', 'yeshu'):
+    if book in ('jieshu', 'yeshu', 'beilan'):
         for i in range(1, len(rows)):
             if rows[i]['raw_start'] < rows[i - 1]['raw_end']:
                 errs.append('%s 與前列重疊' % rows[i]['key'])
@@ -495,7 +497,7 @@ def validate_all(verbose=True):
     if all_errs:
         print('定稿守門失敗：%d 錯' % len(all_errs))
         return False
-    print('定稿守門通過：六書 %d 本、0 錯' % len(ALLOWED))
+    print('定稿守門通過：%d 本、0 錯' % len(ALLOWED))
     return True
 
 

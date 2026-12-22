@@ -61,27 +61,41 @@ BOOKS = {
     'yeshu': dict(
         name='四分律刪補隨機羯磨疏濟緣記', short='業疏',
         author='唐·道宣律師　疏／宋·元照律師　記',
-        raw='TXT/03_四分律刪補隨機羯磨疏.txt',
+        # 定稿 raw_start/raw_end 以 TXT_句讀校定 為準；TXT/03_... 與之相差約四萬字，
+        # 若用舊檔算篇界會使篇名整體提前（第2篇從「六、解法異」開始）。
+        # 底本無【卷…】標記，卷界改由定稿 rows 的 vol 欄位推得（rows_vol）。
+        raw='TXT_句讀校定/yeshu.txt',
         vols=('卷一', '卷二', '卷三', '卷四'),
-        pat=r'【四分律刪補隨機羯磨疏(?:濟緣記)?(卷[一二三四](?:之[一二三四])?)】'),
+        pat=r'【四分律刪補隨機羯磨疏(?:濟緣記)?(卷[一二三四](?:之[一二三四])?)】',
+        rows_vol=True),
     'nicao': dict(
         name='四分比丘尼鈔', short='尼鈔',
         author='唐·道宣律師　述',
-        raw='TXT/04_四分律比丘尼鈔.txt',
+        raw='TXT_句讀校定/nicao.txt',
         vols=('卷上', '卷中', '卷下'),
-        pat=r'【四分律比丘尼鈔(卷[上中下](?:之[上中下])?)】'),
+        pat=r'【四分律比丘尼鈔(卷[上中下](?:之[上中下])?)】',
+        rows_vol=True),
     'yichao': dict(
         name='四分律拾毗尼義鈔', short='義鈔',
         author='唐·道宣律師　撰',
-        raw='TXT/05_四分律拾毗尼義鈔.txt',
+        raw='TXT_句讀校定/yichao.txt',
         vols=('卷上', '卷中'),
-        pat=r'【四分律拾毗尼義鈔(卷[上中下](?:之[一二三四])?)】'),
+        pat=r'【四分律拾毗尼義鈔(卷[上中下](?:之[一二三四])?)】',
+        rows_vol=True),
+    'beilan': dict(
+        name='南山律在家備覽略編', short='備覽略編',
+        author='民國·弘一法師　編輯',
+        raw='TXT_句讀校定/beilan.txt',
+        vols=('全書',),
+        pat=r'$^',
+        rows_vol=True),
 }
 
 LABELS = ('疏文', '記文', '鈔文', '律文', '註文', '序文', '羯磨文', '說明')
 PC = {'疏文': 's', '記文': 'j', '註文': 'z', '律文': 'lv', '序文': 'x', '鈔文': 'c', '羯磨文': 'jm'}
 OC = {'疏文': 'shu', '記文': 'ji', '註文': 'zhu', '律文': 'lv', '序文': 'xu', '羯磨文': 'jm'}
 PUNCT = re.compile(r'[，。；：！？、]')
+BOX_RE = re.compile(r'[┌┐└┘│─├┤┬┴┼]')  # 圖表框線：pair 加 diagram 類別保留逐行版式
 
 
 def norm(v):
@@ -383,7 +397,8 @@ def build_section_marks(book, raw, hpos, body_start):
             if m.start() > body_start:
                 marks.append((hpos[m.start()], '%s %s' % (m.group(1), m.group(2).strip())))
     elif book == 'nicao':
-        for m in re.finditer(r'(?m)^○([^\n]{1,16}?篇)第([一二三四五六七八九十]+)\s*$', raw):
+        # 底本篇題行（如「勸學篇第一　　」）無 ○ 前綴、行末帶全角空格
+        for m in re.finditer(r'(?m)^\s*○?\s*([^\n]{1,16}?篇)第([一二三四五六七八九十]+)[\s\u3000]*$', raw):
             if m.start() > body_start:
                 marks.append((hpos[m.start()], '%d %s' % (cn_num(m.group(2)), m.group(1).strip())))
     elif book == 'yeshu':
@@ -398,6 +413,15 @@ def build_section_marks(book, raw, hpos, body_start):
             m = re.search(r'(?m)^' + re.escape(t) + r'\s*$', raw[body_start:])
             if m:
                 marks.append((hpos[body_start + m.start()], '%d %s' % (i, t)))
+    elif book == 'beilan':
+        # 備覽略編無篇題行掃描：以定稿 chunk（綱目標題）首次出現位置為節界
+        rows_b = [json.loads(x) for x in io.open(os.path.join(B, '定稿', 'beilan.jsonl'), encoding='utf-8') if x.strip()]
+        prev_ck = None
+        for r in rows_b:
+            ck = (r.get('chunk') or '卷首').strip()
+            if ck and ck != prev_ck:
+                marks.append((r['raw_start'], ck))
+                prev_ck = ck
     marks.sort()
     return marks
 
@@ -448,22 +472,48 @@ def main():
                 c += 1
             hpos[i + 1] = c
 
-        marks = [(hpos[m.start()], norm(m.group(1)), m.group(1))
-                 for m in re.finditer(cfg['pat'], raw)]
-        starts = {}
-        for pos, v, txt in marks:
-            starts.setdefault(v, pos)
-        order = [v for v in cfg['vols'] if v in starts]
-        intervals = []
-        for i, v in enumerate(order):
-            a = starts[v]
-            b = starts[order[i + 1]] if i + 1 < len(order) else len(raw)
-            intervals.append((v, a, b))
-        if intervals:
-            intervals[0] = (intervals[0][0], 0, intervals[0][2])
+        rows = [json.loads(x) for x in io.open(os.path.join(C, book + '.jsonl'), encoding='utf-8')
+                if x.strip()]
+        rows = [r for r in rows if r.get('raw_start', -1) >= 0]
+        rows.sort(key=lambda r: (r['raw_start'], r['raw_end']))
 
-        first = re.search(cfg['pat'], raw)
-        body_start = first.start() if first else 0
+        if cfg.get('rows_vol'):
+            # 底本座標：底本沒有【卷…】標記，卷界由定稿 rows 的 vol 欄位推得
+            vol_start = {}
+            for r in rows:
+                v = r.get('vol')
+                if v and v not in vol_start:
+                    vol_start[v] = r['raw_start']
+            order = [v for v in cfg['vols'] if v in vol_start]
+            intervals = []
+            for i, v in enumerate(order):
+                a = vol_start[v]
+                b = vol_start[order[i + 1]] if i + 1 < len(order) else len(raw)
+                intervals.append((v, a, b))
+            if intervals:
+                intervals[0] = (intervals[0][0], 0, intervals[0][2])
+            body_start = 0
+            if book == 'yichao':
+                j = raw.find('卷上之一')
+                if j >= 0:
+                    body_start = j
+        else:
+            marks = [(hpos[m.start()], norm(m.group(1)), m.group(1))
+                     for m in re.finditer(cfg['pat'], raw)]
+            starts = {}
+            for pos, v, txt in marks:
+                starts.setdefault(v, pos)
+            order = [v for v in cfg['vols'] if v in starts]
+            intervals = []
+            for i, v in enumerate(order):
+                a = starts[v]
+                b = starts[order[i + 1]] if i + 1 < len(order) else len(raw)
+                intervals.append((v, a, b))
+            if intervals:
+                intervals[0] = (intervals[0][0], 0, intervals[0][2])
+
+            first = re.search(cfg['pat'], raw)
+            body_start = first.start() if first else 0
         if book == 'jieshu':
             # 依「卷 → 篇」切節：原典戒本八篇開篇（【律】諸大德！是…法）為界；
             # 篇若被卷切開，會在下一卷以〈續〉節重出（跨卷續篇見下方補正）。
@@ -499,11 +549,15 @@ def main():
                 for v, a, b in intervals:
                     if v == '卷三' and not per_vol_marks[v]:
                         per_vol_marks[v] = [(a, '3 諸戒受法篇')]
-
-        rows = [json.loads(x) for x in io.open(os.path.join(C, book + '.jsonl'), encoding='utf-8')
-                if x.strip()]
-        rows = [r for r in rows if r.get('raw_start', -1) >= 0]
-        rows.sort(key=lambda r: (r['raw_start'], r['raw_end']))
+            # 卷題等開卷行落在該卷首篇界標之前時歸入該卷首篇（與既有映射一致），
+            # 避免書中段出現「卷首」節；第一卷（真卷首）維持「卷首」。
+            first_v = intervals[0][0] if intervals else None
+            for v, a, b in intervals:
+                if v == first_v:
+                    continue
+                local = per_vol_marks[v]
+                if local and local[0][0] > a:
+                    per_vol_marks[v] = [(a, local[0][1])] + local
 
         # 戒疏：篇被卷切開時，下一卷開頭是上一篇的延續，需在卷首補一個續篇界標，
         # 否則該卷前段會被誤歸「卷首」。
@@ -602,6 +656,7 @@ def main():
                         empty_src += 1
                         continue
                     pc, oc = PC.get(lab, ''), OC.get(lab, '')
+                    pc_d = pc + (' diagram' if BOX_RE.search(s or '') else '')
                     ld = ('【%s】' % lab) if (show_labels or lab == '說明') else ''
                     pid = make_id(r.get('key'), si)
                     idattr = (' id="%s"' % pid) if pid else ''
@@ -611,11 +666,11 @@ def main():
                         body.append('<div class="pair missing %s"%s>'
                                     '<div class="o %s">%s%s</div>'
                                     '<div class="t">（本段尚未白話）%s</div></div>'
-                                    % (pc, idattr, oc, ld, fmt(s), note_html))
+                                    % (pc_d, idattr, oc, ld, fmt(s), note_html))
                         continue
                     body.append('<div class="pair %s"%s><div class="o %s">%s%s</div>'
                                 '<div class="t">%s%s</div></div>'
-                                % (pc, idattr, oc, ld, fmt(s), fmt(tr), note_html))
+                                % (pc_d, idattr, oc, ld, fmt(s), fmt(tr), note_html))
                     pairs_n += 1
             pairs_n += missing
             body[1] = '<p class="byline">%s｜共 %d 段</p>' % (byline, pairs_n)

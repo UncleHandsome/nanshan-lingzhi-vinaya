@@ -810,6 +810,8 @@ body.par main::after { content: ""; display: block; clear: both; }
   font-size: calc(var(--fs) - 1px); line-height: 1.95; text-align: justify;
   font-family: "DFKai-SB", serif;
 }
+/* 圖表段：保留逐行與對齊空白（display_source 以 ASCII 空格排版） */
+.pair.diagram .o { white-space: pre-wrap; font-family: "NSimSun", "DFKai-SB", serif; text-align: left; }
 .pair .t { margin: .45rem 0 0; font-size: calc(var(--fs) - 1px); line-height: 1.95; text-align: justify; color: var(--fg); background: transparent; }
 /* 空譯段（P1-10）：如實顯示，不靜默丟段 */
 .pair.missing .t { color: var(--fg2); font-style: italic; }

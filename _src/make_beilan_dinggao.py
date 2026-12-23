@@ -1,21 +1,24 @@
 # -*- coding: utf-8 -*-
-"""《南山律在家備覽略編》定稿產生器（整本，新書接入管線）。
+"""《南山律在家備覽略編》定稿產生器（整本，新書接入管線）。v2：原書段落切段。
 
 來源（權威有標點本）：
   CBETA 原始 XML（標點內嵌於文字）：cbeta-org/xml-p5 倉庫 G104n2250.xml
   驗證基準：Kanripo editions/G 五冊 yaml（KR6k0265_* -G.yaml，漢字序逐字核對）。
 快取放在系統暫存目錄 beilan_cache/（不存在時自動下載），不進版控。
 
-抽取規則（與全書翻譯材料 build_beilan_whole 相同，段落與 BL 代號一致）：
-  排除 mulu（綱目導覽）、rdg（異文）、juan（卷首題字塊）、
-  note[type=add] 與 div[type=add-notes]（CBETA 新增校注）；
-  文末校注彙列（G 版不收）截斷；<head> 與 <item> 邊界補句號（不增刪漢字）；
-  書末助印名單按條目（元）切分並以句號收尾。
+切段規則（2026-12-23 v2，依使用者確認「只能切到段」）：
+  段界＝原書段落界（XML <p>／條目結束處）與句號界的交集，段必以句號結尾、
+  絕不在句中切斷；<head> 併入後續段落開頭；書末助印名單依條目（元／部）切分。
+  圖表段（<p>＋<lb> 逐行）以全形空白（U+3000）保留對齊，display_source 逐行顯示。
+抽取排除：mulu（綱目導覽）、rdg（異文）、juan（卷首題字塊）、
+  note[type=add] 與 div[type=add-notes]（CBETA 新增校注）；文末校注彙列截斷至
+  G 版末字；<head>／<item> 邊界補句號（不增刪漢字）；書末補收尾句號。
+譯文沿用：若定稿已存在，先備份，再以句子級對映沿用既有譯文——舊段譯文與
+  原文句數相等者，依句序對映到新段；對不齊或圖表段留空，並寫入
+  _src/REPORT_beilan段落重切對映_20261223.md 清單。
 產出：
-  定稿/beilan.jsonl          每段一列，白話留空（整本尚未翻譯的既定政策）
+  定稿/beilan.jsonl          每段一列（vol 統一「全書」）
   TXT_句讀校定/beilan.txt    有標點底本（漢字座標與定稿 raw_* 對應）
-圖表（科判樹形圖）：display_source 依 XML <p>＋<lb> 逐行重建（ASCII 空格對齊），
-  source 仍為單行原文；網站以 .pair.diagram 保留逐行，Word 以等寬字體跨欄排版。
 
 用法：
   python -X utf8 _src/make_beilan_dinggao.py
@@ -189,7 +192,7 @@ if punct and punct[-1] not in '。！？」』））”’':
 assert hanzi(punct) == canon
 print('hanzi sequence identical to G edition: OK')
 
-# ---------- 3. 圖表段落逐行重建（<p>＋<lb>） ----------
+# ---------- 3. 圖表段落逐行重建（<p>＋<lb>，全形空白保留） ----------
 def collect_diagram_p(p_el):
     lines, cur = [], []
     def w(el):
@@ -210,7 +213,7 @@ def collect_diagram_p(p_el):
                 cur.append(ch.tail)
     w(p_el)
     lines.append(''.join(cur))
-    cleaned = [ln.replace('\u3000', '  ').rstrip() for ln in lines]
+    cleaned = [ln.rstrip() for ln in lines]
     while cleaned and not cleaned[0].strip():
         cleaned.pop(0)
     while cleaned and not cleaned[-1].strip():
@@ -234,48 +237,176 @@ def walk_p(el):
 walk_p(text_el)
 print('diagram paragraphs:', len(diagrams))
 
-# ---------- 4. 切句 -> 組段（>=45 漢字收一段） ----------
-sentences, start = [], 0
-for i, ch in enumerate(punct):
-    if ch in '。！？':
-        j = i + 1
-        while j < len(punct) and punct[j] in CLOSE:
-            j += 1
-        sentences.append(punct[start:j])
-        start = j
-if start < len(punct):
-    sentences.append(punct[start:])
-if sentences:
-    _last = sentences[-1]
-    if len(HAN.findall(_last)) > 300 and _last.count('元') >= 3:
-        _pieces, _start = [], 0
-        for _i, _ch in enumerate(_last):
-            if _ch in '元部':
-                _p = _last[_start:_i + 1]
-                if not _p.endswith('。'):
-                    _p += '。'
-                _pieces.append(_p)
-                _start = _i + 1
-        _rem = _last[_start:]
-        if _rem.strip() not in ('', '。'):
-            _pieces.append(_rem if _rem.endswith('。') else _rem + '。')
-        sentences = sentences[:-1] + _pieces
-        print('tail donor-list split into', len(_pieces), 'entries')
-assert hanzi(''.join(sentences)) == canon
+# ---------- 4. 段界：段落界（<p>/條目結束）∩ 句號界；書末名單依條目切 ----------
+_total = [0]
+_bounds = {0}
+_last = ['']
 
-segments, cur, cur_han = [], '', 0
-for s in sentences:
-    cur += s
-    cur_han += len(HAN.findall(s))
-    if cur_han >= 45:
-        segments.append(cur)
-        cur, cur_han = '', 0
-if cur:
-    segments.append(cur)
-seg_han = [len(HAN.findall(s)) for s in segments]
+def _emit(text):
+    if not text:
+        return
+    _total[0] += len(hanzi(text))
+    _last[0] = text[-1]
+
+def _collect_item_bounds(el):
+    def rec(el2, is_top=False):
+        l2 = local(el2.tag)
+        if l2 in ('mulu', 'rdg'):
+            return
+        if l2 == 'note' and el2.get('type') == 'add':
+            return
+        if l2 == 'div' and el2.get('type') == 'add-notes':
+            return
+        if l2 == 'item' and not is_top:
+            if el2.text:
+                _emit(el2.text)
+            for ch in list(el2):
+                rec(ch)
+                if ch.tail:
+                    _emit(ch.tail)
+            if _last[0] not in ('。', '！', '？'):
+                _emit('。')
+            _bounds.add(_total[0])
+            return
+        if el2.text:
+            _emit(el2.text)
+        for ch in list(el2):
+            rec(ch)
+            if ch.tail:
+                _emit(ch.tail)
+    has_child = any(local(c.tag) == 'item' for c in list(el))
+    rec(el, is_top=True)
+    if not has_child:
+        if _last[0] not in ('。', '！', '？'):
+            _emit('。')
+        _bounds.add(_total[0])
+
+def _walk_bounds(el):
+    ln = local(el.tag)
+    if ln in ('mulu', 'rdg', 'juan'):
+        return
+    if ln == 'div' and el.get('type') == 'add-notes':
+        return
+    if ln == 'note' and el.get('type') == 'add':
+        return
+    if ln == 'item':
+        _collect_item_bounds(el)
+        return
+    if ln == 'head':
+        t = re.sub(r'\s+', '', ''.join(el.itertext()))
+        if t:
+            _emit(t + '。')
+        return
+    if ln == 'p':
+        if el.text:
+            _emit(el.text)
+        for ch in list(el):
+            _walk_bounds(ch)
+            if ch.tail:
+                _emit(ch.tail)
+        _bounds.add(_total[0])
+        return
+    if el.text:
+        _emit(el.text)
+    for ch in list(el):
+        _walk_bounds(ch)
+        if ch.tail:
+            _emit(ch.tail)
+
+_walk_bounds(text_el)
+assert _total[0] >= len(canon), (_total[0], len(canon))
+
+# 句號界（漢字累計）
+sent_ends = set()
+_c = 0
+for _ch in punct:
+    if HAN.match(_ch):
+        _c += 1
+    elif _ch in '。！？':
+        sent_ends.add(_c)
+sent_ends.add(_c)
+
+han_pos = [j for j, ch in enumerate(punct) if HAN.match(ch)]
+# 引文塊界：句斷處出現 ▲／△（新引文起點）一律切段——XML <p> 常跨引文塊（跨頁），
+# 不切會把兩個不同出處的引文併成一段（如資持釋云段併入 ▲羯磨註云段）。
+marker_bounds = set()
+_c2 = 0
+for _j2, _ch2 in enumerate(punct):
+    if HAN.match(_ch2):
+        _c2 += 1
+    elif _ch2 in '▲△' and _c2 > 0:
+        _k = _j2 - 1
+        while _k >= 0 and punct[_k] in CLOSE:
+            _k -= 1
+        if _k >= 0 and punct[_k] in '。！？':
+            marker_bounds.add(_c2)
+        elif re.match(r'[一-鿿]{1,6}?云『', punct[_j2 + 1:_j2 + 12]):
+            # 出處行尾（如「見事鈔記卷三十九▲業疏云』」）無句號，仍是新引文塊起點；
+            # 例言「冠以▲者」等符號說明不合此型，不切。
+            marker_bounds.add(_c2)
+print('marker (▲/△) bounds at sentence ends:', len(marker_bounds))
+bounds2 = sorted(set([0, len(canon)]) | {b for b in _bounds if b in sent_ends and 0 <= b <= len(canon)} | marker_bounds)
+seg_ranges = [(bounds2[i], bounds2[i + 1]) for i in range(len(bounds2) - 1) if bounds2[i + 1] > bounds2[i]]
+
+# 書末助印名單：附文之後的長段依條目（元／部）切分再併組至 >=45 漢字
+donor_ranges = set()
+expanded = []
+for (a, b) in seg_ranges:
+    seg_text = punct[han_pos[a]:han_pos[b - 1] + 1] if b > a else ''
+    if a >= 114579 and (b - a) > 300 and seg_text.count('元') >= 3 and seg_text.count('部') >= 3:
+        cuts = [a]
+        for hp in range(a, b):
+            if punct[han_pos[hp]] in '元部' and hp + 1 < b:
+                cuts.append(hp + 1)
+        cuts.append(b)
+        pieces = [(cuts[k], cuts[k + 1]) for k in range(len(cuts) - 1) if cuts[k + 1] > cuts[k]]
+        cur_a, cur_b = pieces[0]
+        for (pa, pb) in pieces[1:]:
+            if pb - cur_a >= 45:
+                expanded.append((cur_a, cur_b))
+                donor_ranges.add((cur_a, cur_b))
+                cur_a = pa
+            cur_b = pb
+        expanded.append((cur_a, cur_b))
+        donor_ranges.add((cur_a, cur_b))
+        print(f'donor seg @{a} split into pieces, grouped.')
+    else:
+        expanded.append((a, b))
+seg_ranges = expanded
+
+segments, seg_han = [], []
+_cur = 0
+for (a, b) in seg_ranges:
+    if b > a:
+        _j = han_pos[b - 1] + 1
+        _limit = han_pos[b] if b < len(han_pos) else len(punct)
+        _has_box = any(c in BOXCHARS for c in punct[_cur:_j])
+        while _j < _limit and (punct[_j] in '。！？」』））”’〇'
+                                 or (_has_box and punct[_j] in BOXCHARS + '─')):
+            _j += 1
+        t = punct[_cur:_j]
+        _cur = _j
+    else:
+        t = ''
+    if (a, b) in donor_ranges and t and not t.endswith(('。', '！', '？')):
+        t += '。'
+    segments.append(t)
+    seg_han.append(b - a)
 assert ''.join(hanzi(s) for s in segments) == canon
-bad = [i + 1 for i, s in enumerate(segments) if not s.rstrip().rstrip(CLOSE).endswith(('。', '！', '？'))]
-print('segments:', len(segments), ' bad ends:', bad, ' max seg hanzi:', max(seg_han))
+# 段尾允許兩種：句號結尾，或出處行尾直接接下一段的 ▲／△ 引文塊（無句號）
+bad = []
+for i, s in enumerate(segments):
+    if s.rstrip().rstrip(CLOSE).endswith(('。', '！', '？')):
+        continue
+    nxt = segments[i + 1].lstrip() if i + 1 < len(segments) else ''
+    if nxt[:1] in ('▲', '△'):
+        continue
+    if any(c in BOXCHARS for c in s):
+        continue  # 圖表段段尾為框線／圖表列文字，不必以句號結尾
+    bad.append(i + 1)
+print('segments:', len(segments), ' bad ends count:', len(bad), ' max seg hanzi:', max(seg_han))
+for _bi in bad[:12]:
+    print(' BADSEG', _bi, 'hanzi=', seg_han[_bi - 1], repr(segments[_bi - 1][-36:]))
 assert not bad
 
 # ---------- 5. 圖表置入 display_source（完整/跨段統一：依涵蓋範圍切入逐行原文） ----------
@@ -286,6 +417,7 @@ for _h in seg_han:
     _p += _h
 assigned = spanned = 0
 unmatched = []
+diagram_ranges = []
 pointer = 0
 for dh, dtext in diagrams:
     if not dh:
@@ -296,6 +428,7 @@ for dh, dtext in diagrams:
         continue
     ge = gs + len(dh)
     pointer = ge
+    diagram_ranges.append((gs, ge))
     dh_pos = [ci for ci, ch in enumerate(dtext) if HAN.match(ch)]
     _first = max(k for k, s0 in enumerate(seg_starts) if s0 <= gs)
     if ge > seg_starts[_first] + seg_han[_first]:
@@ -313,6 +446,14 @@ for dh, dtext in diagrams:
         pos_list = [ci for ci, ch in enumerate(cur_s) if HAN.match(ch)]
         la, lb = (gs + a) - s0, (gs + b) - s0
         ca, cb = pos_list[la], pos_list[lb - 1] + 1
+        # 圖表段落前後各佔物理行：前接標題／散文、後接續文時強制換行，
+        # 並還原圖表首行行首全形縮排——否則標題黏上首行，└ 對不齊上行 ┬。
+        if a == 0:
+            slice_text = dtext[:dh_pos[0]] + slice_text
+            if ca > 0 and cur_s[ca - 1] != '\n':
+                slice_text = '\n' + slice_text
+        if b == len(dh) and lb < seg_han[si]:
+            slice_text += '\n'
         disp[si] = cur_s[:ca] + slice_text + cur_s[cb:]
         assigned += 1
 print(f'diagrams assigned: {assigned}/{len(diagrams)} (spanned-split {spanned}) unmatched: {len(unmatched)}')
@@ -320,7 +461,88 @@ for u in unmatched[:10]:
     print('  UNMATCHED:', u)
 assert not unmatched, 'diagram paragraphs not matched into segments'
 
-# ---------- 6. 寫定稿與底本 ----------
+# ---------- 6. 譯文沿用（句子級對映）＋寫定稿與底本 ----------
+def split_sents(s):
+    out_s, cur = [], []
+    i = 0
+    while i < len(s):
+        cur.append(s[i])
+        if s[i] in '。！？':
+            j = i + 1
+            while j < len(s) and s[j] in CLOSE:
+                cur.append(s[j])
+                j += 1
+            out_s.append(''.join(cur))
+            cur = []
+            i = j
+            continue
+        i += 1
+    if ''.join(cur).strip():
+        out_s.append(''.join(cur))
+    return out_s
+
+def sent_ranges_of(text):
+    ranges, c, start = [], 0, 0
+    i = 0
+    while i < len(text):
+        if HAN.match(text[i]):
+            c += 1
+        if text[i] in '。！？':
+            j = i + 1
+            while j < len(text) and text[j] in CLOSE:
+                j += 1
+            ranges.append((start, c))
+            start = c
+            i = j
+            continue
+        i += 1
+    if c > start:
+        ranges.append((start, c))
+    return ranges
+
+out_path = os.path.join(B, '定稿', 'beilan.jsonl')
+old_rows = []
+if os.path.exists(out_path):
+    bak_path = os.path.join(B, '定稿', '_舊_beilan_before_paragraphreseg_20261223.jsonl')
+    shutil.copyfile(out_path, bak_path)
+    print('backup existing dinggao ->', bak_path)
+    old_rows = [json.loads(ln) for ln in io.open(out_path, encoding='utf-8') if ln.strip()]
+
+# 全域句子表
+all_sents = sent_ranges_of(punct)
+sent_by_start = {a: k for k, (a, _b) in enumerate(all_sents)}
+mapped = {}
+translated_end = 0
+for r in old_rows:
+    tr = (r.get('translation') or '').strip()
+    if not tr:
+        continue
+    seg = (r.get('segments') or [{}])[0]
+    src = seg.get('source') or ''
+    so, st = split_sents(src), split_sents(tr)
+    translated_end = max(translated_end, r.get('raw_end', 0))
+    if len(so) != len(st):
+        continue
+    for (a, _b), ts in zip(sent_ranges_of(src), st):
+        mapped[r['raw_start'] + a] = ts
+
+transl_list = []
+report_unmapped = []
+n_inherited = n_diagram_skip = 0
+for i, (a, b) in enumerate(seg_ranges):
+    if any(not (ge <= a or gs >= b) for (gs, ge) in diagram_ranges):
+        transl_list.append('')
+        n_diagram_skip += 1
+        continue
+    ks = [s for (s, e) in all_sents if s >= a and e <= b]
+    if ks and all(s in mapped for s in ks):
+        transl_list.append(''.join(mapped[s] for s in ks))
+        n_inherited += 1
+    else:
+        transl_list.append('')
+        if a < translated_end:
+            report_unmapped.append((f'BL{i + 1:04d}', a, b, segments[i][:24]))
+
 def seg_label(s):
     t = s.lstrip()
     if re.match(r'^(業疏|濟緣|戒疏|行宗)', t):
@@ -335,17 +557,14 @@ def seg_label(s):
         return '說明'
     return '鈔文'
 
-out_path = os.path.join(B, '定稿', 'beilan.jsonl')
-if os.path.exists(out_path):
-    shutil.copyfile(out_path, out_path + '.bak')
-    print('backup existing ->', out_path + '.bak')
 rows, raw_pos = [], 0
 for i, (s, d, h) in enumerate(zip(segments, disp, seg_han), 1):
     lab = seg_label(s)
+    tr = transl_list[i - 1]
     rows.append({
         'book': '備覽略編', 'book_id': 'beilan', 'key': f'BL{i:04d}',
-        'label': lab, 'source': s, 'translation': '', 'revised': False,
-        'segments': [{'label': lab, 'source': s, 'translation': '', 'display_source': d}],
+        'label': lab, 'source': s, 'translation': tr, 'revised': False,
+        'segments': [{'label': lab, 'source': s, 'translation': tr, 'display_source': d}],
         'raw_start': raw_pos, 'raw_end': raw_pos + h,
         'vol': vol_at(raw_pos), 'chunk': chunk_at(raw_pos),
         'display_source': d, 'note': '',
@@ -355,7 +574,7 @@ assert len(rows) == len(segments) and raw_pos == len(canon)
 with io.open(out_path, 'w', encoding='utf-8', newline='\n') as f:
     for r in rows:
         f.write(json.dumps(r, ensure_ascii=False) + '\n')
-print('wrote', out_path, len(rows), 'rows')
+print('wrote', out_path, len(rows), 'rows; inherited translations:', n_inherited, 'diagram-skip:', n_diagram_skip, 'unmapped in translated range:', len(report_unmapped))
 
 # 底本：有標點全文，於各冊界加換行（漢字座標不變）
 cuts, cnt, bounds = [], 0, set(vol_ends[:-1])
@@ -371,4 +590,16 @@ base_path = os.path.join(B, 'TXT_句讀校定', 'beilan.txt')
 os.makedirs(os.path.dirname(base_path), exist_ok=True)
 io.open(base_path, 'w', encoding='utf-8', newline='\n').write('\n'.join(parts) + '\n')
 print('wrote', base_path)
+
+# 對映報告
+rep_path = os.path.join(B, '_src', 'REPORT_beilan段落重切對映_20261223.md')
+with io.open(rep_path, 'w', encoding='utf-8', newline='\n') as f:
+    f.write('# 備覽略編段落重切對映報告（2026-12-23）\n\n')
+    f.write(f'- 新段數：{len(rows)}（原書段落界∩句號界）\n')
+    f.write(f'- 沿用譯文段數：{n_inherited}\n- 圖表段不譯（用原文）：{n_diagram_skip}\n')
+    f.write(f'- 原 bl1 已譯範圍內未對映、需補譯段數：{len(report_unmapped)}\n\n')
+    f.write('## 未對映清單（新代號 / 漢字起訖 / 段首）\n\n')
+    for code, a, b, head in report_unmapped:
+        f.write(f'- {code} @{a}-{b} {head}\n')
+print('report:', rep_path)
 print('DONE beilan rows:', len(rows))

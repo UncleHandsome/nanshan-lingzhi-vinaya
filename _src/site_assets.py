@@ -47,9 +47,9 @@ _HEAD_SCRIPT = (
 )
 
 
-def asset(prefix, name):
+def asset(prefix, name, suffix=''):
     """帶快取版本的資源路徑。"""
-    return '%s%s?v=%s' % (prefix, name, ASSET_VERSION)
+    return '%s%s?v=%s%s' % (prefix, name, ASSET_VERSION, suffix)
 
 
 def uid(prefix, key, suffix=''):
@@ -253,7 +253,7 @@ def page(title, body, prefix='', prev_url=None, next_url=None,
          prev_label=None, next_label=None, current_label=None,
          extra_scripts=None, extra_head='', pager=False, tools=False,
          index_url=None, description=None, book_label=None, book_short=None,
-         body_class=''):
+         body_class='', style_suffix=''):
     """完整 HTML 頁面。
 
     `body` 是 `<main>` 內容；卷末導覽與頁尾一律排在 `</main>` 之後，
@@ -285,7 +285,7 @@ def page(title, body, prefix='', prev_url=None, next_url=None,
         '<meta name="DC.rights" content="CC BY-NC-SA 4.0">'
         '<meta name="citation_author" content="UncleHandsome">'
         '<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">'
-        '<link rel="stylesheet" href="' + asset(prefix, 'style.css') + '">'
+        '<link rel="stylesheet" href="' + asset(prefix, 'style.css', style_suffix) + '">'
         + _HEAD_SCRIPT + tags + extra_head + '</head><body' + bc + '>'
         + nav_head + '<div class="wrap">' + sidebar + '<div class="content">'
         + '<main id="main" tabindex="-1">' + body + '</main>'

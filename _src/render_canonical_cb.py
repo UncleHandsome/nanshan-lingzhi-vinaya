@@ -116,8 +116,10 @@ def cn_num(s):
     return 0
 
 
-def fmt(s):
+def fmt(s, keep_ideo=False):
     s = html.escape(s)
+    if keep_ideo:
+        return re.sub(r'\n+', '<br>', s)
     return re.sub(r'(?:\u3000{2,}|\n)+', '<br>', s)
 
 
@@ -662,11 +664,11 @@ def main():
                         body.append('<div class="pair missing %s"%s>'
                                     '<div class="o %s">%s%s</div>'
                                     '<div class="t">（本段尚未白話）%s</div></div>'
-                                    % (pc_d, idattr, oc, ld, fmt(s), note_html))
+                                    % (pc_d, idattr, oc, ld, fmt(s, bool(BOX_RE.search(s or ''))), note_html))
                         continue
                     body.append('<div class="pair %s"%s><div class="o %s">%s%s</div>'
                                 '<div class="t">%s%s</div></div>'
-                                % (pc_d, idattr, oc, ld, fmt(s), fmt(tr), note_html))
+                                % (pc_d, idattr, oc, ld, fmt(s, bool(BOX_RE.search(s or ''))), fmt(tr), note_html))
                     pairs_n += 1
             pairs_n += missing
             body[1] = '<p class="byline">%s｜共 %d 段</p>' % (byline, pairs_n)
@@ -680,7 +682,8 @@ def main():
                           prev_label=prev, next_label=nxt, current_label=v,
                           book_label=name, book_short=short,
                           pager=True, tools=True,
-                          description='%s　%s：原文與白話逐段對照。' % (name, v))
+                          description='%s　%s：原文與白話逐段對照。' % (name, v),
+                          style_suffix=('&d=2' if book == 'beilan' else ''))
             page_path = os.path.join(B, 'docs', book, v + '.html')
             io.open(page_path + '.new', 'w', encoding='utf-8', newline='\n').write(out)
             total_pairs += pairs_n

@@ -89,8 +89,10 @@ STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
 # 被誤丟的尾部 pair 全部恢復（三書定稿 2799/808/364 列 100% 被 key_pian 覆蓋，0 未覆蓋）。
 # 24917 → 25170，為舊座標丟棄內容的恢復，非內容流失。
 # 2026-12-23 備覽略編（beilan）整本上線：新增 2344 pairs/search（BL0001–BL2344，空譯文以 missing 計入），非內容流失。
-EXPECT_PAIRS = 27514
-EXPECT_SEARCH = 27514
+# 2026-12-23 備覽略編段落重切＋▲／△引文界＋圖表物理行重建：定稿 2344→1733 列、pair/search -611；
+# 漢字總數不變（129241），絕不在句中切斷，非內容流失。27514→26903。
+EXPECT_PAIRS = 26903
+EXPECT_SEARCH = 26903
 
 BOX = re.compile(r'[┌┐└┘│─├┤┬┴┼]')
 SIZE_WARN = 1.0 * 1024 * 1024

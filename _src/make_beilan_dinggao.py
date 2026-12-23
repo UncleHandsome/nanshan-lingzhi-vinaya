@@ -278,7 +278,7 @@ bad = [i + 1 for i, s in enumerate(segments) if not s.rstrip().rstrip(CLOSE).end
 print('segments:', len(segments), ' bad ends:', bad, ' max seg hanzi:', max(seg_han))
 assert not bad
 
-# ---------- 5. 圖表置入 display_source（完整含入者整段置換；跨段者逐行插入換行） ----------
+# ---------- 5. 圖表置入 display_source（完整/跨段統一：依涵蓋範圍切入逐行原文） ----------
 disp = list(segments)
 seg_starts, _p = [], 0
 for _h in seg_han:
@@ -296,33 +296,24 @@ for dh, dtext in diagrams:
         continue
     ge = gs + len(dh)
     pointer = ge
-    si = max(k for k, s0 in enumerate(seg_starts) if s0 <= gs)
-    s0, s1 = seg_starts[si], seg_starts[si] + seg_han[si]
-    if ge <= s1:
-        cur_s = disp[si]
-        a = gs - s0
-        pos_list = [ci for ci, ch in enumerate(cur_s) if HAN.match(ch)]
-        ca, cb = pos_list[a], pos_list[a + len(dh) - 1] + 1
-        disp[si] = cur_s[:ca] + dtext + cur_s[cb:]
-        assigned += 1
-    else:
+    dh_pos = [ci for ci, ch in enumerate(dtext) if HAN.match(ch)]
+    _first = max(k for k, s0 in enumerate(seg_starts) if s0 <= gs)
+    if ge > seg_starts[_first] + seg_han[_first]:
         spanned += 1
-        _off, _starts = 0, []
-        _lines = dtext.split('\n')
-        for _ln in _lines:
-            _starts.append(_off)
-            _off += len(hanzi(_ln))
-        for _li in range(1, len(_lines)):
-            _gpos = gs + _starts[_li]
-            if _gpos <= s0 or _gpos >= s1:
-                continue
-            _indent = _lines[_li][:len(_lines[_li]) - len(_lines[_li].lstrip(' '))]
-            cur_s = disp[si]
-            pos_list = [ci for ci, ch in enumerate(cur_s) if HAN.match(ch)]
-            _local = _gpos - s0
-            if 0 < _local < len(pos_list):
-                _ca = pos_list[_local]
-                disp[si] = cur_s[:_ca] + '\n' + _indent + cur_s[_ca:]
+    for si, s0 in enumerate(seg_starts):
+        s1 = s0 + seg_han[si]
+        if s1 <= gs or s0 >= ge:
+            continue
+        a = max(s0, gs) - gs
+        b = min(s1, ge) - gs
+        if b <= a:
+            continue
+        slice_text = dtext[dh_pos[a]:dh_pos[b - 1] + 1]
+        cur_s = disp[si]
+        pos_list = [ci for ci, ch in enumerate(cur_s) if HAN.match(ch)]
+        la, lb = (gs + a) - s0, (gs + b) - s0
+        ca, cb = pos_list[la], pos_list[lb - 1] + 1
+        disp[si] = cur_s[:ca] + slice_text + cur_s[cb:]
         assigned += 1
 print(f'diagrams assigned: {assigned}/{len(diagrams)} (spanned-split {spanned}) unmatched: {len(unmatched)}')
 for u in unmatched[:10]:

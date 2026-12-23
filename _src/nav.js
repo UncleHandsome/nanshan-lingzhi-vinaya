@@ -889,9 +889,24 @@
   }
 
   var bookPick = document.getElementById('tb-bookpick');
-  if (bookPick) bookPick.addEventListener('change', function () {
-    if (bookPick.value) location.href = bookPick.value;
-  });
+  if (bookPick) {
+    // 既有頁 HTML 的 option 是靜態的；補「備覽略編」免得重跑全站（新產生頁已含此項，故先檢查避免重複）
+    var hasBeilan = Array.prototype.some.call(bookPick.options, function (o) {
+      return o.value.indexOf('beilan/index.html') >= 0;
+    });
+    if (!hasBeilan && bookPick.options.length) {
+      var ref = bookPick.options[bookPick.options.length - 1].value;
+      var k = ref.indexOf('yichao/index.html');
+      var prefix = k >= 0 ? ref.slice(0, k) : '';
+      var opt = document.createElement('option');
+      opt.value = prefix + 'beilan/index.html';
+      opt.textContent = '備覽略編';
+      bookPick.appendChild(opt);
+    }
+    bookPick.addEventListener('change', function () {
+      if (bookPick.value) location.href = bookPick.value;
+    });
+  }
 
   // skip link：把焦點真的移進 main（P1-7）
   var skip = document.querySelector('.skip-link');

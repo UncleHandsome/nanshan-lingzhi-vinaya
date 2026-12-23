@@ -21,6 +21,7 @@ BOOK_OPTIONS = [
     ('業疏', 'yeshu/index.html'),
     ('尼鈔', 'nicao/index.html'),
     ('義鈔', 'yichao/index.html'),
+    ('備覽略編', 'beilan/index.html'),
 ]
 
 FOOTER = (

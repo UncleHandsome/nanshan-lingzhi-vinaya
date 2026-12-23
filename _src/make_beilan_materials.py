@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
-"""《南山律在家備覽略編》送譯材料產生器（1500 字版，2026-12-23 v3）。
+"""《南山律在家備覽略編》送譯材料產生器（1500 字版，2026-12-23 v4）。
 
 規則（與 _src/make_beilan_dinggao.py、_src/apply_gepian_reply.py 聯動）：
-  - 純圖表段（含框線且無長散文行）：不翻譯，不進材料（網站用原文逐行顯示）。
-  - 混合段（含框線且有長散文行，如 BL0257 濟緣釋云＋科判圖＋資持云）：
-    散文行要翻、圖表行不翻，故**進材料**，【原文】用逐行 display_source
-    （保留圖表行對齊；譯者照抄原文漢字、只把散文行翻成白話）。
+  - 所有未譯段（純散文、純圖表、混合段）**一律進材料**，圖表也要翻譯。
+  - 含圖表段（框線或 display!=source）：【原文】用逐行 display_source
+    （保留圖表對齊；譯者照原文漢字翻成白話，不增刪段落）。
     套用時 apply_gepian_reply.py 的「漢字相同視為回顯、不覆寫 display_source」
     保護會保留逐行圖表顯示，只更新【白話】。
-  - 純散文段：進材料，【原文】用 source（display!=source 者用 display_source）。
+  - 純散文段：【原文】用 source（單行）。
   - 已有譯文段：不進材料（已翻）。
-  - 按 BL 代號順序、約 1500 漢字/檔（完整段收尾），檔名
-    `南山律在家備覽略編_NNN_<chunk>.txt`，檔首為 TRANSLATE 提示詞常數。
+  - 按 BL 代號順序、約 1500 漢字/檔（只計漢字，圖表全形空白／標點不計；完整段收尾）；
+    單段 >=600 漢字單獨成檔，檔名 `南山律在家備覽略編_NNN_<chunk>.txt`，
+    檔首為 TRANSLATE 提示詞常數。
 
 用法：
   python -X utf8 _src/make_beilan_materials.py
@@ -60,21 +60,19 @@ if os.path.isdir(OUT):
 os.makedirs(OUT, exist_ok=True)
 
 selected = []
-n_skip_pure = n_skip_tr = 0
+n_skip_tr = 0
 for r in rows:
     disp = r.get('display_source') or r['source']
     src = r.get('source') or ''
     if (r.get('translation') or '').strip():
         n_skip_tr += 1
         continue
-    if any(c in BOX for c in disp) and not has_long_prose(disp):
-        n_skip_pure += 1
-        continue
-    # 混合段與 display!=source 段用逐行 display_source；純散文段用 source（單行）
+    # 所有未譯段進材料（含純圖表）；含圖表或 display!=source 用逐行 display_source
     orig = disp if (any(c in BOX for c in disp) or disp != src) else src
     selected.append((r, orig))
 
-# 打包：約 LIMIT 漢字/檔，完整段收尾；單段 >=600 漢字者單獨成檔（不與前段合併超標）
+# 打包：只以漢字數計（圖表全形空白對齊、標點一律不計），約 LIMIT(1500) 漢字/檔、
+# 完整段收尾；單段 >=BIG(600) 漢字者單獨成檔（不與前段合併超標）。
 BIG = 600
 files, cur, cur_chars = [], [], 0
 for r, orig in selected:
@@ -103,5 +101,5 @@ for idx, batch in enumerate(files, 1):
         parts.append('## %s\n\n【原文】%s\n\n【白話】' % (r['key'], orig))
     io.open(os.path.join(OUT, fn), 'w', encoding='utf-8', newline='\n').write('\n\n'.join(parts) + '\n')
 
-print('wrote %d files, %d segments (skip pure-diagram %d, translated %d)'
-      % (len(files), len(selected), n_skip_pure, n_skip_tr))
+print('wrote %d files, %d segments (translated skip %d)'
+      % (len(files), len(selected), n_skip_tr))

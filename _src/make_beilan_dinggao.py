@@ -123,6 +123,7 @@ fetch(XML_URL, XML_PATH)
 root = ET.parse(XML_PATH).getroot()
 text_el = next(e for e in root.iter() if local(e.tag) == 'text')
 out = []
+head_han = set()  # <head> 科判標題的漢字序列（非鈔文，標【說明】）
 editor_notes = set()  # <note place="inline"> 的漢字序列（弘一律師編者按語／小註）
 def walk(el):
     ln = local(el.tag)
@@ -179,6 +180,7 @@ def walk(el):
     if ln == 'head':
         t = re.sub(r'\s+', '', ''.join(el.itertext()))
         if t:
+            head_han.add(hanzi(t))  # 科判標題：<head> 非鈔文，標【說明】
             out.append(t + '。')
         return
     if el.text:
@@ -615,19 +617,24 @@ def seg_label(s):
     return '鈔文'
 
 rows, raw_pos = [], 0
-n_editor_note = 0
+n_editor_note = n_head = 0
 for i, (s, d, h) in enumerate(zip(segments, disp, seg_han), 1):
     lab = seg_label(s)
+    ch = chunk_at(raw_pos)
     if hanzi(s) in editor_notes:
         lab = '說明'  # CBETA <note place="inline"> 編者按語，非鈔文／疏文／記文
         n_editor_note += 1
+    elif hanzi(s) in head_han or ch == '目表':
+        # CBETA <head> 科判標題（如「第二章歸戒儀軌。」）與目表條目皆非鈔文
+        lab = '說明'
+        n_head += 1
     tr = transl_list[i - 1]
     rows.append({
         'book': '備覽略編', 'book_id': 'beilan', 'key': f'BL{i:04d}',
         'label': lab, 'source': s, 'translation': tr, 'revised': False,
         'segments': [{'label': lab, 'source': s, 'translation': tr, 'display_source': d}],
         'raw_start': raw_pos, 'raw_end': raw_pos + h,
-        'vol': vol_at(raw_pos), 'chunk': chunk_at(raw_pos),
+        'vol': vol_at(raw_pos), 'chunk': ch,
         'display_source': d, 'note': '',
     })
     raw_pos += h

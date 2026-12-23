@@ -52,12 +52,19 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 /* 頂部列總高（單列） */
-html { scroll-behavior: auto; scroll-padding-top: calc(var(--chrome-h) + 10px); }
+html {
+  scroll-behavior: auto; scroll-padding-top: calc(var(--chrome-h) + 10px);
+  /* 正文统一標楷體（與 Word/PDF 一致）；原文略大、白話維持 --fs（差 1px 檔） */
+  --font-body: "DFKai-SB", "KaiTi", "STKaiti", "Kaiti SC", "Noto Serif CJK TC",
+               "Noto Serif TC", "Songti SC", "SimSun", serif;
+  --fs-o: calc(var(--fs) * 1.06);
+  --fs-t: var(--fs);
+}
 body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", "SimSun", serif;
+  font-family: var(--font-body);
   font-size: 18px;
   line-height: 1.85;
   -webkit-font-smoothing: antialiased;
@@ -806,8 +813,8 @@ body.par main::after { content: ""; display: block; clear: both; }
 .pair .o {
   background: var(--src-bg); border-left: 3px solid var(--src-border);
   padding: .45rem .8rem; color: var(--src-fg);
-  font-size: calc(var(--fs) - 1px); line-height: 1.95; border-radius: 0 4px 4px 0;
-  text-align: justify;
+  font-family: var(--font-body); font-size: var(--fs-o); line-height: 1.75;
+  border-radius: 0 4px 4px 0; text-align: justify;
 }
 .pair .o.ji { background: var(--ji-bg); border-left-color: var(--ji-border); color: var(--ji-fg); }
 .pair .o.chao { background: var(--chao-bg); border-left-color: var(--chao-border); color: var(--chao-fg); }
@@ -820,19 +827,20 @@ body.par main::after { content: ""; display: block; clear: both; }
 .pair .o2 {
   background: var(--ji-bg); border-left: 3px solid var(--ji-border);
   padding: .45rem .8rem; color: var(--ji-fg);
-  font-size: calc(var(--fs) - 1px); line-height: 1.95; text-align: justify;
-  font-family: "DFKai-SB", serif;
+  font-size: var(--fs-o); line-height: 1.75; text-align: justify;
+  font-family: var(--font-body);
 }
 /* 圖表段：字級與一般散文相同（不縮小），保留逐行與對齊空白；橫向溢出可捲動 */
 .pair.diagram { max-width: 62em; }
 .pair.diagram .o { white-space: pre; overflow-x: auto; font-family: "NSimSun", "DFKai-SB", serif; text-align: left; font-size: calc(var(--fs) - 1px); line-height: 1.95; }
-/* 混合／一般段分塊：seg-prose 散文正常排版；seg-chart 圖表行同字級、pre 保留對齊 */
-.pair .o > .seg-prose { white-space: normal; font-family: "DFKai-SB", serif; text-align: justify; font-size: calc(var(--fs) - 1px); line-height: 1.95; }
+/* 混合／一般段分塊：seg-prose 散文正常排版；seg-chart 圖表行維持原字級與等寬，避免框線橫溢 */
+.pair .o > .seg-prose { white-space: normal; font-family: var(--font-body); text-align: justify; font-size: var(--fs-o); line-height: 1.75; }
 .pair .o > .seg-chart { white-space: pre; overflow-x: auto; font-family: "NSimSun", "DFKai-SB", serif; text-align: left; font-size: calc(var(--fs) - 1px); line-height: 1.95; }
-.pair .t { margin: .45rem 0 0; font-size: calc(var(--fs) - 1px); line-height: 1.95; text-align: justify; color: var(--fg); background: transparent; }
+/* 白話：與原文同字體、小一號（差 1px），padding-top 微調兩欄第一行視覺對齊 */
+.pair .t { margin: .45rem 0 0; font-family: var(--font-body); font-size: var(--fs-t); line-height: 1.8; padding-top: .08em; text-align: justify; color: var(--fg); background: transparent; }
 /* 譯文圖表／清單分塊：與原文同法，seg-chart 以 pre 保留縮排與框線對齊 */
 .pair .t > .seg-prose { white-space: normal; text-align: justify; }
-.pair .t > .seg-chart { white-space: pre-wrap; font-family: "NSimSun", "DFKai-SB", serif; text-align: left; }
+.pair .t > .seg-chart { white-space: pre-wrap; font-family: "NSimSun", "DFKai-SB", serif; font-size: calc(var(--fs) - 1px); line-height: 1.95; text-align: left; }
 /* 空譯段（P1-10）：如實顯示，不靜默丟段 */
 .pair.missing .t { color: var(--fg2); font-style: italic; }
 h2.sec {
@@ -1218,8 +1226,7 @@ main .card .grp a:hover { background: var(--surface-4); border-color: var(--acce
 html { --fs: 18px; }
 body {
   font-size: var(--fs);
-  font-family: "KaiTi", "STKaiti", "Kaiti SC", "Noto Serif CJK TC", "Noto Serif TC",
-               "Songti SC", "SimSun", serif;
+  font-family: var(--font-body);
 }
 .tb-fsseg button { min-width: 3.1em; }
 .tb-fsseg [data-fs="reset"] { min-width: 4.2em; font-variant-numeric: tabular-nums; }

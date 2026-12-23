@@ -175,7 +175,7 @@
     h1.parentNode.insertBefore(a, h1);
   }
 
-  // ── 並排欄寬自動平衡（整頁實測高度，鎖在 34%~42%）──────────
+  // ── 並排欄寬自動平衡（整頁實測高度，鎖在 34%~44%）──────────
   // 保留「整頁一條固定中線」：不逐段跳動；字級／視窗／顯隱／側欄變動才重算，捲動不重算。
   var COL_KEY = 'dsh-colratio';  // 'auto' | '35' | '38' | '40' | '50'
 
@@ -213,11 +213,12 @@
     var main = document.querySelector('main') || document.querySelector('.content');
     var cs0 = getComputedStyle(rows[0]);
     var gap = parseFloat(cs0.columnGap) || 25.6;
-    var fs = parseFloat(getComputedStyle(root).getPropertyValue('--fs')) || 18;
+    // 讀原文字級（非縮小後的白話字級），小一號檔差 1px 時上限放寬到 44%
+    var fs = parseFloat(getComputedStyle(rows[0].querySelector('.o, .o2')).fontSize) || 19;
     var usableW = (main ? main.getBoundingClientRect().width : 1180) - 28 - gap;
     // 左欄至少 19 個中文字；極窄／大字時上限放寬到 46% 護住可讀下限
     var minPct = Math.min(46, Math.max(34, Math.ceil(19 * fs / Math.max(1, usableW) * 100)));
-    var clamp = function (p) { return minPct > 42 ? minPct : Math.max(minPct, Math.min(42, p)); };
+    var clamp = function (p) { return minPct > 44 ? minPct : Math.max(minPct, Math.min(44, p)); };
 
     // 均勻抽樣最多 40 段，維持長頁面流暢度
     var step = Math.max(1, Math.floor(rows.length / 40));

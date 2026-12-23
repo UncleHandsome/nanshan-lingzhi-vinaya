@@ -41,6 +41,7 @@ BUNDLE_ASCII = {'全部': 'all', '單欄': 'single-all', '雙欄': 'double-all',
                 '行事鈔': 'xingshichao', '戒疏': 'jieshu', '業疏': 'yeshu',
                 '尼鈔': 'nicao', '義鈔': 'yichao', '資持記': 'zhichi', '合編本': 'hebian',
                 '南山律典網站離線版': 'offline-site',
+                '備覽': 'beilan',
                 '影印版_全部': 'photocopy-all',
                 '影印版_行事鈔': 'photocopy-xingshichao',
                 '影印版_戒疏': 'photocopy-jieshu',
@@ -59,7 +60,7 @@ VOL_ASCII = {'卷首': 'shou', '卷上': 'shang', '卷中': 'zhong', '卷下': '
              '卷上之一': 'shang-1', '卷上之二': 'shang-2', '卷上之三': 'shang-3', '卷上之四': 'shang-4',
              '卷中之一': 'zhong-1', '卷中之二': 'zhong-2', '卷中之三': 'zhong-3', '卷中之四': 'zhong-4',
              '卷下之一': 'xia-1', '卷下之二': 'xia-2', '卷下之三': 'xia-3', '卷下之四': 'xia-4'}
-BOOK_MATCH = [('合編', 'hebian'), ('資持記', 'zhichi'), ('含注戒本疏', 'jieshu'), ('刪繁補闕行事鈔', 'xingshichao'),
+BOOK_MATCH = [('備覽', 'beilan'), ('合編', 'hebian'), ('資持記', 'zhichi'), ('含注戒本疏', 'jieshu'), ('刪繁補闕行事鈔', 'xingshichao'),
               ('羯磨疏', 'yeshu'), ('拾毗尼義鈔', 'yichao'), ('比丘尼鈔', 'nicao'),
               ('行事鈔', 'xingshichao'), ('戒疏', 'jieshu'), ('業疏', 'yeshu'),
               ('尼鈔', 'nicao'), ('義鈔', 'yichao')]
@@ -68,6 +69,10 @@ BOOK_MATCH = [('合編', 'hebian'), ('資持記', 'zhichi'), ('含注戒本疏',
 def ascii_name(fn):
     """四分律刪繁補闕行事鈔_卷上_白話對照本_單欄.pdf → xingshichao-shang-single.pdf"""
     import re as _re
+    if '備覽' in fn:
+        layout = 'double' if '雙欄' in fn else 'single'
+        ext = 'pdf' if fn.lower().endswith('.pdf') else 'docx'
+        return 'beilan-quanshu-%s.%s' % (layout, ext)
     book = ''
     for k, v in BOOK_MATCH:
         if k in fn:

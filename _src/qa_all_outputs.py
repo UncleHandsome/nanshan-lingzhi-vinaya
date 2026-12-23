@@ -91,8 +91,8 @@ for layout in ('單欄', '雙欄'):
 
 print('== ZIP ==')
 zips = sorted(glob.glob(os.path.join(B, '打包下載_ZIP', '*.zip')))
-# 一般版 6（全部＋五書）＋影印版 6（全部＋五書）＋離線版網站 1 = 13
-check(len(zips) == 13, 'ZIP 數量 %d ≠ 13' % len(zips))
+# 一般版 7（全部＋五書＋備覽）＋影印版 6（全部＋五書）＋離線版網站 1 = 14
+check(len(zips) == 14, 'ZIP 數量 %d ≠ 14' % len(zips))
 for p in zips:
     with zipfile.ZipFile(p) as z:
         check(z.testzip() is None, 'ZIP 損壞：%s' % os.path.basename(p))

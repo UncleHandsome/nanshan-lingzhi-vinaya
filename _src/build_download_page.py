@@ -28,20 +28,23 @@ SRC = {
     ('雙欄', 'DOCX'): os.path.join(B, '白話對照本', '標楷_雙欄_DOCX'),
     ('雙欄', 'PDF'): os.path.join(B, '白話對照本', '標楷_雙欄_PDF'),
 }
-# 行事鈔／資持記單本已停止出書，下載頁只列四書＋合編
-BOOK_ORDER = ['戒本疏', '業疏', '尼鈔', '義鈔', '合編']
+# 行事鈔／資持記單本已停止出書，下載頁列四書＋合編＋備覽略編
+BOOK_ORDER = ['戒本疏', '業疏', '尼鈔', '義鈔', '合編', '備覽']
 BOOK_LABEL = {
     '戒本疏': '四分律含注戒本疏行宗記',
     '業疏': '四分律刪補隨機羯磨疏',
     '尼鈔': '四分比丘尼鈔',
     '義鈔': '四分律拾毘尼義鈔',
     '合編': '四分律行事鈔資持記・句級合編',
+    '備覽': '南山律在家備覽略編',
 }
 
 
 def book_of(fn):
     if '合編' in fn:
         return '合編'
+    if '備覽' in fn:
+        return '備覽'
     for k in ['戒本疏', '業疏', '尼鈔', '義鈔']:
         if k in fn:
             return k
@@ -54,8 +57,9 @@ def vol_of(fn):
 
 
 SLUG2BOOK = {'xingshichao': '行事鈔', 'jieshu': '戒本疏', 'yeshu': '業疏',
-             'nicao': '尼鈔', 'yichao': '義鈔', 'zhichi': '資持記', 'hebian': '合編'}
-SLUG2VOL = {'shang': '卷上', 'zhong': '卷中', 'xia': '卷下', 'shou': '卷首',
+             'nicao': '尼鈔', 'yichao': '義鈔', 'zhichi': '資持記', 'hebian': '合編',
+             'beilan': '備覽'}
+SLUG2VOL = {'quanshu': '全書', 'shang': '卷上', 'zhong': '卷中', 'xia': '卷下', 'shou': '卷首',
             '01': '卷一', '02': '卷二', '03': '卷三', '04': '卷四',
             '05': '卷五', '06': '卷六',
             'shang-1': '卷上之一', 'shang-2': '卷上之二', 'shang-3': '卷上之三', 'shang-4': '卷上之四',
@@ -133,8 +137,8 @@ def volkey(v):
 
 
 # 偵測要先認合編、資持記（「資持記」檔名也含「行事鈔」）
-FILE_BOOK_DETECT = ['合編', '資持記', '行事鈔', '戒本疏', '業疏', '尼鈔', '義鈔']
-FILE_BOOK_ORDER = ['行事鈔', '資持記', '合編', '戒本疏', '業疏', '尼鈔', '義鈔', '其他']
+FILE_BOOK_DETECT = ['備覽', '合編', '資持記', '行事鈔', '戒本疏', '業疏', '尼鈔', '義鈔']
+FILE_BOOK_ORDER = ['行事鈔', '資持記', '合編', '戒本疏', '業疏', '尼鈔', '義鈔', '備覽', '其他']
 
 
 def filekey(fn):
@@ -417,9 +421,9 @@ def build_from_manifest(man):
                      % (anchor, vol or '全書', cells(m)))
         L.append('</tbody></table></section>')
 
-    # 排法跟首頁一致：左欄 行事鈔系列（行事鈔／資持記／合編）；右欄 其他（戒疏／業疏／尼鈔／義鈔）
+    # 排法跟首頁一致：左欄 行事鈔系列（行事鈔／資持記／合編）；右欄 其他（戒疏／業疏／尼鈔／義鈔／備覽）
     left = ['合編']
-    right = ['戒本疏', '業疏', '尼鈔', '義鈔']
+    right = ['戒本疏', '業疏', '尼鈔', '義鈔', '備覽']
     extra = [bk for bk in BOOK_ORDER if bk in groups and bk not in left + right]
     left += extra
     L.append('<div class="dl-cols">')

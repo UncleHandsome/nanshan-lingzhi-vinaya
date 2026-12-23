@@ -75,6 +75,42 @@ def fmt(s):
     return s.strip('<br>')
 
 
+TREE_RE = re.compile(r'[┌┐└┘│├┤┬┴┼]')   # 不含 ─：散文中的破折號不算圖表
+LEAD_WS_RE = re.compile(r'^[ \u3000\t]')
+MD_ITEM_RE = re.compile(r'^(?:[-*]\s|・)')
+
+
+def fmt_tr(s):
+    """白話排版：含圖表框線或縮排／清單結構時比照原文分塊——
+    散文行 seg-prose、圖表／縮排行 seg-chart（pre-wrap 保留空白與層級）；
+    否則一般排版。平坦的「・」條列（無縮排、無框線）不分塊。"""
+    s = (s or '').replace('\r\n', '\n').replace('\r', '\n')
+    lines = s.split('\n')
+    if not any(TREE_RE.search(ln) or LEAD_WS_RE.match(ln) for ln in lines):
+        return fmt(s)
+
+    def is_c(ln):
+        return bool(TREE_RE.search(ln) or LEAD_WS_RE.match(ln) or MD_ITEM_RE.match(ln))
+
+    groups = []
+    for ln in lines:
+        c = is_c(ln)
+        if groups and groups[-1][0] == c:
+            groups[-1][1].append(ln)
+        else:
+            groups.append((c, [ln]))
+    parts = []
+    for c, gl in groups:
+        joined = '\n'.join(gl)
+        if c:
+            txt = re.sub(r'\n+', '<br>', esc(joined))
+            parts.append('<div class="seg-chart">%s</div>' % txt)
+        else:
+            txt = re.sub(r'(?:\u3000{2,}|\n)+', '<br>', esc(joined))
+            parts.append('<div class="seg-prose">%s</div>' % txt)
+    return ''.join(parts)
+
+
 def strip_label(t):
     t = (t or '').strip()
     m = re.match(r'^【([^】]{1,4})】\s*\n?', t)
@@ -664,7 +700,7 @@ def emit_pair(u, kind, sid, used=None):
     return ('<div class="%s"%s><div class="%s">【%s】%s</div>'
             '<div class="t">%s%s</div></div>'
             % (pcls, idattr, cls, esc(label), fmt(u['source']),
-               fmt(u['translation']), note_html))
+               fmt_tr(u['translation']), note_html))
 
 
 def main():

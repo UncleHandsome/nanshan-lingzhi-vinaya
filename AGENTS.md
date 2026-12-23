@@ -10,7 +10,7 @@
 
 **從根源徹底解決問題：改造成因，不修表象、不打補丁、不繞過。**
 
-> **血的教訓（2026-12-23，合編段落錯置連續多輪未修好）**：同一批「【記文】放錯位置／整段重複／切斷提示外洩」修了好幾次仍復現，原因是**一直在改渲染器（`-source` 的掛點規則），卻沒動造成錯置的權威資料**。往後遇到段落／對位／重複問題，**先定位資料流是哪一層出錯，改那一層，禁止只改渲染器交差**（詳見 §5.9）。判定方法：同一錯象改完渲染器後重出仍在 → 必在資料層，立即停手改源頭。
+> 遇到段落錯置、重複或提示外洩等問題，先定位錯誤落在資料流哪一層（見 §5.9），**改造成因的那一層，不在下游渲染器反覆修補**；若同一錯象改完渲染器重出仍在，即表示根源在資料層，應停手回源頭處理。
 
 ### 0.1 唯一資料來源
 
@@ -194,6 +194,12 @@ python -X utf8 _src/build_all.py --release  # 另同步 GitHub Release（需 GH_
 6. trim 對不到拆分代號（u 代號）、kept=0 時報錯 → 已知手動處理流程（手冊 §2.6）。
 7. PowerShell 內嵌長 `python -c` 會吃引號 → 腳本寫成 `.py` 檔再跑；暫存腳本放 `C:\Users\lionc\AppData\Local\Temp\opencode\`，不要散落根目錄。
 8. 在 OneDrive 上大量刪檔非常慢且同步刪除所有裝置 → 刪除前先備份到專案外；不要對不確定的目錄用遞迴刪除。
+9. **合編段落錯置／整段重複／提示外洩：先定位資料流層級，勿在渲染器反覆修補**。合編段落的資料流分四層，改錯層即無法根治：
+   - 顯示原文：`定稿/*.jsonl` 的 `source`／`display_source`（`display_source` 為去會本標籤的顯示切片；相鄰兩筆 row 若誤填同一段合併原文，會造成整段重複）。
+   - 段落對位與交錯順序：`定稿/對位結果_20261125/pairs_v2_index.json` 的 `units`（`chao`＝鈔文句段、`ji`＝記文 row key）。`chao: []` 的「裸記文 unit」會被 `site_hebian2.py:emit_units` 歸到該篇第一卷（`first_vol_of_ch`），與原本相鄰的戒條拆散、集中堆到篇首。修法是將裸記文 `ji` 併入其邏輯宿主 unit（緊鄰前一個帶 `chao` 的 unit）並刪除裸 unit，且須保持 `seen_c`／`seen_j` 各不出現兩次。
+   - 譯文：`定稿/*.jsonl` 的 `translation`／`segments[].translation`。審閱期殘留的「切斷／承接／接前」等獨立流程括號句須清除（「承接上文」多數是正文中正常的文義銜接，只刪獨立的流程括號句）。
+   - 渲染器：`_src/site_hebian2.py`（卷頁）、`site_hebian_chapters.py`（章節頁）、`export_hebian_books.py:load_vol`（**合編 Word/PDF 的譯文來自 `docs/hebian/<卷>.html`，不是直接讀定稿**）。這層只負責照資料輸出。
+   - **修對流程**：先 `canonical_guard.py` → 改定稿／對位資料（備份＋核對 `source==raw` 不變）→ 跑完整網站段（`render_canonical_cb` 五書→`build_pian_volume_map`→`site_hebian2`→`yf22`→`site_hebian_chapters`→`build_search_index`→`build_nav_data`；只單跑其中幾支會打亂索引）→ `validate_site.py errors 0` → 需要時重出合編 PDF／影印版 → `qa_photocopy.py ALL OK` → PDF 文本層逐項核對目標錯象歸零。
 
 ---
 

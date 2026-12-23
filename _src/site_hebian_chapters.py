@@ -258,12 +258,30 @@ def main():
                 all_pairs.append((vp['vol'], 'pair', (h, m.group(1) if m else '')))
     print('合編 pair', sum(1 for x in all_pairs if x[1] == 'pair'))
 
+    # 跨卷重複的 <h2 id="p14">（第14篇跨卷中之一～之三）不能一律映射到「第14篇首章」，
+    # 否則卷中之二／之三／之四開頭的戒名鈔段（如 uc-620「無主僧不處分過量房戒第六」、
+    # uc-681「與未具人同誦戒六」）會被誤植到「隨戒釋相（一）」末尾，造成標題錯位、
+    # 鈔記分離。對這類無記文 key 的篇頭鈔段，改以「同卷內緊隨首個可解析 uj 記文的章節」
+    # 決定歸屬（units 交錯渲染下，緊隨記文即該鈔段對應記文）。
+    N_ap = len(all_pairs)
+    next_ch = [None] * N_ap
+    _last = None
+    for _i in range(N_ap - 1, -1, -1):
+        _vol, _kind, _pay = all_pairs[_i]
+        if _i + 1 < N_ap and all_pairs[_i + 1][0] != _vol:
+            _last = None
+        if _kind == 'pair':
+            _m = re.match(r'^uj-(\d+)', _pay[1])
+            if _m and _m.group(1) in key2ch:
+                _last = key2ch[_m.group(1)]
+        next_ch[_i] = _last
+
     assigned = [[] for _ in merged]
     cur = 0
     drops = 0
     h2_idx = None
     fresh = False
-    for vol, kind, pay in all_pairs:
+    for _i, (vol, kind, pay) in enumerate(all_pairs):
         if kind == 'h2':
             if pay in label2idx:
                 h2_idx = label2idx[pay]
@@ -276,7 +294,7 @@ def main():
             ci = key2ch.get(m.group(1))
             fresh = False
         elif fresh and h2_idx is not None:
-            ci = h2_idx
+            ci = next_ch[_i] if next_ch[_i] is not None else h2_idx
         if ci is None:
             ci = cur
         elif ci < cur:

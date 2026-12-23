@@ -23,6 +23,7 @@ import re
 import shutil
 import subprocess
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 from docx import Document
 from docx.enum.section import WD_SECTION
@@ -161,10 +162,10 @@ def _heading(doc, text, first=False):
 def _chapter(doc, text, page_break=True):
     p = doc.add_paragraph(style='Heading 2')
     pf = p.paragraph_format
-    pf.space_before = Pt(8)
-    pf.space_after = Pt(3)
+    pf.space_before = Pt(4)
+    pf.space_after = Pt(2)
     pf.keep_with_next = True
-    pf.line_spacing = 1.15
+    pf.line_spacing = 1.0
     if page_break:
         pf.page_break_before = True
     EK.set_run(p.add_run(text), 12.5, True, RGBColor(0x6B, 0x5B, 0x4A))
@@ -187,7 +188,7 @@ def _single_body(doc, items):
         p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.space_before = Pt(1)
         p.paragraph_format.space_after = Pt(0)
-        p.paragraph_format.line_spacing = 1.15
+        p.paragraph_format.line_spacing = 1.0
         EK.set_run(p.add_run('【%s】' % label), EK.LABEL_PT, True,
                    EK.LABEL_COLORS.get(label, EK.SRC_COLOR))
         EK.set_run(p.add_run(src), EK.BODY_PT, False, EK.SRC_COLOR)
@@ -197,7 +198,7 @@ def _single_body(doc, items):
             p2.paragraph_format.left_indent = Cm(0.35)
             p2.paragraph_format.space_before = Pt(0)
             p2.paragraph_format.space_after = Pt(3)
-            p2.paragraph_format.line_spacing = 1.15
+            p2.paragraph_format.line_spacing = 1.0
             EK.left_border(p2)
             EK.set_run(p2.add_run(tr), EK.TR_PT, False, EK.TR_COLOR)
         if note:
@@ -206,7 +207,7 @@ def _single_body(doc, items):
             p3.paragraph_format.left_indent = Cm(0.45)
             p3.paragraph_format.space_before = Pt(1)
             p3.paragraph_format.space_after = Pt(5)
-            p3.paragraph_format.line_spacing = 1.15
+            p3.paragraph_format.line_spacing = 1.0
             EK.set_run(p3.add_run('補註：'), 9.5, True, NOTE_LABEL_COLOR)
             for li, line in enumerate(_note_lines(note)):
                 if li:
@@ -222,6 +223,31 @@ def _flush_two_col(doc, pairs):
     for i, w in enumerate((7.2, 10.8)):
         tbl.columns[i].width = Cm(w)
     for label, src, tr, note in pairs:
+        if EK.is_diagram(src, tr):
+            # 框圖：跨兩欄全寬合併一列，避免擠在 7.2cm 窄欄折行錯亂
+            row = tbl.add_row()
+            EK.no_row_split(row)
+            cell = row.cells[0].merge(row.cells[1])
+            cell.width = Cm(18.0)
+            first = True
+            if label:
+                lp = EK._cell_para(cell, first, gap=0)
+                first = False
+                lp.paragraph_format.line_spacing = 1.0
+                EK.set_run(lp.add_run('【%s】' % label), EK.LABEL_PT, True,
+                           EK.LABEL_COLORS.get(label, EK.SRC_COLOR))
+            for line in [x for x in (src or '').split('\n') if x.strip()]:
+                p = EK._cell_para(cell, first, gap=0)
+                first = False
+                p.paragraph_format.line_spacing = 1.0
+                EK.set_run(p.add_run(line), 9, False, EK.SRC_COLOR)
+            for line in [x for x in (tr or '').split('\n') if x.strip()]:
+                p = EK._cell_para(cell, False, gap=0)
+                p.paragraph_format.left_indent = Cm(0.3)
+                p.paragraph_format.line_spacing = 1.0
+                EK.set_run(p.add_run(line), 9, False, EK.TR_COLOR)
+            EK._cell_bottom_border(cell)
+            continue
         row = tbl.add_row()
         EK.no_row_split(row)
         left, right = row.cells[0], row.cells[1]
@@ -265,24 +291,21 @@ def _two_col_body(doc, items):
 
 
 def _entries(items, label):
-    entries = [('凡　例', 1), (label, 1)]
+    entries = [(label, 1)]
     for it in items:
         if it[0] == 'h':
             entries.append((it[1], 2))
     return entries
 
 
-def _build_doc(label, items, two, pages):
+def _build_doc(label, items, two, pages, booklet=None):
+    EK.set_layout_fonts(two)
     doc = Document()
     EK.setup_styles(doc)
     EK.page_setup(doc)
-    EK.add_title(doc, TITLE, SERIES, label, '唐·道宣律師　撰／宋·元照律師　述')
-    # 凡例
-    doc.add_section(WD_SECTION.NEW_PAGE)
-    EK.add_fanli(doc, TITLE, ['鈔文', '記文'],
-                 extra='一、本書為《四分律刪繁補闕行事鈔》（道宣）與《四分律行事鈔資持記》（元照）句級合編白話對照本，逐段以【鈔文】／【記文】對照編排。')
-    # 目錄
-    doc.add_section(WD_SECTION.NEW_PAGE)
+    # 首頁＝封面＋本冊目錄（同一頁，重新設計）
+    EK.add_title(doc, TITLE, SERIES, label, '唐·道宣律師　撰／宋·元照律師　述',
+                 booklet=booklet, ver_line=EK.version_line(two))
     entries = _entries(items, label)
     EK.add_toc(doc, entries, pages)
     # 正文
@@ -300,16 +323,12 @@ def _build_doc(label, items, two, pages):
 def _setup_headers(doc, label, placeholder):
     for si, section in enumerate(doc.sections):
         if si == 0:
-            EK.header_footer(section, TITLE, label, cover=True)
-        elif si == 1:
-            EK.header_footer(section, TITLE, label, kind='fanli')
-        elif si == 2:
-            EK.header_footer(section, TITLE, label, kind='toc')
+            EK.header_footer(section, TITLE, label, cover=True)  # 封面＋本冊目錄同頁
         else:
             EK.header_footer(section, TITLE, label, kind='body', placeholder=placeholder)
 
 
-def build(vol, two, do_pdf=True, pages=None, label=None, outdir=None):
+def build(vol, two, do_pdf=True, pages=None, label=None, outdir=None, booklet=None):
     label = label or vol
     items = load_vol(vol, pages)
     layout = '雙欄' if two else '單欄'
@@ -318,14 +337,19 @@ def build(vol, two, do_pdf=True, pages=None, label=None, outdir=None):
         ddir = pdir = outdir
     os.makedirs(ddir, exist_ok=True); os.makedirs(pdir, exist_ok=True)
     slug = label.replace('　', '').replace('・', '_').replace(' ', '')
-    base = ('%s_%s' % (TITLE, slug)) if outdir else ('%s_%s_白話對照本_%s' % (TITLE, slug, layout))
+    if outdir:
+        base = '%s_%s' % (TITLE, slug)
+    elif booklet:
+        base = '%s_第%02d冊_%s_白話對照本_%s' % (TITLE, booklet, slug, layout)
+    else:
+        base = '%s_%s_白話對照本_%s' % (TITLE, slug, layout)
     docx = os.path.join(ddir, base + '.docx')
     pdf = os.path.join(pdir, base + '.pdf')
     entries0 = _entries(items, label)
-    placeholder = entries0[2][0] if len(entries0) > 2 else label
+    placeholder = entries0[1][0] if len(entries0) > 1 else label
 
     if not do_pdf:
-        doc, entries = _build_doc(label, items, two, {})
+        doc, entries = _build_doc(label, items, two, {}, booklet=booklet)
         _setup_headers(doc, label, placeholder)
         doc.save(docx)
         return docx, None, 'docx-only'
@@ -336,7 +360,7 @@ def build(vol, two, do_pdf=True, pages=None, label=None, outdir=None):
     tight = False
     pages_map = {}
     for attempt in range(3):
-        doc1, entries = _build_doc(label, items, two, {})
+        doc1, entries = _build_doc(label, items, two, {}, booklet=booklet)
         _setup_headers(doc1, label, placeholder)
         p1docx = os.path.join(tmpdir, 'p1.docx')
         p1pdf = os.path.join(tmpdir, 'p1.pdf')
@@ -358,7 +382,7 @@ def build(vol, two, do_pdf=True, pages=None, label=None, outdir=None):
             continue
         break
     for fix in range(2):
-        doc2, entries = _build_doc(label, items, two, pages_map)
+        doc2, entries = _build_doc(label, items, two, pages_map, booklet=booklet)
         _setup_headers(doc2, label, placeholder)
         doc2.save(docx)
         if not EK._convert_pdf(docx, pdf):
@@ -396,7 +420,8 @@ def main():
                 docx, pdf, st = build(vol, two, not a.no_pdf, pages, a.label or None, a.outdir or None)
                 print('->', docx, pdf or 'PDF FAIL', st, flush=True)
         return
-    for vol in VOLS:
+    tasks = []
+    for no, vol in enumerate(VOLS, 1):  # 合編一書，12 卷各自從第 01 冊起
         if a.vol and vol != a.vol:
             continue
         for two in (False, True):
@@ -404,9 +429,26 @@ def main():
                 continue
             if a.layout == 'double' and not two:
                 continue
-            print('build hebian', vol, '雙欄' if two else '單欄', flush=True)
-            docx, pdf, st = build(vol, two, not a.no_pdf)
+            tasks.append((vol, two, no))
+    # 加速：分單欄／雙欄兩批並行，同批字級全域量固定、各轉換獨立 LO profile
+    workers = max(1, min(6, int(os.environ.get('PDF_WORKERS', '4'))))
+    for two in (False, True):
+        grp = [t for t in tasks if t[1] == two]
+        if not grp:
+            continue
+        EK.set_layout_fonts(two)
+
+        def _one(t):
+            vol, _two, no = t
+            print('build hebian', vol, '第%02d冊' % no, '雙欄' if _two else '單欄', flush=True)
+            docx, pdf, st = build(vol, _two, not a.no_pdf, booklet=no)
             print('->', docx, pdf or 'PDF FAIL', st, flush=True)
+            return st
+
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            for st in ex.map(_one, grp):
+                if st == 'pdf-fail':
+                    raise SystemExit('PDF 轉換失敗，中止')
 
 
 if __name__ == '__main__':

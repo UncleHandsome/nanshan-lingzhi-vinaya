@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 import uuid
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
@@ -37,15 +38,15 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SOFFICE = shutil.which('soffice') or r'C:\Program Files\LibreOffice\program\soffice.exe'
 FONT = 'DFKai-SB'  # 標楷體
-BODY_PT = 12       # 單欄：原文 12／白話 13（與影印版小 1pt 一致）
-TR_PT = 13
+BODY_PT = 13       # 單欄／雙欄皆 原文 13／白話 12（與影印版一致）
+TR_PT = 12
 LABEL_PT = 10.5
 
 
 def set_layout_fonts(two):
-    """一般版與影印版共用字級：單欄 原文 12／白話 13，雙欄 原文 13／白話 12。"""
+    """一般版與影印版共用字級：單欄／雙欄皆 原文 13／白話 12。"""
     global BODY_PT, TR_PT
-    BODY_PT, TR_PT = (13, 12) if two else (12, 13)
+    BODY_PT, TR_PT = 13, 12
 
 
 def build_stamp():
@@ -611,11 +612,22 @@ def no_row_split(row):
 DIAGRAM_CHARS = '┬├└┐┌│─▲┼┴┤╭╮╰╯'
 
 
+def _fit_pt(line, base=9.0, cap=54.0):
+    """圖表行依全形寬度自動縮排字級，避免折行破壞對齊（下限 6pt）。"""
+    w = 0.0
+    for c in line:
+        w += 1.0 if unicodedata.east_asian_width(c) in 'WF' else 0.5
+    if w <= cap:
+        return base
+    return max(6.0, round(base * cap / w, 1))
+
+
 def is_diagram(src, tr):
     """判斷是否為 ASCII 框圖段：原文含 2 個以上框線字元，或白話圖表說明含框線。"""
     s = src or ''
     t = tr or ''
     return (sum(1 for c in s if c in DIAGRAM_CHARS) >= 2
+            or ('\n' in s and any(c in s for c in '┌┐└┘├┤┬┴┼'))
             or (('圖表' in t or '第一行' in t or '第一位' in t)
                 and sum(1 for c in t if c in DIAGRAM_CHARS) >= 3))
 
@@ -701,12 +713,12 @@ def _build_pairs_two_col(doc, rows):
                     p = _cell_para(cell, first, gap=0)
                     first = False
                     p.paragraph_format.line_spacing = 1.0
-                    _dr = p.add_run(line); set_run(_dr, 9, False, SRC_COLOR); _dr.font.name = 'NSimSun'; _dr._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), 'NSimSun')
+                    _dr = p.add_run(line); set_run(_dr, 9, False, SRC_COLOR); _dr.font.name = 'NSimSun'; _dr._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), 'NSimSun'); _dr.font.size = Pt(_fit_pt(line))
                 for line in [x for x in tr.split('\n') if x.strip()]:
                     p = _cell_para(cell, False, gap=0)
                     p.paragraph_format.left_indent = Cm(0.3)
                     p.paragraph_format.line_spacing = 1.0
-                    _dr = p.add_run(line); set_run(_dr, 9, False, TR_COLOR); _dr.font.name = 'NSimSun'; _dr._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), 'NSimSun')
+                    _dr = p.add_run(line); set_run(_dr, 9, False, TR_COLOR); _dr.font.name = 'NSimSun'; _dr._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), 'NSimSun'); _dr.font.size = Pt(_fit_pt(line))
                 _cell_bottom_border(cell)
                 continue
             row = tbl.add_row()
@@ -723,7 +735,7 @@ def _build_pairs_two_col(doc, rows):
                                 LABEL_COLORS.get(lab, SRC_COLOR))
                     _rr = p.add_run(sp); set_run(_rr, BODY_PT, False, SRC_COLOR)
                     if is_diagram(src, tr):
-                        _rr.font.name = 'NSimSun'; _rr._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), 'NSimSun'); _rr.font.size = Pt(9)
+                        _rr.font.name = 'NSimSun'; _rr._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), 'NSimSun'); _rr.font.size = Pt(_fit_pt(sp))
             if tr:
                 for tp in tr.split('\n'):
                     p2 = _cell_para(right, first_r)
@@ -809,7 +821,7 @@ def _build_doc(book, title, series, vol, rows, two, pages, tight=False, booklet=
                                 LABEL_COLORS.get(lab, SRC_COLOR))
                     _rr = p.add_run(sp); set_run(_rr, BODY_PT, False, SRC_COLOR)
                     if is_diagram(src, tr):
-                        _rr.font.name = 'NSimSun'; _rr._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), 'NSimSun'); _rr.font.size = Pt(9)
+                        _rr.font.name = 'NSimSun'; _rr._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), 'NSimSun'); _rr.font.size = Pt(_fit_pt(sp))
                 if tr:
                     tr_lines = tr.split('\n')
                     for ti2, tp in enumerate(tr_lines):

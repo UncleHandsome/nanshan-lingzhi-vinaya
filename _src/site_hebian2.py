@@ -131,6 +131,24 @@ def split_ji_rows(ji):
     return out
 
 
+def expand_ji_code(code, ji_by_key):
+    """記文代號 → 定稿實際 key 清單，相容「定稿拆 row、對位索引仍用舊 base key」。
+
+    定稿曾把部分記文 row 依 CBETA 段拆成 <key>-1..N（如 11479→11479-1..24、
+    9382→9382-2），而 pairs_v2_index.json 的 chao2ji／ji2chao／units 仍記拆分前的
+    <key>。若直接查 ji_by_key 會找不到而把整串記文當 orphan 補到卷末，造成鈔記錯位
+    （如第14篇「結示中…三宗戒體大綱」24 段被倒到「僧殘篇中」之後）。此處擴展還原。
+    """
+    code = str(code)
+    if code in ji_by_key:
+        return [code]
+    subs = [k for k in ji_by_key
+            if re.match(r'^' + re.escape(code) + r'-(\d+)$', k)]
+    if subs:
+        return sorted(subs, key=lambda k: int(k.rsplit('-', 1)[1]))
+    return [code]
+
+
 def build_units(raw_units, chao, ji, ch_by_key, ji_by_key, chao_chapter):
     """把 pairs_v2_index.json 的 `units` 解析成 {篇: [unit 索引]}。
 
@@ -151,8 +169,9 @@ def build_units(raw_units, chao, ji, ch_by_key, ji_by_key, chao_chapter):
                 if ch is not None:
                     votes[ch] += 1
             for code in unit.get('ji') or []:
-                for i in ji_by_key.get(str(code), []):
-                    votes[ji[i]['ch']] += 1
+                for k in expand_ji_code(code, ji_by_key):
+                    for i in ji_by_key.get(str(k), []):
+                        votes[ji[i]['ch']] += 1
         if not votes:
             print('WARN units %s 無法判定篇，略過' % scope)
             continue
@@ -172,17 +191,18 @@ def build_units(raw_units, chao, ji, ch_by_key, ji_by_key, chao_chapter):
                         cidx.append(i)
             jidx = []
             for code in unit.get('ji') or []:
-                cand = [i for i in ji_by_key.get(str(code), [])
-                        if ji[i]['ch'] == ch]
-                if not cand:
-                    cand = ji_by_key.get(str(code), [])
-                if not cand:
-                    print('WARN units %s 記文不存在：%s' % (scope, code))
-                    continue
-                if len(cand) > 1:
-                    # 同章多筆（tail／head 同章）：head／body 優先，其次取先者
-                    cand = sorted(cand, key=lambda i: (ji[i].get('part') == 'tail', i))
-                jidx.append(cand[0])
+                for k in expand_ji_code(code, ji_by_key):
+                    cand = [i for i in ji_by_key.get(str(k), [])
+                            if ji[i]['ch'] == ch]
+                    if not cand:
+                        cand = ji_by_key.get(str(k), [])
+                    if not cand:
+                        print('WARN units %s 記文不存在：%s' % (scope, k))
+                        continue
+                    if len(cand) > 1:
+                        # 同章多筆（tail／head 同章）：head／body 優先，其次取先者
+                        cand = sorted(cand, key=lambda i: (ji[i].get('part') == 'tail', i))
+                    jidx.append(cand[0])
             specs.append(dict(chao=cidx, ji=jidx))
         # 同一 scope：每段鈔文、每筆記文只能出現一次
         seen_c = [i for s in specs for i in s['chao']]
@@ -334,6 +354,10 @@ def main():
     for i, u in enumerate(ji):
         k = str(u['key'])
         targets = [t for t in (ji2c.get(k) or []) if t in chao_unit_keys]
+        if not targets and '-' in k and k.rsplit('-', 1)[1].isdigit():
+            # 定稿拆出的 <key>-N：回退用舊 base key 查對位
+            targets = [t for t in (ji2c.get(k.rsplit('-', 1)[0]) or [])
+                       if t in chao_unit_keys]
         if not targets:
             continue
         t = min(targets, key=lambda x: key_pos.get(x, 1 << 30))
@@ -423,10 +447,17 @@ def main():
         v.sort()
 
     # orphan 記段：沒有鈔段對到，或對到的鈔段不在頁面上（如篇題列）
+    # 已由 units 交錯輸出的記段不算 orphan（含跨卷 unit，如 14508 隨 GAP43
+    # 在卷中之二輸出；若誤判為 orphan，會被所屬篇首卷提前補到卷末而錯位）。
+    unit_ji = {j for specs in units_by_ch.values() for sp in specs for j in sp['ji']}
     orphan_by_vol = collections.defaultdict(list)
     for i, u in enumerate(ji):
+        if i in unit_ji:
+            continue
         k = str(u['key'])
         targets = ji2c.get(k) or []
+        if not targets and '-' in k and k.rsplit('-', 1)[1].isdigit():
+            targets = ji2c.get(k.rsplit('-', 1)[0]) or []
         if targets and any(t in chao_unit_keys for t in targets):
             continue
         v = chap_vol.get(u['ch']) or HB[0]

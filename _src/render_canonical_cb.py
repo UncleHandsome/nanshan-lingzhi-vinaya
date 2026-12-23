@@ -591,7 +591,9 @@ def main():
                     continue
                 local = per_vol_marks[v]
                 if not local or local[0][0] > sel[0]['raw_start']:
-                    per_vol_marks[v] = [(min(a, sel[0]['raw_start']), ck0)] + local
+                    # 卷四卷首（含卷題前書名行）是第5篇單提義門，不應回退成上一篇「4 捨墮篇」
+                    fill = local[0][1] if (v == '卷四' and local) else ck0
+                    per_vol_marks[v] = [(min(a, sel[0]['raw_start']), fill)] + local
 
         # ── 第一遍：每卷節序，計算同篇出現次數（續篇標記） ──
         vol_rows = {}

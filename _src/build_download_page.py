@@ -28,14 +28,13 @@ SRC = {
     ('雙欄', 'DOCX'): os.path.join(B, '白話對照本', '標楷_雙欄_DOCX'),
     ('雙欄', 'PDF'): os.path.join(B, '白話對照本', '標楷_雙欄_PDF'),
 }
-BOOK_ORDER = ['行事鈔', '戒本疏', '業疏', '尼鈔', '義鈔', '資持記', '合編']
+# 行事鈔／資持記單本已停止出書，下載頁只列四書＋合編
+BOOK_ORDER = ['戒本疏', '業疏', '尼鈔', '義鈔', '合編']
 BOOK_LABEL = {
-    '行事鈔': '四分律刪繁補闕行事鈔',
     '戒本疏': '四分律含注戒本疏行宗記',
     '業疏': '四分律刪補隨機羯磨疏',
-    '尼鈔': '四分律比丘尼鈔',
+    '尼鈔': '四分比丘尼鈔',
     '義鈔': '四分律拾毘尼義鈔',
-    '資持記': '四分律行事鈔資持記',
     '合編': '四分律行事鈔資持記・句級合編',
 }
 
@@ -43,7 +42,7 @@ BOOK_LABEL = {
 def book_of(fn):
     if '合編' in fn:
         return '合編'
-    for k in ['行事鈔', '戒本疏', '業疏', '尼鈔', '義鈔', '資持記']:
+    for k in ['戒本疏', '業疏', '尼鈔', '義鈔']:
         if k in fn:
             return k
     return '其他'
@@ -97,7 +96,7 @@ def load_pian_map():
 
 def load_photo_index():
     """影印版索引（冊數、最大頁數），由 export_photocopy_books.py 產生。"""
-    p = os.path.join(B, '白話對照本', '影印版', 'index.json')
+    p = os.path.join(B, '白話對照本', '影印版_index.json')
     if os.path.exists(p):
         return json.load(io.open(p, encoding='utf-8'))
     return {}
@@ -379,15 +378,14 @@ def build_from_manifest(man):
     # 按篇找：篇名 → 卷下載列錨點（解決「不知道第N篇在哪一卷」）
     L.append(pian_find_html(load_pian_map()))
 
-    # 黑白影印版：每冊 ≤300 頁、封面首頁、雙面裝訂邊
+    # 黑白影印版：每冊 ≤400 頁、封面首頁、雙面裝訂邊
     pc_idx = load_photo_index()
     if pc_idx.get('items'):
         pc_links = []
         for label, key in [('全部', '影印版_全部')] + [
             (bk, '影印版_' + zlab) for bk, zlab in [
-                ('行事鈔', '行事鈔'), ('戒疏', '戒疏'), ('業疏', '業疏'),
-                ('尼鈔', '尼鈔'), ('義鈔', '義鈔'), ('資持記', '資持記'),
-                ('合編', '合編本')]]:
+                ('戒疏', '戒疏'), ('業疏', '業疏'),
+                ('尼鈔', '尼鈔'), ('義鈔', '義鈔'), ('合編', '合編本')]]:
             it = zips.get(key)
             if it:
                 pc_links.append(
@@ -398,7 +396,7 @@ def build_from_manifest(man):
             L.append('<section class="dl-photo">'
                      '<div class="dl-head"><h2>黑白影印版</h2>'
                      '<span class="dl-meta">%d 冊・最多 %d 頁</span></div>'
-                     '<p class="dl-note">篇章重新分配，每冊不超過 300 頁；首頁封面、'
+                     '<p class="dl-note">篇章重新分配，每冊不超過 400 頁；首頁封面、'
                      '黑白印刷、雙面裝訂邊（奇頁左／偶頁右）。含各冊 DOCX 與 PDF。</p>'
                      '<div class="dl-photo-links">%s</div></section>'
                      % (len(pc_idx['items']),
@@ -420,7 +418,7 @@ def build_from_manifest(man):
         L.append('</tbody></table></section>')
 
     # 排法跟首頁一致：左欄 行事鈔系列（行事鈔／資持記／合編）；右欄 其他（戒疏／業疏／尼鈔／義鈔）
-    left = ['行事鈔', '資持記', '合編']
+    left = ['合編']
     right = ['戒本疏', '業疏', '尼鈔', '義鈔']
     extra = [bk for bk in BOOK_ORDER if bk in groups and bk not in left + right]
     left += extra

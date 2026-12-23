@@ -1,30 +1,33 @@
 # -*- coding: utf-8 -*-
-"""黑白影印版：每冊 ≤300 頁、封面首頁、鏡像裝訂邊（奇頁左／偶頁右）。
+"""黑白影印版：每冊 ≤400 頁、封面＋本冊目錄首頁、鏡像裝訂邊、右上角動態篇名。
 
-設計取捨（2026-12-21）：
-- 只做單欄：黑白影印以閱讀清晰度優先；若需要雙欄可另加。
-- 分批單位：六書依「卷→chunk（分卷）」，合編依「卷→篇」，避免把一篇拆到兩冊；
-  單一分卷／篇過大時才在內部按段落數切開。
-- 頁數估算：借既有單欄 PDF 的頁數作比例估算（起算頁 4、末頁為版權頁）。
-  影印版字級較小、無凡例目錄，實測頁數約為原版的 0.73～0.75，故用 0.75
-  估算、目標 285 頁；轉出後逐一驗證 ≤300，超標即中止不產出。
-- 黑白：所有字、線、標籤一律黑／灰，無棕色、藍色等彩色。
-- 裝訂邊：Word 設定 mirrorMargins，內側 2.2cm、外側 1.2cm；
-  實測 LibreOffice 轉 PDF 後奇頁左邊距 2.2cm、偶頁右邊距 2.2cm。
-- 封面為第 1 頁（左右對稱、無頁眉頁尾）；正文自新頁起，頁碼從 1 重算。
+體例（2026-12-22 定稿）：
+- 資料夾扁平命名，比照 標楷_單欄_DOCX：
+    白話對照本/影印版_{單欄|雙欄}_{DOCX|PDF}/
+- 統一字級直接作為正式影印版（單欄／雙欄皆 原文 13/白話 12）。
+- 冊號：每本書各自從 001 起連續編號，檔名先書名再編號。
+- 首頁＝封面＋本冊目錄（與一般版共用 add_title／add_toc 設計，雙欄附頁碼、不截斷）；
+  正文頁碼從 1 重算，頁眉右上角以 STYLEREF "Heading 2" 動態顯示當前篇名。
+- 分批：以「整篇」為最小單位（實測 PDF 頁數）DP 平衡裝冊，每冊 ≤400 頁，
+  單篇超過上限才在篇內切；不為了平均而拆篇。
+- 裝訂邊：Word `w:mirrorMargins`，內側 2.2cm、外側 1.2cm；黑白灰階。
+- 行事鈔／資持記只出句級合編，不單獨出書。
 
-產出：白話對照本/影印版/{PDF,DOCX}/<書名>_影印版_第NN冊.{pdf,docx}
 執行：python -X utf8 _src/export_photocopy_books.py
 """
 import argparse
 import io
 import json
+import math
 import os
 import re
 import shutil
 import subprocess
+import tempfile
+import threading
 import uuid
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 
 from docx import Document
 from docx.enum.section import WD_SECTION
@@ -39,31 +42,79 @@ import export_hebian_books as EH
 B = EK.B
 FONT = 'DFKai-SB'
 SOFFICE = EK.SOFFICE
-OUT_DIR = os.path.join(B, '白話對照本', '影印版')
-PDF_DIR = os.path.join(OUT_DIR, 'PDF')
-DOCX_DIR = os.path.join(OUT_DIR, 'DOCX')
+ROOT = os.path.join(B, '白話對照本')
+INDEX = os.path.join(ROOT, '影印版_index.json')
+TEST_ROOT = ''   # 部分重建時設為測試目錄，避免污染正式產出
 
-MAX_PAGES = 300
-TARGET_PAGES = 285
-PAGE_FACTOR = 0.75   # 影印版实测页数／原单栏页数
-BODY_PT = 13
-TR_PT = 12
+MAX_PAGES = 400
+CAP_PAGES = 392          # 裝冊估算硬上限（留 8 頁給封面＋分頁誤差）
+TARGET_PAGES = 360       # DP 平衡目標（實測落點約 280–392）
+MEASURE_TAG = '@@PM%03d@@'
 LABEL_PT = 10
 
+# 版本：(資料夾前綴, 版面中文, two, 原文pt, 白話pt)
+# 只保留小 1pt 字級，直接作為正式影印版（單欄／雙欄皆 13/12）
+EDITIONS = [
+    ('影印版', '單欄', False, 13, 12),
+    ('影印版', '雙欄', True,  13, 12),
+]
+BODY_PT, TR_PT = 13, 12
+# 緊湊行距：改用固定值（字級+2pt）取代倍數 1.0。Word/LibreOffice 的倍數 1.0
+# 對中文字體仍保留完整 ascent/descent，約 19.8pt；固定 15pt 明顯更緊且不壓字。
+LINE_PT = 15
+
 INK = RGBColor(0x11, 0x11, 0x11)
+TR_INK = RGBColor(0x22, 0x22, 0x22)  # 白話深色：黑白影印不糊，仍較原文略淡以存層次
 GREY = RGBColor(0x44, 0x44, 0x44)
 LIGHT = RGBColor(0x77, 0x77, 0x77)
 
-# 與 expose 版一致，但不帶任何彩色
-BOOKS = [(b, t, s) for b, t, s in EK.BOOKS] + [
-    ('hebian', EH.TITLE, EH.SERIES)]
+# 影印版只出：戒疏、業疏、尼鈔、義鈔、合編
+# beilan（備覽略編）為一般版新增書，不在影印版範圍，排除以免 SHORT/QA 誤報。
+BOOKS = [(b, t, s) for b, t, s in EK.BOOKS
+         if b not in ('xingshichao', 'zhichi', 'beilan')] + [('hebian', EH.TITLE, EH.SERIES)]
 SHORT = {
     'xingshichao': '行事鈔', 'jieshu': '戒疏', 'yeshu': '業疏',
     'nicao': '尼鈔', 'yichao': '義鈔', 'zhichi': '資持記', 'hebian': '合編',
 }
-SRC_PDF = os.path.join(B, '白話對照本', '標楷_單欄_PDF')
 
 
+def set_layout_fonts(body_pt, tr_pt):
+    global BODY_PT, TR_PT, LINE_PT
+    BODY_PT, TR_PT = body_pt, tr_pt
+    LINE_PT = max(body_pt, tr_pt) + 2   # 固定行距：較大字級 +2pt（使用者選定）
+
+
+# 雙欄「原文欄：白話欄」寬度比（總寬 17.6cm），依書微調以配合原文／白話篇幅
+# 業疏 42:58、合編 34:66，其餘（戒疏／尼鈔／義鈔）維持 40:60
+COL_RATIO = {'yeshu': (42, 58), 'hebian': (34, 66)}
+COL_TOTAL_CM = 17.6
+_col_local = threading.local()
+
+
+def set_col_widths(book):
+    """依書設定當前執行緒的雙欄欄寬（cm），供 add_two_col 與量測共用。"""
+    a, b = COL_RATIO.get(book, (40, 60))
+    left = round(COL_TOTAL_CM * a / (a + b), 2)
+    _col_local.left = left
+    _col_local.right = round(COL_TOTAL_CM - left, 2)
+
+
+def col_widths():
+    l = getattr(_col_local, 'left', 7.0)
+    r = getattr(_col_local, 'right', 10.6)
+    return l, r
+
+
+def edition_dirs(prefix, two):
+    """扁平資料夾：影印版_{單欄|雙欄}_{DOCX|PDF}。"""
+    name = '雙欄' if two else '單欄'
+    stem = '%s_%s' % (prefix, name)
+    root = TEST_ROOT or ROOT
+    return (os.path.join(root, stem + '_DOCX'),
+            os.path.join(root, stem + '_PDF'))
+
+
+# ---------- 基本排版工具（黑白） ----------
 def set_run(run, size=BODY_PT, bold=False, color=INK):
     run.font.name = FONT
     run._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), FONT)
@@ -77,13 +128,10 @@ def left_border(par):
     pPr = par._p.get_or_add_pPr()
     pbdr = pPr.find(qn('w:pBdr'))
     if pbdr is None:
-        pbdr = OxmlElement('w:pBdr')
-        pPr.append(pbdr)
+        pbdr = OxmlElement('w:pBdr'); pPr.append(pbdr)
     left = OxmlElement('w:left')
-    left.set(qn('w:val'), 'single')
-    left.set(qn('w:sz'), '8')
-    left.set(qn('w:space'), '4')
-    left.set(qn('w:color'), '666666')
+    left.set(qn('w:val'), 'single'); left.set(qn('w:sz'), '8')
+    left.set(qn('w:space'), '4'); left.set(qn('w:color'), '666666')
     pbdr.append(left)
 
 
@@ -91,12 +139,9 @@ def bottom_border(par, color='777777', sz='6'):
     pPr = par._p.get_or_add_pPr()
     pbdr = OxmlElement('w:pBdr')
     bt = OxmlElement('w:bottom')
-    bt.set(qn('w:val'), 'single')
-    bt.set(qn('w:sz'), sz)
-    bt.set(qn('w:space'), '2')
-    bt.set(qn('w:color'), color)
-    pbdr.append(bt)
-    pPr.append(pbdr)
+    bt.set(qn('w:val'), 'single'); bt.set(qn('w:sz'), sz)
+    bt.set(qn('w:space'), '2'); bt.set(qn('w:color'), color)
+    pbdr.append(bt); pPr.append(pbdr)
 
 
 def clear_part(part):
@@ -121,6 +166,20 @@ def page_field(par):
     set_run(run, 9, False, GREY)
 
 
+def add_field(par, instr, placeholder='', size=8, color=GREY):
+    """插入 Word 域（STYLEREF 等），LibreOffice 轉 PDF 亦會解析。"""
+    run = par.add_run()
+    f1 = OxmlElement('w:fldChar'); f1.set(qn('w:fldCharType'), 'begin')
+    it = OxmlElement('w:instrText'); it.set(qn('xml:space'), 'preserve'); it.text = instr
+    f2 = OxmlElement('w:fldChar'); f2.set(qn('w:fldCharType'), 'separate')
+    t = OxmlElement('w:t'); t.text = placeholder
+    f3 = OxmlElement('w:fldChar'); f3.set(qn('w:fldCharType'), 'end')
+    for el in (f1, it, f2, t, f3):
+        run._r.append(el)
+    set_run(run, size, False, color)
+    return run
+
+
 def setup_document(doc):
     st = doc.styles['Normal']
     st.font.name = FONT
@@ -128,7 +187,7 @@ def setup_document(doc):
     st.font.size = Pt(BODY_PT)
     st.paragraph_format.space_before = Pt(0)
     st.paragraph_format.space_after = Pt(0)
-    st.paragraph_format.line_spacing = 1.08
+    st.paragraph_format.line_spacing = Pt(LINE_PT)
     for name, size in (('Heading 1', 15), ('Heading 2', 12)):
         hs = doc.styles[name]
         hs.font.name = FONT
@@ -136,11 +195,10 @@ def setup_document(doc):
         hs.font.size = Pt(size)
         hs.font.bold = True
         hs.font.color.rgb = INK
-        hs.paragraph_format.space_before = Pt(8)
-        hs.paragraph_format.space_after = Pt(3)
+        hs.paragraph_format.space_before = Pt(5)
+        hs.paragraph_format.space_after = Pt(2)
         hs.paragraph_format.keep_with_next = True
-        hs.paragraph_format.line_spacing = 1.08
-    # 文件級鏡像邊界：奇頁用左邊距、偶頁用右邊距當裝訂內側
+        hs.paragraph_format.line_spacing = 1.0
     settings = doc.settings.element
     if settings.find(qn('w:mirrorMargins')) is None:
         settings.append(OxmlElement('w:mirrorMargins'))
@@ -151,13 +209,11 @@ def setup_document(doc):
     clear_part(s0.header); clear_part(s0.footer)
 
 
-def setup_body_section(sec, short):
+def setup_body_section(sec, short, placeholder=''):
     sec.page_width = Cm(21.0); sec.page_height = Cm(29.7)
     sec.top_margin = Cm(1.3); sec.bottom_margin = Cm(1.3)
-    # 裝訂內側（奇頁左／偶頁右）2.2cm，外側 1.2cm
     sec.left_margin = Cm(2.2); sec.right_margin = Cm(1.2)
     sec.header_distance = Cm(0.7); sec.footer_distance = Cm(0.7)
-    # 頁碼從 1 起算（封面不計）
     sectPr = sec._sectPr
     pg = sectPr.find(qn('w:pgNumType'))
     if pg is None:
@@ -169,168 +225,419 @@ def setup_body_section(sec, short):
     hp = sec.header.paragraphs[0]
     hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     set_run(hp.add_run(short + '　'), 8, False, GREY)
+    # 右上角動態篇名（與一般版一致，跟隨 Heading 2 篇標題）
+    add_field(hp, 'STYLEREF "Heading 2" \\* MERGEFORMAT', placeholder, 8, GREY)
     bottom_border(hp)
     fp = sec.footer.paragraphs[0]
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     page_field(fp)
 
 
-def add_cover(doc, title, series, short, vol, booklet, local_no, local_total, span):
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(90)
-    set_run(p.add_run(title), 25, True, INK)
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(14)
-    set_run(p.add_run('黑白影印版'), 18, True, INK)
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(8)
-    set_run(p.add_run('影印版第 %02d 冊' % booklet), 14, True, INK)
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(24)
-    set_run(p.add_run('%s　（本卷 %d/%d）' % (vol, local_no, local_total)), 13, False, GREY)
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(4)
-    set_run(p.add_run(span), 11, False, GREY)
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(60)
-    set_run(p.add_run(series), 11, False, GREY)
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(4)
-    set_run(p.add_run('A4・單欄・黑白影印・左（奇）右（偶）裝訂邊'), 9.5, False, LIGHT)
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(4)
-    set_run(p.add_run('本版由定稿資料自動排版，篇章重新分配，每冊不超過 300 頁。'),
-            9.5, False, LIGHT)
+def add_cover(doc, title, series, short, prefix, vol_span, booklet, local_no,
+              local_total, heads, two, book='', pages=None):
+    """首頁＝封面＋本冊目錄，與一般版共用 add_title／add_toc 設計（黑白）。"""
+    edition = '白話對照本・黑白影印（%s）' % ('雙欄' if two else '單欄')
+    author = ('唐·道宣律師　撰／宋·元照律師　述' if book == 'hebian'
+              else EK.BOOK_AUTHORS.get(book))
+    EK.add_title(doc, title, series, vol_span, author, None, booklet=booklet,
+                 edition_label=edition, mono=True, booklet_pad=3,
+                 ver_line=EK.version_line(two, BODY_PT, TR_PT, mono=True))
+    entries = [(h, 2) for h in heads]
+    # 尼鈔僅 31 篇，拆成左右兩半均分、字級加大，避免全擠在左半邊右半留白
+    is_nicao = (book == 'nicao')
+    EK.add_toc(doc, entries, pages, two_col=True, mono=True,
+               size=11.5 if is_nicao else 9.5, half=is_nicao)
 
 
-def add_heading(doc, text, level=1):
-    p = doc.add_paragraph(style='Heading %d' % level)
-    if level == 1:
-        set_run(p.add_run(text), 15, True, INK)
-        bottom_border(p)
-    else:
-        set_run(p.add_run(text), 12, True, INK)
+def add_heading(doc, text):
+    p = doc.add_paragraph(style='Heading 2')
+    set_run(p.add_run(text), 12, True, INK)
     return p
 
 
-def add_par(doc, label, src, tr, note=''):
-    for i, line in enumerate((src or '').split('\n')):
-        if not line.strip():
-            continue
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        p.paragraph_format.space_before = Pt(1 if i == 0 else 0)
-        p.paragraph_format.space_after = Pt(0)
-        p.paragraph_format.line_spacing = 1.08
-        if i == 0 and label:
-            set_run(p.add_run('【%s】' % label), LABEL_PT, True, INK)
-        set_run(p.add_run(line), BODY_PT, False, INK)
-    for i, line in enumerate((tr or '').split('\n')):
-        if not line.strip():
-            continue
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        p.paragraph_format.left_indent = Cm(0.35)
-        p.paragraph_format.space_before = Pt(0)
-        p.paragraph_format.space_after = Pt(3 if i == len((tr or '').split('\n')) - 1 else 0)
-        p.paragraph_format.line_spacing = 1.08
-        left_border(p)
-        set_run(p.add_run(line), TR_PT, False, GREY)
-    for line in [x.strip() for x in (note or '').split('\n') if x.strip()]:
-        p = doc.add_paragraph()
-        p.paragraph_format.left_indent = Cm(0.35)
-        p.paragraph_format.space_before = Pt(1)
-        p.paragraph_format.space_after = Pt(4)
-        set_run(p.add_run('補註：' + line), 10, False, GREY)
+def iter_segments(items, is_hebian):
+    """回傳 (label, src, tr, note)。"""
+    for it in items:
+        if is_hebian:
+            yield it[1], EK.clean(it[2] or ''), EK.clean(it[3] or ''), it[4]
+        else:
+            for lab, src, tr in EK.parts(it):
+                yield lab, EK.clean(src or ''), EK.clean(tr or ''), ''
 
 
-def build_docx(title, series, short, vol, booklet, local_no, local_total, span, groups, is_hebian):
+def add_single(doc, items, is_hebian):
+    for lab, src, tr, note in iter_segments(items, is_hebian):
+        lines = [x for x in src.split('\n') if x.strip()]
+        for i, line in enumerate(lines):
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.line_spacing = Pt(LINE_PT)
+            if i == 0 and lab:
+                set_run(p.add_run('【%s】' % lab), LABEL_PT, True, INK)
+            set_run(p.add_run(line), BODY_PT, False, INK)
+        tlines = [x for x in tr.split('\n') if x.strip()]
+        for i, line in enumerate(tlines):
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.left_indent = Cm(0.35)
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(1 if i == len(tlines) - 1 else 0)
+            p.paragraph_format.line_spacing = Pt(LINE_PT)
+            left_border(p)
+            set_run(p.add_run(line), TR_PT, False, TR_INK)
+        for line in [x.strip() for x in (note or '').split('\n') if x.strip()]:
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Cm(0.35)
+            p.paragraph_format.space_before = Pt(1)
+            p.paragraph_format.space_after = Pt(2)
+            set_run(p.add_run('補註：' + line), 10, False, TR_INK)
+
+
+def cell_border(cell, side, color='888888', sz='4'):
+    tcPr = cell._tc.get_or_add_tcPr()
+    borders = tcPr.find(qn('w:tcBorders'))
+    if borders is None:
+        borders = OxmlElement('w:tcBorders'); tcPr.append(borders)
+    el = OxmlElement('w:' + side)
+    el.set(qn('w:val'), 'single'); el.set(qn('w:sz'), sz)
+    el.set(qn('w:space'), '0'); el.set(qn('w:color'), color)
+    borders.append(el)
+
+
+def add_two_col(doc, items, is_hebian):
+    LW, RW = col_widths()
+    tbl = None
+    for lab, src, tr, note in iter_segments(items, is_hebian):
+        if not src.strip() and not tr.strip():
+            continue
+        if tbl is None:
+            tbl = doc.add_table(rows=0, cols=2)
+            tbl.autofit = False
+            tbl.columns[0].width = Cm(LW); tbl.columns[1].width = Cm(RW)
+        if EK.is_diagram(src, tr):
+            # 圖表：跨兩欄全寬合併一列，原文框圖＋白話說明，避免擠在 7cm 窄欄折行
+            row = tbl.add_row()
+            EK.no_row_split(row)
+            cell = row.cells[0].merge(row.cells[1])
+            cell.width = Cm(17.6)
+            first = True
+            if lab:
+                lp = cell.paragraphs[0]
+                first = False
+                lp.paragraph_format.space_before = Pt(0)
+                lp.paragraph_format.space_after = Pt(0)
+                lp.paragraph_format.line_spacing = 1.0
+                set_run(lp.add_run('【%s】' % lab), LABEL_PT, True, INK)
+            for line in [x for x in src.split('\n') if x.strip()]:
+                p = cell.paragraphs[0] if first else cell.add_paragraph()
+                first = False
+                p.paragraph_format.space_before = Pt(0)
+                p.paragraph_format.space_after = Pt(0)
+                p.paragraph_format.line_spacing = 1.0
+                set_run(p.add_run(line), 9, False, INK)
+            for line in [x for x in tr.split('\n') if x.strip()]:
+                p = cell.add_paragraph()
+                p.paragraph_format.left_indent = Cm(0.3)
+                p.paragraph_format.space_before = Pt(0)
+                p.paragraph_format.space_after = Pt(0)
+                p.paragraph_format.line_spacing = 1.0
+                set_run(p.add_run(line), 9, False, TR_INK)
+            cell_border(cell, 'bottom')
+            continue
+        row = tbl.add_row()
+        # 不使用 cantSplit：篇界改回底本座標後每篇各自成表，LibreOffice 對
+        # cantSplit 表格在分頁邊界會把開頭數行推到頁底與頁腳重疊而丟失
+        # （實測尼鈔/義鈔雙欄各漏 7/5 段）；允許行拆分可避免內容被裁切。
+        left, right = row.cells[0], row.cells[1]
+        left.width = Cm(LW); right.width = Cm(RW)
+        for i, line in enumerate([x for x in src.split('\n') if x.strip()]):
+            p = left.paragraphs[0] if i == 0 and len(left.paragraphs) == 1 \
+                and not left.paragraphs[0].text else left.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.line_spacing = Pt(LINE_PT)
+            if i == 0 and lab:
+                set_run(p.add_run('【%s】' % lab), LABEL_PT, True, INK)
+            set_run(p.add_run(line), BODY_PT, False, INK)
+        for i, line in enumerate([x for x in tr.split('\n') if x.strip()]):
+            p = right.paragraphs[0] if i == 0 and len(right.paragraphs) == 1 \
+                and not right.paragraphs[0].text else right.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.left_indent = Cm(0.1)
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.line_spacing = Pt(LINE_PT)
+            set_run(p.add_run(line), TR_PT, False, TR_INK)
+        if tr.strip():
+            cell_border(right, 'left', color='777777', sz='8')
+        cell_border(left, 'bottom')
+        cell_border(right, 'bottom')
+        if note:
+            p = right.add_paragraph()
+            set_run(p.add_run('補註：' + note.strip().replace('\n', ' ')), 10, False, TR_INK)
+
+
+def build_docx(title, series, short, prefix, vol_span, booklet, local_no,
+               local_total, heads, groups, is_hebian, two, book='', pages=None):
     doc = Document()
     setup_document(doc)
-    add_cover(doc, title, series, short, vol, booklet, local_no, local_total, span)
+    add_cover(doc, title, series, short, prefix, vol_span, booklet, local_no,
+              local_total, heads, two, book, pages)
     sec = doc.add_section(WD_SECTION.NEW_PAGE)
-    setup_body_section(sec, short)
-    first = True
-    for heading, items in groups:
-        if heading:
-            add_heading(doc, heading, 2 if not first else 2)
-        first = False
-        for it in items:
-            if is_hebian:
-                # ('p', label, src, tr, note)
-                add_par(doc, it[1], EK.clean(it[2]), EK.clean(it[3]), it[4])
-            else:
-                for lab, src, tr in EK.parts(it):
-                    add_par(doc, lab, EK.clean(src), EK.clean(tr), '')
+    setup_body_section(sec, short, heads[0] if heads else '')
+    last_head = None
+    for _vol, head, items in groups:
+        if head != last_head:
+            add_heading(doc, head)
+            last_head = head
+        if two:
+            add_two_col(doc, items, is_hebian)
+        else:
+            add_single(doc, items, is_hebian)
     return doc
 
 
-def src_pages(book_title, vol):
-    p = os.path.join(SRC_PDF, '%s_%s_白話對照本_單欄.pdf' % (book_title, vol))
-    if not os.path.exists(p):
-        return None
-    from pypdf import PdfReader
-    return len(PdfReader(p).pages)
-
-
-def make_groups(book, vol, items, is_hebian):
-    """items: 六書為 row list；合編為 load_vol 的 item list。回傳 [(heading,[items])]。"""
-    groups = []
+# ---------- 以「篇」為單位分批 ----------
+def make_pian_groups(book, vols_data, is_hebian):
+    """一篇一群，依原文順序回傳 [(篇名, [(卷, 段落)…])]。"""
+    groups = OrderedDict()
     if is_hebian:
-        cur_head = ''
-        cur = []
-        for it in items:
-            if it[0] == 'h':
-                if cur:
-                    groups.append((cur_head, cur))
-                cur_head = it[1]; cur = []
-            else:
-                cur.append(it)
-        if cur:
-            groups.append((cur_head, cur))
+        for vol, items in vols_data:
+            head = None
+            for it in items:
+                if it[0] == 'h':
+                    head = it[1]
+                    groups.setdefault(head, [])
+                else:
+                    groups.setdefault(head or vol, []).append((vol, it))
     else:
-        cur_head = None
-        cur = []
-        for r in items:
-            ch = EK.chunk_label(r.get('chunk') or '') or vol
-            if ch != cur_head:
-                if cur:
-                    groups.append((cur_head, cur))
-                cur_head = ch; cur = []
-            cur.append(r)
-        if cur:
-            groups.append((cur_head, cur))
-    return groups
+        p = os.path.join(B, '定稿', '%s_key_pian.json' % book)
+        pmap = json.load(io.open(p, encoding='utf-8')) if os.path.exists(p) else {}
+        for vol, items in vols_data:
+            for r in items:
+                key = str(r.get('key') or '')
+                pian = (pmap.get(key) or {}).get('pian') or vol
+                groups.setdefault(pian, []).append((vol, r))
+    return [(pian, its) for pian, its in groups.items() if its]
 
 
-def split_oversized(groups, est):
-    """單一 group 過大時，按段落比例再切（盡量不發生）。"""
+def build_units(pian_groups):
+    """[(篇名, [(卷, 段落)…])] → [(卷, 篇名, 段落)]（保留篇順序）。"""
+    return [(vol, pian, it) for pian, pairs in pian_groups
+            for vol, it in pairs]
+
+
+def item_chars(it, is_hebian):
+    if is_hebian:
+        return len(EK.clean(it[2] or '')) + len(EK.clean(it[3] or ''))
+    return sum(len(EK.clean(s or '')) + len(EK.clean(t or ''))
+               for _lab, s, t in EK.parts(it))
+
+
+def measure_pian_pages(title, series, short, units, is_hebian, two):
+    """整書渲染一次（每篇前加隱藏 ASCII 標記），從 PDF 讀出每篇實際頁數。"""
+    doc = Document()
+    setup_document(doc)
+    sec = doc.add_section(WD_SECTION.NEW_PAGE)
+    setup_body_section(sec, short)
+    by_pian = OrderedDict()
+    for vol, pian, it in units:
+        by_pian.setdefault(pian, []).append(it)
+    for idx, (pian, its) in enumerate(by_pian.items()):
+        mp = doc.add_paragraph()
+        mp.paragraph_format.space_before = Pt(0)
+        mp.paragraph_format.space_after = Pt(0)
+        mp.paragraph_format.line_spacing = Pt(1)
+        set_run(mp.add_run(MEASURE_TAG % idx), 5, False, LIGHT)
+        if two:
+            add_two_col(doc, its, is_hebian)
+        else:
+            add_single(doc, its, is_hebian)
+    tmp = tempfile.mkdtemp(prefix='pcmeasure_')
+    try:
+        dx = os.path.join(tmp, 'm.docx')
+        pdf = os.path.join(tmp, 'm.pdf')
+        doc.save(dx)
+        if not convert_pdf(dx, pdf):
+            raise RuntimeError('量測 PDF 轉換失敗：' + title)
+        from pypdf import PdfReader
+        reader = PdfReader(pdf)
+        starts = {}
+        for pno, page in enumerate(reader.pages):
+            txt = page.extract_text() or ''
+            for m in re.finditer(r'@@PM(\d+)@@', txt):
+                starts.setdefault(int(m.group(1)), pno)
+        total = len(reader.pages)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    keys = sorted(starts)
+    names = list(by_pian.keys())
+    if not keys:
+        avg = max(1, total // max(1, len(names)))
+        return OrderedDict((p, avg) for p in names)
+    pages = OrderedDict()
+    for i, k in enumerate(keys):
+        end = starts[keys[i + 1]] if i + 1 < len(keys) else total
+        pages[names[k]] = max(1, end - starts[k])
+    for p in names:
+        pages.setdefault(p, 1)
+    return pages
+
+
+def units_to_groups(bunits):
+    """[(卷, 篇名, 段落)] → 產生器吃的 [(卷, 篇名, [段落…])]。"""
     out = []
-    for head, items in groups:
-        e = est.get(id(items), 0)
-        if e <= TARGET_PAGES:
-            out.append((head, items)); continue
-        n = max(2, int(e / TARGET_PAGES) + 1)
-        size = (len(items) + n - 1) // n
-        for i in range(0, len(items), size):
-            out.append((head, items[i:i + size]))
+    for vol, pian, it in bunits:
+        if out and out[-1][0] == vol and out[-1][1] == pian:
+            out[-1][2].append(it)
+        else:
+            out.append((vol, pian, [it]))
     return out
 
 
-def partition(groups, est):
-    """貪心分冊：盡量整篇／整分卷不拆。"""
-    out = []
-    cur, cur_e = [], 0
-    for g in groups:
-        e = est.get(id(g[1]), 0)
-        if cur and cur_e + e > TARGET_PAGES:
-            out.append(cur); cur, cur_e = [], 0
-        cur.append(g); cur_e += e
-    if cur:
-        out.append(cur)
-    return out
+# 指定分冊切點（2026-12-22 使用者確認）：合編只拆第14篇壓到 5 冊、戒疏拆第1篇到 3 冊。
+# 每項是「該冊起點」的原文／篇名錨點，用語意定位而非寫死 unit 索引，底本微調亦不錯位；
+# 其餘書（業疏／尼鈔／義鈔）不在此表，仍走 pack_whole_pian 的整篇 DP 平衡。
+# 錨點格式：('pian', 篇名子串) 或 ('src', 原文子串)；第 1 冊固定從 0 起。
+CUT_ANCHORS = {
+    'hebian': [                      # 5 冊：只拆第14篇（2 刀），其餘全在篇界
+        ('pian', '第8篇'),            # 冊2 起：卷首～第7篇／第8篇～
+        ('src', '非色者，非塵大所成'),  # 冊3 起：第14篇（一）內科判起，拆第14篇第1刀
+        ('src', '不受諫戒五十四'),      # 冊4 起：第14篇（四）戒條標目，拆第14篇第2刀
+        ('pian', '第18篇'),           # 冊5 起：第17篇後篇界
+    ],
+    'jieshu': [                      # 3 冊：只拆第1篇（1 刀），另一刀在篇界
+        ('src', '二、就戒本中，文有六句'),  # 冊2 起：第1篇大殺戒「就戒本中」科判起，拆第1篇
+        ('pian', '第5篇'),             # 冊3 起：卷四卷首、第5篇單提義門起（原「捨墮（續）」為卷首誤標）
+    ],
+}
 
 
+def pack_by_anchors(units, anchors, is_hebian):
+    """依 CUT_ANCHORS 的語意錨點把 units 切成各冊，回傳 bunits 列表。"""
+    cuts = [0]
+    for kind, val in anchors:
+        found = None
+        for i in range(1, len(units)):
+            _vol, pian, it = units[i]
+            if kind == 'pian' and val in pian:
+                found = i
+                break
+            if kind == 'src':
+                if is_hebian:
+                    if val in (it[2] or ''):
+                        found = i
+                        break
+                else:
+                    if any(val in (s or '') for _l, s, _t in EK.parts(it)):
+                        found = i
+                        break
+        if found is None:
+            raise RuntimeError('分冊錨點找不到：%s %s' % (kind, val))
+        cuts.append(found)
+    bounds = cuts + [len(units)]
+    return [units[bounds[i]:bounds[i + 1]] for i in range(len(bounds) - 1)]
+
+
+def pack_whole_pian(by_pian, pian_pages, is_hebian, maxp=CAP_PAGES,
+                    target=TARGET_PAGES, glue=()):
+    """整篇為最小單位，用 DP 平衡裝冊：篇不拆、各冊頁數接近，不留小冊。
+
+    - 每篇視為一顆不可分割的 chunk（篇 >maxp 才依字數切細）；
+      這樣合編第 8 篇（141 頁）等整篇完整落在一冊，不會被拆到兩冊。
+    - 以實測篇頁數為權重，DP 最小化各冊與平均值差的平方和，
+      比「順序塞滿」更能避免尾冊只剩二三十頁。
+    """
+    chunks = []   # [(pian, units, pages)]
+    for pian, its in by_pian.items():
+        pp = max(1, pian_pages.get(pian, 1))
+        if pp <= maxp:
+            chunks.append((pian, its, pp))
+            continue
+        # 單篇本身就超過上限：依字數權重切成數段
+        ch = [max(1, item_chars(u[2], is_hebian)) for u in its]
+        tot = sum(ch)
+        nseg = max(2, math.ceil(pp / maxp))
+        goal = tot / nseg
+        pieces, buf, acc = [], [], 0
+        for u, c in zip(its, ch):
+            buf.append(u); acc += c
+            if acc >= goal and len(pieces) < nseg - 1 and len(buf) < len(its):
+                pieces.append(buf); buf, acc = [], 0
+        if buf:
+            pieces.append(buf)
+        for part in pieces:
+            pj = max(1, int(round(pp * sum(item_chars(u[2], is_hebian)
+                                          for u in part) / max(1, tot))))
+            chunks.append((pian, part, pj))
+
+    n = len(chunks)
+    if not n:
+        return []
+    # 強制綁定的連續篇（例如業疏「第1篇＋第2篇」合併成一顆不可分割 chunk）
+    # 2026-12-22：改為可從任意位置開始匹配連續篇。原邏輯只能綁開頭連續篇；
+    # 篇界改回底本座標後卷首變長（93 頁），卷首+第1+第2=407 頁超過上限，
+    # 故改綁「第1篇+第2篇」（314 頁）讓兩篇同冊，卷首交給 DP 與其他篇合併。
+    if glue:
+        glen = len(glue)
+        found = -1
+        for si in range(len(chunks) - glen + 1):
+            if all(chunks[si + i][0].startswith(glue[i]) for i in range(glen)):
+                found = si
+                break
+        if found >= 0 and sum(c[2] for c in chunks[found:found + glen]) <= maxp:
+            merged = chunks[found:found + glen]
+            gu = [u for c in merged for u in c[1]]
+            gp = sum(c[2] for c in merged)
+            chunks = chunks[:found] + [(glue[0], gu, gp)] + chunks[found + glen:]
+            n = len(chunks)
+    w = [c[2] for c in chunks]
+    total = sum(w)
+    pre = [0]
+    for x in w:
+        pre.append(pre[-1] + x)
+    INF = float('inf')
+
+    def solve(k):
+        dp = [[INF] * (k + 1) for _ in range(n + 1)]
+        cut = [[0] * (k + 1) for _ in range(n + 1)]
+        dp[0][0] = 0.0
+        avg = total / k
+        for j in range(1, k + 1):
+            for i in range(j, n + 1):
+                for t in range(j - 1, i):
+                    if dp[t][j - 1] == INF:
+                        continue
+                    pgs = pre[i] - pre[t]
+                    if pgs > maxp:
+                        continue
+                    cost = dp[t][j - 1] + (pgs - avg) ** 2
+                    if cost < dp[i][j]:
+                        dp[i][j] = cost; cut[i][j] = t
+        return dp[n][k], cut
+
+    k = max(1, math.ceil(total / target))
+    while k <= n:
+        cost, cut = solve(k)
+        if cost != INF:
+            break
+        k += 1
+    else:
+        # 極端：每篇各成一冊
+        return [[u for c in chunks[i:i + 1] for u in c[1]] for i in range(n)]
+
+    bounds, i = [], n
+    for j in range(k, 0, -1):
+        t = cut[i][j]
+        bounds.append((t, i)); i = t
+    bounds.reverse()
+    return [[u for c in chunks[a:b] for u in c[1]] for a, b in bounds]
+
+
+# ---------- 產出 ----------
 def convert_pdf(docx_path, pdf_path):
     tmp = os.path.join(os.environ.get('TEMP', r'C:\Temp'),
                        'lo_pc_' + uuid.uuid4().hex[:8])
@@ -341,6 +648,7 @@ def convert_pdf(docx_path, pdf_path):
     try:
         subprocess.run(cmd, capture_output=True, timeout=1800)
     except subprocess.TimeoutExpired:
+        shutil.rmtree(tmp, ignore_errors=True)
         return False
     src = os.path.join(tmp, os.path.splitext(os.path.basename(docx_path))[0] + '.pdf')
     ok = False
@@ -350,93 +658,211 @@ def convert_pdf(docx_path, pdf_path):
     return ok
 
 
-def process_volume(book, title, series, vol, rows, is_hebian, state, only_pdf=False):
-    groups = make_groups(book, vol, rows, is_hebian)
-    if not groups:
-        return []
-    n = src_pages(title, vol)
-    if not n:
-        n = 4 + sum(len(ek_parts) for _h, its in groups for it in its
-                    for ek_parts in ([EK.parts(it)] if not is_hebian else [[]]))
-        n = max(n, 4 + len(rows) // 12)
-    usable = max(1, n - 5)  # 封面/凡例/目錄/版權頁不算
-    total_items = sum(len(its) for _h, its in groups)
-    est = {}
-    for h, its in groups:
-        est[id(its)] = max(1, int(usable * len(its) / max(1, total_items) * PAGE_FACTOR))
-    groups = split_oversized(groups, est)
-    # 重新估算（切開後 id 變了）
-    est = {}
-    for h, its in groups:
-        est[id(its)] = max(1, int(usable * len(its) / max(1, total_items) * PAGE_FACTOR))
-    parts = partition(groups, est)
-    # 不得漏段：分冊前後段落總數必須一致（合編的 ('h',篇章名) 是標題不是段落）
-    expected = sum(1 for it in rows if it[0] == 'p') if is_hebian else len(rows)
-    assert sum(len(its) for grp in parts for _h, its in grp) == expected, \
-        '分冊後段落數與來源不一致：%s %s (%d/%d)' % (
-            book, vol, sum(len(its) for grp in parts for _h, its in grp), expected)
-    made = []
-    for gi, grp in enumerate(parts, 1):
-        state['no'] += 1
-        no = state['no']
-        heads = [h for h, _its in grp if h]
-        span = ('　'.join(heads[:2]) + ('…' + heads[-1] if len(heads) > 2 else '')) or vol
-        base = '%s_影印版_第%02d冊' % (title, no)
-        docx = os.path.join(DOCX_DIR, base + '.docx')
-        pdf = os.path.join(PDF_DIR, base + '.pdf')
-        doc = build_docx(title, series, SHORT.get(book, book), vol,
-                         no, gi, len(parts), span, grp, is_hebian)
-        doc.save(docx)
-        ok = convert_pdf(docx, pdf)
-        if not ok:
-            raise RuntimeError('PDF 轉換失敗：' + docx)
-        from pypdf import PdfReader
-        pages = len(PdfReader(pdf).pages)
-        if pages > MAX_PAGES:
-            raise RuntimeError('影印版 %s 共 %d 頁，超過 %d 頁上限' % (base, pages, MAX_PAGES))
-        made.append((base, pages))
-        print('  %s：%d 頁（%d 組）' % (base, pages, len(grp)), flush=True)
-    return made
+BIG3 = ('hebian', 'jieshu', 'yeshu')   # 大的三本（多冊、按篇重組）：合編／戒疏／業疏
+
+
+def pian_range(heads):
+    """從本冊篇標題抽出「第X篇~第Y篇」範圍（單篇只標第X篇），供檔名辨識內容。"""
+    ns = []
+    for h in heads or []:
+        m = re.search(r'第(\d+)篇', h)
+        if m:
+            ns.append(int(m.group(1)))
+    if not ns:
+        return ''
+    lo, hi = min(ns), max(ns)
+    return '第%d篇' % lo if lo == hi else '第%d篇~第%d篇' % (lo, hi)
+
+
+def name_suffix(heads, book):
+    """檔尾標註：含「卷首」就加卷首；大的三本再加「第X篇~第X篇」。"""
+    parts = []
+    if any('卷首' in (h or '') for h in heads):
+        parts.append('卷首')
+    if book in BIG3:
+        pr = pian_range(heads)
+        if pr:
+            parts.append(pr)
+    return ('_' + '_'.join(parts)) if parts else ''
+
+
+def emit_booklet(bunits, title, series, short, prefix, layout, is_hebian, two,
+                 state, gi, total, book):
+    """產出一冊並驗證 ≤300；若超標就把內容依字數權重對半切開重產（遞迴）。"""
+    no = state['no'] + 1
+    vols = []
+    for vol, _p, _it in bunits:
+        if vol not in vols:
+            vols.append(vol)
+    vol_span = vols[0] if len(vols) == 1 else (vols[0] + '～' + vols[-1])
+    heads = []
+    for _vol, pian, _it in bunits:
+        if pian not in heads:
+            heads.append(pian)
+    docx_dir, pdf_dir = edition_dirs(prefix, two)
+    os.makedirs(pdf_dir, exist_ok=True); os.makedirs(docx_dir, exist_ok=True)
+    # 檔案名：書名_單欄|雙欄_第NNN冊_影印版；含卷首加「卷首」、大的三本加「第X篇~第X篇」
+    base = '%s_%s_第%03d冊_%s' % (title, layout, no, prefix) + name_suffix(heads, book)
+    docx = os.path.join(docx_dir, base + '.docx')
+    pdf = os.path.join(pdf_dir, base + '.pdf')
+    groups = units_to_groups(bunits)
+    # 兩遍：先產佔位目錄 → 讀 PDF 書籤得各篇真實頁碼 → 回填目錄重產
+    doc = build_docx(title, series, short, prefix, vol_span, no, gi, total,
+                     heads, groups, is_hebian, two, book, {})
+    doc.save(docx)
+    if not convert_pdf(docx, pdf):
+        raise RuntimeError('PDF 轉換失敗：' + docx)
+    outline, _n = EK._outline_pages(pdf)
+    # 影印版正文 w:pgNumType start=1 重算（封面不計），故目錄印刷頁碼 = PDF 頁碼 - 1
+    toc_pages = EK._map_pages(outline, [(h, 2) for h in heads], offset=-1)
+    doc = build_docx(title, series, short, prefix, vol_span, no, gi, total,
+                     heads, groups, is_hebian, two, book, toc_pages)
+    doc.save(docx)
+    if not convert_pdf(docx, pdf):
+        raise RuntimeError('PDF 轉換失敗（回填目錄）：' + docx)
+    from pypdf import PdfReader
+    pages = len(PdfReader(pdf).pages)
+    if pages > MAX_PAGES:
+        if len(bunits) > 1:
+            os.remove(docx); os.remove(pdf)
+            weights = [max(1, item_chars(u[2], is_hebian)) for u in bunits]
+            half = sum(weights) / 2
+            acc, mid = 0, 1
+            for i, w in enumerate(weights):
+                acc += w
+                if acc >= half and i + 1 < len(bunits):
+                    mid = i + 1
+                    break
+            return (emit_booklet(bunits[:mid], title, series, short, prefix,
+                                 layout, is_hebian, two, state, gi, total, book) +
+                    emit_booklet(bunits[mid:], title, series, short, prefix,
+                                 layout, is_hebian, two, state, gi, total, book))
+        raise RuntimeError('單一內容超過 %d 頁，無法分冊：%s' % (MAX_PAGES, base))
+    state['no'] = no
+    print('  %s：%d 頁（%d 篇）' % (base, pages, len(heads)), flush=True)
+    return [{'base': base, 'pages': pages, 'layout': layout, 'edition': prefix,
+             'book': book, 'no': no, 'heads': heads}]
+
+
+def collect_vols(book):
+    if book == 'hebian':
+        return [(vol, EH.load_vol(vol)) for vol in EH.VOLS]
+    rows = EK.load_rows(book)
+    vols = OrderedDict()
+    for r in rows:
+        vols.setdefault(r.get('vol') or '卷首', []).append(r)
+    return list(vols.items())
 
 
 def main():
+    global TEST_ROOT
     ap = argparse.ArgumentParser()
-    ap.add_argument('--book', default='', help='只處理指定 book slug')
-    ap.add_argument('--vol', default='', help='只處理指定卷')
+    ap.add_argument('--book', default='', help='只處理指定 book slug（寫入測試版）')
+    ap.add_argument('--vol', default='', help='只處理指定卷（寫入測試版）')
+    ap.add_argument('--edition', default='', help='只處理指定版本前綴（影印版）')
+    ap.add_argument('--layout', choices=('single', 'double'), default='')
+    ap.add_argument('--official', action='store_true',
+                    help='配合部分重建，仍寫入正式目錄並合併更新 index.json')
     a = ap.parse_args()
+    test = bool(a.book or a.vol or a.layout or a.edition) and not a.official
+    if test:
+        TEST_ROOT = os.path.join(B, '白話對照本', '影印版_測試')
+        print('部分重建：寫入 %s（不影響正式影印版）' % TEST_ROOT, flush=True)
     from canonical_guard import validate_all
     if not validate_all():
         raise SystemExit('定稿守門失敗，拒絕產生影印版')
-    os.makedirs(PDF_DIR, exist_ok=True); os.makedirs(DOCX_DIR, exist_ok=True)
-    state = {'no': 0}
+    print('影印版範圍：戒疏、業疏、尼鈔、義鈔、合編（行事鈔／資持記僅供合編來源，不單獨出）',
+          flush=True)
+    os.makedirs(ROOT, exist_ok=True)
     all_made = []
-    for book, title, series in BOOKS:
-        if a.book and a.book != book:
+    for prefix, layout, two, body_pt, tr_pt in EDITIONS:
+        if a.edition and a.edition != prefix:
             continue
-        if book == 'hebian':
-            for vol in EH.VOLS:
-                if a.vol and a.vol != vol:
+        if a.layout == 'single' and two:
+            continue
+        if a.layout == 'double' and not two:
+            continue
+        set_layout_fonts(body_pt, tr_pt)
+        print('\n版本：%s（%s，原文 %dpt／白話 %dpt）' %
+              (prefix, layout, body_pt, tr_pt), flush=True)
+        # 加速：同版本內各書獨立（各自 state／輸出目錄），並行量測與裝冊；
+        # 同批字級全域量固定、每次轉換獨立 LO profile，ex.map 保序。
+        def _one_book(bts):
+            book, title, series = bts
+            set_col_widths(book)   # 依書設定雙欄原文／白話欄寬（執行緒隔離）
+            # 每本書各自從 001 起編號
+            state = {'no': 0}
+            vols_data = collect_vols(book)
+            if a.vol:
+                vols_data = [(v, its) for v, its in vols_data if v == a.vol]
+                if not vols_data:
+                    return []
+            is_hebian = (book == 'hebian')
+            pian_groups = make_pian_groups(book, vols_data, is_hebian)
+            if not pian_groups:
+                return []
+            units = build_units(pian_groups)
+            expected = (sum(1 for _v, items in vols_data for it in items if it[0] == 'p')
+                        if is_hebian else sum(len(items) for _v, items in vols_data))
+            assert len(units) == expected, \
+                '分冊後段落數與來源不一致：%s %s %s' % (book, prefix, layout)
+            by_pian = OrderedDict()
+            for u in units:
+                by_pian.setdefault(u[1], []).append(u)
+            if book in CUT_ANCHORS and not a.vol:
+                # 合編／戒疏：依使用者確認的語意錨點切分，省去整書量測
+                print('  錨點切分 %s %s（%d 冊）…' %
+                      (book, layout, len(CUT_ANCHORS[book]) + 1), flush=True)
+                booklets = pack_by_anchors(units, CUT_ANCHORS[book], is_hebian)
+            else:
+                print('  量測 %s %s（%d 篇）…' % (book, layout, len(pian_groups)), flush=True)
+                pian_pages = measure_pian_pages(title, series, SHORT[book], units,
+                                                is_hebian, two)
+                # 業疏雙欄「卷首＋第1篇＋第2篇」強制同冊（使用者要求第2篇跟第1篇一起、
+                # 卷首也要在）。移除 cantSplit 後實測三篇合計 371 頁 ≤ 上限，DP 自然同冊；
+                # glue 作為保險，確保未來全量重出亦穩定。單欄原本已同冊，無需綁定。
+                glue = ('卷首', '第1篇', '第2篇') if (book == 'yeshu' and two) else ()
+                booklets = pack_whole_pian(by_pian, pian_pages, is_hebian, glue=glue)
+            assert sum(len(b) for b in booklets) == len(units), \
+                '分冊後段落數與來源不一致：%s %s %s' % (book, prefix, layout)
+            made = []
+            for gi, bunits in enumerate(booklets, 1):
+                made += emit_booklet(bunits, title, series, SHORT[book],
+                                     prefix, layout, is_hebian, two, state,
+                                     gi, len(booklets), book)
+            return made
+
+        book_list = [(b, t, s) for b, t, s in BOOKS if not a.book or a.book == b]
+        workers = max(1, min(6, int(os.environ.get('PDF_WORKERS', '4'))))
+        ed_made = []
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            for made in ex.map(_one_book, book_list):
+                ed_made += made
+        all_made += ed_made
+    if not test:
+        made = all_made
+        if a.official and os.path.exists(INDEX):
+            # 只替換本次重建的 (edition, layout) 項目，其餘版本保留
+            hit = set()
+            for prefix, layout, two, _b, _t in EDITIONS:
+                if a.edition and a.edition != prefix:
                     continue
-                print('hebian', vol, flush=True)
-                all_made += process_volume(book, title, series, vol,
-                                           EH.load_vol(vol), True, state)
-        else:
-            rows = EK.load_rows(book)
-            vols = OrderedDict()
-            for r in rows:
-                vols.setdefault(r.get('vol') or '卷首', []).append(r)
-            for vol, rs in vols.items():
-                if a.vol and a.vol != vol:
+                if a.layout == 'single' and two:
                     continue
-                print(book, vol, flush=True)
-                all_made += process_volume(book, title, series, vol, rs, False, state)
-    idx = {'max_pages': MAX_PAGES, 'target': TARGET_PAGES,
-           'books': len(BOOKS), 'volumes': len(all_made),
-           'items': [{'base': b, 'pages': p} for b, p in all_made]}
-    io.open(os.path.join(OUT_DIR, 'index.json'), 'w', encoding='utf-8', newline='\n').write(
-        json.dumps(idx, ensure_ascii=False, indent=1) + '\n')
-    print('\n影印版完成：%d 冊，最多 %d 頁' %
-          (len(all_made), max([p for _b, p in all_made] or [0])), flush=True)
+                if a.layout == 'double' and not two:
+                    continue
+                hit.add((prefix, layout))
+            old = json.load(io.open(INDEX, encoding='utf-8'))
+            kept = [it for it in old['items']
+                    if (it.get('edition'), it.get('layout')) not in hit]
+            made = kept + all_made
+        idx = {'max_pages': MAX_PAGES, 'editions': len(EDITIONS),
+               'books': len(BOOKS), 'volumes': len(made), 'items': made}
+        io.open(INDEX, 'w', encoding='utf-8', newline='\n').write(
+            json.dumps(idx, ensure_ascii=False, indent=1) + '\n')
+    final = all_made if test else made
+    print('\n影印版完成：%d 冊，最多 %d 頁（單欄／雙欄，每本各自從 001 起）' %
+          (len(final), max([x['pages'] for x in final] or [0])), flush=True)
 
 
 if __name__ == '__main__':

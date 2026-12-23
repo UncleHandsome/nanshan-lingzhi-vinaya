@@ -209,6 +209,62 @@ STYLE_NORM = [
     ('（原注：', '（原註：'),
 ]
 
+# 圖表白話：譯者若以半形空白逐欄縮排（把框線字元當 1 欄寬），在 NSimSun 下框線字元寬 2，
+# 會整體錯位；入庫前改排成實際欄寬（全形=2、半形=1），與原文圖表一致。
+BOXCH = '┌┐└┘│├┤┬┴┼─'
+_ASCII_TREE_RE = re.compile(r'^[ ]*[│├└┌┬┤┴┼]')
+_BOX_PREFIX_RE = re.compile(r'^[ ' + BOXCH + r']+')
+
+
+def norm_chart_indent(t):
+    lines = (t or '').split('\n')
+    if not any(_ASCII_TREE_RE.match(ln) for ln in lines):
+        return t
+    out = []
+    for ln in lines:
+        m = _BOX_PREFIX_RE.match(ln)
+        if not m:
+            out.append(ln)
+            continue
+        prefix, rest = m.group(0), ln[m.end():]
+        if '\u3000' in prefix:
+            out.append(ln)
+            continue
+        if not any(c in BOXCH for c in prefix):
+            n = len(prefix)
+            out.append('\u3000' * (n // 2) + ' ' * (n % 2) + rest)
+            continue
+        res, col, p, pend = [], 0, 0, 0
+        for ch in prefix:
+            if ch == ' ':
+                pend += 1
+                p += 1
+            else:
+                need = p - col
+                if need > 0:
+                    res.append('\u3000' * (need // 2) + ' ' * (need % 2))
+                    col += need
+                res.append(ch)
+                col += 2
+                p += 1
+                pend = 0
+        if pend:
+            need = p - col
+            if need > 0:
+                res.append('\u3000' * (need // 2) + ' ' * (need % 2))
+            else:
+                res.append(' ')
+        out.append(''.join(res) + rest)
+    return '\n'.join(out)
+
+
+def strip_md(t):
+    """移除譯文殘留的 Markdown：圍籬 ```、粗體 **、行首 '- ' 條列改「・」（與全書體例一致）。"""
+    t = re.sub(r'(?m)^\s*```[^\n]*\n?', '', t or '')
+    t = t.replace('**', '')
+    t = re.sub(r'(?m)^(\s*)- ', r'\1・', t)
+    return t
+
 
 def clean_body(text, log, code, kind):
     # 只去半形空白與尾端空白：行首全形空白是圖表縮排，不得剝除
@@ -232,6 +288,14 @@ def clean_body(text, log, code, kind):
         if a in t:
             log.append(('STYLE_NORM', code, kind, a, b, t.count(a)))
             t = t.replace(a, b)
+    t2 = strip_md(t)
+    if t2 != t:
+        log.append(('MD_STRIP', code, kind))
+        t = t2
+    t3 = norm_chart_indent(t)
+    if t3 != t:
+        log.append(('CHART_INDENT', code, kind))
+        t = t3
     return t.rstrip()
 
 

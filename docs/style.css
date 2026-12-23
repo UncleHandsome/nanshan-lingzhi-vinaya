@@ -821,6 +821,9 @@ body.par main::after { content: ""; display: block; clear: both; }
 .pair .o > .seg-prose { white-space: normal; font-family: "DFKai-SB", serif; text-align: justify; font-size: calc(var(--fs) - 1px); line-height: 1.95; }
 .pair .o > .seg-chart { white-space: pre; overflow-x: auto; font-family: "NSimSun", "DFKai-SB", serif; text-align: left; font-size: calc(var(--fs) - 1px); line-height: 1.95; }
 .pair .t { margin: .45rem 0 0; font-size: calc(var(--fs) - 1px); line-height: 1.95; text-align: justify; color: var(--fg); background: transparent; }
+/* 譯文圖表／清單分塊：與原文同法，seg-chart 以 pre 保留縮排與框線對齊 */
+.pair .t > .seg-prose { white-space: normal; text-align: justify; }
+.pair .t > .seg-chart { white-space: pre-wrap; font-family: "NSimSun", "DFKai-SB", serif; text-align: left; }
 /* 空譯段（P1-10）：如實顯示，不靜默丟段 */
 .pair.missing .t { color: var(--fg2); font-style: italic; }
 h2.sec {

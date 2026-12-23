@@ -154,6 +154,42 @@ def clean_tr(tr):
     return re.sub(r'^\s*(?:【(?:疏文|記文|鈔文|律文|註文|序文|羯磨文)】\s*)+', '', tr or '')
 
 
+LEAD_WS_RE = re.compile(r'^[ \u3000\t]')
+MD_ITEM_RE = re.compile(r'^(?:[-*]\s|・)')
+TREE_RE = re.compile(r'[┌┐└┘│├┤┬┴┼]')   # 不含 ─：散文中的破折號不算圖表
+
+
+def fmt_tr(s):
+    """譯文排版：含圖表框線或縮排／清單結構的譯文比照原文分塊——
+    散文行正常排版（seg-prose），圖表／縮排行 pre-wrap 保留空白與層級（seg-chart）。
+    否則 HTML 會把連續空白壓成一個，白話圖表結構就壞掉。
+    平坦的「・」條列（無縮排、無框線）不需分塊，維持一般排版。"""
+    lines = (s or '').split('\n')
+    if not any(TREE_RE.search(ln) or LEAD_WS_RE.match(ln) for ln in lines):
+        return fmt(s)
+
+    def is_c(ln):
+        return bool(TREE_RE.search(ln) or LEAD_WS_RE.match(ln) or MD_ITEM_RE.match(ln))
+
+    groups = []
+    for ln in lines:
+        c = is_c(ln)
+        if groups and groups[-1][0] == c:
+            groups[-1][1].append(ln)
+        else:
+            groups.append((c, [ln]))
+    parts = []
+    for c, gl in groups:
+        joined = '\n'.join(gl)
+        if c:
+            txt = re.sub(r'\n+', '<br>', html.escape(joined))
+            parts.append('<div class="seg-chart">%s</div>' % txt)
+        else:
+            txt = re.sub(r'(?:\u3000{2,}|\n)+', '<br>', html.escape(joined))
+            parts.append('<div class="seg-prose">%s</div>' % txt)
+    return ''.join(parts)
+
+
 def pairs_legacy(row):
     """P0 接線前的 row → pairs（凍結，只供 --compare 對照；不再上線）。"""
     segs = row.get('segments') or []
@@ -692,7 +728,7 @@ def main():
                         continue
                     body.append('<div class="pair %s"%s>%s'
                                 '<div class="t">%s%s</div></div>'
-                                % (pc_d, idattr, fmt_mixed(s, oc, ld), fmt(tr), note_html))
+                                % (pc_d, idattr, fmt_mixed(s, oc, ld), fmt_tr(tr), note_html))
                     pairs_n += 1
             pairs_n += missing
             body[1] = '<p class="byline">%s｜共 %d 段</p>' % (byline, pairs_n)

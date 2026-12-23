@@ -281,6 +281,8 @@ def _collect_item_bounds(el):
             _emit('。')
         _bounds.add(_total[0])
 
+pre_bounds = set()  # 圖表 <p cb:type="pre"> 的段尾（無句號，須無條件獨立成段）
+
 def _walk_bounds(el):
     ln = local(el.tag)
     if ln in ('mulu', 'rdg', 'juan'):
@@ -296,8 +298,10 @@ def _walk_bounds(el):
         t = re.sub(r'\s+', '', ''.join(el.itertext()))
         if t:
             _emit(t + '。')
+            _bounds.add(_total[0])  # 科判標題尾：與後段圖表／正文分開
         return
     if ln == 'p':
+        is_pre = el.get('{http://www.cbeta.org/ns/1.0}type') == 'pre'
         if el.text:
             _emit(el.text)
         for ch in list(el):
@@ -305,6 +309,8 @@ def _walk_bounds(el):
             if ch.tail:
                 _emit(ch.tail)
         _bounds.add(_total[0])
+        if is_pre:
+            pre_bounds.add(_total[0])  # 圖表 <p> 尾無句號，仍須切段
         return
     if el.text:
         _emit(el.text)
@@ -345,7 +351,10 @@ for _j2, _ch2 in enumerate(punct):
             # 例言「冠以▲者」等符號說明不合此型，不切。
             marker_bounds.add(_c2)
 print('marker (▲/△) bounds at sentence ends:', len(marker_bounds))
-bounds2 = sorted(set([0, len(canon)]) | {b for b in _bounds if b in sent_ends and 0 <= b <= len(canon)} | marker_bounds)
+bounds2 = sorted(set([0, len(canon)])
+                 | {b for b in _bounds if b in sent_ends and 0 <= b <= len(canon)}
+                 | {b for b in pre_bounds if 0 < b < len(canon)}
+                 | marker_bounds)
 seg_ranges = [(bounds2[i], bounds2[i + 1]) for i in range(len(bounds2) - 1) if bounds2[i + 1] > bounds2[i]]
 
 # 書末助印名單：附文之後的長段依條目（元／部）切分再併組至 >=45 漢字
@@ -529,8 +538,16 @@ for r in old_rows:
 transl_list = []
 report_unmapped = []
 n_inherited = n_diagram_skip = 0
+BOXSET = set(BOXCHARS)
+def _has_long_prose_line(disp_text):
+    # 混合段：圖表行不翻，但同段無框線的長散文行（如濟緣釋云引文）必須翻譯；
+    # 純圖表段（僅短標題行＋圖表行）才整段不譯。門檻：任一行無框線且漢字 >=20。
+    return any(len(hanzi(ln)) >= 20 for ln in (disp_text or '').split('\n')
+               if not any(c in BOXSET for c in ln))
+
 for i, (a, b) in enumerate(seg_ranges):
-    if any(not (ge <= a or gs >= b) for (gs, ge) in diagram_ranges):
+    if (any(not (ge <= a or gs >= b) for (gs, ge) in diagram_ranges)
+            and not _has_long_prose_line(disp[i])):
         transl_list.append('')
         n_diagram_skip += 1
         continue
@@ -544,7 +561,7 @@ for i, (a, b) in enumerate(seg_ranges):
             report_unmapped.append((f'BL{i + 1:04d}', a, b, segments[i][:24]))
 
 def seg_label(s):
-    t = s.lstrip()
+    t = s.lstrip().lstrip('▲△')
     if re.match(r'^(業疏|濟緣|戒疏|行宗)', t):
         return '疏文'
     if re.match(r'^(資持|鈔記|事鈔記)', t):

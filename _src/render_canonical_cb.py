@@ -124,7 +124,29 @@ def fmt(s, keep_ideo=False):
 
 
 def pick(src, disp):
-    return disp if disp and PUNCT.search(disp) else src
+    # 圖表段（純科判圖可能無任何標點，如「宗體中分為四門┬…」）也須用 display_source，
+    # 否則退回單行 source 會把逐行圖表壓成一行。
+    return disp if disp and (PUNCT.search(disp) or BOX_RE.search(disp)) else src
+
+
+def fmt_mixed(s, oc, ld):
+    """混合段（散文＋圖表）：散文行與圖表行分塊，散文用正常字級可讀排版、
+    圖表行才用 pre-wrap 保留逐行對齊；純圖表段只產生 chart 區塊。
+    外層仍是一個 .o，不改變 pair 數與 id。"""
+    lines = (s or '').split('\n')
+    groups = []
+    for ln in lines:
+        is_c = bool(BOX_RE.search(ln))
+        if groups and groups[-1][0] == is_c:
+            groups[-1][1].append(ln)
+        else:
+            groups.append((is_c, [ln]))
+    parts = []
+    for is_c, gl in groups:
+        txt = re.sub(r'\n+', '<br>', html.escape('\n'.join(gl)))
+        parts.append('<div class="%s">%s</div>'
+                     % ('seg-chart' if is_c else 'seg-prose', txt))
+    return '<div class="o %s">%s%s</div>' % (oc, ld, ''.join(parts))
 
 
 def clean_tr(tr):
@@ -662,13 +684,13 @@ def main():
                     if not tr:
                         missing += 1
                         body.append('<div class="pair missing %s"%s>'
-                                    '<div class="o %s">%s%s</div>'
+                                    '%s'
                                     '<div class="t">（本段尚未白話）%s</div></div>'
-                                    % (pc_d, idattr, oc, ld, fmt(s, bool(BOX_RE.search(s or ''))), note_html))
+                                    % (pc_d, idattr, fmt_mixed(s, oc, ld), note_html))
                         continue
-                    body.append('<div class="pair %s"%s><div class="o %s">%s%s</div>'
+                    body.append('<div class="pair %s"%s>%s'
                                 '<div class="t">%s%s</div></div>'
-                                % (pc_d, idattr, oc, ld, fmt(s, bool(BOX_RE.search(s or ''))), fmt(tr), note_html))
+                                % (pc_d, idattr, fmt_mixed(s, oc, ld), fmt(tr), note_html))
                     pairs_n += 1
             pairs_n += missing
             body[1] = '<p class="byline">%s｜共 %d 段</p>' % (byline, pairs_n)
@@ -683,7 +705,7 @@ def main():
                           book_label=name, book_short=short,
                           pager=True, tools=True,
                           description='%s　%s：原文與白話逐段對照。' % (name, v),
-                          style_suffix=('&d=2' if book == 'beilan' else ''))
+                          style_suffix=('&d=3' if book == 'beilan' else ''))
             page_path = os.path.join(B, 'docs', book, v + '.html')
             io.open(page_path + '.new', 'w', encoding='utf-8', newline='\n').write(out)
             total_pairs += pairs_n

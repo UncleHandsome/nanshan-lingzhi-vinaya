@@ -13,7 +13,7 @@
 """
 import html
 
-ASSET_VERSION = '87'
+ASSET_VERSION = '88'
 
 BOOK_OPTIONS = [
     ('鈔記', 'hebian/index.html'),
@@ -44,6 +44,11 @@ _HEAD_SCRIPT = (
     'if(tw!=="0" && (!window.matchMedia || window.matchMedia("(min-width: 1200px)").matches))h.classList.add("twocol");'
     'var f=parseInt(localStorage.getItem("dsh-fs")||"100",10);'
     'if(f>=80&&f<=170){document.documentElement.style.setProperty("--fs",(18*f/100).toFixed(1)+"px");}'
+    # 欄寬：手動模式直接給初始值避免閃爍；自動模式先給預設 38:62，載入後由 ui.js 實測微調
+    'var cr=localStorage.getItem("dsh-colratio")||"auto";'
+    'if(cr!=="auto"){var lp=parseInt(cr,10);'
+    'if(lp>=30&&lp<=55){h.style.setProperty("--col-l",lp+"fr");h.style.setProperty("--col-r",(100-lp)+"fr");}}'
+    'else{h.style.setProperty("--col-l","38fr");h.style.setProperty("--col-r","62fr");}'
     '}catch(e){}</script>'
 )
 
@@ -103,6 +108,14 @@ def tools_html():
         '<button type="button" data-fs="reset" title="重設字級">100%</button>'
         '<button type="button" data-fs="inc" title="放大字級">A＋</button>'
         '</span>'
+        '<select class="tb-colselect" data-colratio-select aria-label="並排欄寬" '
+        'title="並排模式左右欄寬比例">'
+        '<option value="auto">欄寬 自動</option>'
+        '<option value="35">35:65</option>'
+        '<option value="38">38:62</option>'
+        '<option value="40">40:60</option>'
+        '<option value="50">50:50</option>'
+        '</select>'
         '<span class="tb-seg tb-labelseg" role="group" aria-label="隱藏段別">'
         '<button type="button" data-hide-label="j" aria-pressed="false" title="隱藏記文">記文</button>'
         '<button type="button" data-hide-label="z" aria-pressed="false" title="隱藏註文">註文</button>'

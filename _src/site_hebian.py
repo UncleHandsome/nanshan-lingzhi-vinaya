@@ -695,12 +695,17 @@ def emit_pair(u, kind, sid, used=None):
             used.add(pid)
     idattr = (' id="%s"' % pid) if pid else ''
     pcls = 'pair c' if kind == '鈔' else 'pair j'
+    o_html = fmt(u['source'])
+    t_html = fmt_tr(u['translation'])
+    # 合編原文框線已折成單行（fmt 不分塊），不給 diagram 的 pre 以免橫向溢出；
+    # 凡原文含框線或譯文含圖表／縮排清單，一律 stack（雙欄上下堆疊，與備覽一致）
+    if TREE_RE.search(u['source'] or '') or TREE_RE.search(u['translation'] or '') or 'seg-chart' in t_html:
+        pcls += ' stack'
     note = (u.get('note') or '').strip()
     note_html = NR.note_html(note)
     return ('<div class="%s"%s><div class="%s">【%s】%s</div>'
             '<div class="t">%s%s</div></div>'
-            % (pcls, idattr, cls, esc(label), fmt(u['source']),
-               fmt_tr(u['translation']), note_html))
+            % (pcls, idattr, cls, esc(label), o_html, t_html, note_html))
 
 
 def main():

@@ -575,6 +575,7 @@
     body.classList.toggle('nav-drawer-open', mob && drawerOpen);
     body.classList.toggle('nav-collapsed', !mob && !pinned && !peeking);
     body.classList.toggle('nav-peek', !mob && peeking);
+    fireRelayout();
     var hidden = mob ? !drawerOpen : (!pinned && !peeking);
     if (nav) {
       if (hidden) {
@@ -818,6 +819,10 @@
     }
   }
 
+  function fireRelayout() {
+    document.dispatchEvent(new Event('dsh:layoutchange'));
+  }
+
   function setShow(side, on) {
     var h = document.documentElement;
     h.classList.toggle(side === 'o' ? 'hide-o' : 'hide-t', !on);
@@ -825,6 +830,7 @@
     // 版面高度變了，重算節位置與所在篇
     collectHeads();
     syncCurrentByScroll();
+    fireRelayout();
   }
 
   function setTwocol(on) {
@@ -832,6 +838,7 @@
     writeStr(TWO_KEY, on ? '1' : '0');
     collectHeads();
     syncCurrentByScroll();
+    fireRelayout();
   }
 
   function topVisibleAnchor() {
@@ -868,6 +875,12 @@
     var bar = document.querySelector('.tb-readtools') || document.querySelector('.readtools');
     if (!bar) return;
     syncReadButtons(bar);
+    var colSel = document.querySelector('[data-colratio-select]');
+    if (colSel) {
+      colSel.addEventListener('change', function () {
+        if (window.DSHColRatio) window.DSHColRatio.setMode(colSel.value);
+      });
+    }
     bar.addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('button') : null;
       if (!btn) return;
@@ -922,6 +935,7 @@
         set(!document.documentElement.classList.contains('hide-' + cls), true);
         collectHeads();
         syncCurrentByScroll();
+        fireRelayout();
       });
     });
     var wrap = document.querySelector('.tb-labelseg');

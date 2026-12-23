@@ -719,16 +719,21 @@ def main():
                     pid = make_id(r.get('key'), si)
                     idattr = (' id="%s"' % pid) if pid else ''
                     note_html = NR.note_html(note)
+                    o_html = fmt_mixed(s, oc, ld)
+                    # 原文含框線 → diagram（雙欄上下堆疊＋原文 pre 對齊，與備覽一致）；
+                    # 僅譯文含圖表／縮排清單 → stack（雙欄上下堆疊，原文散文仍正常換行）
                     if not tr:
                         missing += 1
                         body.append('<div class="pair missing %s"%s>'
                                     '%s'
                                     '<div class="t">（本段尚未白話）%s</div></div>'
-                                    % (pc_d, idattr, fmt_mixed(s, oc, ld), note_html))
+                                    % (pc_d, idattr, o_html, note_html))
                         continue
+                    t_html = fmt_tr(tr)
+                    cls_d = pc_d + ('' if ' diagram' in pc_d or 'seg-chart' not in t_html else ' stack')
                     body.append('<div class="pair %s"%s>%s'
                                 '<div class="t">%s%s</div></div>'
-                                % (pc_d, idattr, fmt_mixed(s, oc, ld), fmt_tr(tr), note_html))
+                                % (cls_d, idattr, o_html, t_html, note_html))
                     pairs_n += 1
             pairs_n += missing
             body[1] = '<p class="byline">%s｜共 %d 段</p>' % (byline, pairs_n)

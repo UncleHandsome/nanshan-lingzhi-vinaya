@@ -19,6 +19,7 @@
     root.style.setProperty('--fs', (18 * pct / 100).toFixed(1) + 'px');
     try { localStorage.setItem(FS_KEY, String(pct)); } catch (e) {}
     syncButtons(pct);
+    if (window.DSHColRatio) window.DSHColRatio.recalc();
   }
   function syncButtons(pct) {
     var b;
@@ -174,6 +175,100 @@
     h1.parentNode.insertBefore(a, h1);
   }
 
+  // ── 並排欄寬自動平衡（整頁實測高度，鎖在 34%~42%）──────────
+  // 保留「整頁一條固定中線」：不逐段跳動；字級／視窗／顯隱／側欄變動才重算，捲動不重算。
+  var COL_KEY = 'dsh-colratio';  // 'auto' | '35' | '38' | '40' | '50'
+
+  function getColMode() {
+    var v = 'auto';
+    try { v = localStorage.getItem(COL_KEY) || 'auto'; } catch (e) {}
+    return /^(auto|35|38|40|50)$/.test(v) ? v : 'auto';
+  }
+  function applyColRatio(leftPct) {
+    root.style.setProperty('--col-l', leftPct + 'fr');
+    root.style.setProperty('--col-r', (100 - leftPct) + 'fr');
+  }
+  function syncColSelect(mode, pct) {
+    var sel = document.querySelector('[data-colratio-select]');
+    if (!sel) return;
+    sel.value = mode;
+    var opt = sel.options[sel.selectedIndex];
+    if (opt) opt.textContent = mode === 'auto'
+      ? ('自動 ' + pct + ':' + (100 - pct)) : (pct + ':' + (100 - pct));
+  }
+  function computeAutoLeftPct() {
+    if (!root.classList.contains('twocol')) return 38;
+    var rows = [].slice.call(document.querySelectorAll('.pair')).filter(function (r) {
+      if (r.classList.contains('diagram') || r.classList.contains('stack') ||
+          r.classList.contains('ko') || r.classList.contains('missing') || !r.offsetParent) return false;
+      var l = r.querySelector('.o, .o2'), rt = r.querySelector('.t');
+      if (!l || !rt) return false;
+      var lc = (l.textContent || '').trim().length;
+      var rc = (rt.textContent || '').trim().length;
+      var ratio = rc / Math.max(1, lc);
+      return lc >= 25 && ratio >= 1.0 && ratio <= 3.5;
+    });
+    if (rows.length < 3) return 38;
+
+    var main = document.querySelector('main') || document.querySelector('.content');
+    var cs0 = getComputedStyle(rows[0]);
+    var gap = parseFloat(cs0.columnGap) || 25.6;
+    var fs = parseFloat(getComputedStyle(root).getPropertyValue('--fs')) || 18;
+    var usableW = (main ? main.getBoundingClientRect().width : 1180) - 28 - gap;
+    // 左欄至少 19 個中文字；極窄／大字時上限放寬到 46% 護住可讀下限
+    var minPct = Math.min(46, Math.max(34, Math.ceil(19 * fs / Math.max(1, usableW) * 100)));
+    var clamp = function (p) { return minPct > 42 ? minPct : Math.max(minPct, Math.min(42, p)); };
+
+    // 均勻抽樣最多 40 段，維持長頁面流暢度
+    var step = Math.max(1, Math.floor(rows.length / 40));
+    var sample = rows.filter(function (_, i) { return i % step === 0; });
+    var innerH = function (el) {
+      var cs = getComputedStyle(el);
+      return Math.max(0, el.getBoundingClientRect().height -
+        parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+    };
+    var p = 38;
+    for (var it = 0; it < 2; it++) {
+      applyColRatio(p);
+      var sumL = 0, sumR = 0;
+      for (var i = 0; i < sample.length; i++) {
+        sumL += innerH(sample[i].querySelector('.o, .o2'));
+        sumR += innerH(sample[i].querySelector('.t'));
+      }
+      if (!sumL || !sumR) break;
+      var k = (sumR * (100 - p)) / (sumL * p);
+      var next = clamp(Math.round(100 / (1 + k)));
+      if (Math.abs(next - p) < 1) { p = next; break; }
+      p = next;
+    }
+    return clamp(p);
+  }
+  function updateLayout() {
+    var mode = getColMode();
+    var pct = mode === 'auto' ? computeAutoLeftPct() : parseInt(mode, 10);
+    applyColRatio(pct);
+    syncColSelect(mode, pct);
+  }
+  var relayoutTimer = 0, lastW = window.innerWidth;
+  function scheduleRelayout() {
+    clearTimeout(relayoutTimer);
+    relayoutTimer = setTimeout(function () { updateLayout(); }, 150);
+  }
+  window.addEventListener('resize', function () {
+    if (Math.abs(window.innerWidth - lastW) > 80) {
+      lastW = window.innerWidth;
+      scheduleRelayout();
+    }
+  }, { passive: true });
+  document.addEventListener('dsh:layoutchange', scheduleRelayout);
+  window.DSHColRatio = {
+    recalc: updateLayout,
+    setMode: function (mode) {
+      try { localStorage.setItem(COL_KEY, mode); } catch (e) {}
+      updateLayout();
+    }
+  };
+
   // ── 目前篇名 + 回到頂端 ────────────────────────────────
   var secs = [], nowEl = null;
   function init() {
@@ -189,9 +284,12 @@
     if (nowEl && secs.length === 1) nowEl.textContent = secs[0].textContent.trim();
     addDownloadCta();
     buildToc();
+    updateLayout();
     onScroll();
     updateBar();
   }
+  // 字型載入後再實測一次，避免首屏用回退字型算出偏差
+  window.addEventListener('load', function () { updateLayout(); });
 
   var tick = false;
   function onScroll() {

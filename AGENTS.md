@@ -38,6 +38,8 @@ canonical_guard.py 六書 0 錯
 validate_site.py errors 0
 ```
 
+**修問題要從根源徹底解決**：改結構／標籤／切段／譯文沿用，一律改產生器（如 `make_beilan_dinggao.py`）再重跑，讓工具本身正確，並確認既有內容（譯文、原文、標記）零流失、零變動；不做只改產出欄位的局部修補。
+
 ### 0.5 網站禁則
 
 - **禁止直接改 `docs/**/*.html`**，禁止 regex patch HTML、手工補錨點。

@@ -22,10 +22,13 @@
   --src-bg: #f4efe2;
   --src-border: #cdbc9c;
   --src-fg: #5d4c3a;
+  --chao-bg: #faf5e8;
+  --chao-border: #b58b3c;
+  --chao-fg: #5a3a18;
   --ji-bg: #eef2f6;
   --ji-border: #5b8bb0;
   --ji-fg: #1f4e6b;
-  --shu-bg: #f4efe2;
+  --shu-bg: #f0e7d4;
   --shu-border: #a98b4f;
   --shu-fg: #5a3a18;
   --jm-bg: #e8f3ec;
@@ -798,6 +801,7 @@ body.par main::after { content: ""; display: block; clear: both; }
   text-align: justify;
 }
 .pair .o.ji { background: var(--ji-bg); border-left-color: var(--ji-border); color: var(--ji-fg); }
+.pair .o.chao { background: var(--chao-bg); border-left-color: var(--chao-border); color: var(--chao-fg); }
 .pair .o.shu { background: var(--shu-bg); border-left-color: var(--shu-border); color: var(--shu-fg); }
 .pair .o.jm { background: var(--jm-bg); border-left-color: var(--jm-border); color: var(--jm-fg); }
 /* 合編本式：只來源欄上色（原文欄），白話欄不上色 */
@@ -1081,6 +1085,9 @@ main .card .grp a:hover { background: var(--surface-4); border-color: var(--acce
     --src-bg: #1c1b19;
     --src-border: #8a7443;
     --src-fg: #d6c7a8;
+    --chao-bg: #242016;
+    --chao-border: #b58b3c;
+    --chao-fg: #e0cfa0;
     --ji-bg: #18232b;
     --ji-border: #5b8bb0;
     --ji-fg: #b8d4e8;

@@ -586,21 +586,30 @@ def _has_long_prose_line(disp_text):
 for i, (a, b) in enumerate(seg_ranges):
     if (any(not (ge <= a or gs >= b) for (gs, ge) in diagram_ranges)
             and not _has_long_prose_line(disp[i])):
-        transl_list.append('')
-        n_diagram_skip += 1
+        # 純圖表段：若舊段已有譯文（圖表也要翻譯），整段沿用，不可清空
+        _dh = hanzi(segments[i])
+        if _dh in whole_map:
+            transl_list.append(whole_map[_dh])
+            n_inherited += 1
+        else:
+            transl_list.append('')
+            n_diagram_skip += 1
         continue
-    ks = [s for (s, e) in all_sents if s >= a and e <= b]
-    if ks and all(s in mapped for s in ks):
-        transl_list.append(''.join(mapped[s] for s in ks))
-        n_inherited += 1
-    elif hanzi(segments[i]) in whole_map:
-        # 整段 source 與舊有譯段完全相同（舊段曾因合句句數不等被略過）
+    # 整段優先：新段 source 漢字與舊有譯段完全相同時，直接沿用整段譯文，
+    # 100% 保真（譯者合句／改寫的譯文不被句子級重組拆壞）。
+    # 只有整段 source 真的變動（切段改變）時，才退化到句子級對映。
+    if hanzi(segments[i]) in whole_map:
         transl_list.append(whole_map[hanzi(segments[i])])
         n_inherited += 1
     else:
-        transl_list.append('')
-        if a < translated_end:
-            report_unmapped.append((f'BL{i + 1:04d}', a, b, segments[i][:24]))
+        ks = [s for (s, e) in all_sents if s >= a and e <= b]
+        if ks and all(s in mapped for s in ks):
+            transl_list.append(''.join(mapped[s] for s in ks))
+            n_inherited += 1
+        else:
+            transl_list.append('')
+            if a < translated_end:
+                report_unmapped.append((f'BL{i + 1:04d}', a, b, segments[i][:24]))
 
 def seg_label(s):
     t = s.lstrip().lstrip('▲△')

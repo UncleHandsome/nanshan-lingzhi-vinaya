@@ -414,14 +414,10 @@ def build_section_marks(book, raw, hpos, body_start):
             if m:
                 marks.append((hpos[body_start + m.start()], '%d %s' % (i, t)))
     elif book == 'beilan':
-        # 備覽略編無篇題行掃描：以定稿 chunk（綱目標題）首次出現位置為節界
-        rows_b = [json.loads(x) for x in io.open(os.path.join(B, '定稿', 'beilan.jsonl'), encoding='utf-8') if x.strip()]
-        prev_ck = None
-        for r in rows_b:
-            ck = (r.get('chunk') or '卷首').strip()
-            if ck and ck != prev_ck:
-                marks.append((r['raw_start'], ck))
-                prev_ck = ck
+        # 按篇合併（2026-12-23）：節界取 G 版一級標題（篇）的漢字位置（定稿 raw 座標）；
+        # 篇界落在段中間時該段歸前篇。定稿 chunk 仍為最深綱目標題（Word 目錄用），網站只以篇分頁。
+        marks = [(0, '卷首'), (4390, '宗體篇'), (45004, '持犯篇'),
+                 (87312, '懺悔篇'), (90885, '別行篇'), (114579, '附文')]
     marks.sort()
     return marks
 

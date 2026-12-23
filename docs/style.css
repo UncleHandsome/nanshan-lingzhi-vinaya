@@ -811,7 +811,7 @@ body.par main::after { content: ""; display: block; clear: both; }
   font-family: "DFKai-SB", serif;
 }
 /* 圖表段：保留逐行與對齊空白（display_source 以 ASCII 空格排版） */
-.pair.diagram .o { white-space: pre-wrap; font-family: "NSimSun", "DFKai-SB", serif; text-align: left; }
+.pair.diagram .o { white-space: pre; overflow-x: auto; font-family: "NSimSun", "DFKai-SB", serif; text-align: left; }
 .pair .t { margin: .45rem 0 0; font-size: calc(var(--fs) - 1px); line-height: 1.95; text-align: justify; color: var(--fg); background: transparent; }
 /* 空譯段（P1-10）：如實顯示，不靜默丟段 */
 .pair.missing .t { color: var(--fg2); font-style: italic; }
@@ -851,7 +851,7 @@ html.hide-t .pair > .t { display: none; }
   html.twocol .pair > .o, html.twocol .pair > .o2 { grid-column: 1; }
   html.twocol .pair > .t { grid-column: 2; grid-row: auto; margin-top: 0; }
   html.twocol .pair .note { grid-column: 2; max-width: none; margin-top: .15rem; }
-  html.twocol .pair.ko { display: block; }
+  html.twocol .pair.ko, html.twocol .pair.diagram { display: block; }
 }
 mark { background: var(--mark-bg); color: var(--mark-fg); padding: 0 .08em; border-radius: 2px; }
 .hitflash { background: var(--mark-bg) !important; box-shadow: 0 0 0 3px var(--mark-bg); border-radius: 2px; }

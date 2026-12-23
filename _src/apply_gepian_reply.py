@@ -162,7 +162,8 @@ def split_items(text):
         if leftover:
             items.append({'label': '_PRE', 'text': leftover})
         for i in range(1, len(parts2), 2):
-            items.append({'label': parts2[i], 'text': parts2[i + 1].strip('\n').strip()})
+            # 保留行首全形空白（圖表縮排），只去半形空白與尾端空白
+            items.append({'label': parts2[i], 'text': parts2[i + 1].strip('\n').lstrip(' \t').rstrip()})
     return items
 
 
@@ -171,7 +172,7 @@ NOTE_RE = re.compile(
     r'(?m)^\s*>?\s*\*\*【(查考補充|義理補充|母本／疏記補充|母本考釋|母本與疏記查考|南山義理補充[^】]*|校按|譯註|母本補充說明|母本補充)】\*\*')
 META_RE = re.compile(r'(?m)^以下(?:僅列出|為反覆核對)[^\n]*\n?')
 HR_RE = re.compile(r'(?m)^\s*-{3,}\s*$')
-HEAD_RE = re.compile(r'^(?:###\s*【[^】]{1,10}】\s*白話|【[^】]{1,10}】\s*白話|\*\*【[^】]{1,10}】\*\*)\s*\n*')
+HEAD_RE = re.compile(r'^(?:###\s*【[^】]{1,10}】\s*白話|【[^】]{1,10}】\s*白話|\*\*【[^】]{1,10}】\*\*)[ \t]*\n*')
 NOMOD = re.compile(r'^無修正[。.]?\s*$')
 # 回覆中夾帶的「查核說明／分析」段（模型在區塊內附上的審閱報告）；只切這些明確開頭
 TAIL_RE = re.compile(
@@ -197,8 +198,21 @@ def cut_tail(text, log, code, kind):
     return text[:m.start()].rstrip()
 
 
+# 回覆體例正規化：譯者偶用（註：）等按語變體，入庫前統一為守門體例（按：）
+STYLE_NORM = [
+    ('（（按：', '（按：'),
+    ('〔校按：', '（按：'),
+    ('〔按：', '（按：'),
+    ('【按：', '（按：'),
+    ('（註：', '（按：'),
+    ('（注：', '（按：'),
+    ('（原注：', '（原註：'),
+]
+
+
 def clean_body(text, log, code, kind):
-    t = text.strip('\n').strip()
+    # 只去半形空白與尾端空白：行首全形空白是圖表縮排，不得剝除
+    t = text.strip('\n').lstrip(' \t').rstrip()
     m = HEAD_RE.match(t)
     if m:
         log.append(('CLEAN_HEAD', code, kind, m.group(0).strip()))
@@ -214,7 +228,11 @@ def clean_body(text, log, code, kind):
     if HR_RE.search(t):
         log.append(('DROP_HR', code, kind))
         t = HR_RE.sub('', t).rstrip()
-    return t.strip()
+    for a, b in STYLE_NORM:
+        if a in t:
+            log.append(('STYLE_NORM', code, kind, a, b, t.count(a)))
+            t = t.replace(a, b)
+    return t.rstrip()
 
 
 # ---------------------------------------------------------------- split
@@ -443,6 +461,11 @@ def run(reply_path, books=('xingshichao', 'zhichi'), apply=False,
                 if src_txt != first_line:
                     log.append(('DROP_AFTER_NOMOD', code, '原文', len(src_txt)))
                 noop.append((code, '原文 無修正'))
+            elif (row.get('display_source') and row.get('display_source') != old_src
+                  and ''.join(CJK.findall(joined)) == ''.join(CJK.findall(old_src))):
+                # 圖表/格式化段：回覆原文漢字與現行相同即視為回顯，不得以單行文字覆寫 display_source
+                noop.append((code, '原文回顯（保留 display_source）'))
+                src_txt = None
             else:
                 sub = [it for it in items if it['label']]
                 use_whole = False

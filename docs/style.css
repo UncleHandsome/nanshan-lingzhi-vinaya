@@ -927,6 +927,9 @@ main .card .grp a:hover { background: var(--surface-4); border-color: var(--acce
   flex: 1 1 0; min-width: 0;
   display: flex; flex-direction: column; gap: 1rem;
 }
+/* 首頁兩欄：左欄（鈔記／戒疏／業疏）較寬、右欄（尼鈔／義鈔／在家略編）較窄 */
+.home-col:first-child { flex: 1.7 1 0; }
+.home-col:last-child { flex: 1 1 0; }
 .home-grid .card {
   display: flex; flex-direction: column;
   margin: 0; padding: 1rem 1.1rem;
@@ -1646,6 +1649,11 @@ body.page-home .content > .sitefoot { margin-top: auto; }
     font-size: clamp(12.5px, 1.85vh, 14.5px);
     padding: clamp(.12rem, .36vh, .24rem) clamp(.5rem, .8vw, .72rem);
   }
+}
+/* 左欄較寬；足夠寬時書名與「作者·章節」同排不折行（如業疏 14 字書名＋12 章節） */
+@media (min-width: 1280px) {
+  .home-col:first-child .cardhead { flex-wrap: nowrap; }
+  .home-col:first-child .card h2 { white-space: nowrap; }
 }
 @media (max-width: 1100px) {
   .home-grid .card { padding: .72rem .82rem .76rem; }

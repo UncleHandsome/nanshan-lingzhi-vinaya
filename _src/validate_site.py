@@ -103,8 +103,13 @@ STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
 # 2026-12-23 續修4：CBETA 目表巢狀 <item> 父條目直屬文字（含 inline 頁碼）與第一個子條目分開，
 #   不再黏成「第二支明餘異境一一七第一類通示一一七。」（黏合 72→0 段）；1983→2090 列、pair +107。
 #   漢字總數不變（129241），非內容流失，為還原 CBETA 目表條目邊界。
-EXPECT_PAIRS = 27257
-EXPECT_SEARCH = 27257
+# 2026-12-23 續修5：還原 CBETA 每個 <p> 為獨立段——散文 <p>（含 cb:place="inline"
+#   會本注釋段，尾常為 』＋出處 inline note 無句號）與圖表 <p cb:type="pre"> 全部分開，
+#   圖表首行孤立 ┌─ 重複框線亦由 dtext 完整首行取代；散文不再黏上圖表（混合段 39→14，
+#   剩 14 為圖表 <p> 自身夾帶說明行）。2090→2601 列、pair +511。
+#   漢字總數不變（129241），非內容流失，為澈底還原 CBETA <p> 區塊邊界。
+EXPECT_PAIRS = 27768
+EXPECT_SEARCH = 27768
 
 BOX = re.compile(r'[┌┐└┘│─├┤┬┴┼]')
 SIZE_WARN = 1.0 * 1024 * 1024

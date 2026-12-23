@@ -314,7 +314,10 @@ def _walk_bounds(el):
             _bounds.add(_total[0])  # 科判標題尾：與後段圖表／正文分開
         return
     if ln == 'p':
-        is_pre = el.get('{http://www.cbeta.org/ns/1.0}type') == 'pre'
+        # CBETA 每個 <p> 都是獨立區塊（含 cb:type="pre" 圖表、cb:place="inline"
+        # 會本插入的注釋散文段）；散文尾常為 』＋出處 inline note、非句號結尾，
+        # 若只認句號界就會把散文黏上下一個 <p>。故所有 <p> 尾無條件切段。
+        # 真正內嵌夾注是 <note place="inline">，不是 <p>，已由上方 note 分支排除。
         if el.text:
             _emit(el.text)
         for ch in list(el):
@@ -322,8 +325,7 @@ def _walk_bounds(el):
             if ch.tail:
                 _emit(ch.tail)
         _bounds.add(_total[0])
-        if is_pre:
-            pre_bounds.add(_total[0])  # 圖表 <p> 尾無句號，仍須切段
+        pre_bounds.add(_total[0])
         return
     if el.text:
         _emit(el.text)
@@ -415,7 +417,8 @@ for (a, b) in seg_ranges:
     segments.append(t)
     seg_han.append(b - a)
 assert ''.join(hanzi(s) for s in segments) == canon
-# 段尾允許兩種：句號結尾，或出處行尾直接接下一段的 ▲／△ 引文塊（無句號）
+# 段尾允許：句號結尾、出處行尾接 ▲／△ 引文塊、圖表框線尾，
+# 或正落在 CBETA 原書 <p>／<head> 區塊尾（散文常以 』＋出處 inline note 收尾，無句號）
 bad = []
 for i, s in enumerate(segments):
     if s.rstrip().rstrip(CLOSE).endswith(('。', '！', '？')):
@@ -425,6 +428,8 @@ for i, s in enumerate(segments):
         continue
     if any(c in BOXCHARS for c in s):
         continue  # 圖表段段尾為框線／圖表列文字，不必以句號結尾
+    if seg_ranges[i][1] in pre_bounds:
+        continue  # CBETA 原書 <p> 尾，完整段落界
     bad.append(i + 1)
 print('segments:', len(segments), ' bad ends count:', len(bad), ' max seg hanzi:', max(seg_han))
 for _bi in bad[:12]:
@@ -470,13 +475,18 @@ for dh, dtext in diagrams:
         ca, cb = pos_list[la], pos_list[lb - 1] + 1
         # 圖表段落前後各佔物理行：前接標題／散文、後接續文時強制換行，
         # 並還原圖表首行行首全形縮排——否則標題黏上首行，└ 對不齊上行 ┬。
+        head = cur_s[:ca]
         if a == 0:
             slice_text = dtext[:dh_pos[0]] + slice_text
-            if ca > 0 and cur_s[ca - 1] != '\n':
+            if not HAN.search(head):
+                # 段首僅框線／空白（source 的 ┌─ 在首個漢字前）：由 dtext 完整首行取代，
+                # 避免「┌─」孤立成行又與緊接的「　　┌─…」重複。
+                head = ''
+            elif ca > 0 and cur_s[ca - 1] != '\n':
                 slice_text = '\n' + slice_text
         if b == len(dh) and lb < seg_han[si]:
             slice_text += '\n'
-        disp[si] = cur_s[:ca] + slice_text + cur_s[cb:]
+        disp[si] = head + slice_text + cur_s[cb:]
         assigned += 1
 print(f'diagrams assigned: {assigned}/{len(diagrams)} (spanned-split {spanned}) unmatched: {len(unmatched)}')
 for u in unmatched[:10]:

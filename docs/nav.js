@@ -20,6 +20,11 @@
   var SCROLL_KEY = 'dsh-nav-scroll-v3:' + path;
   var SIDE_KEY = 'dsh-nav-side-v2';
   var DATA = null;
+  // 選書下拉簡稱（單一資料源：out → 簡稱；書目清單與順序取自 __NAV_DATA__.books）
+  var BOOK_SHORTS = {
+    hebian: '鈔記', jieshu: '戒疏', yeshu: '業疏',
+    nicao: '尼鈔', yichao: '義鈔', beilan: '備覽略編'
+  };
   var curBook = null;
   var openVol = null;
   var bodyEl = null;
@@ -723,6 +728,40 @@
     }
   }
 
+  // ── 選書下拉：由 __NAV_DATA__.books 動態產生（單一資料源，不寫死在 HTML）──
+  // 兼容既有已產生的舊頁（option 寫死在 HTML、無 data-* 屬性）：從既有 option
+  // 推導路徑前綴與目前選中的書，再以 nav 資料重建，故加書／改書不必重生任何頁面。
+  function fillBookPick(data) {
+    var pick = document.getElementById('tb-bookpick');
+    if (!pick || !data || !data.books) return;
+    var prefix = pick.getAttribute('data-book-prefix');
+    var short = pick.getAttribute('data-book-short') || '';
+    var oldOpts = Array.prototype.slice.call(pick.options || []);
+    if (prefix === null) {
+      // 舊頁：從第一個書目 option 的 value 推導前綴（'' 或 '../'）
+      var ref = '';
+      for (var i = 0; i < oldOpts.length; i++) {
+        if (oldOpts[i].value) { ref = oldOpts[i].value; break; }
+      }
+      var m = ref.match(/^(.*?)(?:[a-z]+)\/index\.html$/);
+      prefix = m ? m[1] : '';
+      // 舊頁：若原本選中的不是「選書…」，取其簡稱做 selected 依據
+      for (var j = 0; j < oldOpts.length; j++) {
+        if (oldOpts[j].selected && oldOpts[j].value) {
+          short = oldOpts[j].textContent.trim();
+          break;
+        }
+      }
+    }
+    var opts = ['<option value="">選書…</option>'];
+    data.books.forEach(function (b) {
+      var s = BOOK_SHORTS[b.out] || b.title || b.out;
+      var sel = short && short === s ? ' selected' : '';
+      opts.push('<option value="' + prefix + b.out + '/index.html"' + sel + '>' + s + '</option>');
+    });
+    pick.innerHTML = opts.join('');
+  }
+
   // ── 載入 ─────────────────────────────────────────────────
   function loadTree() {
     box.innerHTML = '<div class="navloading" role="status">目錄載入中…</div>';
@@ -735,6 +774,7 @@
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (data) {
         DATA = data;
+        fillBookPick(data);
         curBook = bookOfPath() || readStr(BOOK_KEY);
         render();
         setupChapterNav(0);
@@ -889,24 +929,9 @@
   }
 
   var bookPick = document.getElementById('tb-bookpick');
-  if (bookPick) {
-    // 既有頁 HTML 的 option 是靜態的；補「備覽略編」免得重跑全站（新產生頁已含此項，故先檢查避免重複）
-    var hasBeilan = Array.prototype.some.call(bookPick.options, function (o) {
-      return o.value.indexOf('beilan/index.html') >= 0;
-    });
-    if (!hasBeilan && bookPick.options.length) {
-      var ref = bookPick.options[bookPick.options.length - 1].value;
-      var k = ref.indexOf('yichao/index.html');
-      var prefix = k >= 0 ? ref.slice(0, k) : '';
-      var opt = document.createElement('option');
-      opt.value = prefix + 'beilan/index.html';
-      opt.textContent = '備覽略編';
-      bookPick.appendChild(opt);
-    }
-    bookPick.addEventListener('change', function () {
-      if (bookPick.value) location.href = bookPick.value;
-    });
-  }
+  if (bookPick) bookPick.addEventListener('change', function () {
+    if (bookPick.value) location.href = bookPick.value;
+  });
 
   // skip link：把焦點真的移進 main（P1-7）
   var skip = document.querySelector('.skip-link');

@@ -154,19 +154,15 @@ def topbar_html(prefix='', current_label=None, book_label=None, book_short=None,
     書目切換在首頁／搜尋頁顯示「選書…」，選了直接進該書第一卷。
     """
     e = html.escape
-    shorts = dict(BOOK_OPTIONS)
-    real = book_short in shorts
-    opts = []
-    if not real:
-        opts.append('<option value="" selected>選書…</option>')
-    for short, href in BOOK_OPTIONS:
-        opts.append('<option value="%s"%s>%s</option>'
-                    % (prefix + href,
-                       ' selected' if real and short == book_short else '', short))
+    # 選書下拉的 option 由 nav.js 從 __NAV_DATA__.books 動態產生（單一資料源），
+    # 不再寫死在每頁 HTML；加書／改書只改 nav 資料，永遠不必重生頁面。
+    # data-book-prefix 供 nav.js 組 href；data-book-short 供 selected 判斷。
     title_attr = (' title="%s"' % e(book_label)) if book_label else ''
     booksel = ('<div class="tb-bookslot">'
                '<select id="tb-bookpick" class="tb-bookselect" aria-label="切換書目"'
-               + title_attr + '>' + ''.join(opts) + '</select></div>')
+               + title_attr + ' data-book-prefix="' + e(prefix) + '"'
+               + ' data-book-short="' + e(book_short or '') + '">'
+               '<option value="">選書…</option></select></div>')
 
     vol = volnav_html(prev_url, next_url, prev_label, next_label, current_label)
     # v63：品牌名固定在「書目切換」之後、「分卷導覽」之前。

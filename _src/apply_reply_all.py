@@ -20,7 +20,7 @@
   python -X utf8 _src/apply_reply_all.py --reply 各篇txt_合併_20261203/jj4.txt --book jieshu --apply
 
 選項：
-  --book hebian|yeshu|jieshu|nicao|yichao|xingshichao|zhichi
+  --book hebian|yeshu|jieshu|nicao|yichao|xingshichao|zhichi|beilan
   --tag 批次代號（預設取回覆檔名）
   --skip-rawsync / --skip-trim / --skip-rebuild / --skip-validate
   --out 報告目錄（預設 _apply_log/<tag>_<時間>）

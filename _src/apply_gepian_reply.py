@@ -27,7 +27,7 @@
   python -X utf8 _src/apply_gepian_reply.py --reply 各篇txt_合併_20261203/xf5.txt --book hebian
   python -X utf8 _src/apply_gepian_reply.py --reply ... --book hebian --apply
   python -X utf8 _src/apply_gepian_reply.py --reply ... --book hebian --apply --tag xf5
-  # 其他書：--book yeshu|jieshu|nicao|yichao|xingshichao|zhichi
+  # 其他書：--book yeshu|jieshu|nicao|yichao|xingshichao|zhichi|beilan
 """
 import argparse
 import copy
@@ -52,9 +52,10 @@ BOOKSETS = {
     'jieshu': ('jieshu',),
     'nicao': ('nicao',),
     'yichao': ('yichao',),
+    'beilan': ('beilan',),
 }
 PATHS = {b: os.path.join(B, '定稿', b + '.jsonl') for b in
-         ('xingshichao', 'zhichi', 'yeshu', 'jieshu', 'nicao', 'yichao')}
+         ('xingshichao', 'zhichi', 'yeshu', 'jieshu', 'nicao', 'yichao', 'beilan')}
 
 SENT_END = set('。！？」』…')
 CJK = re.compile(r'[\u4e00-\u9fff\uf900-\ufaff\u3400-\u4dbf]')
@@ -801,7 +802,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='各篇txt 審閱回覆 → 定稿 標準套用器')
     ap.add_argument('--reply', required=True, help='回覆 txt 路徑')
     ap.add_argument('--book', default='hebian',
-                    help='hebian|yeshu|jieshu|nicao|yichao|xingshichao|zhichi（預設 hebian）')
+                    help='hebian|yeshu|jieshu|nicao|yichao|xingshichao|zhichi|beilan（預設 hebian）')
     ap.add_argument('--apply', action='store_true', help='實際寫回（預設 dry-run）')
     ap.add_argument('--tag', default=None, help='批次代號；預設取回覆檔名（如 xf4）')
     ap.add_argument('--out', default=None, help='報告輸出目錄；預設 _apply_log/<tag>_<時間>')

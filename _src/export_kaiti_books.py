@@ -222,6 +222,15 @@ def clean(s):
     return s.strip()
 
 
+def parts_all(rows):
+    """取出 rows 內所有 (label, src, tr) 段（供欄寬估算用）。"""
+    out = []
+    for kind, obj in _iter_headings(rows):
+        if kind != 'vol' and kind != 'chunk':
+            out.extend(parts(obj))
+    return out
+
+
 def wrap_cbeta_toc(s):
     """CBETA 原檔的長目錄被壓成一行，排版層按條目還原分行（不改定稿 source）。
 
@@ -623,13 +632,71 @@ def _fit_pt(line, base=9.0, cap=54.0):
 
 
 def is_diagram(src, tr):
-    """判斷是否為 ASCII 框圖段：原文含 2 個以上框線字元，或白話圖表說明含框線。"""
+    """判斷是否為 ASCII 框圖段：原文含 2 個以上框線字元，或白話含 4 個以上框線
+    （對齊網站 stack 段的 ≥4 框線判據，讓五大部譯文框圖也跨欄上下堆疊）。"""
     s = src or ''
     t = tr or ''
     return (sum(1 for c in s if c in DIAGRAM_CHARS) >= 2
             or ('\n' in s and any(c in s for c in '┌┐└┘├┤┬┴┼'))
+            or sum(1 for c in t if c in DIAGRAM_CHARS) >= 4
             or (('圖表' in t or '第一行' in t or '第一位' in t)
                 and sum(1 for c in t if c in DIAGRAM_CHARS) >= 3))
+
+
+# ── 並排欄寬自動平衡（Word／PDF 靜態版，與網站同源）──────────
+# 與網站 ui.js 共用「整頁一條固定中線」原則：以字數估算左右欄高度，
+# 排除樹狀圖（跨欄全寬）、按語乘 0.77 權重、每個額外換行加 8 字寬，
+# 直式 A4 Clamp 36%~42%（與建議一致）。
+COL_AUTO_MIN = 36
+COL_AUTO_MAX = 42
+COL_TOTAL_CM = 18.0
+_NOTE_RE = re.compile(r'(?:（按：[^）]*）|（校按：[^）]*）|\[校按[：:][^\]]*\]'
+                      r'|（[^）]*按[^）]*：[^）]*）|（原[註注][^）]*）|〔[^〕]*〕)')
+
+
+def _equiv_width(s, note_weight=0.77, break_cost=8.0):
+    """估算一段文字的「等效字寬」：全角 1、半角 0.5；按語降權；額外換行加 8 字寬。"""
+    s = s or ''
+    total = 0.0
+    pos = 0
+    for m in _NOTE_RE.finditer(s):
+        total += sum(1.0 if unicodedata.east_asian_width(c) in 'WF' else 0.5
+                     for c in s[pos:m.start()])
+        total += note_weight * sum(
+            1.0 if unicodedata.east_asian_width(c) in 'WF' else 0.5
+            for c in m.group())
+        pos = m.end()
+    total += sum(1.0 if unicodedata.east_asian_width(c) in 'WF' else 0.5
+                 for c in s[pos:])
+    # 每個額外換行（段內 \n，若為空行也計）加 8 字寬，模擬換行造成的高度損耗
+    total += break_cost * s.count('\n')
+    return total
+
+
+def auto_col_ratio(pairs, lo=COL_AUTO_MIN, hi=COL_AUTO_MAX):
+    """pairs: [(src, tr), …] → 左欄百分比（整數，clamp lo~hi）。
+
+    與網站 ui.js:computeAutoLeftPct 同源：p = ΣL / (ΣL + ΣR)，
+    排除 is_diagram（跨欄全寬不參與左右欄平衡）；合格段不足回退 38。
+    """
+    sum_l = sum_r = 0.0
+    for src, tr in pairs:
+        s, t = src or '', tr or ''
+        if is_diagram(s, t):
+            continue
+        sum_l += _equiv_width(s)
+        sum_r += _equiv_width(t)
+    if sum_l + sum_r <= 0:
+        return 38
+    p = 100.0 * sum_l / (sum_l + sum_r)
+    return max(lo, min(hi, int(round(p))))
+
+
+def auto_col_cm(pairs, total_cm=COL_TOTAL_CM, lo=COL_AUTO_MIN, hi=COL_AUTO_MAX):
+    """回傳 (左欄 cm, 右欄 cm)，供三套 Word/PDF 生成器共用。"""
+    p = auto_col_ratio(pairs, lo, hi)
+    left = round(total_cm * p / 100.0, 2)
+    return left, round(total_cm - left, 2)
 
 
 def collect_entries(rows):
@@ -670,6 +737,9 @@ def _iter_headings(rows):
 
 def _build_pairs_two_col(doc, rows):
     """雙欄版：左原文、右白話，逐段一列（和網站「並排」一致）。"""
+    # 整卷一條固定中線：先以字數估算本卷左右欄平衡比例（Clamp 36~42%）
+    _pairs = [(clean(src), clean(tr)) for _lab, src, tr in parts_all(rows)]
+    LW, RW = auto_col_cm(_pairs)
     tbl = None
     first_vol = True
     first_chunk = True
@@ -689,7 +759,7 @@ def _build_pairs_two_col(doc, rows):
         if tbl is None:
             tbl = doc.add_table(rows=0, cols=2)
             tbl.autofit = False
-            for i, w in enumerate((7.2, 10.8)):
+            for i, w in enumerate((LW, RW)):  # 自動平衡（與網站同源字數計算）
                 tbl.columns[i].width = Cm(w)
         # 2026-12-20：改為「每個 segment 一列」。
         for lab, src, tr in parts(r):
@@ -697,7 +767,7 @@ def _build_pairs_two_col(doc, rows):
             if not src and not tr:
                 continue
             if is_diagram(src, tr):
-                # 框圖：跨兩欄全寬合併一列，避免擠在 7.2cm 窄欄折行錯亂
+                # 框圖：跨兩欄全寬合併一列，避免擠在 6.84cm 窄欄折行錯亂
                 row = tbl.add_row()
                 no_row_split(row)
                 cell = row.cells[0].merge(row.cells[1])
@@ -724,7 +794,7 @@ def _build_pairs_two_col(doc, rows):
             row = tbl.add_row()
             no_row_split(row)
             left, right = row.cells[0], row.cells[1]
-            left.width = Cm(7.2); right.width = Cm(10.8)
+            left.width = Cm(LW); right.width = Cm(RW)
             first_l = first_r = True
             if src:
                 for si2, sp in enumerate(src.split('\n')):

@@ -218,13 +218,16 @@ def _single_body(doc, items):
 def _flush_two_col(doc, pairs):
     if not pairs:
         return
+    # 與網站同源字數計算：本區塊一條固定中線（Clamp 36~42%）
+    LW, RW = EK.auto_col_cm([(EK.clean(src or ''), EK.clean(tr or ''))
+                             for _lab, src, tr, _note in pairs])
     tbl = doc.add_table(rows=0, cols=2)
     tbl.autofit = False
-    for i, w in enumerate((7.2, 10.8)):
+    for i, w in enumerate((LW, RW)):
         tbl.columns[i].width = Cm(w)
     for label, src, tr, note in pairs:
         if EK.is_diagram(src, tr):
-            # 框圖：跨兩欄全寬合併一列，避免擠在 7.2cm 窄欄折行錯亂
+            # 框圖：跨兩欄全寬合併一列，避免擠在 6.84cm 窄欄折行錯亂
             row = tbl.add_row()
             EK.no_row_split(row)
             cell = row.cells[0].merge(row.cells[1])
@@ -251,7 +254,7 @@ def _flush_two_col(doc, pairs):
         row = tbl.add_row()
         EK.no_row_split(row)
         left, right = row.cells[0], row.cells[1]
-        left.width = Cm(7.2); right.width = Cm(10.8)
+        left.width = Cm(LW); right.width = Cm(RW)
         first_l = first_r = True
         p = EK._cell_para(left, first_l)
         EK.set_run(p.add_run('【%s】' % label), EK.LABEL_PT, True,

@@ -810,12 +810,12 @@ body.par main::after { content: ""; display: block; clear: both; }
   font-size: calc(var(--fs) - 1px); line-height: 1.95; text-align: justify;
   font-family: "DFKai-SB", serif;
 }
-/* 圖表段：保留逐行與對齊空白（display_source 以 ASCII 空格排版） */
+/* 圖表段：字級與一般散文相同（不縮小），保留逐行與對齊空白；橫向溢出可捲動 */
 .pair.diagram { max-width: 62em; }
-.pair.diagram .o { white-space: pre-wrap; overflow-x: auto; font-family: "NSimSun", "DFKai-SB", serif; text-align: left; font-size: clamp(9px, 2.6vw, 12px); line-height: 1.55; }
-/* 混合／一般段分塊：seg-prose 散文用正常字級可讀排版；seg-chart 圖表行才用等寬 pre-wrap 保留對齊 */
+.pair.diagram .o { white-space: pre; overflow-x: auto; font-family: "NSimSun", "DFKai-SB", serif; text-align: left; font-size: calc(var(--fs) - 1px); line-height: 1.95; }
+/* 混合／一般段分塊：seg-prose 散文正常排版；seg-chart 圖表行同字級、pre 保留對齊 */
 .pair .o > .seg-prose { white-space: normal; font-family: "DFKai-SB", serif; text-align: justify; font-size: calc(var(--fs) - 1px); line-height: 1.95; }
-.pair .o > .seg-chart { white-space: pre-wrap; overflow-x: auto; font-family: "NSimSun", "DFKai-SB", serif; text-align: left; font-size: clamp(9px, 2.6vw, 12px); line-height: 1.55; }
+.pair .o > .seg-chart { white-space: pre; overflow-x: auto; font-family: "NSimSun", "DFKai-SB", serif; text-align: left; font-size: calc(var(--fs) - 1px); line-height: 1.95; }
 .pair .t { margin: .45rem 0 0; font-size: calc(var(--fs) - 1px); line-height: 1.95; text-align: justify; color: var(--fg); background: transparent; }
 /* 空譯段（P1-10）：如實顯示，不靜默丟段 */
 .pair.missing .t { color: var(--fg2); font-style: italic; }

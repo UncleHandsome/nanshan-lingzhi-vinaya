@@ -123,6 +123,7 @@ fetch(XML_URL, XML_PATH)
 root = ET.parse(XML_PATH).getroot()
 text_el = next(e for e in root.iter() if local(e.tag) == 'text')
 out = []
+editor_notes = set()  # <note place="inline"> 的漢字序列（弘一律師編者按語／小註）
 def walk(el):
     ln = local(el.tag)
     if ln in ('mulu', 'rdg', 'juan'):
@@ -131,6 +132,15 @@ def walk(el):
         return
     if ln == 'note' and el.get('type') == 'add':
         return
+    if ln == 'p':
+        # 獨立編者按語段：<p> 內僅含一個 <note place="inline">（無其他正文），
+        # 如「三品者、見後歸戒儀軌五戒中依境發心文。」——標【說明】，非【鈔文】。
+        _kids = [c for c in list(el) if local(c.tag) != 'lb']
+        if not (el.text or '').strip() and len(_kids) == 1 \
+                and local(_kids[0].tag) == 'note' and _kids[0].get('place') == 'inline':
+            _nh = hanzi(''.join(_kids[0].itertext()))
+            if _nh:
+                editor_notes.add(_nh)
     if ln == 'item':
         def collect_item(el2):
             l2 = local(el2.tag)
@@ -544,6 +554,7 @@ if os.path.exists(out_path):
 all_sents = sent_ranges_of(punct)
 sent_by_start = {a: k for k, (a, _b) in enumerate(all_sents)}
 mapped = {}
+whole_map = {}  # 舊段 source 漢字 -> 整段譯文（句子對不齊時 fallback，防重切丟譯）
 translated_end = 0
 for r in old_rows:
     tr = (r.get('translation') or '').strip()
@@ -553,6 +564,8 @@ for r in old_rows:
     src = seg.get('source') or ''
     so, st = split_sents(src), split_sents(tr)
     translated_end = max(translated_end, r.get('raw_end', 0))
+    if hanzi(src):
+        whole_map[hanzi(src)] = tr
     if len(so) != len(st):
         continue
     for (a, _b), ts in zip(sent_ranges_of(src), st):
@@ -578,6 +591,10 @@ for i, (a, b) in enumerate(seg_ranges):
     if ks and all(s in mapped for s in ks):
         transl_list.append(''.join(mapped[s] for s in ks))
         n_inherited += 1
+    elif hanzi(segments[i]) in whole_map:
+        # 整段 source 與舊有譯段完全相同（舊段曾因合句句數不等被略過）
+        transl_list.append(whole_map[hanzi(segments[i])])
+        n_inherited += 1
     else:
         transl_list.append('')
         if a < translated_end:
@@ -598,8 +615,12 @@ def seg_label(s):
     return '鈔文'
 
 rows, raw_pos = [], 0
+n_editor_note = 0
 for i, (s, d, h) in enumerate(zip(segments, disp, seg_han), 1):
     lab = seg_label(s)
+    if hanzi(s) in editor_notes:
+        lab = '說明'  # CBETA <note place="inline"> 編者按語，非鈔文／疏文／記文
+        n_editor_note += 1
     tr = transl_list[i - 1]
     rows.append({
         'book': '備覽略編', 'book_id': 'beilan', 'key': f'BL{i:04d}',

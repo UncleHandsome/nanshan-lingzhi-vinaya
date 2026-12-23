@@ -644,13 +644,13 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 .byline { color: var(--fg2); font-size: 13px; margin: 0 0 1.4rem; }
 .intro { color: var(--fg2); font-size: 14px; margin: 0 0 1.4rem; }
 
-/* ── 卷目錄頁（一篇一頁）：本卷篇目 v76（多欄緊湊卡片） ── */
+/* ── 卷目錄頁（一篇一頁）：本卷篇目（多欄由上到下、再左到右） ── */
 .voltoc {
   list-style: none; margin: .55rem 0 1.4rem; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
-  gap: .4rem;
+  columns: 13.5rem;
+  column-gap: .4rem;
 }
-.voltoc li { margin: 0; padding: 0; }
+.voltoc li { margin: 0 0 .4rem; padding: 0; break-inside: avoid; }
 .voltoc li a {
   display: flex; align-items: baseline; justify-content: space-between; gap: .6rem;
   padding: .58rem .75rem; text-decoration: none;
@@ -672,13 +672,13 @@ main:has(> .voltoc) h1 { margin-bottom: .3rem; }
 main:has(> .voltoc) .byline { margin: 0 0 .45rem; }
 main:has(> .voltoc) h2.sec { margin: .35rem 0 .4rem; }
 @media (max-width: 700px) {
-  .voltoc { grid-template-columns: 1fr 1fr; gap: .35rem; }
+  .voltoc { columns: 2; column-gap: .35rem; }
   .voltoc .tn { font-size: 14.5px; }
   .voltoc .n { font-size: 12px; }
   .voltoc li a { padding: .5rem .6rem; }
 }
 @media (max-width: 420px) {
-  .voltoc { grid-template-columns: 1fr; }
+  .voltoc { columns: 1; }
 }
 
 /* ── 表格與專題頁 ── */
@@ -1819,11 +1819,11 @@ details.vol li a { font-size: 14px; }
   .home-grid .card .grp a { font-size: 13px; }
 }
 
-/* 2026-12-01：首頁書卡章節格線化，每一格等寬等高 */
+/* 2026-12-23：首頁書卡章節由上到下、再左到右（多欄流向） */
 .home-grid .card .grp {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7.2em, 1fr));
-  gap: .3rem;
+  display: block;
+  columns: 7.2em;
+  column-gap: .3rem;
 }
 .home-grid .card .grp a {
   display: flex;
@@ -1831,6 +1831,8 @@ details.vol li a { font-size: 14px; }
   justify-content: center;
   text-align: center;
   height: 2.7em;
+  margin-bottom: .3rem;
+  break-inside: avoid;
   padding: .1rem .35rem;
   line-height: 1.25;
   white-space: normal;

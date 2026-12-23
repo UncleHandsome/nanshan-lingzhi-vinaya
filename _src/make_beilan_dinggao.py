@@ -144,6 +144,11 @@ def walk(el):
             if el2.text:
                 p2.append(el2.text)
             for ch in list(el2):
+                if local(ch.tag) in ('list', 'item'):
+                    # 父 item 直屬文字（含 inline 頁碼 note）到此收句，不與第一個子條目黏合
+                    cur = re.sub(r'\s+', '', ''.join(p2))
+                    if cur and not cur.endswith(('。', '！', '？')):
+                        p2.append('。')
                 if local(ch.tag) == 'item':
                     t2 = re.sub(r'\s+', '', collect_item(ch))
                     if t2:
@@ -261,6 +266,10 @@ def _collect_item_bounds(el):
             if el2.text:
                 _emit(el2.text)
             for ch in list(el2):
+                if local(ch.tag) in ('list', 'item'):
+                    if _last[0] not in ('。', '！', '？'):
+                        _emit('。')
+                    _bounds.add(_total[0])
                 rec(ch)
                 if ch.tail:
                     _emit(ch.tail)
@@ -271,6 +280,10 @@ def _collect_item_bounds(el):
         if el2.text:
             _emit(el2.text)
         for ch in list(el2):
+            if local(ch.tag) in ('list', 'item'):
+                if _last[0] not in ('。', '！', '？'):
+                    _emit('。')
+                _bounds.add(_total[0])
             rec(ch)
             if ch.tail:
                 _emit(ch.tail)

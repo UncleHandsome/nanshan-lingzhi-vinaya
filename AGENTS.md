@@ -1,9 +1,18 @@
 # AGENTS.md — 南山律典白話專案：維護者手冊（交接版）
 
-最後更新：2026-12-24（影印版還原舊版、網站工具列單行重設計 v93、第二輪清理）
+最後更新：2026-12-25（八輪校對修訂、產生器根源修復、全線重出 27 冊並驗證；提交 `91acc6e`）
 對象：接手維護的人與 AGENT（不假設你是本專案專家）。
 **第一次接手先看 §0.6 絕對禁區、§1.3 十五分鐘檢查、§2.1 操作指引；操作細節查 `_src/審閱翻譯流程手冊_20261220.md`，不要猜。**
 專案現有 **七書**：六書（行事鈔、戒疏、業疏、尼鈔、義鈔、資持記）＋**南山律在家備覽略編（備覽，`beilan`）**；備覽只進一般版與網站，不在黑白影印版範圍（§3.1）。
+
+| 章節 | 何時看 |
+|:--|:--|
+| §0 最高原則／§1 結構與檢查 | 開工前必讀（禁區、唯一資料來源、15 分鐘檢查） |
+| §2 日常維護流程 | 收到回覆檔或要重出時 |
+| §3 網站、出書與打包 | 改產生器／分冊／工具列／打包時 |
+| §4 Git 紀律／§5 已知坑／§6 開工檢查 | 每次提交前、遇到怪象時 |
+| §7 清理與修訂記錄／§8 錯誤對照表 | 查歷史口徑、先查錯誤再停手 |
+| §9 暫存檔防範／§10 Word 回流 | 收尾清理、使用者改 Word 交回時 |
 
 ---
 
@@ -11,7 +20,7 @@
 
 **從根源徹底解決問題：改造成因，不修表象、不打補丁、不繞過。**
 
-> 遇到段落錯置、重複或提示外洩等問題，先定位錯誤落在資料流哪一層（見 §5.9），**改造成因的那一層，不在下游渲染器反覆修補**；若同一錯象改完渲染器重出仍在，即表示根源在資料層，應停手回源頭處理。
+> 遇到段落錯置、重複或提示外洩等問題，先定位錯誤落在資料流哪一層（見 §5 第 9 條），**改造成因的那一層，不在下游渲染器反覆修補**；若同一錯象改完渲染器重出仍在，即表示根源在資料層，應停手回源頭處理。
 
 ### 0.1 唯一資料來源
 
@@ -70,7 +79,7 @@ validate_site.py errors 0
 | 路徑 | 作用 | 版控 |
 |:--|:--|:--:|
 | `定稿/*.jsonl` | 七書定稿，唯一資料來源 | 追蹤 |
-| `_src/` | 現行管線腳本（51 支 py）＋手冊／報告／資產 | 追蹤 |
+| `_src/` | 現行管線腳本（`_src/*.py`，52 支）＋手冊／報告／資產 | 追蹤 |
 | `docs/` | 網站輸出（生成器產出，禁手改） | 追蹤 |
 | `白話對照本/` | Word／PDF 成品（一般版標楷 4 目錄＋黑白影印版 4 目錄＋`影印版_合訂/`） | 追蹤 |
 | `TXT/` | CBETA 原始純文字（5 個大檔＋`資持記/` 17 檔，查證用） | 忽略* |
@@ -118,11 +127,11 @@ git status --short
 ```
 
 - 第 1 行應顯示七書列數（4609／2799／2118／4345／808／364／2601）並寫「定稿守門通過：7 本、0 錯」。
-- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；目前基準：`pages 118 (all html 123) pairs 27768 search 27768 v93`。
-- 第 3 行是尚未提交的修改清單：交接時可能有一批未提交修改（見第 7 節），**不要 `git add -A` 整包提交**，先看懂再選擇性提交。
+- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；目前基準：`pages 118 (all html 123) anchors 112 pairs 27768 brbr 0 punct 0 search 27768 searchbad 0 errors 0 warns 4 v93`。
+- 第 3 行是尚未提交的修改清單：2026-12-25 交接時 `main` 與 `origin/main` 同步、工作區乾淨（見 §7.2）；日後若有未提交批次，**不要 `git add -A` 整包提交**，先看懂再選擇性提交。
 - 任何一行報錯：先停手，保留完整錯誤訊息，回報交付者，不要自行改資料／改網頁硬湊通過。
 
-環境需求：Python 3，網站／守門腳本只用標準函式庫；Word/PDF 產出、QA 與 Word 回流（`docx_to_reply.py`）需額外套件 `python-docx`（`pip install -r requirements.txt`）；PDF 轉檔需要本機裝 LibreOffice；發 GitHub Release（`build_all.py --release`）才需要 `GH_TOKEN` 環境變數，一般維護不用。專案在 OneDrive 時，檔案可能是雲端佔位符，執行前可對資料夾右鍵選「永遠保留在本裝置上」，避免慢速下載／缺檔錯誤。
+**環境需求**：網站／守門腳本只用 Python 3 標準函式庫；Word/PDF 產出、QA 與 Word 回流（`docx_to_reply.py`）需 `python-docx`（`pip install -r requirements.txt`）。本機預設 Python 3.13 缺 `python-docx`，Word／PDF／影印版 QA 請用 Python 3.14：`C:\Users\lionc\AppData\Local\Programs\Python\Python314\python.exe`，或設環境變數 `PY314` 指向該解譯器供 `build_all.py` 使用（見 §4）。PDF 轉檔需本機裝 LibreOffice；發 GitHub Release（`build_all.py --release`）才需要 `GH_TOKEN` 環境變數，一般維護不用。專案在 OneDrive 時，檔案可能是雲端佔位符，執行前可對資料夾右鍵選「永遠保留在本裝置上」，避免慢速下載／缺檔錯誤。
 
 ---
 
@@ -172,7 +181,21 @@ python -X utf8 _src/build_all.py            # 守門→網站→Word/PDF→打�
 python -X utf8 _src/build_all.py --release  # 另同步 GitHub Release（需 GH_TOKEN 環境變數）
 ```
 
-- `build_all.py` 串接：`canonical_guard.py`（七書）→ 靜態資源同步 `_src → docs` → 渲染五書（`render_canonical_cb.py`：戒疏／業疏／尼鈔／義鈔／備覽）→ 篇→卷映射（`build_pian_volume_map.py`）→ 合編卷頁（`site_hebian2.py`）→ 五書網站（`yf22_rebuild_20261219.py`）→ 合編章節頁（`site_hebian_chapters.py`）→ 搜尋索引（`build_search_index.py`）→ `build_nav_data.py` → `validate_site.py` → 一般版 Word/PDF（`export_kaiti_books.py` 六書＋備覽、`export_hebian_books.py` 合編）→ 影印版（`export_photocopy_books.py`＋`qa_photocopy.py`）→ ZIP（`make_bundles.py`）→ manifest／下載頁（兩輪）→ 離線 ZIP／單一 HTML → 全量 QA（`qa_all_outputs.py`）→（可選）`make_release.py`＋`yf30_sync_release_assets.py`。任一步失敗即中止，不要手改產出補洞。
+- `build_all.py` 串接順序（任一步失敗即中止，不要手改產出補洞）：
+
+```text
+① 定稿守門 canonical_guard.py（七書）
+② 靜態資源同步 _src → docs
+③ 網站：render_canonical_cb.py（五書：戒疏／業疏／尼鈔／義鈔／備覽）
+   → build_pian_volume_map.py → site_hebian2.py（合編卷頁）
+   → yf22_rebuild_20261219.py（五書）→ site_hebian_chapters.py（合編章節頁）
+   → build_search_index.py → build_nav_data.py → validate_site.py
+④ 一般版 Word/PDF：export_kaiti_books.py（六書＋備覽）、export_hebian_books.py（合編）
+⑤ 黑白影印版：export_photocopy_books.py → qa_photocopy.py
+⑥ 打包與下游：make_bundles.py → manifest／下載頁（兩輪）
+   → make_offline_site.py／make_single_file_site.py → 全量 QA qa_all_outputs.py
+⑦ 可選 --release：make_release.py＋yf30_sync_release_assets.py
+```
 - 單書局部重建、EXPECT 常數修改規則見手冊 §2.7。尼鈔／義鈔有人工切分（尼鈔已切 8/9、義鈔內嵌切分），重建前先備份 `docs/` 並驗證 pair 數與非目標內容。
 - 打包／Release 腳本讀環境變數 Token，不入庫；金鑰檔（`.cbeta_key`、`.gh_token` 等）留本機，絕不打包對外、絕不提交。現行 Release tag 記在 `docs/download_manifest.json` 的 `tag`（現為 `books-20261220-67cda1b`，manifest 123 檔），同步用 `yf30_sync_release_assets.py`（`--local-only` 只更新本機 manifest 大小；設 `GH_TOKEN` 才上傳）。
 
@@ -184,10 +207,11 @@ python -X utf8 _src/build_all.py --release  # 另同步 GitHub Release（需 GH_
 - 只出 **5 部**：戒疏 `jieshu`、業疏 `yeshu`、尼鈔 `nicao`、義鈔 `yichao`、合編 `hebian`（行事鈔／資持記僅作合編來源，不單獨出）。**南山律在家備覽略編（備覽）不在影印版範圍**，只在一般版。
 - 版本：單欄／雙欄各一套，字級都是**原文 13pt／白話 12pt**（小 1pt 字級）、標楷體、黑白、緊湊固定行距。雙欄欄寬總寬 `COL_TOTAL_CM = 17.6cm`，依書比例 `COL_RATIO`（業疏 42:58、合編 34:66，其餘 40:60）。
 - 每本各自從 `第001冊` 編號，檔名 `<書名>_<單欄|雙欄>_第NNN冊_影印版_<篇範圍>`。輸出為四個扁平資料夾：`白話對照本/影印版_{單欄,雙欄}_{DOCX,PDF}/`，索引在 `白話對照本/影印版_index.json`（`items[]` 含 `base`、`pages`、`layout`、`book`、`no`、`heads`）。合訂本另在 `影印版_合訂/`（`export_combined_books.py`）。
+- **現況（2026-12-25 歸一後重出）**：單欄 13 冊（戒疏 3、業疏 3、尼鈔 1、義鈔 1、合編 5）＋雙欄 14 冊（戒疏 3、業疏 3、尼鈔 1、義鈔 1、合編 6）＝**27 冊**，最厚 **398 頁**（雙欄合編第 6 冊）。單／雙欄合冊數會隨譯文長度微調而互換，**以 `影印版_index.json` 為唯一依據**；目錄內檔數須與 index 完全一致（目前單欄 DOCX／PDF 各 13、雙欄各 14）。
 
 **分冊與版式規則**
 - 頁數硬上限 `MAX_PAGES = 400`（含封面與本冊目錄），裝冊估算上限 `CAP_PAGES = 392`、DP 平衡目標 `TARGET_PAGES = 360`。超 400 頁自動對半切再產，單篇內容超 400 頁會報錯中止。
-- 分冊單位：**整篇**為最小單位做 DP 平衡（不為平均而拆篇）；合編、戒疏例外走 `CUT_ANCHORS` 語意錨點切分（合編 6 冊只拆第 14 篇；戒疏 3 冊只拆第 1 篇），錨點用原文子串定位而非寫死索引。業疏雙欄以 `glue` 綁定第 1 篇＋第 2 篇同冊。現況（2026-12-25）：單欄 14 冊＋雙欄 13 冊＝**27 冊**，最多 **398 頁**（雙欄合編第 6 冊）；合編第 14 篇第 1 刀錨點已改唯一命中鈔文的 `非色者，非塵大所成，以五義來證`。
+- 分冊單位：**整篇**為最小單位做 DP 平衡（不為平均而拆篇）；合編、戒疏例外走 `CUT_ANCHORS` 語意錨點切分（合編只拆第 14 篇、戒疏只拆第 1 篇），錨點用原文子串定位而非寫死索引。業疏雙欄以 `glue` 綁定第 1 篇＋第 2 篇同冊。
 - **每篇開頭獨立一頁**：`add_heading` 對非首個 `Heading 2` 設 `page_break_before`（首篇緊接封面分節，不重複分頁）；`measure_pian_pages` 量測時同步設 `page_break_before`，否則分冊頁數估算偏低、容易超頁再被硬切。一般版／合編本來就每篇（分卷）另起新頁，不用改。
 - 雙欄圖表：`add_two_col` 以 `EK.is_diagram(src, tr)` 判定，跨兩欄**合併全寬一列**（原文框圖在上、白話在下，即上下堆疊），不擠窄欄。
 - 封面＋本冊目錄（含實測頁碼，兩趟產生回填）、頁眉右上動態篇名 `STYLEREF "Heading 2"`、正文頁碼從 1 重算（封面不計）、鏡像裝訂邊（實體偶頁＝左側裝訂邊較寬）。
@@ -202,7 +226,7 @@ python -X utf8 _src/export_photocopy_books.py
 python -X utf8 _src/export_photocopy_books.py --book jieshu --layout double
 python -X utf8 _src/export_photocopy_books.py --layout double --official   # 寫正式目錄並合併 index（只替換對應 (edition, layout)）
 
-# 2) 影印版專屬 QA（需 pymupdf／python-docx／pypdf；本機用 Python 3.14 執行，見 §4 的 PY314 說明）
+# 2) 影印版專屬 QA（需 pymupdf／python-docx／pypdf；本機用 Python 3.14 執行，見 §1.3 環境需求）
 python -X utf8 _src/qa_photocopy.py
 
 # 3) 重建後要接的下游（否則下載頁／ZIP／Release 仍是舊影印版）
@@ -216,14 +240,17 @@ python -X utf8 _src/build_download_page.py
 # 再用 Python 3.14 跑 _src/qa_all_outputs.py；要上傳 Release 則設 GH_TOKEN 後跑 yf30_sync_release_assets.py
 ```
 
-- 若需要合訂本，再跑 `python -X utf8 _src/export_combined_books.py`（不在 `make_bundles.py` 的 ZIP 來源內，屬獨立交付物）。
 - **影印版欄寬不要用一般版的自動欄寬**（`EK.auto_col_ratio`）：曾試用導致影印版雙欄分冊由 13 冊拆成 18 冊、命名大亂，已還原為上表的依書固定比。若要改欄寬，先評估對分冊與 400 頁上限的影響。
 - `make_bundles.py` 以 `glob` 直接掃四個影印版資料夾，**目錄裡任何舊命名殘檔都會被打進 ZIP**；這也是全量重建要清孤兒檔的原因。部分重建（`--official`）刻意不清，避免誤刪未重建書籍的檔案。
 - 下載頁的「黑白影印版」區塊讀 `影印版_index.json` 與對應 `影印版_*.zip` 大小；只重建 Word/PDF 而不跑下游，頁面上顯示的冊數與連結不會更新。
-- 現況（2026-12-25）：單欄 14 冊（戒疏 3、業疏 3、尼鈔 1、義鈔 1、合編 6）＋雙欄 13 冊（戒疏 3、業疏 3、尼鈔 1、義鈔 1、合編 5）＝**27 冊**，最多 **398 頁**（雙欄合編第 6 冊）；合訂本在 `白話對照本/影印版_合訂/`（尼鈔＋義鈔單／雙欄 PDF 各 1、封面 DOCX 2）。目錄內檔數須與 `影印版_index.json` 完全一致（單欄 DOCX／PDF 各 14、雙欄各 13）。
-- **罕見字缺字根治（2026-12-24）**：標楷體 `DFKai-SB`（`kaiu.ttf`，22,186 字形）未收七書定稿中 155 個不同字符／2,724 次，LibreOffice 轉 PDF 時會「開天窗」（文字層有字但視覺空白，且同一字在不同頁可能一次有墨一次空）。根治在 DOCX 層：`_src/export_kaiti_books.py` 的 `FALLBACK_GROUPS`／`FONT_FALLBACK`／`add_text` 對標楷體未收字逐字設 `w:eastAsia` 為確含該字形的系統字體（`SimSun`、`SimSun-ExtB`、`SimSun-ExtG`、`Noto Serif SC`）；**一般版（`export_kaiti_books.py`）、合編（`export_hebian_books.py`）、影印版（`export_photocopy_books.py`）三套共用 `EK.add_text`**，不可只在單一產生器修。實測罕見字實例 0 空白。欄寬比（`COL_RATIO`）未動。
-- **封面與分冊斷點（2026-12-24）**：三套封面一律 `ver_line=None`（不印 commit／時間戳）。影印版合編三處子篇章交界由 `HEBIAN_ORPHAN_TITLES`／`fix_hebian_orphan_titles` 將孤立戒名／科判（僧殘篇中故失精戒第一、九十中小妄語戒一、取歸婦賈客食戒三十四）移至目標組開頭、與釋文同頁；已失效的「取歸婦賈客食戒」指回按語 `STALE_NOTE` 僅在影印版渲染層 `iter_segments` 移除，不改定稿、不影響網站／一般版。
-- **圖表判據／全寬圖列／奇偶頁眉（2026-12-25）**：`_src/export_kaiti_books.py` 的 `is_diagram()` 收緊為「原文須有 ≥2 框線字或換行框結構；或白話須有 ≥2 行以框線字起頭」，避免散文被誤判全寬；新增 `split_diagram_block()` 把「原文散文＋白話重繪框圖」拆成一般雙欄對照列＋全寬獨立圖列，保留雙欄對照線。影印版 `setup_document()` 開 `odd_and_even_pages_header_footer=True`、封面分節清空 `s0.even_page_header`，`setup_body_section()` 補偶數頁靠左頁眉，使奇偶頁眉皆落外側。合編 `CUT_ANCHORS['hebian']` 第 1 刀改用唯一命中鈔文的錨點 `非色者，非塵大所成，以五義來證`，根治「有鈔無記」。欄寬比 `COL_RATIO` 仍未動。
+- 合訂本在 `白話對照本/影印版_合訂/`（尼鈔＋義鈔單／雙欄 PDF 各 1、封面 DOCX 2），不在 `make_bundles.py` 的 ZIP 來源內。
+
+#### 關鍵實作約束（2026-12-24/25 修復，勿回退；欄寬比 `COL_RATIO` 一路未動）
+- **罕見字缺字根治**：標楷體 `DFKai-SB`（`kaiu.ttf`，22,186 字形）未收七書定稿中 155 個不同字符／2,724 次，LibreOffice 轉 PDF 時會「開天窗」（文字層有字但視覺空白）。根治在 DOCX 層：`_src/export_kaiti_books.py` 的 `FALLBACK_GROUPS`／`FONT_FALLBACK`／`add_text` 對未收字逐字設 `w:eastAsia` 為確含該字形的系統字體（`SimSun`、`SimSun-ExtB`、`SimSun-ExtG`、`Noto Serif SC`）；**一般版、合編、影印版三套共用 `EK.add_text`**，不可只在單一產生器修。實測罕見字實例 0 空白。
+- **封面**：三套封面一律 `ver_line=None`（不印 commit／時間戳）。
+- **圖表判據與全寬圖列**：`EK.is_diagram()` 收緊為「原文須有 ≥2 框線字或換行框結構；或白話須有 ≥2 行以框線字起頭」，避免散文被誤判全寬；`EK.split_diagram_block()` 把「原文散文＋白話重繪框圖」拆成一般雙欄對照列＋全寬獨立圖列，保留雙欄對照線。
+- **奇偶頁頁眉對稱**：影印版 `setup_document()` 開 `odd_and_even_pages_header_footer=True`、封面分節清空 `s0.even_page_header`，`setup_body_section()` 補偶數頁靠左頁眉，使奇偶頁眉皆落外側。
+- **分冊錨點與孤立子篇章**：合編 `CUT_ANCHORS['hebian']` 第 1 刀改用唯一命中鈔文的 `非色者，非塵大所成，以五義來證`，根治「有鈔無記」；三處子篇章交界由 `HEBIAN_ORPHAN_TITLES`／`fix_hebian_orphan_titles` 將孤立戒名／科判（僧殘篇中故失精戒第一、九十中小妄語戒一、取歸婦賈客食戒三十四）移至目標組開頭、與釋文同頁；已失效的「取歸婦賈客食戒」指回按語 `STALE_NOTE` 僅在影印版渲染層 `iter_segments` 移除，不改定稿、不影響網站／一般版。
 
 ### 3.2 網站閱讀工具列與靜態資源（v93，2026-12-24）
 
@@ -253,8 +280,8 @@ python -X utf8 _src/build_download_page.py
 
 ## 4. Git 紀律
 
-- 只 stage 本次真正改的檔案，**不要 `git add -A`**；工作區常有未提交批次，先 `git status` 核對再 stage。
-- 不推 `.new`、暫存頁、log、備份目錄、生成審閱 txt、金鑰／Token、PDF（除非明確要求）。
+- 只 stage 本次真正改的檔案，**不要 `git add -A`**；工作區常有未提交批次，先 `git status` 核對再 stage（2026-12-25 全量重建確認來源單一時，已先按頂層目錄核對 238 個檔案清單才整批提交）。
+- `白話對照本/` 內 DOCX／PDF、ZIP 索引與 `docs/` 皆為**追蹤中的交付物**，由 `build_all.py` 重出後照常提交；不推的是 `.new`、暫存頁、log、備份目錄、生成審閱 txt、金鑰／Token。
 - 推前確認：`canonical_guard.py` 0 錯、`validate_site.py` errors 0、頁面 pair 數正確、非目標內容仍在。
 - remote：`origin/main`（GitHub `UncleHandsome/nanshan-lingzhi-vinaya`）。
 - 路徑已於交接前改為相對推導：`_src/` 腳本以 `__file__` 推導專案根目錄（`B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))`），換機器／換路徑不需改路徑，指令請在專案根目錄執行。若仍報路徑錯誤，先全域搜尋 `lionc` 確認無殘留舊字串。`build_all.py` 的 Word 步驟解譯器可用環境變數 `PY314` 指定，預設使用執行 `build_all.py` 的當前 Python。
@@ -280,9 +307,9 @@ python -X utf8 _src/build_download_page.py
 10. **改 CSS/JS 沒升 `ASSET_VERSION`／沒同步 `docs/` 副本** → 瀏覽器吃舊快取、`validate_site.py` ASSETDIFF 失敗、離線版仍是舊樣式。照 §3.2 升版＋同步＋重出離線包。
 11. **把頂欄改回兩行、或把段別按鈕改成變暗禁用** → 使用者已明確要求單行、沒有就隱藏（`b66861a` 已還原一次）。改工具列前先讀 §3.2 的結構與讓位階梯。
 12. **只改網站卻跑了 `build_all.py`／重出 Word/PDF** → 會把已定版書檔全部重出（影印版舊版欄寬／分冊可能被改掉）。只改網頁時照 §3.2 最小流程；只有改定稿內容才需要全量重建。
-13. **影印版分冊／命名變動後目錄殘留舊檔**：`export_photocopy_books.py` 全量重建已加 `prune_stale` 自動清不在 index 的舊命名檔；但部分重建（`--official`）與從 git 還原後**不會**自動清，重打包前先比對 index 的 `base` 與四個目錄實際檔名（DOCX／PDF 各 13），否則 `make_bundles.py` 的 `glob` 會把孤兒檔打進 ZIP（2026-12-24 已清掉 2 個舊命名 DOCX）。
+13. **影印版分冊／命名變動後目錄殘留舊檔**：`export_photocopy_books.py` 全量重建已加 `prune_stale` 自動清不在 index 的舊命名檔；但部分重建（`--official`）與從 git 還原後**不會**自動清，重打包前先比對 index 的 `base` 與四個目錄實際檔名（以 `影印版_index.json` 為準，見 §3.1），否則 `make_bundles.py` 的 `glob` 會把孤兒檔打進 ZIP（2026-12-24 已清掉 2 個舊命名 DOCX）。
 14. **改完 ZIP／下載頁沒跑兩輪 manifest→下載頁→離線包** → 下載頁顯示的檔案大小與實際 Release 資產不符，離線包內的下載頁也是舊的。照 §3.1 下游鏈跑完整。
-15. **只改 `row.translation` 沒同步 `segments[].translation`** → 網站四書走 `extract_blocks()` 實際讀 `segments[*].translation`，Word/PDF 亦可能取段譯文，造成「定稿已修、網站／書仍是舊文」。任何手改定稿譯文都要同時核對 `''.join(seg.translation for seg in segments) == row.translation`；`apply_reply_all.py` 標準流程會自動同步，手寫腳本不會。另：`segments[0].translation` 誤把整列譯文吞入（2026-12-25 已根治戒疏 `16a_卷四上之一_0016`、業疏 `22b_卷四之五_0068` 兩列）會造成 Word/PDF 整段重複吞併，修訂時以 `len(segments[0].translation)` 異常膨脹為線索全庫掃描。
+15. **只改 `row.translation` 沒同步 `segments[].translation`** → 網站四書走 `extract_blocks()` 實際讀 `segments[*].translation`，Word/PDF 亦可能取段譯文，造成「定稿已修、網站／書仍是舊文」。任何手改定稿譯文都要**同步改動 `row.translation` 與每個 `segments[].translation`，但兩者各自獨立變換、絕不可用 `''.join(seg.translation)` 覆蓋 `row.translation`**（`row.translation` 特有的 `\n\n` 段落換行會被抹掉，2026-12-25 曾因此誤傷 2,494 列）；`apply_reply_all.py` 標準流程會正確同步，手寫腳本不會。另：`segments[0].translation` 誤把整列譯文吞入（2026-12-25 已根治戒疏 `16a_卷四上之一_0016`、業疏 `22b_卷四之五_0068` 兩列）會造成 Word/PDF 整段重複吞併，修訂時以 `len(segments[0].translation)` 異常膨脹為線索全庫掃描。
 16. **過度寬泛 regex 清顯示層標籤** → 曾因同時正規化換行誤觸 1,163 列。清 `display_source`／`translation` 只匹配舊式短標籤，並以 `assert han(new_source) == han(old_source)` 把關；`source` 含漢字的舊式 `【律】`／`【疏】`／`【註】` 受 `source == raw` 保護，不可直接刪。
 
 ---
@@ -306,15 +333,25 @@ python -X utf8 _src/build_download_page.py
 - **已刪 legacy**：`_清理歸檔_20261214/`、工作區內 `三大部_ARCHIVE_20261122/`、同層兄弟資料夾 `XW\三大部_ARCHIVE_20261122/`（11 月舊工作區）、`各篇txt_合併_20261203/` 舊回覆（已套用入定稿）、`_src/` 孤兒中間資料（`cbeta_*.json`、`gap*.json`）、各類備份／暫存／log（見手冊 §4）。`.workbuddy-ai/`（AI 工具記憶）依指示保留，未動。
 - **搬入保留**：兄弟歸檔的 `hb_align.json` 已複製到 `_src/hb_align.json`，`site_hebian.py` 的 `ARC_WORK` 已改指該副本。
 - **保留產出**：`docs/` 與 `白話對照本/`（追蹤中，可由 `build_all.py` 重出）。
-- 交接時工作區尚有先前批次的未提交修改（定稿／docs／`_src`／`白話對照本` 等）與本次文件修改（`AGENTS.md`、手冊、`.gitignore`、`README_專案結構.md`、`site_hebian.py`、`render_prompt_page.py`、`_src/hb_align.json` 新增）：接手後請先跑第 6 節檢查清單驗收，再決定選擇性提交，**不要 `git add -A`**。
+- 交接時工作區尚有先前批次的未提交修改（定稿／docs／`_src`／`白話對照本` 等）與本次文件修改（`AGENTS.md`、手冊、`.gitignore`、`README_專案結構.md`、`site_hebian.py`、`render_prompt_page.py`、`_src/hb_align.json` 新增）：接手後請先跑第 6 節檢查清單驗收，再決定選擇性提交，**不要 `git add -A`**。（此為 12-20 交接當下狀態；2026-12-25 已全部提交，見 §7.2。）
 
 ### 7.1 第二輪清理（2026-12-24）
 
 - **回收站清除（不另備份，使用者確認）**：`_src/__pycache__/`、`_apply_log/`、`白話對照本/影印版_測試/`、`_src/_備份_beilan材料_before_mixedfix_20261223/`、`_備份_舊材料/`、`南山律在家備覽略編_翻譯材料1500字/`（144 檔、17.5 MB）；`_退役頁面/` 全部（7,597 檔、16.5 GB，分 87 批每批 ≤300 MB 確保進回收站）；`定稿/_舊_beilan_*` 與 `beilan.jsonl.bak`（9 檔、30.5 MB）。
-- **影印版孤兒清理**：移除 `影印版_{單欄,雙欄}_DOCX/` 兩個舊命名 `第003冊_影印版_第4篇~第8篇.docx`（不在 index、PDF 已是第5篇~第8篇），重打包 ZIP（`影印版_戒疏.zip` 12 檔、`影印版_全部.zip` 52 檔）並同步 Release。
+- **影印版孤兒清理**：移除 `影印版_{單欄,雙欄}_DOCX/` 兩個舊命名 `第003冊_影印版_第4篇~第8篇.docx`（不在 index、PDF 已是第5篇~第8篇），重打包 ZIP（`影印版_戒疏.zip` 12 檔、`影印版_全部.zip` 52 檔）並同步 Release。（此為當時數字，現況見 §3.1。）
 - **腳本修正**：`cleanup_workspace.py` 不再把 `_退役頁面` 列入 AUTO 自動刪（改只提醒，因為它是數 GB 的舊版成品）；`export_photocopy_books.py` 全量重建加回 `prune_stale`。
 - **仍存在**：空目錄 `各篇txt_合併_20261203/`（0 檔；系統安全刪除機制攔截，無影響，可日後手動刪）。
 - **Release 殘留資產已清除（2026-12-24）**：`books-20261220-67cda1b` 原有 28 個舊版殘留資產（`xingshichao-*`、`zhichi-*`、`photocopy-xingshichao.zip`、`photocopy-zhichi.zip`，共 218.5 MB，不在 manifest、不被下載頁引用）已全數從 Release 刪除，現 Release 恰好 123 個 assets，與 `download_manifest.json` 完全一致。
+
+### 7.2 八輪校對修訂與全線重出（2026-12-25）
+
+- **資料層**（全程 `source == raw` 不變、同步 `segments` 層）：資持記【記文】336 段補譯、戒疏 53 段＋12 行顯示層標籤、業疏／戒疏 2 行 `segments[0].translation` 誤拼接根治、第四批 7 段、第七輪括號錯配 26＋3 行與修訂日誌口吻 3 處、第八輪義鈔 6 行／尼鈔 8 行＋15 行 `display_source`。
+- **產生器層**：見 §3.1「關鍵實作約束」；欄寬比 `COL_RATIO` 未動。
+- **全線重出**：`build_all.py` 43 分 8 秒完成，守門 7 本 0 錯、網站 errors 0（pairs／search 27768、v93）、一般版 54 檔、合編 12 卷×2、影印版 27 冊最多 398 頁、ZIP 14 個 824.4 MB、離線包、manifest 123 檔、全量 QA `ALL OK`。
+- **提交**：`91acc6e`（262 檔，+7014／−789）已推 `origin/main`，工作區乾淨；回覆檔留底 `校對修訂_20261224/`、補譯材料 `補譯材料_資持記記文_1500字_20261224/` 一併入庫。
+- **同日續：手冊整理與標籤歸一**：整理本文件（見 §0 導覽、§7.2 各節）；回查「3,813 處」並完成確定性歸一 372 列／1,081 處（見下節），再跑 `build_all.py` 全量重出（27 冊、最多 398 頁、全量 QA `ALL OK`），單欄／雙欄合編冊數因譯文微調互換為 5／6。
+- **校勘／夾註標籤歸一（回查後正名）**：早期「27 種形態、3,813 處」是字串直接計數（含子串重複、普通詞，約 63% 本已合凡例）。2026-12-25 以堆疊配對做確定性歸一 **372 列、1,081 處**（`（原註：…）`／`（夾註：…）`→`〔…〕`、`原注`→`原註`、`[按：…]`／`[註：…]`→正規括號），行／段譯文各自獨立變換、絕不以 `segments` 拼接覆蓋 `row.translation`（會抹掉段落換行），`source`／`raw_*`／換行零變動；守門 0 錯。餘約 180 處為凡例提及、普通詞或需語義判定者，保留人工審校。詳見 `白話對照本/說明.md` 凡例。
+- **待確認範圍**：孤立稀疏尾頁、戒疏頁眉／目錄粒度、9 處「CBETA 電子文本未附圖檔」按語與 4 圖補繪、「四諍九品×七滅諍法」簡表、注音／反切體例一致化、上述約 180 處模糊標籤人工審校；GitHub Release 資產未上傳（本機 manifest 大小已同步，需上傳時設 `GH_TOKEN` 跑 `yf30_sync_release_assets.py`）。明細見 `校對修訂_20261224/校對核查與修訂報告.md`。
 
 ---
 
@@ -338,6 +375,10 @@ python -X utf8 _src/build_download_page.py
 | `validate_site` 報 ASSETDIFF／版本號不一致 | 改了 `_src/` 的 CSS/JS 沒同步到 `docs/`，或沒升 `ASSET_VERSION`／批次換 `?v=` | 照 §3.2 升版流程重做（同步資源＋全站版本號），不要手改 HTML 內容 |
 | 工具列段別按鈕（記文／註文／律文／疏文）看不到 | `.tb-readtools` 被放回 `.tb-right` 內壓縮、或改成兩行／變暗禁用 | 還原為 §3.2 單行結構：`.tb-readtools` 直屬 `.topbar`、不壓縮、段別鈕 `order:-1` 最前、無段別則 `hidden` |
 | 影印版 ZIP 裡多出舊命名檔案 | 分冊變動後目錄殘留孤兒檔，`make_bundles.py` 用 `glob` 全收 | 比對 `影印版_index.json` 的 `base` 與四個目錄檔名，移掉不在 index 的檔再重打包（全量重建已自動 `prune_stale`） |
+| PDF 罕見字「開天窗」（文字層有字、視覺空白） | 標楷體 `DFKai-SB` 未收該字，LibreOffice 轉檔缺字形 | 勿改底本／換字；確認三套產生器共用 `EK.add_text` 的 `FONT_FALLBACK` 逐字回退（§3.1），重出 DOCX→PDF |
+| Word/PDF 某段譯文吞併後續條目、左欄空白 | `segments[0].translation` 誤存整列譯文拼接 | 查定稿 `segments[].translation` 長度是否異常膨脹並修正（§5 第 15 條），重出；勿在渲染器反覆修 |
+| 奇偶頁頁眉一個靠外、一個靠內 | 影印版未開 `odd_and_even_pages_header_footer` 或偶數頁頁眉未靠左 | 照 §3.1「奇偶頁頁眉對稱」修 `setup_document()`／`setup_body_section()` |
+| 合編某冊末「有鈔無記」 | `CUT_ANCHORS['hebian']` 錨點非唯一，切在記文之前 | 改用唯一命中鈔文的錨點 `非色者，非塵大所成，以五義來證`（§3.1），全量重出並比對 `影印版_index.json` 冊數 |
 
 **總原則：看不懂的錯誤不要猜、不要硬改。保留完整錯誤訊息與當下指令，回報交付者；資料類檔案（定稿／底本）改壞救不回，產出（docs／PDF）重跑就能再生。**
 
@@ -404,7 +445,7 @@ python -X utf8 _src/cleanup_workspace.py
 python -X utf8 _src/cleanup_workspace.py --apply
 ```
 
-- `--book` 對照同 §2：`xingshichao|zhichi|jieshu|yeshu|nicao|yichao`。不給 `--book` 時腳本依檔名推斷；合編檔名會被拒絕（exit 2），看到拒絕訊息不要硬改檔名繞過，改走審閱 txt 流程。
+- `--book` 對照（七書統一口徑）：`xingshichao|zhichi|jieshu|yeshu|nicao|yichao|beilan`（§2 審閱流程另有 `hebian`＝行事鈔＋資持記，Word 回流不支援）。不給 `--book` 時腳本依檔名推斷；合編檔名會被拒絕（exit 2），看到拒絕訊息不要硬改檔名繞過，改走審閱 txt 流程。
 - 腳本特性：依定稿順序循序對位原文，白話有改才列入回覆；戒疏律文段政策為不翻譯，docx 裡就算有譯文也會略過（報告會註明筆數）；警告過多（>20）時不要套用，先看報告。
 - 常見停手情況：警告出現「對位失敗」＝多半改到了原文欄或增刪／合併段落——退回請改 Word 的人照 §10.1 重改，不要自己猜哪段對哪段。
 - 套用後 Word 會被 `build_all.py` 重新產出覆蓋，原本的手改檔完成使命即可；原件備份到專案外後，從 `待更新WORD/` 清除。

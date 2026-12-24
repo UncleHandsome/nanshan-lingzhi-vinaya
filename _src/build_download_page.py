@@ -421,9 +421,10 @@ def build_from_manifest(man):
                      % (anchor, vol or '全書', cells(m)))
         L.append('</tbody></table></section>')
 
-    # 排法跟首頁一致：左欄 行事鈔系列（行事鈔／資持記／合編）；右欄 其他（戒疏／業疏／尼鈔／義鈔／備覽）
-    left = ['合編']
-    right = ['戒本疏', '業疏', '尼鈔', '義鈔', '備覽']
+    # 左右兩欄依卡片高度（標題＋表頭＋卷列）平衡：
+    # 左欄 合編(12卷)＋戒疏(5卷) ≈ 右欄 業疏(4)＋尼鈔(3)＋義鈔(2)＋備覽(1)，兩欄高度近乎齊平
+    left = ['合編', '戒本疏']
+    right = ['業疏', '尼鈔', '義鈔', '備覽']
     extra = [bk for bk in BOOK_ORDER if bk in groups and bk not in left + right]
     left += extra
     L.append('<div class="dl-cols">')

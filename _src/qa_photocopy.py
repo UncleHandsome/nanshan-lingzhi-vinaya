@@ -90,11 +90,15 @@ def main():
         check(colored == 0, '發現彩色文字：%s (%d)' % (base, colored))
         # 裝訂邊：封面為實體第 1 頁，正文從邏輯第 1 頁（實體第 2 頁）起算，
         # 故實體偶頁＝邏輯奇頁（左側裝訂邊較寬），實體奇頁＝邏輯偶頁（右側較寬）。
+        # 取正文左欄起點（排除頁眉 y<=60 與跨到右欄的單欄溢出頁），
+        # 避免「每篇獨立一頁」後偶發的單欄溢出頁拉高最大值而誤報。
         xs = []
-        for pi in range(1, min(n, 8)):
-            blocks = [b for b in doc[pi].get_text('blocks') if b[4].strip()]
-            if blocks:
-                xs.append((pi + 1, min(b[0] for b in blocks)))
+        for pi in range(1, min(n, 12)):
+            blocks = [b for b in doc[pi].get_text('blocks')
+                      if b[4].strip() and b[1] > 60]
+            left = [b[0] for b in blocks if b[0] < 120]
+            if left:
+                xs.append((pi + 1, min(left)))
         inner = [x for p, x in xs if p % 2 == 0]
         outer = [x for p, x in xs if p % 2 == 1]
         if inner and outer:

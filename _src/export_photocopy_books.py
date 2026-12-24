@@ -249,8 +249,11 @@ def add_cover(doc, title, series, short, prefix, vol_span, booklet, local_no,
                size=11.5 if is_nicao else 9.5, half=is_nicao)
 
 
-def add_heading(doc, text):
+def add_heading(doc, text, page_break=True):
+    """篇標題：每篇開頭獨立一頁（與一般版一致）；首篇緊接封面分節，不另分页。"""
     p = doc.add_paragraph(style='Heading 2')
+    if page_break:
+        p.paragraph_format.page_break_before = True
     set_run(p.add_run(text), 12, True, INK)
     return p
 
@@ -391,7 +394,7 @@ def build_docx(title, series, short, prefix, vol_span, booklet, local_no,
     last_head = None
     for _vol, head, items in groups:
         if head != last_head:
-            add_heading(doc, head)
+            add_heading(doc, head, page_break=(last_head is not None))
             last_head = head
         if two:
             add_two_col(doc, items, is_hebian)
@@ -451,6 +454,9 @@ def measure_pian_pages(title, series, short, units, is_hebian, two):
         mp.paragraph_format.space_before = Pt(0)
         mp.paragraph_format.space_after = Pt(0)
         mp.paragraph_format.line_spacing = Pt(1)
+        # 量測與正式排版一致：每篇開頭獨立一頁（首篇緊接封面分節，不另分）
+        if idx > 0:
+            mp.paragraph_format.page_break_before = True
         set_run(mp.add_run(MEASURE_TAG % idx), 5, False, LIGHT)
         if two:
             add_two_col(doc, its, is_hebian)

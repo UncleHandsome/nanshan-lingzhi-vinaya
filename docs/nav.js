@@ -921,8 +921,15 @@
     btns.forEach(function (btn) {
       var cls = btn.getAttribute('data-hide-label');
       var has = !!document.querySelector('.pair.' + cls);
-      btn.hidden = !has;
-      if (!has) return;
+      if (!has) {
+        // 本頁無此段別：變暗並禁用，不隱藏（保留按鈕列穩定）
+        btn.hidden = false;
+        btn.disabled = true;
+        btn.setAttribute('aria-pressed', 'false');
+        btn.title = '本頁無' + btn.textContent.trim();
+        return;
+      }
+      btn.disabled = false;
       function set(hidden, save) {
         document.documentElement.classList.toggle('hide-' + cls, hidden);
         btn.setAttribute('aria-pressed', hidden ? 'false' : 'true');
@@ -939,7 +946,7 @@
       });
     });
     var wrap = document.querySelector('.tb-labelseg');
-    if (wrap && !btns.some(function (b) { return !b.hidden; })) wrap.hidden = true;
+    if (wrap && !btns.some(function (b) { return !b.disabled; })) wrap.hidden = true;
   }
 
   var bookPick = document.getElementById('tb-bookpick');

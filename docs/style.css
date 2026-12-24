@@ -259,14 +259,6 @@ img { max-width: 100%; }
   font-weight: 700;
 }
 .tb-labelseg button[aria-pressed="false"] { opacity: .45; }
-/* 本頁無此段別：變暗＋禁止點擊，不做 hover 回饋 */
-.tb-labelseg button:disabled {
-  opacity: .28; cursor: not-allowed; color: var(--fg2);
-  background: var(--surface-2); border-color: var(--line);
-}
-.tb-labelseg button:disabled:hover {
-  background: var(--surface-2) !important; border-color: var(--line) !important;
-}
 /* 原文／白話：各自獨立的開關（關閉時變淡） */
 .tb-showseg button[aria-pressed="false"] { opacity: .45; }
 .tb-showseg button { min-width: 3em; }

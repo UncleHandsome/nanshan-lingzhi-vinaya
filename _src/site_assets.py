@@ -13,7 +13,7 @@
 """
 import html
 
-ASSET_VERSION = '92'
+ASSET_VERSION = '93'
 
 BOOK_OPTIONS = [
     ('鈔記', 'hebian/index.html'),
@@ -210,11 +210,13 @@ def topbar_html(prefix='', current_label=None, book_label=None, book_short=None,
         + vol
         + '<div class="tb-crumb">' + ''.join(crumb) + '</div>'
         '<div class="tb-right">'
-        + (tools_html() if tools else '')
         + search
         + '<a class="tb-btn tb-dl" href="' + prefix + 'download.html" '
         'title="下載 Word／PDF 對照本" aria-label="下載 Word 與 PDF">下載</a></div>'
-        '</header>'
+        # v93：閱讀工具移出 .tb-right，作為 .topbar 直接子元素（仍維持單行），
+        # 不參與壓縮、不橫捲，段別按鈕不再被右側搜尋／下載擠出視野。
+        + (tools_html() if tools else '')
+        + '</header>'
     )
     return (
         '<a class="skip-link" href="#main">跳至正文</a>'

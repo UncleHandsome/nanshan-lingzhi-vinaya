@@ -1972,3 +1972,53 @@ body.page-download .dl-photo-links .dl-zip {
 body.page-download .dl-photo-links .dl-zip:hover {
   border-color: var(--accent); background: var(--surface-3); text-decoration: none;
 }
+
+/* ── v93 頂部列單行重設計：永遠一行，寧可收起次要導覽也不裁切段別按鈕 ──
+   根源：閱讀工具原在 .tb-right 內，空間不足時 .tb-readtools 橫向捲動且隱藏捲軸，
+   排在最後的記文／註文／律文／疏文整組被推出視野。改為：
+   ① .tb-readtools 移出 .tb-right 成為頂欄直接子元素，flex: 0 0 auto 不縮、不橫捲；
+   ② 讓位順序（由寬到窄）：先縮 crumb 目前位置 → 收起搜尋輸入框改「搜尋」鈕 → 收品牌字 → 收選書下拉 → 收分卷導覽；
+   ③ 段別按鈕組始終完整留在頂欄內，任何寬度都不消失。 */
+.topbar { flex-wrap: nowrap; height: var(--topbar-h); min-height: var(--topbar-h); overflow: hidden; }
+.topbar > #navtoggle, .topbar > .tb-gohome, .topbar > .tb-bookslot,
+.topbar > .tb-brand, .topbar > .tb-volnav { order: 0; }
+.topbar > .tb-crumb { order: 1; flex: 1 1 2em; min-width: 0; }
+.topbar > .tb-readtools {
+  order: 2;
+  flex: 0 0 auto;            /* 永不壓縮 */
+  overflow: visible;         /* 不橫向捲動 */
+  scrollbar-width: auto;
+}
+/* 段別按鈕組排在工具列最左：視線第一順位，極窄時若需讓位也輪不到它 */
+.topbar > .tb-readtools > .tb-labelseg { order: -1; }
+.topbar > .tb-right { order: 3; flex: 0 0 auto; margin-left: auto; }
+
+/* 讓位階梯（寫在檔末，優先於前面的寬螢幕顯示規則） */
+@media (max-width: 1420px) {
+  .tb-searchform input { width: 92px; padding-left: 1.4rem; }
+}
+@media (max-width: 1320px) {
+  .tb-searchform { display: none !important; }
+  .tb-searchbtn { display: inline-flex !important; }
+}
+@media (max-width: 1220px) {
+  .tb-brand { display: none; }
+  .tb-vol-name { display: none; }
+}
+@media (max-width: 1120px) {
+  .tb-bookslot { display: none; }
+}
+@media (max-width: 960px) {
+  .tb-volnav { display: none; }
+}
+/* 極窄螢幕（手機）：整列仍保持一行；閱讀工具改為可橫向滑動，但段別按鈕排最前永遠可見，
+   搜尋／下載鈕固定在右側不被裁掉。桌機寬度（≥768px）完全不需滑動。 */
+@media (max-width: 720px) {
+  .topbar > .tb-crumb { display: none; }
+  .topbar > .tb-readtools {
+    flex: 1 1 auto; min-width: 0;
+    overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+  }
+  .topbar > .tb-right { margin-left: 0; }
+}

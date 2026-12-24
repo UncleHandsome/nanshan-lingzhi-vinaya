@@ -309,7 +309,7 @@ python -X utf8 _src/build_download_page.py
 - **影印版孤兒清理**：移除 `影印版_{單欄,雙欄}_DOCX/` 兩個舊命名 `第003冊_影印版_第4篇~第8篇.docx`（不在 index、PDF 已是第5篇~第8篇），重打包 ZIP（`影印版_戒疏.zip` 12 檔、`影印版_全部.zip` 52 檔）並同步 Release。
 - **腳本修正**：`cleanup_workspace.py` 不再把 `_退役頁面` 列入 AUTO 自動刪（改只提醒，因為它是數 GB 的舊版成品）；`export_photocopy_books.py` 全量重建加回 `prune_stale`。
 - **仍存在**：空目錄 `各篇txt_合併_20261203/`（0 檔；系統安全刪除機制攔截，無影響，可日後手動刪）。
-- **未處理（待交付者決定）**：Release `books-20261220-67cda1b` 上有 28 個舊版殘留資產（`xingshichao-*`、`zhichi-*`、`photocopy-xingshichao.zip`、`photocopy-zhichi.zip`，共 218.5 MB），不在 manifest、不被下載頁引用；是否從 Release 刪除待確認。
+- **Release 殘留資產已清除（2026-12-24）**：`books-20261220-67cda1b` 原有 28 個舊版殘留資產（`xingshichao-*`、`zhichi-*`、`photocopy-xingshichao.zip`、`photocopy-zhichi.zip`，共 218.5 MB，不在 manifest、不被下載頁引用）已全數從 Release 刪除，現 Release 恰好 123 個 assets，與 `download_manifest.json` 完全一致。
 
 ---
 

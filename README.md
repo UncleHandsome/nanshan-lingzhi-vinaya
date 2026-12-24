@@ -57,7 +57,7 @@
 
 ### 打包與 Release
 
-- 最新 Release：[`books-20261220-67cda1b`](https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/tag/books-20261220-67cda1b)（manifest 123 個 assets：一般版 54 檔＋影印版 52 檔＋各書 ZIP 14 個＋離線版 ZIP 與單一 HTML；tag 上另有 28 個舊版殘留資產，見 `AGENTS.md` §7.1）。
+- 最新 Release：[`books-20261220-67cda1b`](https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/tag/books-20261220-67cda1b)（123 個 assets，與 manifest 完全一致：一般版 54 檔＋影印版 52 檔＋各書 ZIP 14 個＋離線版 ZIP 與單一 HTML；舊版殘留資產已清除，見 `AGENTS.md` §7.1）。
 - 下載頁：`docs/download.html`（由 `build_download_page.py` 依 `docs/download_manifest.json` 產生）。
 - 產生程式：`_src/export_kaiti_books.py`（六書＋備覽）、`_src/export_hebian_books.py`（合編）、`_src/export_photocopy_books.py`（影印版）、`_src/export_combined_books.py`（影印版合訂）、`_src/make_bundles.py`（ZIP）。
 - 合編本逐章簡單 TXT（原文＋白話）可由 `_src/export_hebian_chapter_txt.py` 產生（本機產物，不納入版控）。

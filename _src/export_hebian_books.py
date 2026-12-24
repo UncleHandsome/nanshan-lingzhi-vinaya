@@ -191,7 +191,7 @@ def _single_body(doc, items):
         p.paragraph_format.line_spacing = 1.0
         EK.set_run(p.add_run('【%s】' % label), EK.LABEL_PT, True,
                    EK.LABEL_COLORS.get(label, EK.SRC_COLOR))
-        EK.set_run(p.add_run(src), EK.BODY_PT, False, EK.SRC_COLOR)
+        EK.add_text(p, src, EK.BODY_PT, False, EK.SRC_COLOR)
         if tr:
             p2 = doc.add_paragraph()
             p2.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -200,7 +200,7 @@ def _single_body(doc, items):
             p2.paragraph_format.space_after = Pt(3)
             p2.paragraph_format.line_spacing = 1.0
             EK.left_border(p2)
-            EK.set_run(p2.add_run(tr), EK.TR_PT, False, EK.TR_COLOR)
+            EK.add_text(p2, tr, EK.TR_PT, False, EK.TR_COLOR)
         if note:
             p3 = doc.add_paragraph()
             p3.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -212,7 +212,7 @@ def _single_body(doc, items):
             for li, line in enumerate(_note_lines(note)):
                 if li:
                     p3.add_run().add_break()
-                EK.set_run(p3.add_run(line), 10, False, NOTE_COLOR)
+                EK.add_text(p3, line, 10, False, NOTE_COLOR)
 
 
 def _flush_two_col(doc, pairs):
@@ -243,12 +243,12 @@ def _flush_two_col(doc, pairs):
                 p = EK._cell_para(cell, first, gap=0)
                 first = False
                 p.paragraph_format.line_spacing = 1.0
-                EK.set_run(p.add_run(line), 9, False, EK.SRC_COLOR)
+                EK.add_text(p, line, 9, False, EK.SRC_COLOR)
             for line in [x for x in (tr or '').split('\n') if x.strip()]:
                 p = EK._cell_para(cell, False, gap=0)
                 p.paragraph_format.left_indent = Cm(0.3)
                 p.paragraph_format.line_spacing = 1.0
-                EK.set_run(p.add_run(line), 9, False, EK.TR_COLOR)
+                EK.add_text(p, line, 9, False, EK.TR_COLOR)
             EK._cell_bottom_border(cell)
             continue
         row = tbl.add_row()
@@ -259,11 +259,11 @@ def _flush_two_col(doc, pairs):
         p = EK._cell_para(left, first_l)
         EK.set_run(p.add_run('【%s】' % label), EK.LABEL_PT, True,
                    EK.LABEL_COLORS.get(label, EK.SRC_COLOR))
-        EK.set_run(p.add_run(src), EK.BODY_PT, False, EK.SRC_COLOR)
+        EK.add_text(p, src, EK.BODY_PT, False, EK.SRC_COLOR)
         if tr:
             p2 = EK._cell_para(right, first_r)
             p2.paragraph_format.left_indent = Cm(0.1)
-            EK.set_run(p2.add_run(tr), EK.TR_PT, False, EK.TR_COLOR)
+            EK.add_text(p2, tr, EK.TR_PT, False, EK.TR_COLOR)
             EK._cell_left_border(right)
         if note:
             p3 = EK._cell_para(right, False)
@@ -274,7 +274,7 @@ def _flush_two_col(doc, pairs):
             for li, line in enumerate(_note_lines(note)):
                 if li:
                     p3.add_run().add_break()
-                EK.set_run(p3.add_run(line), 9.5, False, NOTE_COLOR)
+                EK.add_text(p3, line, 9.5, False, NOTE_COLOR)
         EK._cell_bottom_border(left)
         EK._cell_bottom_border(right)
 
@@ -307,8 +307,9 @@ def _build_doc(label, items, two, pages, booklet=None):
     EK.setup_styles(doc)
     EK.page_setup(doc)
     # 首頁＝封面＋本冊目錄（同一頁，重新設計）
+    # 2026-12-24：封面移除「定稿 commit／產生時間」等開發建置資訊，便於正式印行／結緣流通。
     EK.add_title(doc, TITLE, SERIES, label, '唐·道宣律師　撰／宋·元照律師　述',
-                 booklet=booklet, ver_line=EK.version_line(two))
+                 booklet=booklet, ver_line=None)
     entries = _entries(items, label)
     EK.add_toc(doc, entries, pages)
     # 正文

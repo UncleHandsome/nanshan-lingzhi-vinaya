@@ -112,6 +112,53 @@ def set_run(run, size=BODY_PT, bold=False, color=None):
         run.font.color.rgb = color
 
 
+# ---------- 罕見字字體回退（一般版／合編／影印版共用） ----------
+# 標楷體 DFKai-SB（kaiu.ttf，22186 字）未收錄定稿中的 155 個罕見字（2724 次）。
+# LibreOffice 轉 PDF 時對這些字走系統回退，但同一字在不同位置時而畫出、時而空白
+# （實測影印版 p.346 的 𬖴／𪍿 與一般版合編第07冊皆有開天窗），且字體跳動。
+# 根治：在 DOCX 層對每個缺字「逐字」以 w:eastAsia 指定一個確含該字形的系統字體。
+# 下表由 fontTools 掃描系統字庫 cmap＋真實輪廓產生（2026-12-24），執行期不需 fontTools。
+FALLBACK_GROUPS = {
+    'SimSun': '〇㐫㐸㓟㗘㗱㘅㝃㝢㝹㡌㡘㢡㨗㭊㮈㮏㮯㲉㲩㲪㲲㳂㵎㷈㸑㹀㺲㽳㿈㿗䇿䊩䍃䏶䐗䐡䑛䔉䔧䖍䗈䗍䙡䜴䞋䟦䟺䟽䠒䥫䦘䩕䩙䩛䩭䩺䬸䭾䮬䴬䴰䴵䵃',
+    'SimSun-ExtB': '𠎝𠓛𠨬𠻳𠽋𠽢𡐊𡨥𡩴𢇲𢡠𢣢𢴤𢶀𢷤𣫍𣭱𣯊𣯟𣯫𣰆𣰽𣼎𣾴𤆬𤘽𤛆𤬛𥇒𥎞𥜒𥢶𥯤𥱼𦁊𦘕𦙄𦚻𦟛𦦨𧂐𧈪𧏙𧙕𧚉𧜼𧝡𧧺𧫎𧵍𧻙𨁑𨃓𨃥𨄔𨤲𨩲𨫼𨶮𨷲𨽻𩍓𩰖𪍿𪟄𪭺𫝽𬖴𭉨𭟎𭡠𭢎𭣋𭮒𭲸𮌎𮒂𮖢𮞏𮡆𮢏𮪏',
+    'SimSun-ExtG': '𲇚',
+    'Noto Serif SC': '㉠㉡㉢',
+}
+FONT_FALLBACK = {ch: fam for fam, chars in FALLBACK_GROUPS.items() for ch in chars}
+
+
+def add_text(par, text, size=BODY_PT, bold=False, color=None, font=None):
+    """加入文字；DFKai-SB 未收的罕見字逐字指定回退字體，避免 PDF 開天窗／跳字。
+
+    font 可指定基礎字體（如圖表段的 NSimSun）；缺字仍以 FONT_FALLBACK 指定的字體渲染。
+    """
+    if not text:
+        return
+    base = font or FONT
+    buf, cur = [], None
+    for ch in text:
+        fam = FONT_FALLBACK.get(ch, base)
+        if fam != cur:
+            if buf:
+                _add_run(par, ''.join(buf), cur, size, bold, color)
+            buf, cur = [ch], fam
+        else:
+            buf.append(ch)
+    if buf:
+        _add_run(par, ''.join(buf), cur, size, bold, color)
+
+
+def _add_run(par, text, font, size, bold, color):
+    run = par.add_run(text)
+    run.font.name = font
+    run._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), font)
+    run.font.size = Pt(size)
+    run.bold = bold
+    if color is not None:
+        run.font.color.rgb = color
+    return run
+
+
 def shade(par, fill):
     pPr = par._p.get_or_add_pPr()
     shd = OxmlElement('w:shd')
@@ -632,15 +679,57 @@ def _fit_pt(line, base=9.0, cap=54.0):
 
 
 def is_diagram(src, tr):
-    """判斷是否為 ASCII 框圖段：原文含 2 個以上框線字元，或白話含 4 個以上框線
-    （對齊網站 stack 段的 ≥4 框線判據，讓五大部譯文框圖也跨欄上下堆疊）。"""
+    """判斷是否為 ASCII 框圖段。
+
+    2026-12-25 根源修正：舊判據「白話含 4 個以上框線字元」會把散文中的 ── 破折號、
+    引述的「┐├」連接線誤判為框圖，致整列跨欄合併、失去雙欄對照線（如合編結界圖
+    與卷上之一記文）。改為：原文須有框線結構，或白話須有 ≥2 行以框線字元起頭；
+    並由 split_diagram_block() 將「原文散文＋白話重繪框圖」拆成對照列＋全寬圖列。
+    """
     s = src or ''
     t = tr or ''
-    return (sum(1 for c in s if c in DIAGRAM_CHARS) >= 2
-            or ('\n' in s and any(c in s for c in '┌┐└┘├┤┬┴┼'))
-            or sum(1 for c in t if c in DIAGRAM_CHARS) >= 4
-            or (('圖表' in t or '第一行' in t or '第一位' in t)
-                and sum(1 for c in t if c in DIAGRAM_CHARS) >= 3))
+    if sum(1 for c in s if c in DIAGRAM_CHARS) >= 2:
+        return True
+    if '\n' in s and any(c in s for c in '┌┐└┘├┤┬┴┼'):
+        return True
+    t_lines = [ln.lstrip() for ln in t.split('\n') if ln.strip()]
+    return sum(1 for ln in t_lines if ln and ln[0] in DIAGRAM_CHARS) >= 2
+
+
+def split_diagram_block(tr):
+    """由白話譯文中抽出連續框圖區塊（含緊邻圖題），回傳 (其餘散文, 框圖)。
+
+    供雙欄渲染：原文為散文、白話附重繪框圖時，先把散文留在新舊對照列，
+    框圖另以全寬獨立列呈現，避免整段原文被一併併入全寬而失去對照線。
+    """
+    lines = (tr or '').split('\n')
+    idx = [i for i, ln in enumerate(lines)
+           if ln.strip() and ln.lstrip()[0] in DIAGRAM_CHARS]
+    if len(idx) < 2:
+        return tr or '', ''
+    a, b = idx[0], idx[-1]
+    found = False
+    for j in range(a - 1, max(-1, a - 11), -1):
+        s = lines[j].strip()
+        if '圖' in s and ('【' in s or '示意' in s):
+            a = j
+            found = True
+            break
+    if not found:
+        for _ in range(2):
+            if a > 0:
+                prev = lines[a - 1].strip()
+                if prev and len(prev) <= 40 and prev[-1] not in '。；！？':
+                    a -= 1
+                else:
+                    break
+            else:
+                break
+    while b + 1 < len(lines) and not lines[b + 1].strip():
+        b += 1
+    prose = '\n'.join(lines[:a] + lines[b + 1:]).strip()
+    diagram = '\n'.join(lines[a:b + 1]).strip()
+    return prose, diagram
 
 
 # ── 並排欄寬自動平衡（Word／PDF 靜態版，與網站同源）──────────
@@ -761,36 +850,32 @@ def _build_pairs_two_col(doc, rows):
             tbl.autofit = False
             for i, w in enumerate((LW, RW)):  # 自動平衡（與網站同源字數計算）
                 tbl.columns[i].width = Cm(w)
-        # 2026-12-20：改為「每個 segment 一列」。
-        for lab, src, tr in parts(r):
-            src = clean(src); tr = clean(tr)
-            if not src and not tr:
-                continue
-            if is_diagram(src, tr):
-                # 框圖：跨兩欄全寬合併一列，避免擠在 6.84cm 窄欄折行錯亂
-                row = tbl.add_row()
-                no_row_split(row)
-                cell = row.cells[0].merge(row.cells[1])
-                cell.width = Cm(18.0)
-                first = True
-                if lab:
-                    lp = _cell_para(cell, first, gap=0)
-                    first = False
-                    lp.paragraph_format.line_spacing = 1.0
-                    set_run(lp.add_run('【%s】' % lab), LABEL_PT, True,
-                            LABEL_COLORS.get(lab, SRC_COLOR))
-                for line in [x for x in src.split('\n') if x.strip()]:
-                    p = _cell_para(cell, first, gap=0)
-                    first = False
-                    p.paragraph_format.line_spacing = 1.0
-                    _dr = p.add_run(line); set_run(_dr, 9, False, SRC_COLOR); _dr.font.name = 'NSimSun'; _dr._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), 'NSimSun'); _dr.font.size = Pt(_fit_pt(line))
-                for line in [x for x in tr.split('\n') if x.strip()]:
-                    p = _cell_para(cell, False, gap=0)
-                    p.paragraph_format.left_indent = Cm(0.3)
-                    p.paragraph_format.line_spacing = 1.0
-                    _dr = p.add_run(line); set_run(_dr, 9, False, TR_COLOR); _dr.font.name = 'NSimSun'; _dr._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), 'NSimSun'); _dr.font.size = Pt(_fit_pt(line))
-                _cell_bottom_border(cell)
-                continue
+        def emit_full(lab, src, tr):
+            """跨兩欄全寬合併一列，避免擠在 6.84cm 窄欄折行錯亂。"""
+            row = tbl.add_row()
+            no_row_split(row)
+            cell = row.cells[0].merge(row.cells[1])
+            cell.width = Cm(18.0)
+            first = True
+            if lab:
+                lp = _cell_para(cell, first, gap=0)
+                first = False
+                lp.paragraph_format.line_spacing = 1.0
+                set_run(lp.add_run('【%s】' % lab), LABEL_PT, True,
+                        LABEL_COLORS.get(lab, SRC_COLOR))
+            for line in [x for x in src.split('\n') if x.strip()]:
+                p = _cell_para(cell, first, gap=0)
+                first = False
+                p.paragraph_format.line_spacing = 1.0
+                add_text(p, line, _fit_pt(line), False, SRC_COLOR, font='NSimSun')
+            for line in [x for x in tr.split('\n') if x.strip()]:
+                p = _cell_para(cell, False, gap=0)
+                p.paragraph_format.left_indent = Cm(0.3)
+                p.paragraph_format.line_spacing = 1.0
+                add_text(p, line, _fit_pt(line), False, TR_COLOR, font='NSimSun')
+            _cell_bottom_border(cell)
+
+        def emit_pair(lab, src, tr):
             row = tbl.add_row()
             no_row_split(row)
             left, right = row.cells[0], row.cells[1]
@@ -803,18 +888,33 @@ def _build_pairs_two_col(doc, rows):
                     if si2 == 0:
                         set_run(p.add_run('【%s】' % lab), LABEL_PT, True,
                                 LABEL_COLORS.get(lab, SRC_COLOR))
-                    _rr = p.add_run(sp); set_run(_rr, BODY_PT, False, SRC_COLOR)
-                    if is_diagram(src, tr):
-                        _rr.font.name = 'NSimSun'; _rr._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), 'NSimSun'); _rr.font.size = Pt(_fit_pt(sp))
+                    add_text(p, sp, BODY_PT, False, SRC_COLOR)
             if tr:
                 for tp in tr.split('\n'):
                     p2 = _cell_para(right, first_r)
                     p2.paragraph_format.left_indent = Cm(0.1)
                     first_r = False
-                    set_run(p2.add_run(tp), TR_PT, False, TR_COLOR)
+                    add_text(p2, tp, TR_PT, False, TR_COLOR)
                 _cell_left_border(right)
             _cell_bottom_border(left)
             _cell_bottom_border(right)
+
+        # 2026-12-20：改為「每個 segment 一列」；
+        # 2026-12-25：原文為散文、白話附重繪框圖時，拆為對照列＋全寬圖列。
+        for lab, src, tr in parts(r):
+            src = clean(src); tr = clean(tr)
+            if not src and not tr:
+                continue
+            if is_diagram(src, tr):
+                if sum(1 for c in src if c in DIAGRAM_CHARS) < 2:
+                    prose, diagram = split_diagram_block(tr)
+                    if diagram:
+                        emit_pair(lab, src, prose)
+                        emit_full('', '', diagram)
+                        continue
+                emit_full(lab, src, tr)
+                continue
+            emit_pair(lab, src, tr)
 
 
 BOOK_AUTHORS = {
@@ -852,8 +952,9 @@ def _build_doc(book, title, series, vol, rows, two, pages, tight=False, booklet=
     if book == 'jieshu' and vol == '卷首':
         subtitle = '附錄：《四分律比丘含注戒本序》　唐·太一山沙門釋道宣述（底本《卍續藏》X39n0714-E，參校《大正藏》T40n1806）'
     # 首頁＝封面＋本冊目錄（同一頁，重新設計）
+    # 2026-12-24：封面移除「定稿 commit／產生時間」等開發建置資訊，便於正式印行／結緣流通。
     add_title(doc, title, series, vol, BOOK_AUTHORS.get(book), subtitle, booklet=booklet,
-              ver_line=version_line(two))
+              ver_line=None)
     entries = collect_entries(rows)
     add_toc(doc, entries, pages)
     # 正文
@@ -889,9 +990,8 @@ def _build_doc(book, title, series, vol, rows, two, pages, tight=False, booklet=
                     if si2 == 0:
                         set_run(p.add_run('【%s】' % lab), LABEL_PT, True,
                                 LABEL_COLORS.get(lab, SRC_COLOR))
-                    _rr = p.add_run(sp); set_run(_rr, BODY_PT, False, SRC_COLOR)
-                    if is_diagram(src, tr):
-                        _rr.font.name = 'NSimSun'; _rr._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), 'NSimSun'); _rr.font.size = Pt(_fit_pt(sp))
+                    add_text(p, sp, _fit_pt(sp) if is_diagram(src, tr) else BODY_PT,
+                             False, SRC_COLOR, font='NSimSun' if is_diagram(src, tr) else None)
                 if tr:
                     tr_lines = tr.split('\n')
                     for ti2, tp in enumerate(tr_lines):
@@ -902,7 +1002,7 @@ def _build_doc(book, title, series, vol, rows, two, pages, tight=False, booklet=
                         p2.paragraph_format.space_after = Pt(3 if ti2 == len(tr_lines) - 1 else 0)
                         p2.paragraph_format.line_spacing = 1.0
                         left_border(p2)
-                        set_run(p2.add_run(tp), TR_PT, False, TR_COLOR)
+                        add_text(p2, tp, TR_PT, False, TR_COLOR)
     layout = '雙欄' if two else '單欄'
     add_colophon(doc, title, series, BOOK_AUTHORS.get(book) or '唐·道宣律師　撰', layout)
     return doc, entries

@@ -187,7 +187,7 @@ python -X utf8 _src/build_all.py --release  # 另同步 GitHub Release（需 GH_
 
 **分冊與版式規則**
 - 頁數硬上限 `MAX_PAGES = 400`（含封面與本冊目錄），裝冊估算上限 `CAP_PAGES = 392`、DP 平衡目標 `TARGET_PAGES = 360`。超 400 頁自動對半切再產，單篇內容超 400 頁會報錯中止。
-- 分冊單位：**整篇**為最小單位做 DP 平衡（不為平均而拆篇）；合編、戒疏例外走 `CUT_ANCHORS` 語意錨點切分（合編 5 冊只拆第 14 篇；戒疏 3 冊只拆第 1 篇），錨點用原文子串定位而非寫死索引。業疏雙欄以 `glue` 綁定第 1 篇＋第 2 篇同冊。
+- 分冊單位：**整篇**為最小單位做 DP 平衡（不為平均而拆篇）；合編、戒疏例外走 `CUT_ANCHORS` 語意錨點切分（合編 6 冊只拆第 14 篇；戒疏 3 冊只拆第 1 篇），錨點用原文子串定位而非寫死索引。業疏雙欄以 `glue` 綁定第 1 篇＋第 2 篇同冊。現況（2026-12-25）：單欄 14 冊＋雙欄 13 冊＝**27 冊**，最多 **398 頁**（雙欄合編第 6 冊）；合編第 14 篇第 1 刀錨點已改唯一命中鈔文的 `非色者，非塵大所成，以五義來證`。
 - **每篇開頭獨立一頁**：`add_heading` 對非首個 `Heading 2` 設 `page_break_before`（首篇緊接封面分節，不重複分頁）；`measure_pian_pages` 量測時同步設 `page_break_before`，否則分冊頁數估算偏低、容易超頁再被硬切。一般版／合編本來就每篇（分卷）另起新頁，不用改。
 - 雙欄圖表：`add_two_col` 以 `EK.is_diagram(src, tr)` 判定，跨兩欄**合併全寬一列**（原文框圖在上、白話在下，即上下堆疊），不擠窄欄。
 - 封面＋本冊目錄（含實測頁碼，兩趟產生回填）、頁眉右上動態篇名 `STYLEREF "Heading 2"`、正文頁碼從 1 重算（封面不計）、鏡像裝訂邊（實體偶頁＝左側裝訂邊較寬）。
@@ -220,7 +220,10 @@ python -X utf8 _src/build_download_page.py
 - **影印版欄寬不要用一般版的自動欄寬**（`EK.auto_col_ratio`）：曾試用導致影印版雙欄分冊由 13 冊拆成 18 冊、命名大亂，已還原為上表的依書固定比。若要改欄寬，先評估對分冊與 400 頁上限的影響。
 - `make_bundles.py` 以 `glob` 直接掃四個影印版資料夾，**目錄裡任何舊命名殘檔都會被打進 ZIP**；這也是全量重建要清孤兒檔的原因。部分重建（`--official`）刻意不清，避免誤刪未重建書籍的檔案。
 - 下載頁的「黑白影印版」區塊讀 `影印版_index.json` 與對應 `影印版_*.zip` 大小；只重建 Word/PDF 而不跑下游，頁面上顯示的冊數與連結不會更新。
-- 現況（2026-12-24）：單欄 13 冊（戒疏 3、業疏 3、尼鈔 1、義鈔 1、合編 5）＋雙欄 13 冊＝**26 冊**，最多 **398 頁**（雙欄合編第 5 冊）；合訂本在 `白話對照本/影印版_合訂/`（尼鈔＋義鈔單／雙欄 PDF 各 1、封面 DOCX 2）。目錄內檔數須與 index 完全一致（每版式 DOCX 13、PDF 13）。
+- 現況（2026-12-25）：單欄 14 冊（戒疏 3、業疏 3、尼鈔 1、義鈔 1、合編 6）＋雙欄 13 冊（戒疏 3、業疏 3、尼鈔 1、義鈔 1、合編 5）＝**27 冊**，最多 **398 頁**（雙欄合編第 6 冊）；合訂本在 `白話對照本/影印版_合訂/`（尼鈔＋義鈔單／雙欄 PDF 各 1、封面 DOCX 2）。目錄內檔數須與 `影印版_index.json` 完全一致（單欄 DOCX／PDF 各 14、雙欄各 13）。
+- **罕見字缺字根治（2026-12-24）**：標楷體 `DFKai-SB`（`kaiu.ttf`，22,186 字形）未收七書定稿中 155 個不同字符／2,724 次，LibreOffice 轉 PDF 時會「開天窗」（文字層有字但視覺空白，且同一字在不同頁可能一次有墨一次空）。根治在 DOCX 層：`_src/export_kaiti_books.py` 的 `FALLBACK_GROUPS`／`FONT_FALLBACK`／`add_text` 對標楷體未收字逐字設 `w:eastAsia` 為確含該字形的系統字體（`SimSun`、`SimSun-ExtB`、`SimSun-ExtG`、`Noto Serif SC`）；**一般版（`export_kaiti_books.py`）、合編（`export_hebian_books.py`）、影印版（`export_photocopy_books.py`）三套共用 `EK.add_text`**，不可只在單一產生器修。實測罕見字實例 0 空白。欄寬比（`COL_RATIO`）未動。
+- **封面與分冊斷點（2026-12-24）**：三套封面一律 `ver_line=None`（不印 commit／時間戳）。影印版合編三處子篇章交界由 `HEBIAN_ORPHAN_TITLES`／`fix_hebian_orphan_titles` 將孤立戒名／科判（僧殘篇中故失精戒第一、九十中小妄語戒一、取歸婦賈客食戒三十四）移至目標組開頭、與釋文同頁；已失效的「取歸婦賈客食戒」指回按語 `STALE_NOTE` 僅在影印版渲染層 `iter_segments` 移除，不改定稿、不影響網站／一般版。
+- **圖表判據／全寬圖列／奇偶頁眉（2026-12-25）**：`_src/export_kaiti_books.py` 的 `is_diagram()` 收緊為「原文須有 ≥2 框線字或換行框結構；或白話須有 ≥2 行以框線字起頭」，避免散文被誤判全寬；新增 `split_diagram_block()` 把「原文散文＋白話重繪框圖」拆成一般雙欄對照列＋全寬獨立圖列，保留雙欄對照線。影印版 `setup_document()` 開 `odd_and_even_pages_header_footer=True`、封面分節清空 `s0.even_page_header`，`setup_body_section()` 補偶數頁靠左頁眉，使奇偶頁眉皆落外側。合編 `CUT_ANCHORS['hebian']` 第 1 刀改用唯一命中鈔文的錨點 `非色者，非塵大所成，以五義來證`，根治「有鈔無記」。欄寬比 `COL_RATIO` 仍未動。
 
 ### 3.2 網站閱讀工具列與靜態資源（v93，2026-12-24）
 
@@ -279,6 +282,8 @@ python -X utf8 _src/build_download_page.py
 12. **只改網站卻跑了 `build_all.py`／重出 Word/PDF** → 會把已定版書檔全部重出（影印版舊版欄寬／分冊可能被改掉）。只改網頁時照 §3.2 最小流程；只有改定稿內容才需要全量重建。
 13. **影印版分冊／命名變動後目錄殘留舊檔**：`export_photocopy_books.py` 全量重建已加 `prune_stale` 自動清不在 index 的舊命名檔；但部分重建（`--official`）與從 git 還原後**不會**自動清，重打包前先比對 index 的 `base` 與四個目錄實際檔名（DOCX／PDF 各 13），否則 `make_bundles.py` 的 `glob` 會把孤兒檔打進 ZIP（2026-12-24 已清掉 2 個舊命名 DOCX）。
 14. **改完 ZIP／下載頁沒跑兩輪 manifest→下載頁→離線包** → 下載頁顯示的檔案大小與實際 Release 資產不符，離線包內的下載頁也是舊的。照 §3.1 下游鏈跑完整。
+15. **只改 `row.translation` 沒同步 `segments[].translation`** → 網站四書走 `extract_blocks()` 實際讀 `segments[*].translation`，Word/PDF 亦可能取段譯文，造成「定稿已修、網站／書仍是舊文」。任何手改定稿譯文都要同時核對 `''.join(seg.translation for seg in segments) == row.translation`；`apply_reply_all.py` 標準流程會自動同步，手寫腳本不會。另：`segments[0].translation` 誤把整列譯文吞入（2026-12-25 已根治戒疏 `16a_卷四上之一_0016`、業疏 `22b_卷四之五_0068` 兩列）會造成 Word/PDF 整段重複吞併，修訂時以 `len(segments[0].translation)` 異常膨脹為線索全庫掃描。
+16. **過度寬泛 regex 清顯示層標籤** → 曾因同時正規化換行誤觸 1,163 列。清 `display_source`／`translation` 只匹配舊式短標籤，並以 `assert han(new_source) == han(old_source)` 把關；`source` 含漢字的舊式 `【律】`／`【疏】`／`【註】` 受 `source == raw` 保護，不可直接刪。
 
 ---
 

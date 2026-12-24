@@ -124,6 +124,12 @@ def set_run(run, size=BODY_PT, bold=False, color=INK):
         run.font.color.rgb = color
 
 
+# 罕見字字體回退：與一般版／合編共用 EK.add_text 與 EK.FONT_FALLBACK
+# （標楷體未收 155 字／2724 次，逐字指定 w:eastAsia 回退字體，根治 PDF 開天窗）。
+add_text = EK.add_text
+FONT_FALLBACK = EK.FONT_FALLBACK
+
+
 def left_border(par):
     pPr = par._p.get_or_add_pPr()
     pbdr = pPr.find(qn('w:pBdr'))
@@ -202,11 +208,13 @@ def setup_document(doc):
     settings = doc.settings.element
     if settings.find(qn('w:mirrorMargins')) is None:
         settings.append(OxmlElement('w:mirrorMargins'))
+    # 鏡像邊界下，偶數頁外側在左；啟用奇偶頁不同頁眉，讓頁眉始終落在外側
+    doc.settings.odd_and_even_pages_header_footer = True
     s0 = doc.sections[0]
     s0.page_width = Cm(21.0); s0.page_height = Cm(29.7)
     s0.top_margin = Cm(1.3); s0.bottom_margin = Cm(1.3)
     s0.left_margin = Cm(1.5); s0.right_margin = Cm(1.5)
-    clear_part(s0.header); clear_part(s0.footer)
+    clear_part(s0.header); clear_part(s0.even_page_header); clear_part(s0.footer)
 
 
 def setup_body_section(sec, short, placeholder=''):
@@ -228,6 +236,13 @@ def setup_body_section(sec, short, placeholder=''):
     # 右上角動態篇名（與一般版一致，跟隨 Heading 2 篇標題）
     add_field(hp, 'STYLEREF "Heading 2" \\* MERGEFORMAT', placeholder, 8, GREY)
     bottom_border(hp)
+    # 偶數頁：同內容靠左，配合 mirrorMargins 落在外側（奇偶頁眉對稱）
+    clear_part(sec.even_page_header)
+    ehp = sec.even_page_header.paragraphs[0]
+    ehp.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    set_run(ehp.add_run(short + '　'), 8, False, GREY)
+    add_field(ehp, 'STYLEREF "Heading 2" \\* MERGEFORMAT', placeholder, 8, GREY)
+    bottom_border(ehp)
     fp = sec.footer.paragraphs[0]
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     page_field(fp)
@@ -239,9 +254,11 @@ def add_cover(doc, title, series, short, prefix, vol_span, booklet, local_no,
     edition = '白話對照本・黑白影印（%s）' % ('雙欄' if two else '單欄')
     author = ('唐·道宣律師　撰／宋·元照律師　述' if book == 'hebian'
               else EK.BOOK_AUTHORS.get(book))
+    # 2026-12-24：影印版封面移除「定稿 commit／產生時間」等開發建置資訊，
+    # 便於正式印行／結緣流通；一般版封面不受影響（仍走 EK.version_line）。
     EK.add_title(doc, title, series, vol_span, author, None, booklet=booklet,
                  edition_label=edition, mono=True, booklet_pad=3,
-                 ver_line=EK.version_line(two, BODY_PT, TR_PT, mono=True))
+                 ver_line=None)
     entries = [(h, 2) for h in heads]
     # 尼鈔僅 31 篇，拆成左右兩半均分、字級加大，避免全擠在左半邊右半留白
     is_nicao = (book == 'nicao')
@@ -254,15 +271,25 @@ def add_heading(doc, text, page_break=True):
     p = doc.add_paragraph(style='Heading 2')
     if page_break:
         p.paragraph_format.page_break_before = True
-    set_run(p.add_run(text), 12, True, INK)
+    add_text(p, text, 12, True, INK)
     return p
+
+
+# 2026-12-24：戒名已由 fix_hebian_orphan_titles 移回「隨戒釋相（四）」頁首，
+# 定稿 zhichi 12376 譯文中「（按：本戒鈔文戒名…見《隨戒釋相（三）》末尾。）」
+# 指回上一章的過時按語已失效（且會自相矛盾），僅在影印版渲染時移除，
+# 不動定稿、不影響網站／一般版。
+STALE_NOTE = '（按：本戒鈔文戒名「取歸婦賈客食戒」，見《隨戒釋相（三）》末尾。）'
 
 
 def iter_segments(items, is_hebian):
     """回傳 (label, src, tr, note)。"""
     for it in items:
         if is_hebian:
-            yield it[1], EK.clean(it[2] or ''), EK.clean(it[3] or ''), it[4]
+            tr = EK.clean(it[3] or '')
+            if STALE_NOTE in tr:
+                tr = tr.replace(STALE_NOTE, '', 1).lstrip()
+            yield it[1], EK.clean(it[2] or ''), tr, it[4]
         else:
             for lab, src, tr in EK.parts(it):
                 yield lab, EK.clean(src or ''), EK.clean(tr or ''), ''
@@ -278,8 +305,8 @@ def add_single(doc, items, is_hebian):
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = Pt(LINE_PT)
             if i == 0 and lab:
-                set_run(p.add_run('【%s】' % lab), LABEL_PT, True, INK)
-            set_run(p.add_run(line), BODY_PT, False, INK)
+                add_text(p, '【%s】' % lab, LABEL_PT, True, INK)
+            add_text(p, line, BODY_PT, False, INK)
         tlines = [x for x in tr.split('\n') if x.strip()]
         for i, line in enumerate(tlines):
             p = doc.add_paragraph()
@@ -289,13 +316,13 @@ def add_single(doc, items, is_hebian):
             p.paragraph_format.space_after = Pt(1 if i == len(tlines) - 1 else 0)
             p.paragraph_format.line_spacing = Pt(LINE_PT)
             left_border(p)
-            set_run(p.add_run(line), TR_PT, False, TR_INK)
+            add_text(p, line, TR_PT, False, TR_INK)
         for line in [x.strip() for x in (note or '').split('\n') if x.strip()]:
             p = doc.add_paragraph()
             p.paragraph_format.left_indent = Cm(0.35)
             p.paragraph_format.space_before = Pt(1)
             p.paragraph_format.space_after = Pt(2)
-            set_run(p.add_run('補註：' + line), 10, False, TR_INK)
+            add_text(p, '補註：' + line, 10, False, TR_INK)
 
 
 def cell_border(cell, side, color='888888', sz='4'):
@@ -312,43 +339,38 @@ def cell_border(cell, side, color='888888', sz='4'):
 def add_two_col(doc, items, is_hebian):
     LW, RW = col_widths()
     tbl = None
-    for lab, src, tr, note in iter_segments(items, is_hebian):
-        if not src.strip() and not tr.strip():
-            continue
-        if tbl is None:
-            tbl = doc.add_table(rows=0, cols=2)
-            tbl.autofit = False
-            tbl.columns[0].width = Cm(LW); tbl.columns[1].width = Cm(RW)
-        if EK.is_diagram(src, tr):
-            # 圖表：跨兩欄全寬合併一列，原文框圖＋白話說明，避免擠在 7cm 窄欄折行
-            row = tbl.add_row()
-            EK.no_row_split(row)
-            cell = row.cells[0].merge(row.cells[1])
-            cell.width = Cm(17.6)
-            first = True
-            if lab:
-                lp = cell.paragraphs[0]
-                first = False
-                lp.paragraph_format.space_before = Pt(0)
-                lp.paragraph_format.space_after = Pt(0)
-                lp.paragraph_format.line_spacing = 1.0
-                set_run(lp.add_run('【%s】' % lab), LABEL_PT, True, INK)
-            for line in [x for x in src.split('\n') if x.strip()]:
-                p = cell.paragraphs[0] if first else cell.add_paragraph()
-                first = False
-                p.paragraph_format.space_before = Pt(0)
-                p.paragraph_format.space_after = Pt(0)
-                p.paragraph_format.line_spacing = 1.0
-                set_run(p.add_run(line), 9, False, INK)
-            for line in [x for x in tr.split('\n') if x.strip()]:
-                p = cell.add_paragraph()
-                p.paragraph_format.left_indent = Cm(0.3)
-                p.paragraph_format.space_before = Pt(0)
-                p.paragraph_format.space_after = Pt(0)
-                p.paragraph_format.line_spacing = 1.0
-                set_run(p.add_run(line), 9, False, TR_INK)
-            cell_border(cell, 'bottom')
-            continue
+
+    def emit_full(lab, src, tr):
+        """圖表：跨兩欄全寬合併一列，原文框圖＋白話說明，避免擠在窄欄折行。"""
+        row = tbl.add_row()
+        EK.no_row_split(row)
+        cell = row.cells[0].merge(row.cells[1])
+        cell.width = Cm(17.6)
+        first = True
+        if lab:
+            lp = cell.paragraphs[0]
+            first = False
+            lp.paragraph_format.space_before = Pt(0)
+            lp.paragraph_format.space_after = Pt(0)
+            lp.paragraph_format.line_spacing = 1.0
+            add_text(lp, '【%s】' % lab, LABEL_PT, True, INK)
+        for line in [x for x in src.split('\n') if x.strip()]:
+            p = cell.paragraphs[0] if first else cell.add_paragraph()
+            first = False
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.line_spacing = 1.0
+            add_text(p, line, 9, False, INK)
+        for line in [x for x in tr.split('\n') if x.strip()]:
+            p = cell.add_paragraph()
+            p.paragraph_format.left_indent = Cm(0.3)
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.line_spacing = 1.0
+            add_text(p, line, 9, False, TR_INK)
+        cell_border(cell, 'bottom')
+
+    def emit_pair(lab, src, tr, note):
         row = tbl.add_row()
         # 不使用 cantSplit：篇界改回底本座標後每篇各自成表，LibreOffice 對
         # cantSplit 表格在分頁邊界會把開頭數行推到頁底與頁腳重疊而丟失
@@ -363,8 +385,8 @@ def add_two_col(doc, items, is_hebian):
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = Pt(LINE_PT)
             if i == 0 and lab:
-                set_run(p.add_run('【%s】' % lab), LABEL_PT, True, INK)
-            set_run(p.add_run(line), BODY_PT, False, INK)
+                add_text(p, '【%s】' % lab, LABEL_PT, True, INK)
+            add_text(p, line, BODY_PT, False, INK)
         for i, line in enumerate([x for x in tr.split('\n') if x.strip()]):
             p = right.paragraphs[0] if i == 0 and len(right.paragraphs) == 1 \
                 and not right.paragraphs[0].text else right.add_paragraph()
@@ -373,14 +395,33 @@ def add_two_col(doc, items, is_hebian):
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = Pt(LINE_PT)
-            set_run(p.add_run(line), TR_PT, False, TR_INK)
+            add_text(p, line, TR_PT, False, TR_INK)
         if tr.strip():
             cell_border(right, 'left', color='777777', sz='8')
         cell_border(left, 'bottom')
         cell_border(right, 'bottom')
         if note:
             p = right.add_paragraph()
-            set_run(p.add_run('補註：' + note.strip().replace('\n', ' ')), 10, False, TR_INK)
+            add_text(p, '補註：' + note.strip().replace('\n', ' '), 10, False, TR_INK)
+
+    for lab, src, tr, note in iter_segments(items, is_hebian):
+        if not src.strip() and not tr.strip():
+            continue
+        if tbl is None:
+            tbl = doc.add_table(rows=0, cols=2)
+            tbl.autofit = False
+            tbl.columns[0].width = Cm(LW); tbl.columns[1].width = Cm(RW)
+        if EK.is_diagram(src, tr):
+            # 原文散文、白話附重繪框圖：拆成對照列＋全寬圖列，保留雙欄對照線
+            if sum(1 for c in src if c in EK.DIAGRAM_CHARS) < 2:
+                prose, diagram = EK.split_diagram_block(tr)
+                if diagram:
+                    emit_pair(lab, src, prose, note)
+                    emit_full('', '', diagram)
+                    continue
+            emit_full(lab, src, tr)
+            continue
+        emit_pair(lab, src, tr, note)
 
 
 def build_docx(title, series, short, prefix, vol_span, booklet, local_no,
@@ -425,6 +466,38 @@ def make_pian_groups(book, vols_data, is_hebian):
                 pian = (pmap.get(key) or {}).get('pian') or vol
                 groups.setdefault(pian, []).append((vol, r))
     return [(pian, its) for pian, its in groups.items() if its]
+
+
+# 2026-12-24：合編卷界「戒名條」落在上一卷尾、釋文在下一卷首，而每卷 h 行強制
+# 另起一頁，導致戒名孤立留在上冊末頁、釋文落到下一页（報告 §四.2 三處斷點）。
+# 把這幾條戒名移到「下一卷標題」之後（同頁開頭），讓戒名與釋文同頁。
+# 每項：(所屬組篇名, 組尾戒名原文子串, 目標組篇名)。
+# 從組尾倒數 5 條內定位 anchor，把「anchor 到組尾」整段移到目標組最前（標題後、釋文前）。
+HEBIAN_ORPHAN_TITLES = [
+    ('第14篇　隨戒釋相（一）', '僧殘篇中，故失精戒第一', '第14篇　隨戒釋相（二）'),
+    ('第14篇　隨戒釋相（二）', '九十中',                 '第14篇　隨戒釋相（三）'),
+    ('第14篇　隨戒釋相（三）', '取歸婦賈客食戒三十四',   '第14篇　隨戒釋相（四）'),
+]
+
+
+def fix_hebian_orphan_titles(pian_groups):
+    """把卷尾孤立戒名（含緊接科判）移到下一卷標題後，使戒名與釋文同頁（不增刪段落）。"""
+    g = OrderedDict(pian_groups)
+    for src_pian, anchor, dst_pian in HEBIAN_ORPHAN_TITLES:
+        s, d = g.get(src_pian), g.get(dst_pian)
+        if not s or not d:
+            continue
+        k = None
+        for i in range(len(s) - 1, max(-1, len(s) - 6), -1):
+            if anchor in (s[i][1][2] or ''):
+                k = i
+                break
+        if k is None:
+            continue
+        tail = s[k:]
+        del s[k:]
+        d[0:0] = tail   # 插到目標組最前（該卷標題之後、釋文之前）
+    return [(p, its) for p, its in g.items() if its]
 
 
 def build_units(pian_groups):
@@ -511,7 +584,11 @@ def units_to_groups(bunits):
 CUT_ANCHORS = {
     'hebian': [                      # 5 冊：只拆第14篇（2 刀），其餘全在篇界
         ('pian', '第8篇'),            # 冊2 起：卷首～第7篇／第8篇～
-        ('src', '非色者，非塵大所成'),  # 冊3 起：第14篇（一）內科判起，拆第14篇第1刀
+        # 冊3 起：第14篇（一）內科判起，拆第14篇第1刀
+        # 2026-12-25：舊錨點「非色者，非塵大所成」亦見於前一記文（3071），
+        # 先命中記文致上一鈔文「言無作戒者」孤立於冊末（報告二 p.369「有鈔無記」）；
+        # 加長為鈔文獨有字串，讓鈔／記成對留在同一冊。
+        ('src', '非色者，非塵大所成，以五義來證'),
         ('src', '不受諫戒五十四'),      # 冊4 起：第14篇（四）戒條標目，拆第14篇第2刀
         ('pian', '第18篇'),           # 冊5 起：第17篇後篇界
     ],
@@ -829,6 +906,8 @@ def main():
                     return []
             is_hebian = (book == 'hebian')
             pian_groups = make_pian_groups(book, vols_data, is_hebian)
+            if is_hebian:
+                pian_groups = fix_hebian_orphan_titles(pian_groups)
             if not pian_groups:
                 return []
             units = build_units(pian_groups)

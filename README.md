@@ -1,6 +1,6 @@
 # 南山三大部 · 五大部（白話對照網站）
 
-道宣律師（南山）律學著作的白話譯本：六書原文＋白話逐段對照，網站與 Word/PDF 同步出版。
+道宣律師（南山）律學著作的白話譯本：七書（六書＋南山律在家備覽略編）原文＋白話逐段對照，網站與 Word/PDF 同步出版。
 
 > （名數）南山律師之著書，行事鈔三卷，戒疏四卷，業疏四卷曰三大部。復加拾毘尼義鈔三卷，比丘尼鈔三卷稱為五大部。
 > ——《佛學大辭典》「三大五部」條
@@ -13,77 +13,102 @@
 | 02 | 四分律含注戒本疏 | 戒疏 | 卍續藏 X39n0714、X40n0714（行宗記會本） |
 | 03 | 四分律刪補隨機羯磨疏 | 業疏 | 卍續藏 X41n0728（濟緣記會本） |
 | 04 | 四分律比丘尼鈔 | 尼鈔 | 卍續藏 X40n0724 |
-| 05 | 四分律拾毘尼義鈔 | 義鈔 |卍續藏 X44n0747（下卷失傳） |
+| 05 | 四分律拾毘尼義鈔 | 義鈔 | 卍續藏 X44n0747（下卷失傳） |
 | 06 | 四分律行事鈔資持記 | 資持記 | 大正藏 T40 no.1805 |
+| 07 | 南山律在家備覽略編 | 備覽 | CBETA 有標點本 G104n2250（弘一大師輯） |
 
-另有《行事鈔・資持記》**句級合編本**（鈔文與記文逐段交錯對照），與六書並列發布。
+另有《行事鈔・資持記》**句級合編本**（鈔文與記文逐段交錯對照），與七書並列發布。
 
 - **三大部**＝行事鈔、戒疏、業疏。
 - **五大部**＝三大部＋尼鈔、義鈔；另加資持記為六書。
+- **備覽**（2026-12-23 新增）只進網站與一般版，**不列入黑白影印版**。
 
 ## 線上閱讀（網站）
 
 靜態網站位於 `docs/`，由 `定稿/*.jsonl` 唯一資料來源經生成器重建（禁止手改 HTML）：
 
 - `docs/hebian/`：合編本，共 35 章（卷首＋第1–30篇；第14篇拆為五章）。
-- `docs/jieshu/`、`docs/yeshu/`、`docs/nicao/`、`docs/yichao/`：單書頁。
+- `docs/jieshu/`（13 頁）、`docs/yeshu/`（13 頁）、`docs/nicao/`（32 頁）、`docs/yichao/`（18 頁）、`docs/beilan/`（7 頁）：單書頁。
+- 其他頁面：`index.html`、`download.html`、`search.html`、`prompt.html`、`appendix.html`。
 
-全站驗收基準（2026-12-20）：111 頁（html 共 116）、24,917 組對照、搜尋索引 24,917 條、errors 0。
+全站驗收基準（2026-12-24，資源版本 v93）：118 頁（html 共 123）、27,768 組對照、搜尋索引 27,768 條、errors 0。
 
 ## 下載（Word / PDF）
 
-標楷體（DFKai-SB）白話對照本，依章節分檔，四個資料夾各 32 檔（六書卷別＋合編本 12 卷）：
+### 一般版（標楷體，原文 13pt／白話 12pt）
+
+依章節分檔，四個資料夾各 27 檔（合編 12、戒疏 5、業疏 4、尼鈔 3、義鈔 2、備覽 1）：
 
 | 版型 | Word | PDF |
 |:--|:--|:--|
 | 單欄 | `白話對照本/標楷_單欄_DOCX/` | `白話對照本/標楷_單欄_PDF/` |
 | 雙欄 | `白話對照本/標楷_雙欄_DOCX/` | `白話對照本/標楷_雙欄_PDF/` |
 
-- 最新 Release：[`books-20261217-03e21ea`](https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/tag/books-20261217-03e21ea)（138 個 assets：128 個書檔＋8 個書籍 ZIP＋網站離線版 ZIP 與單一 HTML）。
-- 下載頁：`docs/download.html`（由 `make_release.py` 與 `build_download_page.py` 同步產生）。
-- 產生程式：`_src/export_kaiti_books.py`（六書）、`_src/export_hebian_books.py`（合編）、`_src/make_bundles.py`（ZIP）。
+### 黑白影印版（原文 13pt／白話 12pt，黑白）
+
+5 部（戒疏、業疏、尼鈔、義鈔、合編；不含備覽），單欄／雙欄各 13 冊共 **26 冊**（每篇開頭獨立一頁，最多 398 頁）：
+
+| 版型 | Word | PDF |
+|:--|:--|:--|
+| 單欄 | `白話對照本/影印版_單欄_DOCX/`（13 檔） | `白話對照本/影印版_單欄_PDF/`（13 檔） |
+| 雙欄 | `白話對照本/影印版_雙欄_DOCX/`（13 檔） | `白話對照本/影印版_雙欄_PDF/`（13 檔） |
+
+- 索引：`白話對照本/影印版_index.json`；合訂本：`白話對照本/影印版_合訂/`（尼鈔＋義鈔單／雙欄 PDF 各 1、封面 DOCX 2）。
+
+### 打包與 Release
+
+- 最新 Release：[`books-20261220-67cda1b`](https://github.com/UncleHandsome/nanshan-lingzhi-vinaya/releases/tag/books-20261220-67cda1b)（manifest 123 個 assets：一般版 54 檔＋影印版 52 檔＋各書 ZIP 14 個＋離線版 ZIP 與單一 HTML；tag 上另有 28 個舊版殘留資產，見 `AGENTS.md` §7.1）。
+- 下載頁：`docs/download.html`（由 `build_download_page.py` 依 `docs/download_manifest.json` 產生）。
+- 產生程式：`_src/export_kaiti_books.py`（六書＋備覽）、`_src/export_hebian_books.py`（合編）、`_src/export_photocopy_books.py`（影印版）、`_src/export_combined_books.py`（影印版合訂）、`_src/make_bundles.py`（ZIP）。
 - 合編本逐章簡單 TXT（原文＋白話）可由 `_src/export_hebian_chapter_txt.py` 產生（本機產物，不納入版控）。
 
 ## 專案結構
 
 ```text
-三大部/（GitHub 追蹤 521 檔）
-├─ 定稿/                 唯一資料來源（六書 .jsonl 與對位索引；網站與書檔由此生成）
-├─ _src/                 現行管線程式（45 支 py＋必要資產）
-├─ docs/                 網站（hebian／jieshu／yeshu／nicao／yichao／search）
-├─ 白話對照本/            Word/PDF 成品（標楷_單欄_DOCX 等 4 目錄，各 32 檔）
+三大部/（GitHub 追蹤 578 檔）
+├─ 定稿/                 唯一資料來源（七書 .jsonl 與對位索引；網站與書檔由此生成）
+├─ _src/                 現行管線程式（51 支 py＋手冊／報告／資產）
+├─ docs/                 網站（hebian／jieshu／yeshu／nicao／yichao／beilan／search 等）
+├─ 白話對照本/            Word/PDF 成品（一般版 4 目錄各 27 檔＋影印版 4 目錄各 13 檔＋合訂）
 ├─ README.md
 ├─ README_專案結構.md
 ├─ AGENTS.md
+├─ 交接文件_從GitHub註冊到Fork完整指南.md
 ├─ LICENSE
 └─ .gitignore
 ```
+
+- `TXT/`、`TXT_句讀校定/` 等原文材料目錄與 `打包下載_ZIP/` 不入版控，交接以整個工作資料夾為準（見 `AGENTS.md` §1）。
 
 ## 資料流程
 
 ```text
 審閱流程（產審閱稿 → 外部翻譯／審閱回覆 → 套用寫回）→ 定稿（定稿/*.jsonl，唯一來源）
-    → 網站（docs/<book>/）／Word/PDF → ZIP → GitHub Release → 下載頁
+    → 網站（docs/<book>/）／一般版 Word/PDF／黑白影印版 Word/PDF → ZIP → GitHub Release → 下載頁
 ```
 
 - 定稿維護走審閱流程（見 `AGENTS.md`）；回覆套用一律用標準工具（禁止一次性腳本）：`_src/apply_reply_all.py`（定稿寫回、底本同步、txt 精簡、網站重建、驗收）。
 - 使用者改好的 Word（.docx）回流進定稿的流程見 `AGENTS.md` 第 10 節（`_src/docx_to_reply.py`）。
 - 定稿 `source` 為準同步回寫底本（資持記無可靠底本，不同步）。
+- 網站靜態資源（CSS/JS）與資源版本號維護見 `AGENTS.md` §3.2；影印版重建見 §3.1。
 
-## 目前狀態（2026-12-20）
+## 目前狀態（2026-12-24）
 
-- 全站驗收：111 頁（html 共 116）、24,917 組對照、errors 0。
-- Git 追蹤檔：521 檔（`_src` 僅保留現行管線的 45 支 py 與必要資產）。
+- 全站驗收：118 頁（html 共 123）、27,768 組對照、errors 0、資源 v93。
+- 定稿守門：七書 0 錯。
+- 影印版：26 冊（單欄 13＋雙欄 13），最多 398 頁。
+- Git 追蹤檔：578 檔（`_src` 51 支 py、`定稿` 126、`docs` 140、`白話對照本` 166）。
 
 ## 體例說明
 
 1. 文字以底本為準；疑訛須有版本依據，無依據者從底本，不擅改。
 2. 戒疏、業疏採會本體例，段別標示【疏文】【記文】【律文】等。
 3. 網站原文用句讀校定本，標點齊全。
+4. 網站正文統一標楷體；原文比白話大一號（預設約 19px／18px），並排預設欄寬 38:62。
 
 ## 資料來源
 
-- 原文：CBETA 電子佛典（<https://cbeta.org>），大正藏／卍續藏。
+- 原文：CBETA 電子佛典（<https://cbeta.org>），大正藏／卍續藏；備覽採 CBETA 有標點本。
 - 白話：本專案自製（審閱流程產出並寫回定稿，見 `AGENTS.md`）。
 - 引用請標明原書卷頁與 CBETA 出處。
 

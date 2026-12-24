@@ -18,8 +18,8 @@ Fork 只能複製**已經 push 到 GitHub 的已提交內容**。交付者若有
 
 1. **推送最新狀態**：交付者在原工作區選擇性 `git add` 本次批次檔案（定稿、`docs/`、`_src/`、`白話對照本/` 與文件修改，**不要 `git add -A`**），commit 並 push 到 `origin/main`。若有新增必要檔案（如 `_src/hb_align.json`），一併納入。
 2. **打包原文材料（不入 git）**：以下 7 個目錄被 `.gitignore` 排除，不在任何 Fork／clone 裡，必須另外打包（U 盤／雲端連結）交給接手者，解壓後放在專案根目錄、名稱不可改：
-   - `TXT/`（CBETA 原始純文字，24 檔）
-   - `TXT_句讀校定/`（底本 6 書，raw 座標來源，**最重要**）
+   - `TXT/`（CBETA 原始純文字：5 個大檔＋`資持記/` 17 檔）
+   - `TXT_句讀校定/`（底本 7 書：六書＋`beilan.txt`，raw 座標來源，**最重要**）
    - `TXT_分卷/`、`TXT_分卷_標點/`、`TXT_句讀/`、`原文/`、`_母本/`
 3. **金鑰不移交**：`.gh_token`、`.cbeta_key` 等留在原維護者機器，接手者自己產生（見 B-4）。不要把金鑰打包進交接資料。
 
@@ -92,8 +92,8 @@ git log --oneline -3
 向使用者取得 A-2 的打包檔，解壓後把以下目錄放到專案**根目錄**（與 `docs/`、`_src/` 同層），名稱一字不差：
 
 ```text
-TXT\            （至少應看到 04_四分律比丘尼鈔.txt 等檔、共 24 檔）
-TXT_句讀校定\   （應只有 6 書：jieshu.txt、yeshu.txt、xingshichao.txt、zhichi.txt、nicao.txt、yichao.txt）
+TXT\            （至少應看到 04_四分律比丘尼鈔.txt 等 5 個大檔＋資持記\ 子目錄 17 檔）
+TXT_句讀校定\   （應有 7 書：jieshu.txt、yeshu.txt、xingshichao.txt、zhichi.txt、nicao.txt、yichao.txt、beilan.txt）
 TXT_分卷\
 TXT_分卷_標點\
 TXT_句讀\
@@ -126,8 +126,8 @@ git status --short
 
 預期結果：
 
-- `canonical_guard.py` 顯示六書列數 4611／2799／2118／4345／808／364 並寫「定稿守門通過：六書 6 本、0 錯」。
-- `validate_site.py` 結尾 `errors 0`（SIZE 警告可忽略）。
+- `canonical_guard.py` 顯示七書列數 4609／2799／2118／4345／808／364／2601 並寫「定稿守門通過：7 本、0 錯」。
+- `validate_site.py` 結尾 `errors 0`（SIZE 警告可忽略）；基準為 `pages 118 (all html 123) pairs 27768 ... v93`。
 - `git status --short` 只應是乾淨或僅列第 3 步若有修正的檔案；不應出現原文材料目錄、不應出現金鑰檔。
 
 任何一項不符（含缺檔、列數不同、errors > 0）：停手，把完整輸出貼回報給使用者，不要自行修定稿或 `docs/`。
@@ -160,7 +160,8 @@ python -X utf8 _src/build_all.py
 
 - 操作手冊：專案根目錄 `AGENTS.md`（原則、流程、禁區、常見錯誤對照表）。
 - 收到審閱回覆要更新網站：照 `AGENTS.md` §2.1 情況 A，**先 dry-run 檢查、errors 歸零才 `--apply`**。
-- 只想重新產網站：`python -X utf8 _src/build_all.py`（見 `AGENTS.md` §2.1 情況 B）。
+- 只想重新產網站：`python -X utf8 _src/build_all.py`（見 `AGENTS.md` §2.1 情況 B；只改網頁不動定稿時用 §3.2 最小流程，不要重出 Word/PDF）。
+- 影印版重建／只改網站資源的流程見 `AGENTS.md` §3.1、§3.2；打包上傳 Release 用 `yf30_sync_release_assets.py`（需 `GH_TOKEN`）。
 - 提交程式／文件修改：`git status` 先看懂，只 add 本次真改的檔案，push 前再跑一次兩個驗證腳本。
 
 ---

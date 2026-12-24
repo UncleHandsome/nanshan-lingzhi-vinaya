@@ -750,6 +750,30 @@ def emit_booklet(bunits, title, series, short, prefix, layout, is_hebian, two,
              'book': book, 'no': no, 'heads': heads}]
 
 
+def prune_stale(all_made):
+    """全量重建後清除影印版目錄中不在本次產出的過時檔。
+
+    分冊隨欄寬／分頁變動時，舊命名（如「第003冊_第4篇~第8篇」）不再產生，
+    若不清會殘留並被 make_bundles 的 glob 一併打包進 ZIP。以本次 index 的
+    base 集合為準，只刪 .docx/.pdf。
+    """
+    made_bases = {it['base'] for it in all_made}
+    n = 0
+    for prefix, layout, two, _b, _t in EDITIONS:
+        ddocx, dpdf = edition_dirs(prefix, two)
+        for d in (ddocx, dpdf):
+            if not os.path.isdir(d):
+                continue
+            for fn in sorted(os.listdir(d)):
+                if not fn.endswith(('.docx', '.pdf')):
+                    continue
+                if fn.rsplit('.', 1)[0] not in made_bases:
+                    os.remove(os.path.join(d, fn))
+                    print('  清除過時孤兒：%s' % fn, flush=True)
+                    n += 1
+    return n
+
+
 def collect_vols(book):
     if book == 'hebian':
         return [(vol, EH.load_vol(vol)) for vol in EH.VOLS]
@@ -866,6 +890,9 @@ def main():
                'books': len(BOOKS), 'volumes': len(made), 'items': made}
         io.open(INDEX, 'w', encoding='utf-8', newline='\n').write(
             json.dumps(idx, ensure_ascii=False, indent=1) + '\n')
+        # 僅完整全量重建（無局部過濾、非 --official 合併）清過時孤兒，以最終完整清單為準
+        if not (a.book or a.vol or a.edition or a.layout or a.official):
+            prune_stale(made)
     final = all_made if test else made
     print('\n影印版完成：%d 冊，最多 %d 頁（單欄／雙欄，每本各自從 001 起）' %
           (len(final), max([x['pages'] for x in final] or [0])), flush=True)

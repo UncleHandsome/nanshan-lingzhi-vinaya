@@ -67,15 +67,15 @@ def is_auto(rel):
     # 套用工具的執行記錄（定稿備份另由工具寫在 定稿/_舊_*，不在此限）
     if parts and parts[0] == '_apply_log':
         return True
-    # 重建流程退役區（make_offline_site / 章節切分把被取代頁面移到此處）
-    if parts and parts[0] == '_退役頁面':
-        return True
+    # 注意：_退役頁面/ 不自動刪（內容可達數 GB 舊版成品，且本腳本為永久刪除），只列提醒
     return False
 
 
 def is_report_only(rel):
     parts = rel.split(os.sep)
     name = parts[0]
+    if name == '_退役頁面':
+        return '重建退役區（舊版頁面／ZIP／PDF，體積大，只提醒不自動刪；確認後用回收站分批清）'
     if fnmatch.fnmatch(name, '_備份_*'):
         return '回滾備份目錄（確認不再需要回滾再人工刪）'
     if len(parts) >= 2 and parts[1].startswith('_備份_'):

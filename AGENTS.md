@@ -172,6 +172,51 @@ python -X utf8 _src/build_all.py --release  # 另同步 GitHub Release（需 GH_
 - 單書局部重建、EXPECT 常數修改規則見手冊 §2.7。尼鈔／義鈔有人工切分（尼鈔已切 8/9、義鈔內嵌切分），重建前先備份 `docs/` 並驗證 pair 數與非目標內容。
 - 打包／Release 腳本讀環境變數 Token，不入庫；金鑰檔（`.cbeta_key`、`.gh_token` 等）留本機，絕不打包對外、絕不提交。
 
+### 3.1 黑白影印版（`export_photocopy_books.py`）
+
+影印版與一般版（`export_kaiti_books.py`／`export_hebian_books.py`）是**不同產品、不同規則**，不要混用參數或連帶改到。
+
+**範圍與產出**
+- 只出 **5 部**：戒疏 `jieshu`、業疏 `yeshu`、尼鈔 `nicao`、義鈔 `yichao`、合編 `hebian`（行事鈔／資持記僅作合編來源，不單獨出）。**南山律在家備覽略編（備覽）不在影印版範圍**，只在一般版。
+- 版本：單欄／雙欄各一套，字級都是**原文 13pt／白話 12pt**（小 1pt 字級）、標楷體、黑白、緊湊固定行距。雙欄欄寬總寬 `COL_TOTAL_CM = 17.6cm`，依書比例 `COL_RATIO`（業疏 42:58、合編 34:66，其餘 40:60）。
+- 每本各自從 `第001冊` 編號，檔名 `<書名>_<單欄|雙欄>_第NNN冊_影印版_<篇範圍>`。輸出為四個扁平資料夾：`白話對照本/影印版_{單欄,雙欄}_{DOCX,PDF}/`，索引在 `白話對照本/影印版_index.json`（`items[]` 含 `base`、`pages`、`layout`、`book`、`no`、`heads`）。合訂本另在 `影印版_合訂/`（`export_combined_books.py`）。
+
+**分冊與版式規則**
+- 頁數硬上限 `MAX_PAGES = 400`（含封面與本冊目錄），裝冊估算上限 `CAP_PAGES = 392`、DP 平衡目標 `TARGET_PAGES = 360`。超 400 頁自動對半切再產，單篇內容超 400 頁會報錯中止。
+- 分冊單位：**整篇**為最小單位做 DP 平衡（不為平均而拆篇）；合編、戒疏例外走 `CUT_ANCHORS` 語意錨點切分（合編 5 冊只拆第 14 篇；戒疏 3 冊只拆第 1 篇），錨點用原文子串定位而非寫死索引。業疏雙欄以 `glue` 綁定第 1 篇＋第 2 篇同冊。
+- **每篇開頭獨立一頁**：`add_heading` 對非首個 `Heading 2` 設 `page_break_before`（首篇緊接封面分節，不重複分頁）；`measure_pian_pages` 量測時同步設 `page_break_before`，否則分冊頁數估算偏低、容易超頁再被硬切。一般版／合編本來就每篇（分卷）另起新頁，不用改。
+- 雙欄圖表：`add_two_col` 以 `EK.is_diagram(src, tr)` 判定，跨兩欄**合併全寬一列**（原文框圖在上、白話在下，即上下堆疊），不擠窄欄。
+- 封面＋本冊目錄（含實測頁碼，兩趟產生回填）、頁眉右上動態篇名 `STYLEREF "Heading 2"`、正文頁碼從 1 重算（封面不計）、鏡像裝訂邊（實體偶頁＝左側裝訂邊較寬）。
+
+**重建指令**（在專案根目錄執行；Word→PDF 需 LibreOffice `soffice`）
+
+```powershell
+# 1) 全量重建（單＋雙欄，約 20+ 分鐘）；自動重寫影印版_index.json，並清掉不在本次 index 的舊命名孤兒檔
+python -X utf8 _src/export_photocopy_books.py
+
+# 局部重建：--book / --layout(single|double) / --edition / --vol；不帶 --official 時寫入測試目錄 白話對照本/影印版_測試/（不碰正式）
+python -X utf8 _src/export_photocopy_books.py --book jieshu --layout double
+python -X utf8 _src/export_photocopy_books.py --layout double --official   # 寫正式目錄並合併 index（只替換對應 (edition, layout)）
+
+# 2) 影印版專屬 QA（需 pymupdf／python-docx／pypdf；本機用 Python 3.14 執行，見 §4 的 PY314 說明）
+python -X utf8 _src/qa_photocopy.py
+
+# 3) 重建後要接的下游（否則下載頁／ZIP／Release 仍是舊影印版）
+python -X utf8 _src/make_bundles.py
+python -X utf8 _src/yf30_sync_release_assets.py --local-only
+python -X utf8 _src/build_download_page.py
+python -X utf8 _src/make_offline_site.py
+python -X utf8 _src/make_single_file_site.py
+python -X utf8 _src/yf30_sync_release_assets.py --local-only
+python -X utf8 _src/build_download_page.py
+# 再用 Python 3.14 跑 _src/qa_all_outputs.py；要上傳 Release 則設 GH_TOKEN 後跑 yf30_sync_release_assets.py
+```
+
+- 若需要合訂本，再跑 `python -X utf8 _src/export_combined_books.py`（不在 `make_bundles.py` 的 ZIP 來源內，屬獨立交付物）。
+- **影印版欄寬不要用一般版的自動欄寬**（`EK.auto_col_ratio`）：曾試用導致影印版雙欄分冊由 13 冊拆成 18 冊、命名大亂，已還原為上表的依書固定比。若要改欄寬，先評估對分冊與 400 頁上限的影響。
+- `make_bundles.py` 以 `glob` 直接掃四個影印版資料夾，**目錄裡任何舊命名殘檔都會被打進 ZIP**；這也是全量重建要清孤兒檔的原因。部分重建（`--official`）刻意不清，避免誤刪未重建書籍的檔案。
+- 下載頁的「黑白影印版」區塊讀 `影印版_index.json` 與對應 `影印版_*.zip` 大小；只重建 Word/PDF 而不跑下游，頁面上顯示的冊數與連結不會更新。
+
 ---
 
 ## 4. Git 紀律
@@ -268,7 +313,7 @@ python -X utf8 _src/cleanup_workspace.py --apply    # 確認無誤才刪 AUTO �
 ```
 
 - 腳本只刪白名單暫存（`__pycache__`、`*.pyc`、Word 鎖定檔 `~$*`、`_src/` 的 log／截圖／審閱中間 txt、`定稿/` 的 `_舊_*`／`*_before_*` 備份檔、`docs/**/*.new`、`_apply_log/` 等），且自動排除 git 追蹤檔，不會碰 `.workbuddy-ai/`、金鑰與底本（見 §0.6）。
-- `_備份_*` 目錄、進行中審閱稿、底本同步備份只會被「列出提醒」，不會自動刪——確認不再需要回滾再人工刪除（大刪前先備份到專案外，見 §0.6）。
+- `_備份_*` 目錄、進行中審閱稿、底本同步備份、`_退役頁面/`（重建退役區，體積可達數 GB 的舊版成品）只會被「列出提醒」，不會自動刪——確認不再需要回滾再人工刪除（大刪前先備份到專案外、優先走回收站，見 §0.6）。注意腳本 `--apply` 用的是 `os.remove` **永久刪除**，不進回收站。
 - `.gitignore` 已擋下上述 patterns，`git status` 不應出現這類檔案；若出現陌生暫存檔，先判斷來源（哪支指令產生的），跑清理腳本或移出專案，不要留置根目錄。
 
 ---

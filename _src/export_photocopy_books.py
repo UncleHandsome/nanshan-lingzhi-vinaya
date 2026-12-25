@@ -214,7 +214,8 @@ def setup_document(doc):
     s0.page_width = Cm(21.0); s0.page_height = Cm(29.7)
     s0.top_margin = Cm(1.3); s0.bottom_margin = Cm(1.3)
     s0.left_margin = Cm(1.5); s0.right_margin = Cm(1.5)
-    clear_part(s0.header); clear_part(s0.even_page_header); clear_part(s0.footer)
+    clear_part(s0.header); clear_part(s0.even_page_header)
+    clear_part(s0.footer); clear_part(s0.even_page_footer)
 
 
 def setup_body_section(sec, short, placeholder=''):
@@ -229,7 +230,8 @@ def setup_body_section(sec, short, placeholder=''):
     pg.set(qn('w:start'), '1')
     sec.header.is_linked_to_previous = False
     sec.footer.is_linked_to_previous = False
-    clear_part(sec.header); clear_part(sec.footer)
+    sec.even_page_footer.is_linked_to_previous = False
+    clear_part(sec.header); clear_part(sec.footer); clear_part(sec.even_page_footer)
     hp = sec.header.paragraphs[0]
     hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     set_run(hp.add_run(short + '　'), 8, False, GREY)
@@ -246,6 +248,10 @@ def setup_body_section(sec, short, placeholder=''):
     fp = sec.footer.paragraphs[0]
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     page_field(fp)
+    # 偶數頁頁腳同樣置中放 PAGE 域（奇偶頁不同頁眉頁腳啟用後，偶數頁頁腳預設為空）
+    efp = sec.even_page_footer.paragraphs[0]
+    efp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    page_field(efp)
 
 
 def add_cover(doc, title, series, short, prefix, vol_span, booklet, local_no,
@@ -585,10 +591,13 @@ CUT_ANCHORS = {
     'hebian': [                      # 5 冊：只拆第14篇（2 刀），其餘全在篇界
         ('pian', '第8篇'),            # 冊2 起：卷首～第7篇／第8篇～
         # 冊3 起：第14篇（一）內科判起，拆第14篇第1刀
-        # 2026-12-25：舊錨點「非色者，非塵大所成」亦見於前一記文（3071），
-        # 先命中記文致上一鈔文「言無作戒者」孤立於冊末（報告二 p.369「有鈔無記」）；
-        # 加長為鈔文獨有字串，讓鈔／記成對留在同一冊。
-        ('src', '非色者，非塵大所成，以五義來證'),
+        # 2026-12-25：改錨在「四明發戒多少」（全書唯一，鈔文起、記文隨），
+        # 前後為「三明發戒緣境寬狹」圓滿收結 → 「四明發戒多少」另起大科，
+        # 不拆鈔／記對、不切戒條。舊錨點「非色者，非塵大所成，以五義來證」
+        # 落在無作戒體「非色非心」論述中段，且雙欄第 3 段 408 頁超上限
+        # 致 emit_booklet 對半再切，雙欄合編多出 1 冊（6 冊）；改錨後
+        # 雙欄第 2／3 冊各約 389 頁，收斂為 5 冊、與單欄一致。
+        ('src', '四明發戒多少'),
         ('src', '不受諫戒五十四'),      # 冊4 起：第14篇（四）戒條標目，拆第14篇第2刀
         ('pian', '第18篇'),           # 冊5 起：第17篇後篇界
     ],

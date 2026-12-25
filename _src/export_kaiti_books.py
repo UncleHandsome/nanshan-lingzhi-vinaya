@@ -134,6 +134,12 @@ def add_text(par, text, size=BODY_PT, bold=False, color=None, font=None):
     """
     if not text:
         return
+    # 注音符号连续片段内部插 U+2060 WORD JOINER，避免窄栏将「ㄒㄧㄥˊ」拆成两行；
+    # LibreOffice 转 PDF 时不输出该零宽字符，文本层仍可得完整音节。
+    text = re.sub(
+        r'(?<=[\u3105-\u3129\u02C9\u02CA\u02C7\u02CB\u02D9])'
+        r'(?=[\u3105-\u3129\u02C9\u02CA\u02C7\u02CB\u02D9])',
+        '\u2060', text)
     base = font or FONT
     buf, cur = [], None
     for ch in text:

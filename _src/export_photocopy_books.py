@@ -10,7 +10,8 @@
   正文頁碼從 1 重算，頁眉右上角以 STYLEREF "Heading 2" 動態顯示當前篇名。
 - 分批：以「整篇」為最小單位（實測 PDF 頁數）DP 平衡裝冊，每冊 ≤400 頁，
   單篇超過上限才在篇內切；不為了平均而拆篇。
-- 裝訂邊：Word `w:mirrorMargins`，內側 2.2cm、外側 1.2cm；黑白灰階。
+- 裝訂邊：Word `w:mirrorMargins`，內側 1.5cm、外側 0.8cm，上下 0.8cm、頁眉頁腳 0.30cm
+  （內文 18.7×28.1cm）；黑白灰階。
 - 行事鈔／資持記只出句級合編，不單獨出書。
 
 執行：python -X utf8 _src/export_photocopy_books.py
@@ -47,18 +48,18 @@ INDEX = os.path.join(ROOT, '影印版_index.json')
 TEST_ROOT = ''   # 部分重建時設為測試目錄，避免污染正式產出
 
 MAX_PAGES = 400
-CAP_PAGES = 392          # 裝冊估算硬上限（留 8 頁給封面＋分頁誤差）
+CAP_PAGES = 400          # 裝冊上限（與 MAX_PAGES 對齊；measure_pian_pages 實測與正式排版一致）
 TARGET_PAGES = 360       # DP 平衡目標（實測落點約 280–392）
 MEASURE_TAG = '@@PM%03d@@'
 LABEL_PT = 10
 
 # 版本：(資料夾前綴, 版面中文, two, 原文pt, 白話pt)
-# 只保留小 1pt 字級，直接作為正式影印版（單欄／雙欄皆 13/12）
+# 2026-12-26：白話加大 1pt，原文／白話同為 13pt（單欄／雙欄皆 13/13）
 EDITIONS = [
-    ('影印版', '單欄', False, 13, 12),
-    ('影印版', '雙欄', True,  13, 12),
+    ('影印版', '單欄', False, 13, 13),
+    ('影印版', '雙欄', True,  13, 13),
 ]
-BODY_PT, TR_PT = 13, 12
+BODY_PT, TR_PT = 13, 13
 # 緊湊行距：改用固定值（字級+2pt）取代倍數 1.0。Word/LibreOffice 的倍數 1.0
 # 對中文字體仍保留完整 ascent/descent，約 19.8pt；固定 15pt 明顯更緊且不壓字。
 LINE_PT = 15
@@ -84,10 +85,15 @@ def set_layout_fonts(body_pt, tr_pt):
     LINE_PT = max(body_pt, tr_pt) + 2   # 固定行距：較大字級 +2pt（使用者選定）
 
 
-# 雙欄「原文欄：白話欄」寬度比（總寬 17.6cm），依書微調以配合原文／白話篇幅
-# 業疏 42:58、合編 34:66，其餘（戒疏／尼鈔／義鈔）維持 40:60
-COL_RATIO = {'yeshu': (42, 58), 'hebian': (34, 66)}
-COL_TOTAL_CM = 17.6
+# 頁面與邊距（2026-12-26：縮小上下左右邊距，騰出更多空間給內文）
+PAGE_W_CM, PAGE_H_CM = 21.0, 29.7
+MARGIN_TB_CM, MARGIN_IN_CM, MARGIN_OUT_CM, HDR_FTR_CM = 0.8, 1.5, 0.8, 0.30
+
+# 雙欄「原文欄：白話欄」寬度比（總寬由邊距推導：21.0-1.5-0.8=18.7cm）
+# 2026-12-26 以第001冊逐整數實測最少頁：合編 31:69、戒疏 38:62、業疏 38:62；
+# 尼鈔／義鈔未實測，維持 40:60。
+COL_RATIO = {'yeshu': (38, 62), 'jieshu': (38, 62), 'hebian': (31, 69)}
+COL_TOTAL_CM = round(PAGE_W_CM - MARGIN_IN_CM - MARGIN_OUT_CM, 2)
 _col_local = threading.local()
 
 
@@ -211,18 +217,18 @@ def setup_document(doc):
     # 鏡像邊界下，偶數頁外側在左；啟用奇偶頁不同頁眉，讓頁眉始終落在外側
     doc.settings.odd_and_even_pages_header_footer = True
     s0 = doc.sections[0]
-    s0.page_width = Cm(21.0); s0.page_height = Cm(29.7)
-    s0.top_margin = Cm(1.3); s0.bottom_margin = Cm(1.3)
+    s0.page_width = Cm(PAGE_W_CM); s0.page_height = Cm(PAGE_H_CM)
+    s0.top_margin = Cm(MARGIN_TB_CM); s0.bottom_margin = Cm(MARGIN_TB_CM)
     s0.left_margin = Cm(1.5); s0.right_margin = Cm(1.5)
     clear_part(s0.header); clear_part(s0.even_page_header)
     clear_part(s0.footer); clear_part(s0.even_page_footer)
 
 
 def setup_body_section(sec, short, placeholder=''):
-    sec.page_width = Cm(21.0); sec.page_height = Cm(29.7)
-    sec.top_margin = Cm(1.3); sec.bottom_margin = Cm(1.3)
-    sec.left_margin = Cm(2.2); sec.right_margin = Cm(1.2)
-    sec.header_distance = Cm(0.7); sec.footer_distance = Cm(0.7)
+    sec.page_width = Cm(PAGE_W_CM); sec.page_height = Cm(PAGE_H_CM)
+    sec.top_margin = Cm(MARGIN_TB_CM); sec.bottom_margin = Cm(MARGIN_TB_CM)
+    sec.left_margin = Cm(MARGIN_IN_CM); sec.right_margin = Cm(MARGIN_OUT_CM)
+    sec.header_distance = Cm(HDR_FTR_CM); sec.footer_distance = Cm(HDR_FTR_CM)
     sectPr = sec._sectPr
     pg = sectPr.find(qn('w:pgNumType'))
     if pg is None:
@@ -352,7 +358,7 @@ def add_two_col(doc, items, is_hebian):
         row = tbl.add_row()
         EK.no_row_split(row)
         cell = row.cells[0].merge(row.cells[1])
-        cell.width = Cm(17.6)
+        cell.width = Cm(COL_TOTAL_CM)
         first = True
         if lab:
             lp = cell.paragraphs[0]
@@ -398,7 +404,6 @@ def add_two_col(doc, items, is_hebian):
             p = right.paragraphs[0] if i == 0 and len(right.paragraphs) == 1 \
                 and not right.paragraphs[0].text else right.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            p.paragraph_format.left_indent = Cm(0.1)
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = Pt(LINE_PT)
@@ -417,6 +422,12 @@ def add_two_col(doc, items, is_hebian):
         if tbl is None:
             tbl = doc.add_table(rows=0, cols=2)
             tbl.autofit = False
+            # 覆寫 Word 預設 108 twips(0.19cm) 儲存格左右內邊距，避免中央欄線兩側空白過多
+            cm = OxmlElement('w:tblCellMar')
+            for side, val in (('top', '0'), ('left', '28'), ('bottom', '0'), ('right', '28')):
+                e = OxmlElement('w:' + side)
+                e.set(qn('w:w'), val); e.set(qn('w:type'), 'dxa'); cm.append(e)
+            tbl._tbl.tblPr.append(cm)
             tbl.columns[0].width = Cm(LW); tbl.columns[1].width = Cm(RW)
         if EK.is_diagram(src, tr):
             # 原文散文、白話附重繪框圖：拆成對照列＋全寬圖列，保留雙欄對照線
@@ -582,12 +593,17 @@ CUT_ANCHORS = {
         # 致 emit_booklet 對半再切，雙欄合編多出 1 冊（6 冊）；改錨後
         # 雙欄第 2／3 冊各約 389 頁，收斂為 5 冊、與單欄一致。
         ('src', '四明發戒多少'),
-        ('src', '不受諫戒五十四'),      # 冊4 起：第14篇（四）戒條標目，拆第14篇第2刀
+        # 冊4 起：第14篇（四）戒條標目，拆第14篇第2刀。
+        # 2026-12-26：圖表原圖還原＋統一字級後本段增至 405 頁逾 MAX_PAGES=400，
+        # 第2刀由「不受諫戒五十四」後移至下一真實戒條起點「怖比丘戒五十五」，
+        # 使第3／4段各約 395／395 頁，收斂回 5 冊（26 冊總數不變）。
+        ('src', '疑惱比丘戒六十三'),
         ('pian', '第18篇'),           # 冊5 起：第17篇後篇界
     ],
-    'jieshu': [                      # 3 冊：只拆第1篇（1 刀），另一刀在篇界
-        ('src', '二、就戒本中，文有六句'),  # 冊2 起：第1篇大殺戒「就戒本中」科判起，拆第1篇
-        ('pian', '第5篇'),             # 冊3 起：卷四卷首、第5篇單提義門起（原「捨墮（續）」為卷首誤標）
+    # 2026-12-26：縮邊距＋白話 13pt 後「卷首 235＋第1篇 162＝397 頁」≤400，
+    # 不必再拆第1篇；改由 glue=('卷首','第1篇') 綁定，交 pack_whole_pian DP 裝冊。
+    'yeshu': [                       # 2 冊：第3篇（續）大門第五科判起切，約 383／362 頁
+        ('src', '大門第五、明通塞者'),
     ],
 }
 
@@ -918,10 +934,9 @@ def main():
                 print('  量測 %s %s（%d 篇）…' % (book, layout, len(pian_groups)), flush=True)
                 pian_pages = measure_pian_pages(title, series, SHORT[book], units,
                                                 is_hebian, two)
-                # 業疏雙欄「卷首＋第1篇＋第2篇」強制同冊（使用者要求第2篇跟第1篇一起、
-                # 卷首也要在）。移除 cantSplit 後實測三篇合計 371 頁 ≤ 上限，DP 自然同冊；
-                # glue 作為保險，確保未來全量重出亦穩定。單欄原本已同冊，無需綁定。
-                glue = ('卷首', '第1篇', '第2篇') if (book == 'yeshu' and two) else ()
+                # 戒疏雙欄「卷首＋第1篇」綁定同冊：2026-12-26 縮邊距後實測 235+162=397 頁 ≤400，
+                # 可完整不拆第1篇；glue 作為保險，避免 DP 把 397 頁的兩篇分開而誤拆篇。
+                glue = ('卷首', '第1篇') if (book == 'jieshu' and two) else ()
                 booklets = pack_whole_pian(by_pian, pian_pages, is_hebian, glue=glue)
             assert sum(len(b) for b in booklets) == len(units), \
                 '分冊後段落數與來源不一致：%s %s %s' % (book, prefix, layout)

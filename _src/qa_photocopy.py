@@ -95,7 +95,7 @@ def main():
         # 實體奇頁＝右頁 recto／邏輯奇頁（左側裝訂邊較寬），
         # 實體偶頁＝左頁 verso／邏輯偶頁（左側裝訂邊較窄），奇偶性與邏輯頁一致。
         # 取正文左欄起點（排除頁眉 y<=60 與跨到右欄的單欄溢出頁），
-        # 避免「每篇獨立一頁」後偶發的單欄溢出頁拉高最大值而誤報。
+        # 以中位數比較內／外側：偶發的縮排或跨欄全寬圖表列起點不應拉高外側而誤報。
         xs = []
         for pi in range(1, min(n, 12)):
             blocks = [b for b in doc[pi].get_text('blocks')
@@ -105,8 +105,11 @@ def main():
                 xs.append((pi + 1, min(left)))
         inner = [x for p, x in xs if p % 2 == 1]
         outer = [x for p, x in xs if p % 2 == 0]
+        def med(a):
+            s = sorted(a); m = len(s) // 2
+            return s[m] if len(s) % 2 else (s[m - 1] + s[m]) / 2
         if inner and outer:
-            check(min(inner) - max(outer) > 12,
+            check(med(inner) - med(outer) > 12,
                   '裝訂邊未生效：%s 內側 %s 外側 %s' % (base, inner, outer))
         # 右上角篇名頁眉（docx 內 STYLEREF 域）
         with zipfile.ZipFile(docx) as z:

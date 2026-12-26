@@ -865,29 +865,46 @@ def _build_pairs_two_col(doc, rows):
             for i, w in enumerate((LW, RW)):  # 自動平衡（與網站同源字數計算）
                 tbl.columns[i].width = Cm(w)
         def emit_full(lab, src, tr):
-            """跨兩欄全寬合併一列，避免擠在 6.84cm 窄欄折行錯亂。"""
-            row = tbl.add_row()
-            no_row_split(row)
-            cell = row.cells[0].merge(row.cells[1])
-            cell.width = Cm(18.0)
-            first = True
-            if lab:
-                lp = _cell_para(cell, first, gap=0)
-                first = False
-                lp.paragraph_format.line_spacing = 1.0
-                set_run(lp.add_run('【%s】' % lab), LABEL_PT, True,
-                        LABEL_COLORS.get(lab, SRC_COLOR))
-            for line in [x for x in src.split('\n') if x.strip()]:
-                p = _cell_para(cell, first, gap=0)
-                first = False
-                p.paragraph_format.line_spacing = 1.0
-                add_text(p, line, _fit_pt(line), False, SRC_COLOR, font='NSimSun')
-            for line in [x for x in tr.split('\n') if x.strip()]:
-                p = _cell_para(cell, False, gap=0)
-                p.paragraph_format.left_indent = Cm(0.3)
-                p.paragraph_format.line_spacing = 1.0
-                add_text(p, line, _fit_pt(line), False, TR_COLOR, font='NSimSun')
-            _cell_bottom_border(cell)
+            """跨兩欄全寬合併列：整塊圖表統一字級＋等寬字型，過長圖表分塊不致單列跨頁。
+
+            2026-12-26 根源修復：舊版逐行呼叫 _fit_pt(line) 使同一圖表各行字級不同，
+            框線與縮排必然錯位；且 130 餘行大圖塞進一個 cantSplit 列會溢出／散裂。
+            改為以全塊最長行決定單一字級，並按固定行數切分全寬列（原文完整在前、
+            白話重繪在後），每列仍 no_row_split 不跨頁拆行。
+            """
+            s_lines = [x for x in (src or '').split('\n') if x.strip()]
+            t_lines = [x for x in (tr or '').split('\n') if x.strip()]
+            if not s_lines and not t_lines and not lab:
+                return
+            sz = min([_fit_pt(x) for x in s_lines + t_lines] or [9.0])
+            CHUNK = 45
+
+            def full_row(label, lines, is_tr=False):
+                row = tbl.add_row()
+                no_row_split(row)
+                cell = row.cells[0].merge(row.cells[1])
+                cell.width = Cm(18.0)
+                first = True
+                if label:
+                    lp = _cell_para(cell, first, gap=0)
+                    first = False
+                    lp.paragraph_format.line_spacing = Pt(sz + 2)
+                    set_run(lp.add_run('【%s】' % label), LABEL_PT, True,
+                            LABEL_COLORS.get(label, SRC_COLOR))
+                for line in lines:
+                    p = _cell_para(cell, first, gap=0)
+                    first = False
+                    if is_tr:
+                        p.paragraph_format.left_indent = Cm(0.3)
+                    p.paragraph_format.line_spacing = Pt(sz + 2)
+                    add_text(p, line, sz, False, TR_COLOR if is_tr else SRC_COLOR,
+                             font='NSimSun')
+                _cell_bottom_border(cell)
+
+            for i in range(0, len(s_lines), CHUNK):
+                full_row(lab if i == 0 else '', s_lines[i:i + CHUNK], False)
+            for i in range(0, len(t_lines), CHUNK):
+                full_row('', t_lines[i:i + CHUNK], True)
 
         def emit_pair(lab, src, tr):
             row = tbl.add_row()

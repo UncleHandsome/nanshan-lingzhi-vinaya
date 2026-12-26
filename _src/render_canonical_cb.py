@@ -660,6 +660,25 @@ def main():
                 disp[ck] = section_label(book, ck, seen_occ[ck], chunk_counts.get(ck, 1))
             vol_display[v] = disp
 
+        # 2026-12-25：卷題列常落在下一篇起始標記之前，chunk_of 會把它判給上一篇，
+        # 致影印版「卷題孤懸上一篇末」（業疏 4 處：卷一之三、卷二之四、卷四之三、卷四之五）。
+        # 若卷題原文含「下一篇」篇名核心且下一篇與目前歸屬不同，改歸下一篇；
+        # 只修正 key→篇映射（下載頁導航與影印版分篇同源），不改網站頁面分節／pair 數。
+        pian_override = {}
+        for v, sel in vol_rows.items():
+            local = per_vol_marks[v]
+            for i, r in enumerate(sel[:-1]):
+                if r.get('label') != '卷題':
+                    continue
+                cur = chunk_of(r['raw_start'], local, '卷首')
+                nxt = chunk_of(sel[i + 1]['raw_start'], local, '卷首')
+                if nxt == cur:
+                    continue
+                title = (vol_display[v].get(nxt) or '')
+                core = title.split('　', 1)[-1].replace('（續）', '').strip()
+                if core and core in (r.get('source') or ''):
+                    pian_override[str(r.get('key'))] = vol_display[v].get(nxt, nxt)
+
         # ── 第二遍：輸出頁面 ──
         for v, a, b in intervals:
             sel = vol_rows[v]
@@ -700,7 +719,8 @@ def main():
                 # 篇→卷映射（供下載頁「按篇找」與篇頁「下載本篇」用）：
                 # 記錄每個定稿 key 所屬的卷與篇顯示名；只收集不改頁面內容。
                 KEY_PIAN.setdefault(book, {})[str(r.get('key'))] = dict(
-                    vol=v, pian=vol_display[v].get(ck, ck))
+                    vol=v, pian=pian_override.get(str(r.get('key')),
+                                                   vol_display[v].get(ck, ck)))
                 if ck != last_ck:
                     # 戒疏：卷題前的書名／作者頁不另立「卷首」節，維持每卷 4–6 節
                     if not (book == 'jieshu' and ck == '卷首'):

@@ -77,6 +77,9 @@ def main():
               '首頁仍有截斷／廢話說明：' + base)
         check(re.search(r'\.{2,}\s*\d+', t1) is not None,
               '本冊目錄缺頁碼：' + base)
+        # 封面後空白頁：雙面長邊翻頁時正文第 1 頁落右頁 recto（實體第 3 頁）
+        check(n >= 3 and not doc[1].get_text().strip(),
+              '封面後缺空白頁：' + base)
         # 黑白：所有文字 span 的 RGB 三通道相等
         colored = 0
         for pi in range(min(n, 6)):
@@ -88,8 +91,9 @@ def main():
                         if not (r == g == b):
                             colored += 1
         check(colored == 0, '發現彩色文字：%s (%d)' % (base, colored))
-        # 裝訂邊：封面為實體第 1 頁，正文從邏輯第 1 頁（實體第 2 頁）起算，
-        # 故實體偶頁＝邏輯奇頁（左側裝訂邊較寬），實體奇頁＝邏輯偶頁（右側較寬）。
+        # 裝訂邊：封面為實體第 1 頁、第 2 頁空白，正文從邏輯第 1 頁（實體第 3 頁）起算；
+        # 實體奇頁＝右頁 recto／邏輯奇頁（左側裝訂邊較寬），
+        # 實體偶頁＝左頁 verso／邏輯偶頁（左側裝訂邊較窄），奇偶性與邏輯頁一致。
         # 取正文左欄起點（排除頁眉 y<=60 與跨到右欄的單欄溢出頁），
         # 避免「每篇獨立一頁」後偶發的單欄溢出頁拉高最大值而誤報。
         xs = []
@@ -99,8 +103,8 @@ def main():
             left = [b[0] for b in blocks if b[0] < 120]
             if left:
                 xs.append((pi + 1, min(left)))
-        inner = [x for p, x in xs if p % 2 == 0]
-        outer = [x for p, x in xs if p % 2 == 1]
+        inner = [x for p, x in xs if p % 2 == 1]
+        outer = [x for p, x in xs if p % 2 == 0]
         if inner and outer:
             check(min(inner) - max(outer) > 12,
                   '裝訂邊未生效：%s 內側 %s 外側 %s' % (base, inner, outer))
@@ -117,9 +121,17 @@ def main():
             by_key.setdefault(key, 0)
             labs = labels_of.get(title, set())
             for page in doc:
-                for line in page.get_text().splitlines():
-                    s = line.strip()
-                    if s.startswith('【'):
+                # 段別標籤以 10pt 粗體印出，白話內文行內指涉（如「下接【註文】…」）
+                # 為 12/13pt 本文，不能誤計為段落標籤；以首 span 字級判定。
+                for blk in page.get_text('dict').get('blocks', []):
+                    for ln in blk.get('lines', []):
+                        spans = ln.get('spans') or []
+                        if not spans:
+                            continue
+                        first = spans[0]
+                        s = (first.get('text') or '').strip()
+                        if not s.startswith('【') or first.get('size', 99) > 11:
+                            continue
                         m = re.match(r'【([^】]+)】', s)
                         if m and m.group(1) in labs:
                             by_key[key] += 1

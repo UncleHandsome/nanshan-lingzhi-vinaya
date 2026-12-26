@@ -230,8 +230,10 @@ def setup_body_section(sec, short, placeholder=''):
     pg.set(qn('w:start'), '1')
     sec.header.is_linked_to_previous = False
     sec.footer.is_linked_to_previous = False
+    sec.even_page_header.is_linked_to_previous = False
     sec.even_page_footer.is_linked_to_previous = False
-    clear_part(sec.header); clear_part(sec.footer); clear_part(sec.even_page_footer)
+    clear_part(sec.header); clear_part(sec.footer)
+    clear_part(sec.even_page_header); clear_part(sec.even_page_footer)
     hp = sec.header.paragraphs[0]
     hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     set_run(hp.add_run(short + '　'), 8, False, GREY)
@@ -272,30 +274,29 @@ def add_cover(doc, title, series, short, prefix, vol_span, booklet, local_no,
                size=11.5 if is_nicao else 9.5, half=is_nicao)
 
 
+def pian_no(head):
+    """取篇標題開頭篇號（如「第14篇　隨戒釋相（一）」→ 14）；卷首／無篇號回傳 None。"""
+    m = re.match(r'^\s*第(\d+)篇', head or '')
+    return int(m.group(1)) if m else None
+
+
 def add_heading(doc, text, page_break=True):
-    """篇標題：每篇開頭獨立一頁（與一般版一致）；首篇緊接封面分節，不另分页。"""
+    """篇標題：篇號變動時另起一頁；同篇各卷（如隨戒釋相（一）～（四））接續排，避免章末孤行與大留白。"""
     p = doc.add_paragraph(style='Heading 2')
     if page_break:
         p.paragraph_format.page_break_before = True
+    # 影印版版面緊湊：標題上下間距收為 3pt／0pt，避免卷末或冊末只剩 1–2 行孤頁。
+    p.paragraph_format.space_before = Pt(3)
+    p.paragraph_format.space_after = Pt(0)
     add_text(p, text, 12, True, INK)
     return p
-
-
-# 2026-12-24：戒名已由 fix_hebian_orphan_titles 移回「隨戒釋相（四）」頁首，
-# 定稿 zhichi 12376 譯文中「（按：本戒鈔文戒名…見《隨戒釋相（三）》末尾。）」
-# 指回上一章的過時按語已失效（且會自相矛盾），僅在影印版渲染時移除，
-# 不動定稿、不影響網站／一般版。
-STALE_NOTE = '（按：本戒鈔文戒名「取歸婦賈客食戒」，見《隨戒釋相（三）》末尾。）'
 
 
 def iter_segments(items, is_hebian):
     """回傳 (label, src, tr, note)。"""
     for it in items:
         if is_hebian:
-            tr = EK.clean(it[3] or '')
-            if STALE_NOTE in tr:
-                tr = tr.replace(STALE_NOTE, '', 1).lstrip()
-            yield it[1], EK.clean(it[2] or ''), tr, it[4]
+            yield it[1], EK.clean(it[2] or ''), EK.clean(it[3] or ''), it[4]
         else:
             for lab, src, tr in EK.parts(it):
                 yield lab, EK.clean(src or ''), EK.clean(tr or ''), ''
@@ -436,12 +437,25 @@ def build_docx(title, series, short, prefix, vol_span, booklet, local_no,
     setup_document(doc)
     add_cover(doc, title, series, short, prefix, vol_span, booklet, local_no,
               local_total, heads, two, book, pages)
+    # 2026-12-25：封面後補一頁空白（雙面長邊翻頁時，正文第 1 頁落在右頁 recto，
+    # 不致印在封面背面；與 mirrorMargins／奇偶頁眉頁腳對稱一致）。
+    # 用空白分節而非 add_page_break()，避免 LibreOffice 合併尾頁空段落而不另起頁。
+    blank = doc.add_section(WD_SECTION.NEW_PAGE)
+    blank.header.is_linked_to_previous = False
+    blank.footer.is_linked_to_previous = False
+    blank.even_page_header.is_linked_to_previous = False
+    blank.even_page_footer.is_linked_to_previous = False
+    clear_part(blank.header); clear_part(blank.footer)
+    clear_part(blank.even_page_header); clear_part(blank.even_page_footer)
     sec = doc.add_section(WD_SECTION.NEW_PAGE)
     setup_body_section(sec, short, heads[0] if heads else '')
     last_head = None
     for _vol, head, items in groups:
         if head != last_head:
-            add_heading(doc, head, page_break=(last_head is not None))
+            # 同篇不同卷（如「第14篇　隨戒釋相（一）～（四）」）接續排，
+            # 只在篇號變動時強制分頁：消除卷尾孤行頁與 2/3 留白。
+            brk = last_head is not None and pian_no(head) != pian_no(last_head)
+            add_heading(doc, head, page_break=brk)
             last_head = head
         if two:
             add_two_col(doc, items, is_hebian)
@@ -474,38 +488,6 @@ def make_pian_groups(book, vols_data, is_hebian):
     return [(pian, its) for pian, its in groups.items() if its]
 
 
-# 2026-12-24：合編卷界「戒名條」落在上一卷尾、釋文在下一卷首，而每卷 h 行強制
-# 另起一頁，導致戒名孤立留在上冊末頁、釋文落到下一页（報告 §四.2 三處斷點）。
-# 把這幾條戒名移到「下一卷標題」之後（同頁開頭），讓戒名與釋文同頁。
-# 每項：(所屬組篇名, 組尾戒名原文子串, 目標組篇名)。
-# 從組尾倒數 5 條內定位 anchor，把「anchor 到組尾」整段移到目標組最前（標題後、釋文前）。
-HEBIAN_ORPHAN_TITLES = [
-    ('第14篇　隨戒釋相（一）', '僧殘篇中，故失精戒第一', '第14篇　隨戒釋相（二）'),
-    ('第14篇　隨戒釋相（二）', '九十中',                 '第14篇　隨戒釋相（三）'),
-    ('第14篇　隨戒釋相（三）', '取歸婦賈客食戒三十四',   '第14篇　隨戒釋相（四）'),
-]
-
-
-def fix_hebian_orphan_titles(pian_groups):
-    """把卷尾孤立戒名（含緊接科判）移到下一卷標題後，使戒名與釋文同頁（不增刪段落）。"""
-    g = OrderedDict(pian_groups)
-    for src_pian, anchor, dst_pian in HEBIAN_ORPHAN_TITLES:
-        s, d = g.get(src_pian), g.get(dst_pian)
-        if not s or not d:
-            continue
-        k = None
-        for i in range(len(s) - 1, max(-1, len(s) - 6), -1):
-            if anchor in (s[i][1][2] or ''):
-                k = i
-                break
-        if k is None:
-            continue
-        tail = s[k:]
-        del s[k:]
-        d[0:0] = tail   # 插到目標組最前（該卷標題之後、釋文之前）
-    return [(p, its) for p, its in g.items() if its]
-
-
 def build_units(pian_groups):
     """[(篇名, [(卷, 段落)…])] → [(卷, 篇名, 段落)]（保留篇順序）。"""
     return [(vol, pian, it) for pian, pairs in pian_groups
@@ -528,14 +510,16 @@ def measure_pian_pages(title, series, short, units, is_hebian, two):
     by_pian = OrderedDict()
     for vol, pian, it in units:
         by_pian.setdefault(pian, []).append(it)
+    prev_pian = None
     for idx, (pian, its) in enumerate(by_pian.items()):
         mp = doc.add_paragraph()
         mp.paragraph_format.space_before = Pt(0)
         mp.paragraph_format.space_after = Pt(0)
         mp.paragraph_format.line_spacing = Pt(1)
-        # 量測與正式排版一致：每篇開頭獨立一頁（首篇緊接封面分節，不另分）
-        if idx > 0:
+        # 量測與正式排版一致：篇號變動時另起一頁，同篇各卷接續排
+        if prev_pian is not None and pian_no(pian) != pian_no(prev_pian):
             mp.paragraph_format.page_break_before = True
+        prev_pian = pian
         set_run(mp.add_run(MEASURE_TAG % idx), 5, False, LIGHT)
         if two:
             add_two_col(doc, its, is_hebian)
@@ -805,8 +789,8 @@ def emit_booklet(bunits, title, series, short, prefix, layout, is_hebian, two,
     if not convert_pdf(docx, pdf):
         raise RuntimeError('PDF 轉換失敗：' + docx)
     outline, _n = EK._outline_pages(pdf)
-    # 影印版正文 w:pgNumType start=1 重算（封面不計），故目錄印刷頁碼 = PDF 頁碼 - 1
-    toc_pages = EK._map_pages(outline, [(h, 2) for h in heads], offset=-1)
+    # 影印版正文 w:pgNumType start=1 重算（封面＋空白頁不計），故目錄印刷頁碼 = PDF 頁碼 - 2
+    toc_pages = EK._map_pages(outline, [(h, 2) for h in heads], offset=-2)
     doc = build_docx(title, series, short, prefix, vol_span, no, gi, total,
                      heads, groups, is_hebian, two, book, toc_pages)
     doc.save(docx)
@@ -915,8 +899,6 @@ def main():
                     return []
             is_hebian = (book == 'hebian')
             pian_groups = make_pian_groups(book, vols_data, is_hebian)
-            if is_hebian:
-                pian_groups = fix_hebian_orphan_titles(pian_groups)
             if not pian_groups:
                 return []
             units = build_units(pian_groups)

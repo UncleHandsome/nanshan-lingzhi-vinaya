@@ -268,11 +268,15 @@ def parts(row):
              row.get('translation') or '')]
 
 
+LABEL_PREFIX_RE = re.compile(
+    r'(?m)^【(?:%s)】[ \t]*' % '|'.join(re.escape(x) for x in LABELS))
+
+
 def clean(s):
+    """只去行首的段別重複標籤（如「【記文】在說明…」），保留白話內文對段別的行內指涉
+    （如「下接【註文】與【律文】『波逸提』」），不再把內文中的【註文】一併刪掉。"""
     s = (s or '').strip()
-    for lab in LABELS:
-        s = s.replace('【%s】' % lab, '')
-    return s.strip()
+    return LABEL_PREFIX_RE.sub('', s).strip()
 
 
 def parts_all(rows):
@@ -699,25 +703,29 @@ def is_diagram(src, tr):
     if '\n' in s and any(c in s for c in '┌┐└┘├┤┬┴┼'):
         return True
     t_lines = [ln.lstrip() for ln in t.split('\n') if ln.strip()]
-    return sum(1 for ln in t_lines if ln and ln[0] in DIAGRAM_CHARS) >= 2
+    if sum(1 for ln in t_lines if ln and ln[0] in DIAGRAM_CHARS) >= 2:
+        return True
+    # 2026-12-25：白話中以全形「｜」分隔的整理表格（如業疏三宗戒體比較簡表），
+    # 窄欄會把書名號與詞組腰斬，與框圖同採全寬獨立列。
+    return sum(1 for ln in t_lines if ln.count('｜') >= 3) >= 2
 
 
 def split_diagram_block(tr):
-    """由白話譯文中抽出連續框圖區塊（含緊邻圖題），回傳 (其餘散文, 框圖)。
+    """由白話譯文中抽出連續框圖／「｜」表格區塊（含緊邻圖題表題），回傳 (其餘散文, 框圖)。
 
-    供雙欄渲染：原文為散文、白話附重繪框圖時，先把散文留在新舊對照列，
-    框圖另以全寬獨立列呈現，避免整段原文被一併併入全寬而失去對照線。
+    供雙欄渲染：原文為散文、白話附重繪框圖或整理表格時，先把散文留在新舊對照列，
+    框圖／表格另以全寬獨立列呈現，避免整段原文被一併併入全寬而失去對照線。
     """
     lines = (tr or '').split('\n')
     idx = [i for i, ln in enumerate(lines)
-           if ln.strip() and ln.lstrip()[0] in DIAGRAM_CHARS]
+           if ln.strip() and (ln.lstrip()[0] in DIAGRAM_CHARS or ln.count('｜') >= 3)]
     if len(idx) < 2:
         return tr or '', ''
     a, b = idx[0], idx[-1]
     found = False
     for j in range(a - 1, max(-1, a - 11), -1):
         s = lines[j].strip()
-        if '圖' in s and ('【' in s or '示意' in s):
+        if ('圖' in s or '表' in s) and ('【' in s or '示意' in s):
             a = j
             found = True
             break
@@ -925,11 +933,11 @@ def _build_pairs_two_col(doc, rows):
 
 BOOK_AUTHORS = {
     'xingshichao': '唐·道宣律師　撰',
-    'jieshu': '原著：唐·道宣律師（《含注戒本疏》）／撰記：宋·元照律師（《行宗記》）',
-    'yeshu': '原著：唐·道宣律師（《隨機羯磨疏》）／撰記：宋·元照律師（《濟緣記》）',
+    'jieshu': '原著：唐·道宣律師（《含注戒本疏》）／述記：宋·元照律師（《行宗記》）',
+    'yeshu': '原著：唐·道宣律師（《隨機羯磨疏》）／述記：宋·元照律師（《濟緣記》）',
     'nicao': '唐·道宣律師　撰',
     'yichao': '唐·道宣律師　撰',
-    'zhichi': '原著：唐·道宣律師（《行事鈔》）／撰記：宋·元照律師（《資持記》）',
+    'zhichi': '原著：唐·道宣律師（《行事鈔》）／述記：宋·元照律師（《資持記》）',
     'beilan': '民國·弘一法師　編輯',
 }
 

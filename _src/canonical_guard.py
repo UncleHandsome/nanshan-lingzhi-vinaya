@@ -423,8 +423,8 @@ def errors_of(book):
                 errs.append('%s 凡例未含校勘體例與異體字說明' % k)
             if k == '82' and '綿[打-丁+迸]' not in (r.get('source') or ''):
                 errs.append('%s source 應保留 CBETA 組字式' % k)
-            if k == '187' and '底本以方括號校補之人名' not in t_all:
-                errs.append('%s 〔自相〕未按底本方括號人名說明' % k)
+            if k == '187' and '底本以龜甲括號校補之人名' not in t_all:
+                errs.append('%s 〔自相〕未按底本龜甲括號人名說明' % k)
             # display_source 不得殘留組字式；translation 的（按：）說明保留原組字式是允許的。
             if re.search(r'\[月\*\(臣-巨\)\*辛\]', dsp_y):
                 errs.append('%s 顯示層殘留 CBETA 組字式' % k)

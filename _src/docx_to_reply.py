@@ -29,11 +29,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def clean(s):
-    """與 export_kaiti_books.clean() 相同：去段別標籤字串並 strip。"""
+    """與 export_kaiti_books.clean() 相同：只去行首段別重複標籤，保留行內指涉。"""
     s = (s or '').strip()
-    for lab in LABELS:
-        s = s.replace('【%s】' % lab, '')
-    return s.strip()
+    return re.sub(r'(?m)^【(?:%s)】[ \t]*' % '|'.join(LABELS), '', s).strip()
 
 
 def norm(s):

@@ -108,8 +108,11 @@ STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
 #   圖表首行孤立 ┌─ 重複框線亦由 dtext 完整首行取代；散文不再黏上圖表（混合段 39→14，
 #   剩 14 為圖表 <p> 自身夾帶說明行）。2090→2601 列、pair +511。
 #   漢字總數不變（129241），非內容流失，為澈底還原 CBETA <p> 區塊邊界。
-EXPECT_PAIRS = 27768
-EXPECT_SEARCH = 27768
+# 2026-12-25 戒疏第001冊校對：根治 22 處 00_卷首_0001-g* 補洞列與後列 segments[0] 律文
+# 重複（重複律文 seg 移除、正規白話移至 g 列）；pair/search -23（27768→27745），
+# 定稿列數／source／raw_* 不變，非內容流失，為重複列清除。
+EXPECT_PAIRS = 27745
+EXPECT_SEARCH = 27745
 
 BOX = re.compile(r'[┌┐└┘│─├┤┬┴┼]')
 SIZE_WARN = 1.0 * 1024 * 1024

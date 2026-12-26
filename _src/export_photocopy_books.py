@@ -65,7 +65,7 @@ BODY_PT, TR_PT = 13, 13
 LINE_PT = 15
 
 INK = RGBColor(0x11, 0x11, 0x11)
-TR_INK = RGBColor(0x22, 0x22, 0x22)  # 白話深色：黑白影印不糊，仍較原文略淡以存層次
+TR_INK = INK  # 2026-12-27：白話與原文同色，黑白影印不變淺
 GREY = RGBColor(0x44, 0x44, 0x44)
 LIGHT = RGBColor(0x77, 0x77, 0x77)
 
@@ -85,9 +85,11 @@ def set_layout_fonts(body_pt, tr_pt):
     LINE_PT = max(body_pt, tr_pt) + 2   # 固定行距：較大字級 +2pt（使用者選定）
 
 
-# 頁面與邊距（2026-12-26：縮小上下左右邊距，騰出更多空間給內文）
+# 頁面與邊距（2026-12-27：上下 0.8cm 維持，頁眉頁腳距改 0.5cm）
 PAGE_W_CM, PAGE_H_CM = 21.0, 29.7
-MARGIN_TB_CM, MARGIN_IN_CM, MARGIN_OUT_CM, HDR_FTR_CM = 0.8, 1.5, 0.8, 0.30
+# 上邊距受頁眉（0.5cm＋8pt 字高）限制不能再縮；下邊距由頁腳頁碼（0.5cm＋13pt）決定，
+# 0.8cm 會被 LibreOffice 再推高到約 1.54cm，故上下分開設：上 0.8、下 0.5cm。
+MARGIN_T_CM, MARGIN_B_CM, MARGIN_IN_CM, MARGIN_OUT_CM, HDR_FTR_CM = 0.8, 0.5, 1.5, 0.8, 0.5
 
 # 雙欄「原文欄：白話欄」寬度比（總寬由邊距推導：21.0-1.5-0.8=18.7cm）
 # 2026-12-26 以第001冊逐整數實測最少頁：合編 31:69、戒疏 38:62、業疏 38:62；
@@ -211,6 +213,25 @@ def setup_document(doc):
         hs.paragraph_format.space_after = Pt(2)
         hs.paragraph_format.keep_with_next = True
         hs.paragraph_format.line_spacing = 1.0
+    # LibreOffice 計算 PAGE／STYLEREF 域時套用 Footer／Header 樣式而非域 run 字級，
+    # 若不明設會繼承 Normal 13pt，使頁碼／動態篇名變大、把內文上下頂高；
+    # 明設與 page_field(9pt)、add_field(8pt) 一致。
+    hs2 = doc.styles['Header']
+    hs2.font.name = FONT
+    hs2.element.rPr.rFonts.set(qn('w:eastAsia'), FONT)
+    hs2.font.size = Pt(8)
+    hs2.font.color.rgb = GREY
+    hs2.paragraph_format.space_before = Pt(0)
+    hs2.paragraph_format.space_after = Pt(0)
+    hs2.paragraph_format.line_spacing = 1.0
+    fs = doc.styles['Footer']
+    fs.font.name = FONT
+    fs.element.rPr.rFonts.set(qn('w:eastAsia'), FONT)
+    fs.font.size = Pt(9)
+    fs.font.color.rgb = GREY
+    fs.paragraph_format.space_before = Pt(0)
+    fs.paragraph_format.space_after = Pt(0)
+    fs.paragraph_format.line_spacing = 1.0
     settings = doc.settings.element
     if settings.find(qn('w:mirrorMargins')) is None:
         settings.append(OxmlElement('w:mirrorMargins'))
@@ -218,7 +239,7 @@ def setup_document(doc):
     doc.settings.odd_and_even_pages_header_footer = True
     s0 = doc.sections[0]
     s0.page_width = Cm(PAGE_W_CM); s0.page_height = Cm(PAGE_H_CM)
-    s0.top_margin = Cm(MARGIN_TB_CM); s0.bottom_margin = Cm(MARGIN_TB_CM)
+    s0.top_margin = Cm(MARGIN_T_CM); s0.bottom_margin = Cm(MARGIN_B_CM)
     s0.left_margin = Cm(1.5); s0.right_margin = Cm(1.5)
     clear_part(s0.header); clear_part(s0.even_page_header)
     clear_part(s0.footer); clear_part(s0.even_page_footer)
@@ -226,7 +247,7 @@ def setup_document(doc):
 
 def setup_body_section(sec, short, placeholder=''):
     sec.page_width = Cm(PAGE_W_CM); sec.page_height = Cm(PAGE_H_CM)
-    sec.top_margin = Cm(MARGIN_TB_CM); sec.bottom_margin = Cm(MARGIN_TB_CM)
+    sec.top_margin = Cm(MARGIN_T_CM); sec.bottom_margin = Cm(MARGIN_B_CM)
     sec.left_margin = Cm(MARGIN_IN_CM); sec.right_margin = Cm(MARGIN_OUT_CM)
     sec.header_distance = Cm(HDR_FTR_CM); sec.footer_distance = Cm(HDR_FTR_CM)
     sectPr = sec._sectPr
@@ -268,16 +289,15 @@ def add_cover(doc, title, series, short, prefix, vol_span, booklet, local_no,
     edition = '白話對照本・黑白影印（%s）' % ('雙欄' if two else '單欄')
     author = ('唐·道宣律師　撰／宋·元照律師　述' if book == 'hebian'
               else EK.BOOK_AUTHORS.get(book))
-    # 2026-12-24：影印版封面移除「定稿 commit／產生時間」等開發建置資訊，
-    # 便於正式印行／結緣流通；一般版封面不受影響（仍走 EK.version_line）。
+    # 2026-12-27：封面恢復建置時間與 commit（EK.version_line 與一般版同源）。
     EK.add_title(doc, title, series, vol_span, author, None, booklet=booklet,
                  edition_label=edition, mono=True, booklet_pad=3,
-                 ver_line=None)
+                 ver_line=EK.version_line(two, BODY_PT, TR_PT, mono=True))
     entries = [(h, 2) for h in heads]
-    # 尼鈔僅 31 篇，拆成左右兩半均分、字級加大，避免全擠在左半邊右半留白
+    # 2026-12-27：封面仍有充裕空間，目錄左右均分並加大字級，避免全擠左欄右半留白
     is_nicao = (book == 'nicao')
     EK.add_toc(doc, entries, pages, two_col=True, mono=True,
-               size=11.5 if is_nicao else 9.5, half=is_nicao)
+               size=15 if is_nicao else 14, half=True)
 
 
 def pian_no(head):

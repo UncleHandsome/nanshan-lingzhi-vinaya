@@ -12,6 +12,8 @@ import io
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 
 from build_download_page import filekey
@@ -31,16 +33,28 @@ def local_path(f):
     return os.path.join(B, '打包下載_ZIP', f['name'])
 
 
-def req(method, url, data=None, ctype='application/json'):
+def req(method, url, data=None, ctype='application/json', retries=6):
+    """GitHub API 請求；對暫時性網路中斷（連線重置／逾時／5xx）作指數退避重試。"""
     body = None if data is None else (data if isinstance(data, bytes) else json.dumps(data).encode())
     r = urllib.request.Request(url, data=body, method=method, headers={
         'Authorization': 'token ' + TOKEN,
         'Accept': 'application/vnd.github+json',
         'Content-Type': ctype,
         'User-Agent': 'nanshan-asset-sync'})
-    with urllib.request.urlopen(r, timeout=600) as resp:
-        raw = resp.read().decode('utf-8') or '{}'
-    return json.loads(raw)
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(r, timeout=600) as resp:
+                raw = resp.read().decode('utf-8') or '{}'
+            return json.loads(raw)
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or attempt == retries - 1:
+                raise
+            print('HTTP %s，重試 %d/%d：%s' % (e.code, attempt + 1, retries, url.split('/')[-1]), flush=True)
+        except (urllib.error.URLError, ConnectionError, TimeoutError, OSError) as e:
+            if attempt == retries - 1:
+                raise
+            print('連線中斷（%s），重試 %d/%d：%s' % (e, attempt + 1, retries, url.split('/')[-1]), flush=True)
+        time.sleep(min(2 ** attempt, 20))
 
 
 def main():

@@ -400,8 +400,8 @@ def build_from_manifest(man):
             L.append('<section class="dl-photo">'
                      '<div class="dl-head"><h2>黑白影印版</h2>'
                      '<span class="dl-meta">%d 冊・最多 %d 頁</span></div>'
-                     '<p class="dl-note">篇章重新分配，每冊不超過 400 頁；首頁封面、'
-                     '黑白印刷、雙面裝訂邊（奇頁左／偶頁右）。含各冊 DOCX 與 PDF。</p>'
+                     '<p class="dl-note">篇章重新分配，每冊內文不超過 400 頁；封面＋目錄與內文各為獨立'
+                     ' DOCX／PDF，便於分開印製；黑白印刷、雙面裝訂邊（奇頁左／偶頁右）。</p>'
                      '<div class="dl-photo-links">%s</div></section>'
                      % (len(pc_idx['items']),
                         max([x['pages'] for x in pc_idx['items']] or [0]),

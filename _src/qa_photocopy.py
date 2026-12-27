@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""影印版 QA：頁數上限 400、共用封面＋雙欄本冊目錄（附頁碼）、右上角篇名頁眉、黑白、裝訂邊、段落不漏。
+"""影印版 QA：封面＋目錄與內文各自獨立 DOCX／PDF、內文上限 400、目錄附真實頁碼、右上角篇名頁眉、黑白、裝訂邊、段落不漏。
 
 執行：python -X utf8 _src/qa_photocopy.py
 """
@@ -59,27 +59,31 @@ def main():
         docx_dir, pdf_dir = edition_dirs(prefix, two)
         pdf = os.path.join(pdf_dir, base + '.pdf')
         docx = os.path.join(docx_dir, base + '.docx')
-        check(os.path.exists(pdf), '缺 PDF：' + pdf)
-        check(os.path.exists(docx), '缺 DOCX：' + docx)
+        cbase = it.get('cover_base') or (base + '_封面')
+        cpdf = os.path.join(pdf_dir, cbase + '.pdf')
+        cdocx = os.path.join(docx_dir, cbase + '.docx')
+        for p in (pdf, docx, cpdf, cdocx):
+            check(os.path.exists(p), '缺檔案：' + p)
         per_book_no.setdefault((prefix, layout, book), []).append(it.get('no', 0))
-        if not os.path.exists(pdf):
+        if not (os.path.exists(pdf) and os.path.exists(cpdf)):
             continue
+        # 封面＋本冊目錄獨立一份單頁 PDF（與內文分開印製）
+        cdoc = pymupdf.open(cpdf)
+        check(len(cdoc) == 1, '封面非單頁：%s %d' % (cbase, len(cdoc)))
+        t1 = cdoc[0].get_text()
+        check('白話對照本' in t1 and '本冊目錄' in t1
+              and '第 %03d 冊' % it.get('no', 0) in t1,
+              '封面非封面＋本冊目錄：' + cbase)
+        check('等共' not in t1 and '裝訂邊' not in t1 and '不超過' not in t1,
+              '封面仍有截斷／廢話說明：' + cbase)
+        check(re.search(r'\.{2,}\s*\d+', t1) is not None,
+              '本冊目錄缺頁碼：' + cbase)
+        cdoc.close()
+        # 內文 PDF：第 1 頁即印刷頁 1，無封面／空白分節
         doc = pymupdf.open(pdf)
         n = len(doc)
         check(n == it['pages'], '頁數與索引不符：%s %d/%d' % (base, n, it['pages']))
         check(n <= MAX_PAGES, '超過 %d 頁：%s %d' % (MAX_PAGES, base, n))
-        # 封面＋本冊目錄（與一般版共用設計，雙欄附頁碼，無「等共」／廢話）
-        t1 = doc[0].get_text()
-        check('白話對照本' in t1 and '本冊目錄' in t1
-              and '第 %03d 冊' % it.get('no', 0) in t1,
-              '首頁非封面＋本冊目錄：' + base)
-        check('等共' not in t1 and '裝訂邊' not in t1 and '不超過' not in t1,
-              '首頁仍有截斷／廢話說明：' + base)
-        check(re.search(r'\.{2,}\s*\d+', t1) is not None,
-              '本冊目錄缺頁碼：' + base)
-        # 封面後空白頁：雙面長邊翻頁時正文第 1 頁落右頁 recto（實體第 3 頁）
-        check(n >= 3 and not doc[1].get_text().strip(),
-              '封面後缺空白頁：' + base)
         # 黑白：所有文字 span 的 RGB 三通道相等
         colored = 0
         for pi in range(min(n, 6)):
@@ -91,13 +95,12 @@ def main():
                         if not (r == g == b):
                             colored += 1
         check(colored == 0, '發現彩色文字：%s (%d)' % (base, colored))
-        # 裝訂邊：封面為實體第 1 頁、第 2 頁空白，正文從邏輯第 1 頁（實體第 3 頁）起算；
-        # 實體奇頁＝右頁 recto／邏輯奇頁（左側裝訂邊較寬），
-        # 實體偶頁＝左頁 verso／邏輯偶頁（左側裝訂邊較窄），奇偶性與邏輯頁一致。
+        # 裝訂邊：內文第 1 頁即實體第 1 頁（奇頁＝右頁 recto，左側裝訂邊較寬），
+        # 偶頁＝左頁 verso（左側裝訂邊較窄），奇偶性與邏輯頁一致。
         # 取正文左欄起點（排除頁眉 y<=60 與跨到右欄的單欄溢出頁），
         # 以中位數比較內／外側：偶發的縮排或跨欄全寬圖表列起點不應拉高外側而誤報。
         xs = []
-        for pi in range(1, min(n, 12)):
+        for pi in range(0, min(n, 12)):
             blocks = [b for b in doc[pi].get_text('blocks')
                       if b[4].strip() and b[1] > 60]
             left = [b[0] for b in blocks if b[0] < 120]

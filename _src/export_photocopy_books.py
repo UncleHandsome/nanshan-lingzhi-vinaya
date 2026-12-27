@@ -462,24 +462,22 @@ def add_two_col(doc, items, is_hebian):
         emit_pair(lab, src, tr, note)
 
 
-def build_docx(title, series, short, prefix, vol_span, booklet, local_no,
-               local_total, heads, groups, is_hebian, two, book='', pages=None):
+def build_cover_docx(title, series, short, prefix, vol_span, booklet, local_no,
+                     local_total, heads, two, book='', pages=None):
+    """封面＋本冊目錄單獨一份 DOCX（單頁，與內文分開便于單獨印製）。"""
     doc = Document()
     setup_document(doc)
     add_cover(doc, title, series, short, prefix, vol_span, booklet, local_no,
               local_total, heads, two, book, pages)
-    # 2026-12-25：封面後補一頁空白（雙面長邊翻頁時，正文第 1 頁落在右頁 recto，
-    # 不致印在封面背面；與 mirrorMargins／奇偶頁眉頁腳對稱一致）。
-    # 用空白分節而非 add_page_break()，避免 LibreOffice 合併尾頁空段落而不另起頁。
-    blank = doc.add_section(WD_SECTION.NEW_PAGE)
-    blank.header.is_linked_to_previous = False
-    blank.footer.is_linked_to_previous = False
-    blank.even_page_header.is_linked_to_previous = False
-    blank.even_page_footer.is_linked_to_previous = False
-    clear_part(blank.header); clear_part(blank.footer)
-    clear_part(blank.even_page_header); clear_part(blank.even_page_footer)
-    sec = doc.add_section(WD_SECTION.NEW_PAGE)
-    setup_body_section(sec, short, heads[0] if heads else '')
+    return doc
+
+
+def build_body_docx(title, series, short, heads, groups, is_hebian, two):
+    """內文單獨一份 DOCX：第 1 頁即正文第 1 頁，無封面／空白分節。"""
+    doc = Document()
+    setup_document(doc)
+    # 直接把首節設為正文節（不另加 NEW_PAGE 分節，否則會多一張空白首頁）
+    setup_body_section(doc.sections[0], short, heads[0] if heads else '')
     last_head = None
     for _vol, head, items in groups:
         if head != last_head:
@@ -813,30 +811,34 @@ def emit_booklet(bunits, title, series, short, prefix, layout, is_hebian, two,
             heads.append(pian)
     docx_dir, pdf_dir = edition_dirs(prefix, two)
     os.makedirs(pdf_dir, exist_ok=True); os.makedirs(docx_dir, exist_ok=True)
-    # 檔案名：書名_單欄|雙欄_第NNN冊_影印版；含卷首加「卷首」、大的三本加「第X篇~第X篇」
+    # 檔案名：內文 `<base>`、封面＋目錄 `<base>_封面`（各有 DOCX／PDF）
     base = '%s_%s_第%03d冊_%s' % (title, layout, no, prefix) + name_suffix(heads, book)
+    cover_base = base + '_封面'
     docx = os.path.join(docx_dir, base + '.docx')
     pdf = os.path.join(pdf_dir, base + '.pdf')
+    cdocx = os.path.join(docx_dir, cover_base + '.docx')
+    cpdf = os.path.join(pdf_dir, cover_base + '.pdf')
     groups = units_to_groups(bunits)
-    # 兩遍：先產佔位目錄 → 讀 PDF 書籤得各篇真實頁碼 → 回填目錄重產
-    doc = build_docx(title, series, short, prefix, vol_span, no, gi, total,
-                     heads, groups, is_hebian, two, book, {})
+    # 內文先產一份（書籤即正文真實頁碼），再用它回填封面目錄頁碼；內文不須重產
+    doc = build_body_docx(title, series, short, heads, groups, is_hebian, two)
     doc.save(docx)
     if not convert_pdf(docx, pdf):
         raise RuntimeError('PDF 轉換失敗：' + docx)
     outline, _n = EK._outline_pages(pdf)
-    # 影印版正文 w:pgNumType start=1 重算（封面＋空白頁不計），故目錄印刷頁碼 = PDF 頁碼 - 2
-    toc_pages = EK._map_pages(outline, [(h, 2) for h in heads], offset=-2)
-    doc = build_docx(title, series, short, prefix, vol_span, no, gi, total,
-                     heads, groups, is_hebian, two, book, toc_pages)
-    doc.save(docx)
-    if not convert_pdf(docx, pdf):
-        raise RuntimeError('PDF 轉換失敗（回填目錄）：' + docx)
+    # 內文第 1 頁即印刷第 1 頁（無封面／空白分節），目錄印刷頁碼 = PDF 頁碼
+    toc_pages = EK._map_pages(outline, [(h, 2) for h in heads], offset=0)
+    cdoc = build_cover_docx(title, series, short, prefix, vol_span, no, gi, total,
+                            heads, two, book, toc_pages)
+    cdoc.save(cdocx)
+    if not convert_pdf(cdocx, cpdf):
+        raise RuntimeError('封面 PDF 轉換失敗：' + cdocx)
     from pypdf import PdfReader
     pages = len(PdfReader(pdf).pages)
     if pages > MAX_PAGES:
         if len(bunits) > 1:
-            os.remove(docx); os.remove(pdf)
+            for p in (docx, pdf, cdocx, cpdf):
+                if os.path.exists(p):
+                    os.remove(p)
             weights = [max(1, item_chars(u[2], is_hebian)) for u in bunits]
             half = sum(weights) / 2
             acc, mid = 0, 1
@@ -851,8 +853,9 @@ def emit_booklet(bunits, title, series, short, prefix, layout, is_hebian, two,
                                  layout, is_hebian, two, state, gi, total, book))
         raise RuntimeError('單一內容超過 %d 頁，無法分冊：%s' % (MAX_PAGES, base))
     state['no'] = no
-    print('  %s：%d 頁（%d 篇）' % (base, pages, len(heads)), flush=True)
-    return [{'base': base, 'pages': pages, 'layout': layout, 'edition': prefix,
+    print('  %s：內文 %d 頁＋封面 1 頁（%d 篇）' % (base, pages, len(heads)), flush=True)
+    return [{'base': base, 'cover_base': cover_base, 'cover_pages': 1,
+             'pages': pages, 'layout': layout, 'edition': prefix,
              'book': book, 'no': no, 'heads': heads}]
 
 
@@ -864,6 +867,7 @@ def prune_stale(all_made):
     base 集合為準，只刪 .docx/.pdf。
     """
     made_bases = {it['base'] for it in all_made}
+    made_bases |= {it['cover_base'] for it in all_made if it.get('cover_base')}
     n = 0
     for prefix, layout, two, _b, _t in EDITIONS:
         ddocx, dpdf = edition_dirs(prefix, two)

@@ -4,8 +4,8 @@
 結構（使用者指定）：
     合訂封面 → 每冊（原封面 → 空白頁 → 其餘正文）
 - 合訂封面由 Word 產生，與影印版共用黑白標楷體、版本資訊行（EK.add_title／version_line）。
-- 各冊取自現行影印版正式 PDF：第 1 頁＝原封面＋本冊目錄，第 2 頁起＝正文；
-  原封面後插一張同尺寸空白頁，讓正文自新的一頁起（雙面裝訂分冊扉頁慣例）。
+- 各冊取自現行影印版正式 PDF：`<base>_封面.pdf`（封面＋本冊目錄，單頁）與
+  `<base>.pdf`（內文）；原封面後插一張同尺寸空白頁，讓正文自新的一頁起（雙面裝訂分冊扉頁慣例）。
 - 產出放獨立目錄 白話對照本/影印版_合訂/，不寫入 影印版_index.json、不影響既有 26 冊 QA。
 
 執行：python -X utf8 _src/export_combined_books.py
@@ -64,18 +64,21 @@ def make_combined_cover_docx(two, body_pt, tr_pt):
     return doc
 
 
-def find_member_pdf(prefix, layout, fn):
+def find_member_pdfs(prefix, layout, fn):
     _dx, pdf_dir = PB.edition_dirs(prefix, layout == '雙欄')
-    path = os.path.join(pdf_dir, '%s_%s_第001冊_%s_卷首.pdf' % (fn, layout, prefix))
-    if not os.path.exists(path):
-        raise RuntimeError('找不到合訂來源：' + path)
-    return path
+    base = '%s_%s_第001冊_%s_卷首' % (fn, layout, prefix)
+    cover = os.path.join(pdf_dir, base + '_封面.pdf')
+    body = os.path.join(pdf_dir, base + '.pdf')
+    for p in (cover, body):
+        if not os.path.exists(p):
+            raise RuntimeError('找不到合訂來源：' + p)
+    return cover, body
 
 
 def build_combined(two):
     prefix = '影印版'
     layout = '雙欄' if two else '單欄'
-    body_pt, tr_pt = 13, 12
+    body_pt, tr_pt = 13, 13
     PB.set_layout_fonts(body_pt, tr_pt)
 
     os.makedirs(OUT, exist_ok=True)
@@ -104,19 +107,21 @@ def build_combined(two):
     # 尼鈔正文 209 頁為奇數，交接後義鈔原封面會落到偶數面，故在尼鈔正文後補一頁空白。
     summary = []
     for _slug, _full, fn in MEMBERS:
-        src = find_member_pdf(prefix, layout, fn)
-        r = PdfReader(src)
-        n = len(r.pages)
-        assert n >= 2, '來源冊頁數異常：' + src
-        box = r.pages[0].mediabox
+        cover_src, body_src = find_member_pdfs(prefix, layout, fn)
+        cr = PdfReader(cover_src)
+        br = PdfReader(body_src)
+        assert len(cr.pages) == 1, '來源封面非單頁：' + cover_src
+        n = len(br.pages)
+        assert n >= 1, '來源內文頁數異常：' + body_src
+        box = cr.pages[0].mediabox
         pad = 0
         if (len(writer.pages) + 1) % 2 == 1:   # 下一頁將落物理奇數頁（偶數面）→ 補空白推到右頁
             blank(box); pad = 1
-        writer.add_page(r.pages[0])            # 原封面（含本冊目錄，右頁）
+        writer.add_page(cr.pages[0])           # 原封面（含本冊目錄，右頁）
         blank(box)                             # 空白頁
-        for i in range(1, n):                  # 其餘正文（原樣複製，不重生）
-            writer.add_page(r.pages[i])
-        summary.append('%s 交接補白%d＋%d 頁（原 %d）' % (fn, pad, 1 + 1 + (n - 1), n))
+        for p in br.pages:                     # 內文（原樣複製，不重生）
+            writer.add_page(p)
+        summary.append('%s 交接補白%d＋%d 頁（封面 1＋內文 %d）' % (fn, pad, 2 + n, n))
 
     out_pdf = os.path.join(OUT, '%s_%s_合訂本.pdf' % (COMBINED_NAME, layout))
     with open(out_pdf, 'wb') as f:

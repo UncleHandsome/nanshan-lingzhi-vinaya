@@ -105,7 +105,7 @@ _母本\
 
 ### 第 3 步：確認硬編絕對路徑（交付前已預先修正，只需驗證）
 
-交付前已把舊維護者寫死的本機絕對路徑（`B = r'C:\Users\lionc\...'`，共 16 支腳本）全數改為「依腳本自身位置推導專案根目錄」的相對推導，換機器／換路徑不需改程式碼；`build_all.py` 的 Word 步驟解譯器也改為環境變數 `PY314` 或當前 Python。`_src/` 已清理收斂為 51 檔（43 支現行 py＋3 份手冊＋4 個靜態資源＋`hb_align.json`），分組見 `README_專案結構.md`。Agent 只需驗證殘留為 0：
+交付前已把舊維護者寫死的本機絕對路徑（`B = r'C:\Users\lionc\...'`，共 16 支腳本）全數改為「依腳本自身位置推導專案根目錄」的相對推導，換機器／換路徑不需改程式碼；`build_all.py` 的 Word 步驟解譯器也改為環境變數 `PY314` 或當前 Python。`_src/` 已清理收斂為 48 檔（41 支現行 py＋2 份手冊＋4 個靜態資源＋`hb_align.json`），分組見 `README_專案結構.md`。Agent 只需驗證殘留為 0：
 
 ```powershell
 Select-String -Path _src\*.py -Pattern 'lionc'

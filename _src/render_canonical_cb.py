@@ -33,7 +33,6 @@ import re
 
 import canon_titles as CT
 import extract_blocks as EB
-import note_render as NR
 import site_assets as SA
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -738,7 +737,7 @@ def main():
                     ld = ('【%s】' % lab) if (show_labels or lab == '說明') else ''
                     pid = make_id(r.get('key'), si)
                     idattr = (' id="%s"' % pid) if pid else ''
-                    note_html = NR.note_html(note)
+                    note_html = SA.note_html(note)
                     o_html = fmt_mixed(s, oc, ld)
                     # 原文含框線 → diagram（雙欄上下堆疊＋原文 pre 對齊，與備覽一致）；
                     # 僅譯文含圖表／縮排清單 → stack（雙欄上下堆疊，原文散文仍正常換行）

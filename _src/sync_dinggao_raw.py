@@ -4,8 +4,8 @@
 用途
 ====
 各批審閱回覆改了 `定稿/<book>.jsonl` 的 source（改錯字、補夾註、斷句調整等），
-但底本（`TXT_句讀校定/<book>.txt`）沒有同步，`check_final_merge --final`
-第 1 項 source == raw 因而失敗。本腳本把底本回寫成與定稿 source 一致。
+但底本（`TXT_句讀校定/<book>.txt`）沒有同步，`source == raw`
+因而失敗。本腳本把底本回寫成與定稿 source 一致，並就地輸出核對結果。
 
 處理分類
 ========
@@ -546,9 +546,10 @@ def run_book(book, apply=False, allow_unresolved=False, quiet=False):
                 if a['raw_start'] != b['raw_start'] or a['raw_end'] != b['raw_end'])
     print('   已寫底本（%d 字元）與定稿（raw 座標位移 %d 列）；備份 %s'
           % (len(ap['raw']), moved, os.path.relpath(bak, B)))
-    # 驗收
-    rc, out2, nums, item1 = run_check(tag)
-    print('   check_final_merge --book %s --final 第 1 項：%s' % (tag, nums))
+    # 驗收：同步後就地核對 source == raw[raw_start:raw_end]
+    nums = check_source_eq_raw(ap['rows'], plan['raw'])
+    item1 = '| 1 | source == raw[raw_start:raw_end] | %d／%d |' % nums
+    print('   同步後 source == raw：%d／%d' % nums)
     # 報告
     L = ['# 底本同步：%s（%s）' % (tag, today), '',
          '- 底本：`%s`（%d 字元、%d 漢字、%s）'
@@ -561,7 +562,7 @@ def run_book(book, apply=False, allow_unresolved=False, quiet=False):
          '- 實作：patch %d、relocate %d、trim %d、reposition %d、unresolved %d'
          % (len(built['patches']), kinds.get('relocate', 0), kinds.get('trim', 0),
             len(repo), len(unresolved)),
-         '- `check_final_merge --book %s --final` 第 1 項：%s' % (tag, item1 or ''),
+         '- 同步後 `source == raw[raw_start:raw_end]`：%s' % (item1 or ''),
          '']
     if trimmed:
         L += ['## trim 列（底本不動，座標縮短）', ''] + ['- `%s`' % k for k in trimmed] + ['']
@@ -593,23 +594,12 @@ def run_book(book, apply=False, allow_unresolved=False, quiet=False):
                 unresolved=unresolved, patches=len(built['patches']), nums=nums)
 
 
-def run_check(book_cn):
-    cmd = [sys.executable, '-X', 'utf8', os.path.join(B, '_src', 'check_final_merge.py'),
-           '--book', book_cn, '--final']
-    env = dict(os.environ)
-    env['PYTHONIOENCODING'] = 'utf-8'
-    pr = subprocess.run(cmd, cwd=B, env=env, capture_output=True)
-    out = pr.stdout.decode('utf-8', 'replace')
-    item1 = None
-    for ln in out.splitlines():
-        if re.match(r'^\|\s*1\s*\|', ln):
-            item1 = ln.strip()
-    nums = None
-    if item1:
-        m = re.search(r'(\d+)\s*[／/]\s*(\d+)', item1)
-        if m:
-            nums = (int(m.group(1)), int(m.group(2)))
-    return pr.returncode, out, nums, item1
+def check_source_eq_raw(rows, raw):
+    """同步後就地核對 source == raw[raw_start:raw_end]（原 check_final_merge --final 第 1 項已併入）。"""
+    raw_h = han(raw)
+    ok = sum(1 for r in rows
+             if han(r['source']) == raw_h[int(r['raw_start']):int(r['raw_end'])])
+    return ok, len(rows)
 
 
 def main(argv=None):

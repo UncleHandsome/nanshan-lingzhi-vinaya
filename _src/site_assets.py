@@ -12,6 +12,7 @@
 * 桌面側欄預設展開；窄螢幕自動變抽屜，抽屜頂端對齊實際頂部列高度。
 """
 import html
+import re
 
 ASSET_VERSION = '93'
 
@@ -304,3 +305,35 @@ def page(title, body, prefix='', prev_url=None, next_url=None,
         + pager_s + FOOTER.replace('ROOT', prefix)
         + '</div></div></body></html>'
     )
+
+
+# --- 補註區塊輸出（原 note_render.py，2026-12-28 併入）---
+_QUOTE = re.compile(r'[「『]([^」』]{1,40})[」』]')
+_NUM = re.compile(r'(?m)^\s*(\d+)[.、]\s*')
+_SPLIT = re.compile(r'(?m)(?=^\s*\d+[.、]\s*)')
+
+
+def _plain(s):
+    s = html.escape(s or '', quote=False)
+    return s.replace('\n', '<br>')
+
+
+def note_html(note):
+    note = (note or '').strip()
+    if not note:
+        return ''
+    chunks = [c.strip() for c in _SPLIT.split(note) if c.strip()]
+    out = []
+    for c in chunks:
+        m = _NUM.match(c)
+        num = m.group(1) if m else ''
+        body = c[m.end():] if m else c
+        q = _QUOTE.search(body)
+        anchor = q.group(1) if (q and q.start() <= 25) else ''
+        head = '補註'
+        if num:
+            head += ' ' + num
+        if anchor:
+            head += '・對「%s」' % anchor
+        out.append(head + '：' + _plain(body))
+    return '<div class="note">%s</div>' % '<br>'.join(out)

@@ -78,7 +78,7 @@ validate_site.py errors 0
 | 路徑 | 作用 | 版控 |
 |:--|:--|:--:|
 | `定稿/*.jsonl` | 七書定稿，唯一資料來源 | 追蹤 |
-| `_src/` | 現行管線（43 支 py，全部在執行鏈上）＋3 份流程手冊＋4 個網站靜態資源＋`hb_align.json`，共 51 檔；分組清單見 `README_專案結構.md` | 追蹤 |
+| `_src/` | 現行管線（41 支 py，全部在執行鏈上）＋2 份流程手冊＋4 個網站靜態資源＋`hb_align.json`，共 48 檔；分組清單見 `README_專案結構.md` | 追蹤 |
 | `docs/` | 網站輸出（產生器產出，禁手改） | 追蹤 |
 | `白話對照本/` | Word／PDF 成品（一般版 4 目錄＋黑白影印版 4 目錄＋`影印版_合訂/`） | 追蹤 |
 | `TXT/` | CBETA 原始純文字（5 個大檔＋`資持記/` 17 檔，查證用） | 忽略* |
@@ -163,7 +163,7 @@ python -X utf8 _src/apply_reply_all.py --reply <回覆檔> --book <book>        
 python -X utf8 _src/apply_reply_all.py --reply <回覆檔> --book <book> --apply    # 全套寫回
 ```
 
-- 一律用 `apply_reply_all.py`（串接 `apply_gepian_reply.py` → `sync_dinggao_raw.py` → `trim_gepian_txt.py` → 重建 → `validate_site.py`），**不要手寫一次性 apply 腳本**。完整規則見 `_src/回覆套用標準流程_20261211.md` 與審閱手冊第 2 節。
+- 一律用 `apply_reply_all.py`（串接 `apply_gepian_reply.py` → `sync_dinggao_raw.py` → `trim_gepian_txt.py` → 重建 → `validate_site.py`），**不要手寫一次性 apply 腳本**。完整規則見審閱手冊第 2 節。
 - **底本同步方向固定「定稿 source → 底本」**，只改定稿 `raw_*` 不改底本內容之外的東西；資持記不同步。同日重跑同步備份已存在會中止，先改名保留舊備份再跑（手冊 §2.5）。
 - `--book` 對照（七書統一口徑）：`xingshichao`、`zhichi`、`jieshu`、`yeshu`、`nicao`、`yichao`、`beilan`；**額外** `hebian`＝行事鈔＋資持記（合編為預設，單書務必明寫）。
 - 每批把回覆檔與批次紀錄放自建的批次資料夾（用完依 §9 清掉，不再於 `_src/` 累積 `REPORT_*.md`）。
@@ -326,7 +326,7 @@ python -X utf8 _src/build_download_page.py
 ## 5. 已知坑（勿重犯）
 
 1. 把整頁 `<main>` 換成長段、或 import 有頂層 `build()` 的舊網站腳本 → 全站被蓋。只替換目標段落範圍，由產生器重建。
-2. 用檔案存在判定完成（曾有整批空殼定稿）→ 要查覆蓋率與稽核（`canonical_guard.py`／`check_final_merge.py`）。
+2. 用檔案存在判定完成（曾有整批空殼定稿）→ 要查覆蓋率與稽核（`canonical_guard.py`；底本同步報告另附 `source == raw` 就地核對）。
 3. 把底本原字標成疑訛 → 先查 `TXT/` 原檔（§0.2）。
 4. 回覆套用時重複代號未複核、整列錯貼 → dry-run warnings「內容不同者」務必人工核對；結構修正（拆段／併段／改標籤）不能走回覆套用，須直接寫定稿腳本（備份＋同步＋驗證）。
 5. 同日底本同步備份已存在就硬跑 → 改名保留舊備份再同步。
@@ -383,7 +383,7 @@ python -X utf8 _src/build_download_page.py
 | 手冊整理 | 2026-12-27 | 全文重寫：兩遍流程口徑釐清（LOW/HIGH 只屬審閱稿）、§3.1 去重、錯位輪次歸位、基準更新 | — |
 | 多輪圖表／校訂 | 2026-12-28 | 重寫〈結界圖〉／〈戒場大界圖〉文字示意、補《可學九句三品表》／《七滅諍對應四諍九品總表》等、修義理歸屬與圖示引註；`qa_photocopy.py` 期望值與 `coalesce_diagram_items` 同源 | `aa1cd5b` 定稿與產生器修復 |
 | 版面定案 | 2026-12-28 | 影印版雙欄欄名移頁首、左右外框保留；實測 `cantSplit` 後依使用者決定不加回，收斂 26 冊（最多 397 頁） | `aa1cd5b` |
-| 清理與重建 | 2026-12-28 | 工作區大清（7,457＋342 退役檔，備份專案外）、`_src` 由 149 收斂至 51 檔、全線重建、Release 123 檔同步、三份文件重整 | `d4418f9` 重建、`350dd42` Release 同步、`d36c59c` 文件整理；本版手冊 |
+| 清理與重建 | 2026-12-28 | 工作區大清（7,457＋342 退役檔，備份專案外）、`_src` 由 149 收斂至 48 檔（`check_final_merge` 就地合併、`note_render` 併入 `site_assets`）、全線重建、Release 123 檔同步、三份文件重整 | `d4418f9` 重建、`350dd42` Release 同步、`d36c59c` 文件整理；本版手冊 |
 
 ---
 
@@ -403,7 +403,6 @@ python -X utf8 _src/build_download_page.py
 | 路徑錯誤、找不到專案資料夾 | 指令不在專案根目錄，或殘留舊版腳本 | 在專案根目錄重跑；搜尋 `lionc` 確認無殘留硬編字串 |
 | 中文輸出變亂碼 | PowerShell 編碼問題 | 用 `python -X utf8 ...` 執行 |
 | OneDrive 跳出同步衝突／檔案遺失 | 多裝置同時改檔或大量刪檔同步 | 停手，先在 OneDrive 網頁版確認版本；重要目錄另存專案外備份 |
-| `check_final_merge.py --final` 第 5 項 FAIL | 舊再審時代檢查，期待譯文以段別標籤開頭，與現行格式不合 | 已知落差，不要改定稿湊標籤；日常驗收以 `canonical_guard.py`＋`validate_site.py` 為準 |
 | `validate_site` 報 ASSETDIFF／版本號不一致 | 改了 `_src/` CSS/JS 沒同步 `docs/`，或沒升 `ASSET_VERSION`／批次換 `?v=` | 照 §3.2 升版＋同步＋重出離線包，不要手改 HTML |
 | 工具列段別按鈕看不到 | `.tb-readtools` 被放回 `.tb-right` 內壓縮、或改成兩行／變暗禁用 | 還原 §3.2 單行結構，無段別則 `hidden` |
 | 影印版 ZIP 裡多出舊命名檔案 | 分冊變動後目錄殘留孤兒檔，`make_bundles.py` 用 `glob` 全收 | 比對 index 的 `base`／`cover_base` 與實際檔名，移掉孤兒檔再重打包 |
@@ -434,7 +433,7 @@ python -X utf8 _src/build_download_page.py
 | 等待處理的更新 Word | `待更新WORD/`（見 §10，不入版控） |
 | 執行中間檔（非得留在專案內才用） | 用完當次清掉；`.gitignore` 已擋 `_log_*.txt` 等，不代表可永久留 |
 
-`_src/` 已於 2026-12-28 收斂為 **51 檔**（43 支現行 py＋3 份手冊＋4 個靜態資源＋`hb_align.json`），歷史報告／log／一次性工具不再滯留；但若日後累積，依下表清理。
+`_src/` 已於 2026-12-28 收斂為 **48 檔**（42 支現行 py＋2 份手冊＋4 個靜態資源＋`hb_align.json`），歷史報告／log／一次性工具不再滯留；但若日後累積，依下表清理。
 
 **收尾固定動作**：任何一批維護結束前，跑一次清理腳本（預設只列不刪）：
 

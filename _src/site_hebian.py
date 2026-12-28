@@ -23,7 +23,6 @@ import re
 
 import site_assets as SA
 import canon_titles as CT
-import note_render as NR
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(B, 'docs')
@@ -702,7 +701,7 @@ def emit_pair(u, kind, sid, used=None):
     if TREE_RE.search(u['source'] or '') or TREE_RE.search(u['translation'] or '') or 'seg-chart' in t_html:
         pcls += ' stack'
     note = (u.get('note') or '').strip()
-    note_html = NR.note_html(note)
+    note_html = SA.note_html(note)
     return ('<div class="%s"%s><div class="%s">【%s】%s</div>'
             '<div class="t">%s%s</div></div>'
             % (pcls, idattr, cls, esc(label), o_html, t_html, note_html))

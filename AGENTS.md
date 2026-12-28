@@ -1,6 +1,6 @@
 # AGENTS.md — 南山律典白話專案：維護者手冊
 
-最後更新：2026-12-27（兩遍流程口徑釐清、影印版封面內文拆檔與版面定案、手冊全文重寫整理）
+最後更新：2026-12-28（_src 清理收斂、影印版欄名移頁首與 cantSplit 取捨、全線重建提交與 Release 同步）
 對象：接手維護的人與 AGENT（不假設你是本專案專家）。
 **第一次接手先看 §0.6 絕對禁區、§1.3 十五分鐘檢查、§2 兩遍流程、§2.2 操作指引；細節查 `_src/審閱翻譯流程手冊_20261220.md`（第二遍）與 `_src/翻譯流程_20261223.md`（第一遍），不要猜。**
 
@@ -78,7 +78,7 @@ validate_site.py errors 0
 | 路徑 | 作用 | 版控 |
 |:--|:--|:--:|
 | `定稿/*.jsonl` | 七書定稿，唯一資料來源 | 追蹤 |
-| `_src/` | 現行管線腳本（52 支）＋手冊／報告／資產 | 追蹤 |
+| `_src/` | 現行管線（43 支 py，全部在執行鏈上）＋3 份流程手冊＋4 個網站靜態資源＋`hb_align.json`，共 51 檔；分組清單見 `README_專案結構.md` | 追蹤 |
 | `docs/` | 網站輸出（產生器產出，禁手改） | 追蹤 |
 | `白話對照本/` | Word／PDF 成品（一般版 4 目錄＋黑白影印版 4 目錄＋`影印版_合訂/`） | 追蹤 |
 | `TXT/` | CBETA 原始純文字（5 個大檔＋`資持記/` 17 檔，查證用） | 忽略* |
@@ -126,7 +126,7 @@ git status --short
 ```
 
 - 第 1 行應顯示七書列數（4609／2799／2118／4345／808／364／2601）並寫「定稿守門通過：7 本、0 錯」。
-- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；2026-12-27 基準：`pages 118 (all html 123) anchors 112 pairs 27745 brbr 0 punct 0 search 27745 searchbad 0 errors 0 warns 4 v93`。
+- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；2026-12-28 基準：`pages 118 (all html 123) anchors 112 pairs 27745 brbr 0 punct 0 search 27745 searchbad 0 errors 0 warns 4 v93`。
 - 第 3 行是尚未提交的修改清單：**不要 `git add -A` 整包提交**，先看懂再選擇性提交（§4）。
 - 任何一行報錯：先停手，保留完整錯誤訊息，回報交付者，不要自行改資料／改網頁硬湊通過。
 
@@ -144,7 +144,7 @@ git status --short
 | 檔首提示詞 | `_src/render_prompt_page.py::TRANSLATE`：「幫我翻成白話文 反覆確認直到沒有問題 照下面格式輸出」 | `mk_gepian_txt.py::PROMPT`＝`render_prompt_page.py::REVIEW`：「檢查看看有沒有甚麼問題 反覆確認直到沒有問題為止 照下面格式輸出」 |
 | 格式 | `## 代號`／`【原文】`／**空白 `【白話】`**（絕對不要把現成白話貼進去） | `## 代號`／`【原文】`／`【白話】`（附現成譯文供修正） |
 | **切分口徑** | **不套 LOW/HIGH**。以**原文漢字數**切：每檔約 2500 字，另備 2000／1500／1000 字版（每檔該字數起、完整段收尾），資料夾名標「1500字」等 | **只有審閱稿**照 `_src/mk_gepian_txt.py::pack()` 以「原文＋白話漢字數」（提示詞與標籤不計）**LOW=5000／HIGH=6000** 切段分檔 |
-| 檔名 | `<書>_<三位序號>_<章節標籤>.txt`，序號一書內連續；批次來源與切分字數記 `_src/REPORT_*.md`，**不寫進材料檔** | 同左，由 `mk_gepian_txt.py` 產生 |
+| 檔名 | `<書>_<三位序號>_<章節標籤>.txt`，序號一書內連續；批次來源與切分字數記在自建批次資料夾的紀錄或 commit 訊息，**不寫進材料檔** | 同左，由 `mk_gepian_txt.py` 產生 |
 | 送翻／收回 | 譯者只填【白話】→ 再接第二遍審閱提示詞送審 | 審閱者改【白話】→ 收回覆檔先備份原件 → 跑 `apply_reply_all.py` |
 | 權威定義 | `_src/翻譯流程_20261223.md` §1／§3 | `_src/審閱翻譯流程手冊_20261220.md` §2.1 |
 
@@ -166,7 +166,7 @@ python -X utf8 _src/apply_reply_all.py --reply <回覆檔> --book <book> --apply
 - 一律用 `apply_reply_all.py`（串接 `apply_gepian_reply.py` → `sync_dinggao_raw.py` → `trim_gepian_txt.py` → 重建 → `validate_site.py`），**不要手寫一次性 apply 腳本**。完整規則見 `_src/回覆套用標準流程_20261211.md` 與審閱手冊第 2 節。
 - **底本同步方向固定「定稿 source → 底本」**，只改定稿 `raw_*` 不改底本內容之外的東西；資持記不同步。同日重跑同步備份已存在會中止，先改名保留舊備份再跑（手冊 §2.5）。
 - `--book` 對照（七書統一口徑）：`xingshichao`、`zhichi`、`jieshu`、`yeshu`、`nicao`、`yichao`、`beilan`；**額外** `hebian`＝行事鈔＋資持記（合編為預設，單書務必明寫）。
-- 每批寫 `_src/REPORT_<tag>套用_<日期>.md`；回覆檔放自建的批次資料夾。
+- 每批把回覆檔與批次紀錄放自建的批次資料夾（用完依 §9 清掉，不再於 `_src/` 累積 `REPORT_*.md`）。
 
 ### 2.2 非專業操作指引（三種最常見情況）
 
@@ -187,7 +187,7 @@ python -X utf8 _src/apply_reply_all.py --reply <回覆檔> --book <book> --apply
 
 1. 確認這批是「重翻」（無現成譯文／不採用舊譯），不是送審；提示詞用 `TRANSLATE`（§2 表）。
 2. 以**原文漢字數**切分（2500／2000／1500／1000 字版，**不要套 LOW=5000／HIGH=6000**），每檔在完整段收尾、代號沿用定稿 key、白話留空。
-3. 切完以程式逐段核對「代號與原文與來源完全一致、白話全空、段數不漏」，來源與字數記 `_src/REPORT_*.md`。
+3. 切完以程式逐段核對「代號與原文與來源完全一致、白話全空、段數不漏」，來源與字數記在批次資料夾的紀錄或 commit 訊息。
 
 三種情況共同原則：**出紅字錯誤就停手、保留訊息、不要自己改 `docs/` 或定稿湊數**；產出重新產生即可，資料改壞通常救不回來。
 
@@ -283,6 +283,9 @@ python -X utf8 _src/build_download_page.py
 - **卷題歸屬只修 key→篇映射**：`render_canonical_cb.py` 的 `pian_override` 更新 `KEY_PIAN`／`定稿/<book>_key_pian.json`（下載頁導航與影印版分篇同源），**不改網站頁面分節與 pair 數**；已修業疏 4 處卷題孤懸上一篇末。
 - **封面作者與副題**：`EK.BOOK_AUTHORS` 三書「撰記」統一為「述記」；`BOOK_SUBTITLES['yeshu']` 明列三書合排，影印版封面亦帶此副題。
 - **分冊錨點歷史**：合編第 1 刀錨在全書唯一命中鈔文的 `四明發戒多少`（第 14 篇大科起，鈔／記成對），第 2 刀「疑惱比丘戒六十三」（真實戒條起），收斂雙欄 5 冊；戒疏原拆第 1 篇錨點已移除；業疏新增「大門第五、明通塞者」收斂 2 冊。昔日渲染器補丁 `HEBIAN_ORPHAN_TITLES`／`fix_hebian_orphan_titles`／`STALE_NOTE` 已全數移除，勿復活。
+- **雙欄欄名在頁首，不在表格列**：`setup_body_section(..., two=True)` 呼叫 `_add_two_col_header_line`，於頁首 8pt 單行以單一定位點（LW+0.15cm）對齊「原文｜白話對照」，後接短書名＋STYLEREF 篇名；`add_two_col` 已移除 `w:tblHeader`，保留左右外框。LibreOffice 會忽略頁首段落第二個 tab，且 `w:pBdr` 必須排在 `w:tabs` 之前（`bottom_border` 已如此實作），勿改回雙 tab 或表頭列。
+- **影印版雙欄不加 `w:cantSplit`（2026-12-28 使用者定案）**：`add_two_col::emit_pair` 不呼叫 `EK.no_row_split(row)`。加 `cantSplit` 雖可把跨頁「單欄空白＋孤兒短行」由約 72 處壓到 2 處，但頁利用率下降使數冊越過 `MAX_PAGES=400` 被 `emit_booklet` 對半切分，雙欄 12→19、全線 26→33 冊。**為保「每冊 ≤400 頁／26 冊」，接受孤兒短行，勿擅自加回**；全寬圖表列（`EK.emit_diagram_full`）與一般版（`export_kaiti_books`／`export_hebian_books`）的 `no_row_split` 不受影響，仍保留。
+- **QA 期望值同源**：`qa_photocopy.py` 的雙欄合編段落期望值須先經 `EK.coalesce_diagram_items` 變換（與渲染器一致），單欄維持原始段落數；曾因未變換誤報「8861／8869」。
 
 ### 3.2 網站閱讀工具列與靜態資源（v93，2026-12-24）
 
@@ -345,6 +348,11 @@ python -X utf8 _src/build_download_page.py
 16. 過度寬泛 regex 清顯示層標籤 → 曾因同時正規化換行誤觸 1,163 列。清 `display_source`／`translation` 只匹配舊式短標籤，並以 `assert han(new_source) == han(old_source)` 把關；`source` 含漢字的舊式 `【律】`／`【疏】`／`【註】` 受 `source == raw` 保護，不可直接刪。
 17. **兩遍流程混用（最常出錯）**：拿審閱預算 `LOW=5000／HIGH=6000` 去切第一遍重翻材料，或拿 `TRANSLATE` 去審已有譯文、拿 `REVIEW` 去重翻 → 詳見 §2 對照表。**LOW/HIGH 只屬審閱稿；重翻材料以原文漢字數 2500／2000／1500／1000 切。**
 18. **拆檔／材料解析時把空行當段落結束**：原文與白話本身含空行，逐行解析會把空行後的續段與「白話：」行丟掉。切分一律以 `[key]`／`## <代號>` 行為塊起點，其間所有行（含空行）都屬同一塊，切完逐行比對總段數與內容一致。
+19. **給影印版雙欄加回 `w:cantSplit`** → 冊數由 26 暴增至 33（§3.1 使用者定案，勿加回）。
+20. **頁首用兩個 tab 對齊、或把 `w:pBdr` 排在 `w:tabs` 之後** → LibreOffice 忽略第二個 tab／整組 tab，欄名溢出或錯位（§3.1）。
+21. **`qa_photocopy.py` 雙欄期望值未經 `EK.coalesce_diagram_items`** → 誤報段落數不足（曾 8861／8869）；期望值須與渲染器同源變換，單欄不變。
+22. **中斷 `build_all.py`** → 可能留下毀損的 DOCX（ZIP 不完整、`BadZipFile`），需重出該冊並跑 QA 才可交付。
+23. **`prune_stale` 單輪批次上限 50 檔** → 過時孤兒超過 50 時須再跑一次補清，否則 `make_bundles.py` 會把孤兒打進 ZIP。
 
 ---
 
@@ -361,7 +369,7 @@ python -X utf8 _src/build_download_page.py
 
 ## 7. 修訂歷程索引
 
-逐輪明細見 `_src/REPORT_*.md`；第九～十八輪校對細節另見 `校對修訂_20261224/校對核查與修訂報告.md`（若該檔不在工作區，以 `_src/REPORT_*.md` 與 git log 為準）。
+逐輪明細以 `git log` 為準。歷史批次 `REPORT_*.md`、`_log_*.txt`、舊審閱紀錄與 9 支已退役腳本已於 2026-12-28 清理（原檔備份在專案外 `C:\Users\lionc\OneDrive\桌面\XW\_清理備份_20261228`），不再放回 `_src/`。
 
 | 輪次 | 日期 | 重點 | 結果 |
 |:--|:--|:--|:--|
@@ -372,7 +380,10 @@ python -X utf8 _src/build_download_page.py
 | 第十九輪 | 2026-12-26 | 影印版邊距 C、白話 13pt、`<w:tblCellMar>` 28 twips、`COL_RATIO` 逐整數實測、戒疏 `glue` 不拆篇、業疏收 2 冊 | `c6c2c52` 26 冊最多 399 頁 |
 | 第二十輪 | 2026-12-27 | `HDR_FTR_CM` 0.30→0.5、上下邊距分設、`Header`／`Footer` 域字級根源修復、`TR_INK = INK`、封面版本行＋目錄放大 | `83d15fc` 戒疏回 3 冊 |
 | 第二十一輪 | 2026-12-27 | 影印版封面＋內文拆成兩個檔案；同步改 `qa_photocopy.py`／`export_combined_books.py`／`build_download_page.py` | `07b1102` 26 冊 52 DOCX＋52 PDF，內文最多 397 頁，QA ALL OK |
-| 手冊整理 | 2026-12-27 | 全文重寫：兩遍流程口徑釐清（LOW/HIGH 只屬審閱稿）、§3.1 去重、錯位輪次歸位、基準更新 | 本版 |
+| 手冊整理 | 2026-12-27 | 全文重寫：兩遍流程口徑釐清（LOW/HIGH 只屬審閱稿）、§3.1 去重、錯位輪次歸位、基準更新 | — |
+| 多輪圖表／校訂 | 2026-12-28 | 重寫〈結界圖〉／〈戒場大界圖〉文字示意、補《可學九句三品表》／《七滅諍對應四諍九品總表》等、修義理歸屬與圖示引註；`qa_photocopy.py` 期望值與 `coalesce_diagram_items` 同源 | `aa1cd5b` 定稿與產生器修復 |
+| 版面定案 | 2026-12-28 | 影印版雙欄欄名移頁首、左右外框保留；實測 `cantSplit` 後依使用者決定不加回，收斂 26 冊（最多 397 頁） | `aa1cd5b` |
+| 清理與重建 | 2026-12-28 | 工作區大清（7,457＋342 退役檔，備份專案外）、`_src` 由 149 收斂至 51 檔、全線重建、Release 123 檔同步 | `d4418f9` 重建、`350dd42` Release 同步；本版手冊 |
 
 ---
 
@@ -403,6 +414,11 @@ python -X utf8 _src/build_download_page.py
 | 戒疏突然由 3 冊變 4 冊 | `HDR_FTR_CM`／域字級變動使「卷首＋第1篇」逾 `CAP_PAGES=400`，`glue` 失效 | 檢查 `setup_document()` 的 `Header`／`Footer` 樣式字級與邊距（§3.1） |
 | 翻譯材料字數太離譜／送翻後爆量 | 把審閱稿 LOW/HIGH 套到重翻材料，或白話留空時誤判「原文 < LOW 就 1 檔」 | 照 §2 表改用原文漢字數 2500／2000／1500／1000 版重出 |
 | 該有白話的材料段不見「白話：」行 | 拆檔時把原文／白話內的空行當段落結束 | 以 `[key]`／`## <代號>` 為塊起點重切並逐行比對（§5 第 18 條） |
+| 影印版突然從 26 冊變 33 冊、跨頁孤兒變少 | 有人加回 `EK.no_row_split(row)`（`w:cantSplit`） | 移除 `export_photocopy_books.py::add_two_col::emit_pair` 的 `no_row_split`（§3.1，使用者定案） |
+| 頁首「原文｜白話對照」錯位或換行 | 頁首用兩個 tab 或 `w:pBdr` 排在 `w:tabs` 之後 | 照 `_add_two_col_header_line`／`bottom_border` 單一定位點與排序修（§5 第 20 條） |
+| 影印版 QA 報段落數不足（如 8861／8869） | `qa_photocopy.py` 雙欄期望值未經 `EK.coalesce_diagram_items` | 與渲染器同源變換，單欄不變（§3.1） |
+| ZIP 解得 `BadZipFile` | 重建中斷留下寫一半的 DOCX | 重出受影響冊並跑 `qa_photocopy.py`／`qa_all_outputs.py`（§5 第 22 條） |
+| 找不到 `_src/REPORT_*.md` 或舊稽核腳本 | 2026-12-28 已清理退役報告／一次性工具 | 查 `git log`；原檔在專案外備份，不要復活進 `_src/` |
 
 **總原則：看不懂的錯誤不要猜、不要硬改。保留完整錯誤訊息與當下指令，回報交付者；資料類檔案（定稿／底本）改壞救不回，產出（docs／PDF）重跑就能再生。**
 
@@ -414,9 +430,11 @@ python -X utf8 _src/build_download_page.py
 
 | 類型 | 放哪裡 |
 |:--|:--|
-| 一次性腳本、測試輸出、截圖、log | `C:\Users\lionc\AppData\Local\Temp\opencode\`（專案外） |
+| 一次性腳本、測試輸出、截圖、log | 系統暫存目錄 `%TEMP%`（專案外，不要把個人路徑寫進文件） |
 | 等待處理的更新 Word | `待更新WORD/`（見 §10，不入版控） |
 | 執行中間檔（非得留在專案內才用） | 用完當次清掉；`.gitignore` 已擋 `_log_*.txt` 等，不代表可永久留 |
+
+`_src/` 已於 2026-12-28 收斂為 **51 檔**（43 支現行 py＋3 份手冊＋4 個靜態資源＋`hb_align.json`），歷史報告／log／一次性工具不再滯留；但若日後累積，依下表清理。
 
 **收尾固定動作**：任何一批維護結束前，跑一次清理腳本（預設只列不刪）：
 
@@ -426,7 +444,7 @@ python -X utf8 _src/cleanup_workspace.py --apply    # 確認無誤才刪 AUTO �
 ```
 
 - 腳本只刪白名單暫存（`__pycache__`、`*.pyc`、`~$*`、`_src/` 的 log／截圖／審閱中間 txt、`定稿/` 的 `_舊_*`／`*_before_*`／`*.bak*`、`docs/**/*.new`、`_apply_log/` 等），自動排除 git 追蹤檔，不碰 §0.6 禁區。
-- `_備份_*` 目錄、進行中審閱稿、底本同步備份、`_退役頁面/` 只列出提醒、不自動刪；大刪前先備份到專案外、優先走回收站。注意 `--apply` 用 `os.remove` **永久刪除**，要可復原請用回收站方式（`SHFileOperationW` + `FOF_ALLOWUNDO`）。
+- `_備份_*` 目錄、進行中審閱稿、底本同步備份、`_退役頁面/` 只列出提醒、不自動刪；大刪前先備份到專案外、優先走回收站。注意 `--apply` 用 `os.remove` **永久刪除**，要可復原請用 PowerShell 的 `[Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile/DeleteDirectory(..., 'OnlyErrorDialogs', 'SendToRecycleBin')` 分批送回收站（不需 `Add-Type`）；大型目錄一次整包可能報「系統呼叫層級錯誤」，先逐檔／逐子目錄送再清空殼。
 - `make_offline_site.py` 每次會把打包暫存搬到 `_退役頁面/offline_stage/`（約 17 MB），跑完可清。
 
 ---

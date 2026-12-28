@@ -16,7 +16,7 @@
 
 Fork 只能複製**已經 push 到 GitHub 的已提交內容**。交付者若有未提交修改，Fork 拿不到，必須先處理：
 
-1. **推送最新狀態**：交付者在原工作區選擇性 `git add` 本次批次檔案（定稿、`docs/`、`_src/`、`白話對照本/` 與文件修改，**不要 `git add -A`**），commit 並 push 到 `origin/main`。若有新增必要檔案（如 `_src/hb_align.json`），一併納入。
+1. **推送最新狀態**：交付者在原工作區選擇性 `git add` 本次批次檔案（定稿、`docs/`、`_src/`、`白話對照本/` 與文件修改，**不要 `git add -A`**），commit 並 push 到 `origin/main`。若有新增必要檔案（如 `_src/hb_align.json`），一併納入。交接基準：main 最新 commit `350dd42`，Release tag `books-20261220-67cda1b`（manifest 123 檔）。
 2. **打包原文材料（不入 git）**：以下 7 個目錄被 `.gitignore` 排除，不在任何 Fork／clone 裡，必須另外打包（U 盤／雲端連結）交給接手者，解壓後放在專案根目錄、名稱不可改：
    - `TXT/`（CBETA 原始純文字：5 個大檔＋`資持記/` 17 檔）
    - `TXT_句讀校定/`（底本 7 書：六書＋`beilan.txt`，raw 座標來源，**最重要**）
@@ -45,7 +45,7 @@ Agent 檢查點：開始執行 C 之前，先向使用者確認 A-1（最新 com
 ### B-3 安裝本機軟體（Windows）
 
 1. **Git for Windows**：<https://git-scm.com/download/win>，安裝時保持預設。
-2. **Python 3**：<https://www.python.org/downloads/>，安裝時**務必勾選「Add python.exe to PATH」**。網站／守門腳本只用標準函式庫，但 Word/PDF 產出、QA 與 Word 回流步驟需要 `python-docx` 套件：Python 裝好後執行 `pip install -r requirements.txt`（requirements.txt 在專案根目錄，clone 後就能執行）。
+2. **Python 3.14**：<https://www.python.org/downloads/>，安裝時**務必勾選「Add python.exe to PATH」**。網站／守門腳本只用標準函式庫，但 Word/PDF 產出、QA 與 Word 回流步驟需要 `python-docx`、`pypdf`、`PyMuPDF`（見 `requirements.txt`；Python 裝好後執行 `pip install -r requirements.txt`）。本機若同時有 Python 3.13 且缺套件，可設環境變數 `PY314` 指向 Python 3.14 的 `python.exe` 供 `build_all.py` 使用，或直接用 3.14 跑 `_src/` 各腳本。
 3. **LibreOffice**（選配但建議）：<https://www.libreoffice.org/download/>。`build_all.py` 的 PDF 轉檔步驟需要它；沒裝會在那一步失敗，其餘步驟不受影響，可事後補裝。
 4. （選配）VS Code 或其他文字編輯器，方便看文件與修改路徑設定。
 
@@ -105,7 +105,7 @@ _母本\
 
 ### 第 3 步：確認硬編絕對路徑（交付前已預先修正，只需驗證）
 
-交付前已把舊維護者寫死的本機絕對路徑（`B = r'C:\Users\lionc\...'`，共 16 支腳本）全數改為「依腳本自身位置推導專案根目錄」的相對推導，換機器／換路徑不需改程式碼；`build_all.py` 的 Word 步驟解譯器也改為環境變數 `PY314` 或當前 Python。Agent 只需驗證殘留為 0：
+交付前已把舊維護者寫死的本機絕對路徑（`B = r'C:\Users\lionc\...'`，共 16 支腳本）全數改為「依腳本自身位置推導專案根目錄」的相對推導，換機器／換路徑不需改程式碼；`build_all.py` 的 Word 步驟解譯器也改為環境變數 `PY314` 或當前 Python。`_src/` 已清理收斂為 51 檔（43 支現行 py＋3 份手冊＋4 個靜態資源＋`hb_align.json`），分組見 `README_專案結構.md`。Agent 只需驗證殘留為 0：
 
 ```powershell
 Select-String -Path _src\*.py -Pattern 'lionc'
@@ -127,7 +127,7 @@ git status --short
 預期結果：
 
 - `canonical_guard.py` 顯示七書列數 4609／2799／2118／4345／808／364／2601 並寫「定稿守門通過：7 本、0 錯」。
-- `validate_site.py` 結尾 `errors 0`（SIZE 警告可忽略）；基準為 `pages 118 (all html 123) pairs 27768 ... v93`。
+- `validate_site.py` 結尾 `errors 0`（SIZE 警告可忽略）；2026-12-28 基準為 `pages 118 (all html 123) anchors 112 pairs 27745 brbr 0 punct 0 search 27745 searchbad 0 errors 0 warns 4 v93`。
 - `git status --short` 只應是乾淨或僅列第 3 步若有修正的檔案；不應出現原文材料目錄、不應出現金鑰檔。
 
 任何一項不符（含缺檔、列數不同、errors > 0）：停手，把完整輸出貼回報給使用者，不要自行修定稿或 `docs/`。
@@ -138,7 +138,7 @@ git status --short
 python -X utf8 _src/build_all.py
 ```
 
-- 這會重新產生網站、Word／PDF 與打包檔，可能數分鐘，不要中途關視窗。
+- 這會重新產生網站、Word／PDF、黑白影印版（26 冊）與打包檔，全線約 21 分鐘，不要中途關視窗；中斷可能留下寫一半的損壞 DOCX，需重出並跑 QA。
 - 若失敗在 PDF／LibreOffice 步驟：B-3 裝好 LibreOffice 後重跑即可；其餘步驟失敗先依 `AGENTS.md` 第 8 節對照表排查，查不到就停手回報。
 - 重跑後再次執行 `validate_site.py` 確認 errors 0；產出差異若只是時間／排版造成且驗證通過，照第 4 節紀律選擇性回報，不要自動 commit 全部產出。
 
@@ -159,8 +159,8 @@ python -X utf8 _src/build_all.py
 ### 日常維護入口（設置完成後）
 
 - 操作手冊：專案根目錄 `AGENTS.md`（原則、流程、禁區、常見錯誤對照表）。
-- 收到審閱回覆要更新網站：照 `AGENTS.md` §2.1 情況 A，**先 dry-run 檢查、errors 歸零才 `--apply`**。
-- 只想重新產網站：`python -X utf8 _src/build_all.py`（見 `AGENTS.md` §2.1 情況 B；只改網頁不動定稿時用 §3.2 最小流程，不要重出 Word/PDF）。
+- 收到審閱回覆要更新網站：照 `AGENTS.md` §2.2 情況 A，**先 dry-run 檢查、errors 歸零才 `--apply`**。
+- 只想重新產網站／Word／PDF：`python -X utf8 _src/build_all.py`（見 `AGENTS.md` §2.2 情況 B；只改網頁不動定稿時用 §3.2 最小流程，不要重出 Word/PDF）。
 - 影印版重建／只改網站資源的流程見 `AGENTS.md` §3.1、§3.2；打包上傳 Release 用 `yf30_sync_release_assets.py`（需 `GH_TOKEN`）。
 - 提交程式／文件修改：`git status` 先看懂，只 add 本次真改的檔案，push 前再跑一次兩個驗證腳本。
 
@@ -175,6 +175,7 @@ python -X utf8 _src/build_all.py
 | push 時 403／要求輸入密碼 | Token 未設定、過期或權限不足：回 B-4 重新產生並在本機設 `GH_TOKEN`；不要把 Token 貼給 Agent |
 | `canonical_guard` 說底本找不到 | 第 2 步原文材料沒放對位置或只 clone 了 git：依 A-2 向交付者索取並核對 7 目錄名稱 |
 | 腳本報找不到路徑 | 指令不在專案根目錄執行，或第 3 步搜尋發現殘留硬編字串 | 在專案根目錄重跑；搜尋 `lionc` 確認殘留（現行腳本已改相對推導，正常應為 0 筆） |
+| Fork 上執行 `--release`／Release 同步失敗 | Fork 沒有原倉庫的 Release tag `books-20261220-67cda1b` | 先在自己 Fork 建立同名 Release／tag，或先略過 Release 同步；不影響本機重建與驗證 |
 | PDF 步驟失敗 | 未裝 LibreOffice：依 B-3 安裝後重跑，不是資料損壞 |
 | OneDrive 同步衝突、檔案變慢或消失 | 第 C 節總原則第 5 點：改放本機非 OneDrive 路徑；重要目錄另存專案外備份 |
 
@@ -184,8 +185,8 @@ python -X utf8 _src/build_all.py
 
 ### E-1 暫存檔防範（不要留一堆垃圾）
 
-- 暫存一律放專案外（`C:\Users\lionc\AppData\Local\Temp\opencode\`）或指定的 `待更新WORD/` 收件夾，**不要在專案根目錄、 `_src/`、`docs/`、`定稿/` 隨手建 txt／log／截圖**。
-- 每批維護收尾固定跑：`python -X utf8 _src/cleanup_workspace.py`（先看清單）→ 確認後加 `--apply`。腳本只刪白名單暫存且排除已追蹤檔案，絕不碰 `.workbuddy-ai/`、金鑰與底本。
+- 暫存一律放專案外（系統暫存目錄 `%TEMP%`）或指定的 `待更新WORD/` 收件夾，**不要在專案根目錄、`_src/`、`docs/`、`定稿/` 隨手建 txt／log／截圖**。`_src/` 已於 2026-12-28 清掉所有歷史 `REPORT_*.md`、`_log_*.txt` 與 9 支退役腳本，勿再累積。
+- 每批維護收尾固定跑：`python -X utf8 _src/cleanup_workspace.py`（先看清單）→ 確認後加 `--apply`。腳本只刪白名單暫存且排除已追蹤檔案，絕不碰 `.workbuddy-ai/`、金鑰與底本；大型清理先備份到專案外，再以 PowerShell 回收站分批送刪（`--apply` 是永久刪除）。
 - `_備份_*` 等回滾備份不會自動刪，只會被列出提醒；確認不再需要後才人工刪，大刪前先備份到專案外（OneDrive 刪除會同步所有裝置）。
 
 ### E-2 使用者改好 Word 的更新流程

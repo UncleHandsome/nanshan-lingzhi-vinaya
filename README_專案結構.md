@@ -1,28 +1,32 @@
-# 專案結構（GitHub，2026-12-24 版）
+# 專案結構（GitHub，2026-12-28 清理後版）
 
 本文件只列版控內容；原文材料目錄（`TXT/`、`TXT_句讀校定/` 等）與 `打包下載_ZIP/` 不入版控，交接以整個工作資料夾為準。維護原則與流程見 `AGENTS.md` 與 `_src/審閱翻譯流程手冊_20261220.md`。
 
-## 根目錄（追蹤，共 578 檔）
+## 根目錄（追蹤，共 7 檔）
 
 | 路徑 | 檔案數 | 作用 |
 |:--|:--:|:--|
 | `定稿/` | 126 | **唯一資料來源**：七書 `.jsonl`（`xingshichao`、`zhichi`、`jieshu`、`yeshu`、`nicao`、`yichao`、`beilan`）及對位索引 `對位結果_20261125/` |
-| `_src/` | 139（51 支 py＋73 支 md＋資產） | 現行管線程式、手冊與歷史報告 |
+| `_src/` | 51（43 支 py＋3 份手冊＋4 個靜態資源＋`hb_align.json`） | 現行管線，全部在執行鏈上；2026-12-28 已清掉 98 檔歷史報告／log／一次性工具 |
 | `docs/` | 140 | 網站：`hebian/`（合編 35 章）、`jieshu/`（13）、`yeshu/`（13）、`nicao/`（32）、`yichao/`（18）、`beilan/`（7）、`search/` 與首頁／下載／搜尋／提示詞等 5 頁 |
-| `白話對照本/` | 166 | WORD/PDF 成品：`標楷_單欄_DOCX/`、`標楷_單欄_PDF/`、`標楷_雙欄_DOCX/`、`標楷_雙欄_PDF/`（各 27 檔）、`影印版_單欄_DOCX/`、`影印版_單欄_PDF/`、`影印版_雙欄_DOCX/`、`影印版_雙欄_PDF/`（各 13 檔）、`影印版_合訂/`（4 檔）、`影印版_index.json`、`說明.md` |
+| `白話對照本/` | 218 | 一般版 4 目錄（各 27 檔：13 單欄＋13 雙欄 DOCX／PDF 等）、黑白影印版 4 目錄（單欄各 28、雙欄各 24，含封面）＋`影印版_合訂/`（4 檔）、`影印版_index.json`、`說明.md` |
 | `README.md`、`README_專案結構.md`、`AGENTS.md`、`交接文件_從GitHub註冊到Fork完整指南.md`、`LICENSE`、`.gitignore`、`requirements.txt` | 各 1 | 說明、手冊、授權、忽略規則、Python 套件需求 |
 
-## 核心程式（`_src/`）
+## `_src/` 分組（43 支 py，依實際執行鏈）
 
-| 類別 | 程式 |
-|:--|:--|
-| 總入口 | `build_all.py`（守門→資源同步→網站→一般版 Word/PDF→影印版→打包→離線版→下載頁→QA→可選 Release） |
-| 審閱稿產出 | `mk_gepian_txt.py`、`render_prompt_page.py` |
-| 回覆套用 | `apply_reply_all.py`、`apply_gepian_reply.py`、`sync_dinggao_raw.py`、`trim_gepian_txt.py`、`docx_to_reply.py` |
-| 網站 | `render_canonical_cb.py`、`build_pian_volume_map.py`、`site_hebian2.py`、`yf22_rebuild_20261219.py`、`site_hebian_chapters.py`、`site_chapters.py`、`split_by_section.py`、`rebuild_after_edit.py`、`build_search_index.py`、`build_nav_data.py`、`validate_site.py`、`site_assets.py` |
-| 匯出／下載 | `export_kaiti_books.py`（六書＋備覽）、`export_hebian_books.py`（合編）、`export_photocopy_books.py`（黑白影印版）、`export_combined_books.py`（影印版合訂）、`export_hebian_chapter_txt.py`、`make_bundles.py`、`make_offline_site.py`、`make_single_file_site.py`、`make_release.py`、`yf30_sync_release_assets.py`、`build_download_page.py`、`compress_pdfs.py` |
-| 檢查／QA | `canonical_guard.py`、`check_final_merge.py`、`qa_photocopy.py`、`qa_all_outputs.py`、`book_consistency.py`、`recheck_scan.py`、`canon_titles.py`、`note_render.py`、`structural_rows.py`、`local_corpus.py`、`cleanup_workspace.py` |
-| 資產／文件 | `nav.js`、`search.js`、`ui.js`、`site.css`、`pua_map*.json`、`seg_split_overrides.tsv`、`hb_align.json`、`回覆套用標準流程_20261211.md`、`審閱翻譯流程手冊_20261220.md`、`翻譯流程_20261223.md`、`REPORT_*.md` |
+| 類別 | 程式 | 入口／用途 |
+|:--|:--|:--|
+| 總入口 | `build_all.py` | 守門→資源同步→網站→一般版 Word/PDF→影印版→打包→離線版→下載頁→QA→可選 Release |
+| 定稿守門／QA | `canonical_guard.py`、`validate_site.py`、`qa_photocopy.py`、`qa_all_outputs.py`、`check_final_merge.py` | 七書受保護欄位與列數、網站 pair／錨點／資源、影印版 26 冊、全量產出、底本同步前行數核對 |
+| 材料與回覆套用 | `render_prompt_page.py`、`mk_gepian_txt.py`、`apply_reply_all.py`、`apply_gepian_reply.py`、`sync_dinggao_raw.py`、`trim_gepian_txt.py`、`docx_to_reply.py` | 兩遍提示詞／審閱稿切分、回覆寫回定稿、底本座標同步、已回覆稿清理、Word 回流 |
+| 網站產生 | `render_canonical_cb.py`、`build_pian_volume_map.py`、`site_hebian.py`、`site_hebian2.py`、`yf22_rebuild_20261219.py`、`site_hebian_chapters.py`、`site_chapters.py`、`build_search_index.py`、`build_nav_data.py`、`split_by_section.py`、`rebuild_after_edit.py`、`render_static.py` | 五書與合編卷頁／章節頁、搜尋與導航、局部重建、靜態首頁 |
+| 共用模組 | `extract_blocks.py`、`canon_titles.py`、`note_render.py`、`pian_link.py`、`structural_rows.py`、`site_assets.py`、`retire_files.py` | 段譯文提取、卷題歸屬、按語與篇連結、結構行索引、靜態資源版本、退役暫存 |
+| Word/PDF 匯出 | `export_kaiti_books.py`、`export_hebian_books.py`、`export_photocopy_books.py`、`export_combined_books.py` | 一般版、合編、黑白影印版（單／雙欄）、影印版合訂 |
+| 打包／下載／Release | `make_bundles.py`、`make_offline_site.py`、`make_single_file_site.py`、`build_download_page.py`、`make_release.py`、`yf30_sync_release_assets.py`、`cleanup_workspace.py` | ZIP、離線包、下載頁、Release 資產同步與暫存清理 |
+
+**資產與手冊（8 檔）**：`hb_align.json`（合編對位）、`site.css`、`nav.js`、`search.js`、`ui.js`（網站靜態資源，由 `build_all.py` 同步到 `docs/`）、`回覆套用標準流程_20261211.md`、`審閱翻譯流程手冊_20261220.md`、`翻譯流程_20261223.md`。
+
+> 2026-12-28 清理：77 份 `REPORT_*.md`、7 份 `_log_*.txt`、2 份舊審閱紀錄、9 支一次性／舊稽核腳本（`export_pian_txt.py`、`make_beilan_materials.py`、`mk_retranslate_materials.py`、`make_beilan_dinggao.py`、`book_consistency.py`、`compress_pdfs.py`、`export_hebian_chapter_txt.py`、`local_corpus.py`、`recheck_scan.py`）與 3 個未被程式引用的舊資料asset（`pua_map.json`、`pua_map_extra.json`、`seg_split_overrides.tsv`）。原檔備份在專案外 `C:\Users\lionc\OneDrive\桌面\XW\_清理備份_20261228\_src_整理_20261228`；歷史以 `git log` 查，勿復活進 `_src/`。
 
 ## 資料流
 
@@ -37,8 +41,8 @@
 
 完整入口為 `_src/build_all.py`（守門→網站→一般版→影印版→打包→離線版→QA）。
 
-## 目前狀態（2026-12-24）
+## 目前狀態（2026-12-28）
 
-- 全站驗收：118 頁（html 共 123）、27,768 組對照、errors 0、資源 v93；定稿守門七書 0 錯。
-- 影印版：26 冊（單欄 13＋雙欄 13），最多 398 頁。
-- 最新 Release：`books-20261220-67cda1b`（manifest 123 個 assets）。
+- 全站驗收：118 頁（html 共 123）、27,745 組對照、errors 0、資源 v93；定稿守門七書 0 錯。
+- 影印版：26 冊（單欄 14＋雙欄 12），內文最多 397 頁；`qa_photocopy.py` ALL OK。
+- 最新 Release：`books-20261220-67cda1b`（manifest 123 檔）；main 最新 `350dd42`。

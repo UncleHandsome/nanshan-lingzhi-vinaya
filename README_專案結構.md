@@ -45,4 +45,4 @@
 
 - 全站驗收：118 頁（html 共 123）、27,745 組對照、errors 0、資源 v93；定稿守門七書 0 錯。
 - 影印版：26 冊（單欄 14＋雙欄 12），內文最多 397 頁；`qa_photocopy.py` ALL OK。
-- 最新 Release：`books-20261220-67cda1b`（manifest 123 檔）；main 最新 `350dd42`。
+- 最新 Release：`books-20261220-67cda1b`（manifest 123 檔）；main 最新 commit 以 `git log` 為準。

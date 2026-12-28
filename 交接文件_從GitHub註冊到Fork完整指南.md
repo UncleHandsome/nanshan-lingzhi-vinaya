@@ -16,7 +16,7 @@
 
 Fork 只能複製**已經 push 到 GitHub 的已提交內容**。交付者若有未提交修改，Fork 拿不到，必須先處理：
 
-1. **推送最新狀態**：交付者在原工作區選擇性 `git add` 本次批次檔案（定稿、`docs/`、`_src/`、`白話對照本/` 與文件修改，**不要 `git add -A`**），commit 並 push 到 `origin/main`。若有新增必要檔案（如 `_src/hb_align.json`），一併納入。交接基準：main 最新 commit `350dd42`，Release tag `books-20261220-67cda1b`（manifest 123 檔）。
+1. **推送最新狀態**：交付者在原工作區選擇性 `git add` 本次批次檔案（定稿、`docs/`、`_src/`、`白話對照本/` 與文件修改，**不要 `git add -A`**），commit 並 push 到 `origin/main`。若有新增必要檔案（如 `_src/hb_align.json`），一併納入。交接基準：交付者推送的 `origin/main` 最新 commit（以 `git log` 為準），Release tag `books-20261220-67cda1b`（manifest 123 檔）。
 2. **打包原文材料（不入 git）**：以下 7 個目錄被 `.gitignore` 排除，不在任何 Fork／clone 裡，必須另外打包（U 盤／雲端連結）交給接手者，解壓後放在專案根目錄、名稱不可改：
    - `TXT/`（CBETA 原始純文字：5 個大檔＋`資持記/` 17 檔）
    - `TXT_句讀校定/`（底本 7 書：六書＋`beilan.txt`，raw 座標來源，**最重要**）

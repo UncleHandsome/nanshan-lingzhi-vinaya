@@ -675,7 +675,7 @@ def no_row_split(row):
     trPr.append(el)
 
 
-DIAGRAM_CHARS = '┬├└┐┌│─▲┼┴┤╭╮╰╯'
+DIAGRAM_CHARS = '┬├└┘┐┌│─▲┼┴┤╭╮╰╯'
 
 
 def _fit_pt(line, base=9.0, cap=54.0):
@@ -744,6 +744,147 @@ def split_diagram_block(tr):
     prose = '\n'.join(lines[:a] + lines[b + 1:]).strip()
     diagram = '\n'.join(lines[a:b + 1]).strip()
     return prose, diagram
+
+
+# ── 框圖／表格全寬渲染（一般版、合編、影印版三套共用）──────────
+DIAG_FONT = 'NSimSun'   # LibreOffice 對應 SimSun：漢字與 ┌─┐│└┘ 等寬，縮排不歪
+DIAG_CHUNK = 32         # 每全寬列最多行數，避免單列過高被 LibreOffice 無視 cantSplit 而跨頁撕裂
+
+_OPEN_CLOSE = (('〔', '〕'), ('（', '）'), ('【', '】'), ('「', '」'))
+
+
+def _bracket_delta(line):
+    """回傳該行未配對的開括號數（負值表 closing 多於 opening）。"""
+    d = 0
+    for o, c in _OPEN_CLOSE:
+        d += line.count(o) - line.count(c)
+    return d
+
+
+def diagram_chunks(lines, max_lines=DIAG_CHUNK):
+    """依括號成對切分框圖行，絕不在 〔…〕／（…）／【…】 中間切開，也不讓懸空 │ 落單頁尾。"""
+    chunks, cur, depth = [], [], 0
+    def box(line):
+        return sum(1 for c in line if c in '│├└┌┐┘┤─')
+    for ln in lines:
+        if not ln.strip():
+            continue
+        d = _bracket_delta(ln)
+        if cur and len(cur) >= max_lines and depth <= 0 and d <= 0 \
+           and not ln.lstrip().startswith(('〕', '）', '】', '」', '│', '├', '└', '┘', '┤')) \
+           and box(cur[-1]) >= 0:
+            chunks.append(cur)
+            cur = []
+        cur.append(ln)
+        depth = max(0, depth + d)
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def coalesce_diagram_items(items, max_lines=4):
+    """把 Continuous 的單行／短行框圖碎片合併成一個圖表項，只保留一次段別標籤。
+
+    例如資持記「不可學止持九句」九行在定稿中分拆成 9 列（12904–12912），
+    舊渲染器逐列觸發全寬圖表，致左欄重複 9 次【記文】且圖被散段切碎。
+    items 元素為 (label, src, tr) 或 (label, src, tr, note)；回傳同形列表。
+    """
+    out = []
+    buf = None
+    def unpack(it):
+        """相容 (lab, src, tr)、(lab, src, tr, note) 與 (kind, lab, src, tr, note)。"""
+        if len(it) == 5:
+            return it[1], it[2] or '', it[3] or ''
+        return it[0], it[1] or '', it[2] or ''
+
+    def repack(it, lab, src, tr):
+        if len(it) == 5:
+            return (it[0], lab, src, tr, '')
+        if len(it) == 4:
+            return (lab, src, tr, '')
+        return (lab, src, tr)
+
+    def is_frag(it):
+        lab, src, tr = unpack(it)
+        if not is_diagram(src, tr):
+            return False
+        if sum(1 for c in src if c in DIAGRAM_CHARS) < 2:
+            return False
+        slines = [x for x in src.split('\n') if x.strip()]
+        note = it[4] if len(it) == 5 else (it[3] if len(it) == 4 else '')
+        return 1 <= len(slines) <= max_lines and not (note or '').strip()
+
+    def flush():
+        nonlocal buf
+        if buf is not None:
+            if len(buf['items']) == 1:
+                out.append(buf['items'][0])
+            else:
+                lab = buf['lab']
+                src = '\n'.join(x for it in buf['items'] for x in (unpack(it)[1] or '').split('\n') if x.strip())
+                tr = '\n'.join(x for it in buf['items'] for x in (unpack(it)[2] or '').split('\n') if x.strip())
+                out.append(repack(buf['items'][0], lab, src, tr))
+        buf = None
+
+    for it in items:
+        if is_frag(it):
+            lab = unpack(it)[0]
+            if buf is not None and buf['lab'] == lab:
+                buf['items'].append(it)
+            else:
+                flush()
+                buf = {'lab': lab, 'items': [it]}
+        else:
+            flush()
+            out.append(it)
+    flush()
+    return out
+
+
+def emit_diagram_full(tbl, label, src, tr, total_cm=None, src_color=None,
+                      tr_color=None, label_color=None, border_fn=None, label_pt=None):
+    """全寬圖表列：整塊統一字級＋等寬字型＋括號安全分塊＋每列不跨頁拆行。
+
+    一般版、合編、影印版三套共用，徹底根治框線歪斜、碎裂與括號中間跨頁切斷。
+    """
+    s_lines = [x for x in (src or '').split('\n') if x.strip()]
+    t_lines = [x for x in (tr or '').split('\n') if x.strip()]
+    if not s_lines and not t_lines and not label:
+        return
+    sz = min([_fit_pt(x) for x in s_lines + t_lines] or [9.0])
+    lpt = LABEL_PT if label_pt is None else label_pt
+    col_src = SRC_COLOR if src_color is None else src_color
+    col_tr = TR_COLOR if tr_color is None else tr_color
+    col_lab = LABEL_COLORS.get(label, col_src) if label_color is None else label_color
+    bfn = _cell_bottom_border if border_fn is None else border_fn
+    width = Cm(COL_TOTAL_CM if total_cm is None else total_cm)
+
+    def full_row(lbl, lines, is_tr=False):
+        if not lines and not lbl:
+            return
+        row = tbl.add_row()
+        no_row_split(row)
+        cell = row.cells[0].merge(row.cells[1])
+        cell.width = width
+        first = True
+        if lbl:
+            lp = _cell_para(cell, first, gap=0)
+            first = False
+            lp.paragraph_format.line_spacing = Pt(sz + 2)
+            set_run(lp.add_run('【%s】' % lbl), lpt, True, col_lab)
+        for line in lines:
+            p = _cell_para(cell, first, gap=0)
+            first = False
+            if is_tr:
+                p.paragraph_format.left_indent = Cm(0.3)
+            p.paragraph_format.line_spacing = Pt(sz + 2)
+            add_text(p, line, sz, False, col_tr if is_tr else col_src, font=DIAG_FONT)
+        bfn(cell)
+
+    for ci, chunk in enumerate(diagram_chunks(s_lines)):
+        full_row(label if ci == 0 else '', chunk, False)
+    for chunk in diagram_chunks(t_lines):
+        full_row('', chunk, True)
 
 
 # ── 並排欄寬自動平衡（Word／PDF 靜態版，與網站同源）──────────
@@ -846,15 +987,34 @@ def _build_pairs_two_col(doc, rows):
     tbl = None
     first_vol = True
     first_chunk = True
+    pending = []
+    def flush_pending():
+        if not pending:
+            return
+        for lab, src, tr in coalesce_diagram_items(pending):
+            if not src and not tr:
+                continue
+            if is_diagram(src, tr):
+                if sum(1 for c in src if c in DIAGRAM_CHARS) < 2:
+                    prose, diagram = split_diagram_block(tr)
+                    if diagram:
+                        emit_pair(lab, src, prose)
+                        emit_full('', '', diagram)
+                        continue
+                emit_full(lab, src, tr)
+                continue
+            emit_pair(lab, src, tr)
+        pending.clear()
+
     for kind, obj in _iter_headings(rows):
         if kind == 'vol':
-            tbl = None
+            flush_pending(); tbl = None
             _heading_par(doc, obj, 1, first=first_vol, page_break=(not first_vol))
             first_vol = False
             first_chunk = True
             continue
         if kind == 'chunk':
-            tbl = None
+            flush_pending(); tbl = None
             _heading_par(doc, obj, 2, page_break=(not first_chunk))
             first_chunk = False
             continue
@@ -865,46 +1025,7 @@ def _build_pairs_two_col(doc, rows):
             for i, w in enumerate((LW, RW)):  # 自動平衡（與網站同源字數計算）
                 tbl.columns[i].width = Cm(w)
         def emit_full(lab, src, tr):
-            """跨兩欄全寬合併列：整塊圖表統一字級＋等寬字型，過長圖表分塊不致單列跨頁。
-
-            2026-12-26 根源修復：舊版逐行呼叫 _fit_pt(line) 使同一圖表各行字級不同，
-            框線與縮排必然錯位；且 130 餘行大圖塞進一個 cantSplit 列會溢出／散裂。
-            改為以全塊最長行決定單一字級，並按固定行數切分全寬列（原文完整在前、
-            白話重繪在後），每列仍 no_row_split 不跨頁拆行。
-            """
-            s_lines = [x for x in (src or '').split('\n') if x.strip()]
-            t_lines = [x for x in (tr or '').split('\n') if x.strip()]
-            if not s_lines and not t_lines and not lab:
-                return
-            sz = min([_fit_pt(x) for x in s_lines + t_lines] or [9.0])
-            CHUNK = 45
-
-            def full_row(label, lines, is_tr=False):
-                row = tbl.add_row()
-                no_row_split(row)
-                cell = row.cells[0].merge(row.cells[1])
-                cell.width = Cm(18.0)
-                first = True
-                if label:
-                    lp = _cell_para(cell, first, gap=0)
-                    first = False
-                    lp.paragraph_format.line_spacing = Pt(sz + 2)
-                    set_run(lp.add_run('【%s】' % label), LABEL_PT, True,
-                            LABEL_COLORS.get(label, SRC_COLOR))
-                for line in lines:
-                    p = _cell_para(cell, first, gap=0)
-                    first = False
-                    if is_tr:
-                        p.paragraph_format.left_indent = Cm(0.3)
-                    p.paragraph_format.line_spacing = Pt(sz + 2)
-                    add_text(p, line, sz, False, TR_COLOR if is_tr else SRC_COLOR,
-                             font='NSimSun')
-                _cell_bottom_border(cell)
-
-            for i in range(0, len(s_lines), CHUNK):
-                full_row(lab if i == 0 else '', s_lines[i:i + CHUNK], False)
-            for i in range(0, len(t_lines), CHUNK):
-                full_row('', t_lines[i:i + CHUNK], True)
+            emit_diagram_full(tbl, lab, src, tr)
 
         def emit_pair(lab, src, tr):
             row = tbl.add_row()
@@ -931,21 +1052,11 @@ def _build_pairs_two_col(doc, rows):
             _cell_bottom_border(right)
 
         # 2026-12-20：改為「每個 segment 一列」；
-        # 2026-12-25：原文為散文、白話附重繪框圖時，拆為對照列＋全寬圖列。
+        # 2026-12-25：原文為散文、白話附重繪框圖時，拆為對照列＋全寬圖列；
+        # 2026-12-27：連續框圖碎片先合併，避免重複段別標籤與圖表被切碎。
         for lab, src, tr in parts(r):
-            src = clean(src); tr = clean(tr)
-            if not src and not tr:
-                continue
-            if is_diagram(src, tr):
-                if sum(1 for c in src if c in DIAGRAM_CHARS) < 2:
-                    prose, diagram = split_diagram_block(tr)
-                    if diagram:
-                        emit_pair(lab, src, prose)
-                        emit_full('', '', diagram)
-                        continue
-                emit_full(lab, src, tr)
-                continue
-            emit_pair(lab, src, tr)
+            pending.append((lab, clean(src), clean(tr)))
+    flush_pending()
 
 
 BOOK_AUTHORS = {
@@ -1010,19 +1121,21 @@ def _build_doc(book, title, series, vol, rows, two, pages, tight=False, booklet=
                 src = clean(src); tr = clean(tr)
                 if not src and not tr:
                     continue
-                src_lines = (src or '').split('\n') if src else []
+                src_lines = [x for x in (src or '').split('\n') if x.strip()]
+                diag = is_diagram(src, tr)
+                dsz = min([_fit_pt(x) for x in src_lines] or [9.0]) if diag else BODY_PT
                 for si2, sp in enumerate(src_lines):
                     p = doc.add_paragraph()
                     # 2026-12-20：改用靠左，避免 LibreOffice PDF 拉伸最後一行
                     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                     p.paragraph_format.space_before = Pt(1 if si2 == 0 else 0)
                     p.paragraph_format.space_after = Pt(3 if si2 == len(src_lines) - 1 else 0)
-                    p.paragraph_format.line_spacing = 1.0
+                    p.paragraph_format.line_spacing = Pt(dsz + 2) if diag else 1.0
                     if si2 == 0:
                         set_run(p.add_run('【%s】' % lab), LABEL_PT, True,
                                 LABEL_COLORS.get(lab, SRC_COLOR))
-                    add_text(p, sp, _fit_pt(sp) if is_diagram(src, tr) else BODY_PT,
-                             False, SRC_COLOR, font='NSimSun' if is_diagram(src, tr) else None)
+                    add_text(p, sp, dsz, False, SRC_COLOR,
+                             font=DIAG_FONT if diag else None)
                 if tr:
                     tr_lines = tr.split('\n')
                     for ti2, tp in enumerate(tr_lines):

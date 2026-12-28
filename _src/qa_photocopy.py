@@ -148,19 +148,32 @@ def main():
         check(nos == list(range(1, len(nos) + 1)),
               '冊號不連續：%s %s %s %s' % (prefix, layout, book, nos))
 
-    # 段落不漏：單欄／雙欄、每書各自都須與來源段落數一致
+    # 段落不漏：單欄／雙欄、每書各自都須與來源段落數一致。
+    # 雙欄 add_two_col 經 EK.coalesce_diagram_items 合併連續框圖碎片（如資持記
+    # 「不可學止持九句」9 列併為 1 個全寬圖項、只留 1 個【記文】），故期望值
+    # 須經過同一變換，避免把刻意合併的標籤誤報為漏段。
+    from export_photocopy_books import iter_segments
     for book, title, _series in BOOKS:
         if book == 'hebian':
-            src_n = sum(1 for vol in EH.VOLS for it in EH.load_vol(vol)
-                        if it[0] == 'p' and (it[2] or '').strip())
+            all_items = [it for vol in EH.VOLS for it in EH.load_vol(vol)
+                         if it[0] == 'p']
+            segs = list(iter_segments(all_items, True))
         else:
-            src_n = sum(1 for r in EK.load_rows(book)
-                        for lab, src, tr in EK.parts(r) if (src or '').strip())
-        for prefix, layout, _two, _b, _t in EDITIONS:
+            segs = [(lab, EK.clean(src or ''), EK.clean(tr or ''), '')
+                    for r in EK.load_rows(book)
+                    for lab, src, tr in EK.parts(r)]
+        src_n = sum(1 for lab, src, tr, note in segs
+                    if (src or '').strip() and lab in labels_of.get(title, set()))
+        for prefix, layout, two, _b, _t in EDITIONS:
+            if two:
+                expect = sum(1 for lab, src, tr, note in EK.coalesce_diagram_items(segs)
+                             if (src or '').strip() and lab in labels_of.get(title, set()))
+            else:
+                expect = src_n
             pdf_n = by_key.get((title, prefix, layout), 0)
-            check(pdf_n == src_n,
+            check(pdf_n == expect,
                   '%s（%s %s）段落數不符：PDF %d／來源 %d'
-                  % (title, prefix, layout, pdf_n, src_n))
+                  % (title, prefix, layout, pdf_n, expect))
 
     if errors:
         print('影印版 QA 失敗：%d 項' % len(errors))

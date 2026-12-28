@@ -32,7 +32,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from docx import Document
 from docx.enum.section import WD_SECTION
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
@@ -155,7 +155,14 @@ def bottom_border(par, color='777777', sz='6'):
     bt = OxmlElement('w:bottom')
     bt.set(qn('w:val'), 'single'); bt.set(qn('w:sz'), sz)
     bt.set(qn('w:space'), '2'); bt.set(qn('w:color'), color)
-    pbdr.append(bt); pPr.append(pbdr)
+    pbdr.append(bt)
+    # OOXML schema 要求 pBdr 在 tabs 之前；頁首有定位點時須順序插入，
+    # 否則 LibreOffice 會忽略 w:tabs，使「原文／白話對照」被擠成換行。
+    tabs = pPr.find(qn('w:tabs'))
+    if tabs is not None:
+        tabs.addprevious(pbdr)
+    else:
+        pPr.append(pbdr)
 
 
 def clear_part(part):
@@ -245,7 +252,26 @@ def setup_document(doc):
     clear_part(s0.footer); clear_part(s0.even_page_footer)
 
 
-def setup_body_section(sec, short, placeholder=''):
+def _add_two_col_header_line(par, short, placeholder):
+    """雙欄頁首單行：左起「原文｜白話對照」依欄寬對齊，接續書名＋動態篇名。
+
+    2026-12-28：欄名改置頁首（不佔內文高度），取代原跨頁重複的 w:tblHeader
+    表格列；奇偶頁一致，使欄名固定落在兩欄起點，且頁首仍維持 8pt 單行。
+    LibreOffice 會忽略頁首段落的第二個 tab，故僅用單一定位點對齊右欄起點。
+    """
+    lw, _rw = col_widths()
+    pf = par.paragraph_format
+    pf.tab_stops.add_tab_stop(Cm(round(lw + 0.15, 2)), WD_TAB_ALIGNMENT.LEFT)
+    set_run(par.add_run('原文'), 8, True, GREY)
+    r = par.add_run()
+    r._r.append(OxmlElement('w:tab'))
+    set_run(r, 8, False, GREY)
+    set_run(par.add_run('白話對照　'), 8, True, GREY)
+    set_run(par.add_run(short + '　'), 8, False, GREY)
+    add_field(par, 'STYLEREF "Heading 2" \\* MERGEFORMAT', placeholder, 8, GREY)
+
+
+def setup_body_section(sec, short, placeholder='', two=False):
     sec.page_width = Cm(PAGE_W_CM); sec.page_height = Cm(PAGE_H_CM)
     sec.top_margin = Cm(MARGIN_T_CM); sec.bottom_margin = Cm(MARGIN_B_CM)
     sec.left_margin = Cm(MARGIN_IN_CM); sec.right_margin = Cm(MARGIN_OUT_CM)
@@ -262,17 +288,26 @@ def setup_body_section(sec, short, placeholder=''):
     clear_part(sec.header); clear_part(sec.footer)
     clear_part(sec.even_page_header); clear_part(sec.even_page_footer)
     hp = sec.header.paragraphs[0]
-    hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    set_run(hp.add_run(short + '　'), 8, False, GREY)
-    # 右上角動態篇名（與一般版一致，跟隨 Heading 2 篇標題）
-    add_field(hp, 'STYLEREF "Heading 2" \\* MERGEFORMAT', placeholder, 8, GREY)
+    if two:
+        hp.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        _add_two_col_header_line(hp, short, placeholder)
+    else:
+        hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        set_run(hp.add_run(short + '　'), 8, False, GREY)
+        # 右上角動態篇名（與一般版一致，跟隨 Heading 2 篇標題）
+        add_field(hp, 'STYLEREF "Heading 2" \\* MERGEFORMAT', placeholder, 8, GREY)
     bottom_border(hp)
-    # 偶數頁：同內容靠左，配合 mirrorMargins 落在外側（奇偶頁眉對稱）
+    # 偶數頁：單欄同內容靠左配合 mirrorMargins 落外側；雙欄與奇數頁一致，
+    # 讓「原文｜白話對照」欄名固定對齊兩欄起點。
     clear_part(sec.even_page_header)
     ehp = sec.even_page_header.paragraphs[0]
-    ehp.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    set_run(ehp.add_run(short + '　'), 8, False, GREY)
-    add_field(ehp, 'STYLEREF "Heading 2" \\* MERGEFORMAT', placeholder, 8, GREY)
+    if two:
+        ehp.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        _add_two_col_header_line(ehp, short, placeholder)
+    else:
+        ehp.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        set_run(ehp.add_run(short + '　'), 8, False, GREY)
+        add_field(ehp, 'STYLEREF "Heading 2" \\* MERGEFORMAT', placeholder, 8, GREY)
     bottom_border(ehp)
     fp = sec.footer.paragraphs[0]
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -331,15 +366,17 @@ def iter_segments(items, is_hebian):
 def add_single(doc, items, is_hebian):
     for lab, src, tr, note in iter_segments(items, is_hebian):
         lines = [x for x in src.split('\n') if x.strip()]
+        diag = EK.is_diagram(src, tr)
+        dsz = min([EK._fit_pt(x) for x in lines] or [9.0]) if diag else BODY_PT
         for i, line in enumerate(lines):
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.space_after = Pt(0)
-            p.paragraph_format.line_spacing = Pt(LINE_PT)
+            p.paragraph_format.line_spacing = Pt(dsz + 2) if diag else Pt(LINE_PT)
             if i == 0 and lab:
                 add_text(p, '【%s】' % lab, LABEL_PT, True, INK)
-            add_text(p, line, BODY_PT, False, INK)
+            add_text(p, line, dsz, False, INK, font=EK.DIAG_FONT if diag else None)
         tlines = [x for x in tr.split('\n') if x.strip()]
         for i, line in enumerate(tlines):
             p = doc.add_paragraph()
@@ -374,40 +411,24 @@ def add_two_col(doc, items, is_hebian):
     tbl = None
 
     def emit_full(lab, src, tr):
-        """圖表：跨兩欄全寬合併一列，原文框圖＋白話說明，避免擠在窄欄折行。"""
-        row = tbl.add_row()
-        EK.no_row_split(row)
-        cell = row.cells[0].merge(row.cells[1])
-        cell.width = Cm(COL_TOTAL_CM)
-        first = True
-        if lab:
-            lp = cell.paragraphs[0]
-            first = False
-            lp.paragraph_format.space_before = Pt(0)
-            lp.paragraph_format.space_after = Pt(0)
-            lp.paragraph_format.line_spacing = 1.0
-            add_text(lp, '【%s】' % lab, LABEL_PT, True, INK)
-        for line in [x for x in src.split('\n') if x.strip()]:
-            p = cell.paragraphs[0] if first else cell.add_paragraph()
-            first = False
-            p.paragraph_format.space_before = Pt(0)
-            p.paragraph_format.space_after = Pt(0)
-            p.paragraph_format.line_spacing = 1.0
-            add_text(p, line, 9, False, INK)
-        for line in [x for x in tr.split('\n') if x.strip()]:
-            p = cell.add_paragraph()
-            p.paragraph_format.left_indent = Cm(0.3)
-            p.paragraph_format.space_before = Pt(0)
-            p.paragraph_format.space_after = Pt(0)
-            p.paragraph_format.line_spacing = 1.0
-            add_text(p, line, 9, False, TR_INK)
-        cell_border(cell, 'bottom')
+        """圖表：跨兩欄全寬合併列，與一般版／合編共用 EK.emit_diagram_full。"""
+        def _diag_border(cell):
+            cell_border(cell, 'left', color='888888', sz='4')
+            cell_border(cell, 'right', color='888888', sz='4')
+            cell_border(cell, 'bottom')
+        EK.emit_diagram_full(
+            tbl, lab, src, tr, total_cm=COL_TOTAL_CM,
+            src_color=INK, tr_color=TR_INK, label_color=INK,
+            border_fn=_diag_border)
 
     def emit_pair(lab, src, tr, note):
         row = tbl.add_row()
-        # 不使用 cantSplit：篇界改回底本座標後每篇各自成表，LibreOffice 對
-        # cantSplit 表格在分頁邊界會把開頭數行推到頁底與頁腳重疊而丟失
-        # （實測尼鈔/義鈔雙欄各漏 7/5 段）；允許行拆分可避免內容被裁切。
+        # 2026-12-28 依使用者決定：影印版雙欄不使用 w:cantSplit。
+        # 加 cantSplit 雖可消除跨頁「單欄空白＋孤兒短行」，但頁利用率下降使
+        # 原本 362–397 頁的雙欄冊越過 MAX_PAGES=400，被 emit_booklet 對半切分，
+        # 雙欄由 12 冊增至 19 冊（全線 26→33 冊）。為維持「每冊 ≤400 頁、26 冊」
+        # 規格，此處不設 cantSplit；欄名改置頁首，不佔內文高度。
+        # 一般版（export_kaiti_books／export_hebian_books）不受影響，仍保留 no_row_split。
         left, right = row.cells[0], row.cells[1]
         left.width = Cm(LW); right.width = Cm(RW)
         for i, line in enumerate([x for x in src.split('\n') if x.strip()]):
@@ -430,13 +451,15 @@ def add_two_col(doc, items, is_hebian):
             add_text(p, line, TR_PT, False, TR_INK)
         if tr.strip():
             cell_border(right, 'left', color='777777', sz='8')
+        cell_border(left, 'left', color='888888', sz='4')
+        cell_border(right, 'right', color='888888', sz='4')
         cell_border(left, 'bottom')
         cell_border(right, 'bottom')
         if note:
             p = right.add_paragraph()
             add_text(p, '補註：' + note.strip().replace('\n', ' '), 10, False, TR_INK)
 
-    for lab, src, tr, note in iter_segments(items, is_hebian):
+    for lab, src, tr, note in EK.coalesce_diagram_items(list(iter_segments(items, is_hebian))):
         if not src.strip() and not tr.strip():
             continue
         if tbl is None:
@@ -449,6 +472,8 @@ def add_two_col(doc, items, is_hebian):
                 e.set(qn('w:w'), val); e.set(qn('w:type'), 'dxa'); cm.append(e)
             tbl._tbl.tblPr.append(cm)
             tbl.columns[0].width = Cm(LW); tbl.columns[1].width = Cm(RW)
+            # 2026-12-28：欄名「原文｜白話對照」改置頁首（_add_two_col_header_line），
+            # 不另加 w:tblHeader 表格列，避免每頁多一列高度而把雙欄冊數逼過 400 頁上限。
         if EK.is_diagram(src, tr):
             # 原文散文、白話附重繪框圖：拆成對照列＋全寬圖列，保留雙欄對照線
             if sum(1 for c in src if c in EK.DIAGRAM_CHARS) < 2:
@@ -477,7 +502,7 @@ def build_body_docx(title, series, short, heads, groups, is_hebian, two):
     doc = Document()
     setup_document(doc)
     # 直接把首節設為正文節（不另加 NEW_PAGE 分節，否則會多一張空白首頁）
-    setup_body_section(doc.sections[0], short, heads[0] if heads else '')
+    setup_body_section(doc.sections[0], short, heads[0] if heads else '', two=two)
     last_head = None
     for _vol, head, items in groups:
         if head != last_head:
@@ -992,8 +1017,10 @@ def main():
                     continue
                 hit.add((prefix, layout))
             old = json.load(io.open(INDEX, encoding='utf-8'))
+            # 部分重建只替換本次涵蓋的 (edition, layout, book)，其餘版本／書保留
             kept = [it for it in old['items']
-                    if (it.get('edition'), it.get('layout')) not in hit]
+                    if (it.get('edition'), it.get('layout')) not in hit
+                    or (a.book and it.get('book') != a.book)]
             made = kept + all_made
         idx = {'max_pages': MAX_PAGES, 'editions': len(EDITIONS),
                'books': len(BOOKS), 'volumes': len(made), 'items': made}

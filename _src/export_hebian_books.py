@@ -184,14 +184,20 @@ def _single_body(doc, items):
             first_chapter = False
             continue
         _h, label, src, tr, note = it
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        p.paragraph_format.space_before = Pt(1)
-        p.paragraph_format.space_after = Pt(0)
-        p.paragraph_format.line_spacing = 1.0
-        EK.set_run(p.add_run('【%s】' % label), EK.LABEL_PT, True,
-                   EK.LABEL_COLORS.get(label, EK.SRC_COLOR))
-        EK.add_text(p, src, EK.BODY_PT, False, EK.SRC_COLOR)
+        slines = [x for x in (src or '').split('\n') if x.strip()]
+        diag = EK.is_diagram(src, tr)
+        dsz = min([EK._fit_pt(x) for x in slines] or [9.0]) if diag else EK.BODY_PT
+        for si, line in enumerate(slines):
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.space_before = Pt(1 if si == 0 else 0)
+            p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.line_spacing = Pt(dsz + 2) if diag else 1.0
+            if si == 0:
+                EK.set_run(p.add_run('【%s】' % label), EK.LABEL_PT, True,
+                           EK.LABEL_COLORS.get(label, EK.SRC_COLOR))
+            EK.add_text(p, line, dsz, False, EK.SRC_COLOR,
+                        font=EK.DIAG_FONT if diag else None)
         if tr:
             p2 = doc.add_paragraph()
             p2.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -225,31 +231,10 @@ def _flush_two_col(doc, pairs):
     tbl.autofit = False
     for i, w in enumerate((LW, RW)):
         tbl.columns[i].width = Cm(w)
-    for label, src, tr, note in pairs:
+    for label, src, tr, note in EK.coalesce_diagram_items(pairs):
         if EK.is_diagram(src, tr):
-            # 框圖：跨兩欄全寬合併一列，避免擠在 6.84cm 窄欄折行錯亂
-            row = tbl.add_row()
-            EK.no_row_split(row)
-            cell = row.cells[0].merge(row.cells[1])
-            cell.width = Cm(18.0)
-            first = True
-            if label:
-                lp = EK._cell_para(cell, first, gap=0)
-                first = False
-                lp.paragraph_format.line_spacing = 1.0
-                EK.set_run(lp.add_run('【%s】' % label), EK.LABEL_PT, True,
-                           EK.LABEL_COLORS.get(label, EK.SRC_COLOR))
-            for line in [x for x in (src or '').split('\n') if x.strip()]:
-                p = EK._cell_para(cell, first, gap=0)
-                first = False
-                p.paragraph_format.line_spacing = 1.0
-                EK.add_text(p, line, 9, False, EK.SRC_COLOR)
-            for line in [x for x in (tr or '').split('\n') if x.strip()]:
-                p = EK._cell_para(cell, False, gap=0)
-                p.paragraph_format.left_indent = Cm(0.3)
-                p.paragraph_format.line_spacing = 1.0
-                EK.add_text(p, line, 9, False, EK.TR_COLOR)
-            EK._cell_bottom_border(cell)
+            # 框圖：跨兩欄全寬合併列，與一般版／影印版共用 EK.emit_diagram_full
+            EK.emit_diagram_full(tbl, label, src, tr)
             continue
         row = tbl.add_row()
         EK.no_row_split(row)

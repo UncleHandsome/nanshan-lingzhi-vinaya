@@ -1,14 +1,16 @@
 # -*- coding: utf-8 -*-
-"""全量交付物 QA：一般版 52 份 DOCX/PDF、13 個 ZIP（含影印版 6 包）、manifest 僅供參考。
+"""全量交付物 QA：一般版 54 份 DOCX＋54 份 PDF、影印版合訂 2 份 PDF、ZIP 與 manifest（僅供參考）。
 
 用 Python 3.14 執行（需 python-docx／pypdf）：
-  python -X utf8 _src/qa_all_outputs.py
+  python -X utf8 _src/qa_all_outputs.py              # 含 14 個 ZIP 檢查
+  python -X utf8 _src/qa_all_outputs.py --no-bundles # PDF 模式（未重打包 ZIP）略過 ZIP 段
 
 檢查項目：
   - DOCX：ZIP 結構、無 JUSTIFY(w:jc=both)、內文非空
   - PDF：可讀、頁數 >=1、可抽取文字
   - 合編 12 卷：單欄/雙欄 DOCX+PDF 都必須有足量本文，拒絕空檔
-  - 13 個 ZIP：testzip 通過
+  - 影印版合訂：尼鈔・義鈔合訂本 PDF 2 份存在且可讀
+  - 14 個 ZIP：testzip 通過（--no-bundles 略過）
   - manifest：未同步時僅印出與本機不符數，不計入錯誤
 """
 import collections
@@ -89,14 +91,27 @@ for layout in ('單欄', '雙欄'):
             check(t > 1000, '合編內文過短(%d)：%s' % (t, fn))
     print(layout, '合編每段數', {v: expect[v] for v in EB.VOLS})
 
+print('== 影印版合訂 ==')
+for layout in ('單欄', '雙欄'):
+    fn = '四分比丘尼鈔・四分律拾毗尼義鈔_%s_合訂本.pdf' % layout
+    p = os.path.join(B, '白話對照本', '影印版_合訂', fn)
+    check(os.path.exists(p), '缺影印版合訂本：%s' % fn)
+    if os.path.exists(p):
+        n, t = pdf_info(p)
+        check(n >= 1 and t > 100, '影印版合訂本異常(pages=%d,text=%d)：%s' % (n, t, fn))
+print('合訂 PDF 2 份')
+
 print('== ZIP ==')
-zips = sorted(glob.glob(os.path.join(B, '打包下載_ZIP', '*.zip')))
-# 一般版 7（全部＋五書＋備覽）＋影印版 6（全部＋五書）＋離線版網站 1 = 14
-check(len(zips) == 14, 'ZIP 數量 %d ≠ 14' % len(zips))
-for p in zips:
-    with zipfile.ZipFile(p) as z:
-        check(z.testzip() is None, 'ZIP 損壞：%s' % os.path.basename(p))
-print('ZIP', len(zips))
+if '--no-bundles' in sys.argv[1:]:
+    print('（PDF 模式未重打包 ZIP，略過 ZIP 檢查）')
+else:
+    zips = sorted(glob.glob(os.path.join(B, '打包下載_ZIP', '*.zip')))
+    # 一般版 7（全部＋五書＋備覽）＋影印版 6（全部＋五書）＋離線版網站 1 = 14
+    check(len(zips) == 14, 'ZIP 數量 %d ≠ 14' % len(zips))
+    for p in zips:
+        with zipfile.ZipFile(p) as z:
+            check(z.testzip() is None, 'ZIP 損壞：%s' % os.path.basename(p))
+    print('ZIP', len(zips))
 
 print('== manifest（未同步時僅供參考，不計入錯誤）==')
 man = json.load(io.open(os.path.join(B, 'docs', 'download_manifest.json'), encoding='utf-8'))

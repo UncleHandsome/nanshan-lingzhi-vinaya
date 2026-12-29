@@ -16,7 +16,7 @@
 
 | 類別 | 程式 | 入口／用途 |
 |:--|:--|:--|
-| 總入口 | `build_all.py` | 守門→資源同步→網站→一般版 Word/PDF→影印版→打包→離線版→下載頁→QA→可選 Release |
+| 總入口 | `build_all.py` | 守門→（可選 `--site`）靜態網站→全部 PDF（一般版＋合編＋影印版＋合訂）→（可選）打包／離線／下載頁→QA→可選 `--release` |
 | 定稿守門／QA | `canonical_guard.py`、`validate_site.py`、`qa_photocopy.py`、`qa_all_outputs.py` | 七書受保護欄位與列數、網站 pair／錨點／資源、影印版 26 冊、全量產出 |
 | 材料與回覆套用 | `render_prompt_page.py`、`mk_gepian_txt.py`、`apply_reply_all.py`、`apply_gepian_reply.py`、`sync_dinggao_raw.py`、`trim_gepian_txt.py`、`docx_to_reply.py` | 兩遍提示詞／審閱稿切分、回覆寫回定稿、底本座標同步（含 `source == raw` 就地核對）、已回覆稿清理、Word 回流 |
 | 網站產生 | `render_canonical_cb.py`、`build_pian_volume_map.py`、`site_hebian.py`、`site_hebian2.py`、`yf22_rebuild_20261219.py`、`site_hebian_chapters.py`、`site_chapters.py`、`build_search_index.py`、`build_nav_data.py`、`split_by_section.py`、`rebuild_after_edit.py`、`render_static.py` | 五書與合編卷頁／章節頁、搜尋與導航、局部重建、靜態首頁 |
@@ -26,20 +26,22 @@
 
 **資產與手冊（7 檔）**：`hb_align.json`（合編對位）、`site.css`、`nav.js`、`search.js`、`ui.js`（網站靜態資源，由 `build_all.py` 同步到 `docs/`）、`審閱翻譯流程手冊_20261220.md`、`翻譯流程_20261223.md`。
 
-> 2026-12-28 清理：77 份 `REPORT_*.md`、7 份 `_log_*.txt`、2 份舊審閱紀錄、10 支一次性／舊稽核或被取代的腳本（`export_pian_txt.py`、`make_beilan_materials.py`、`mk_retranslate_materials.py`、`make_beilan_dinggao.py`、`book_consistency.py`、`compress_pdfs.py`、`export_hebian_chapter_txt.py`、`local_corpus.py`、`recheck_scan.py`、`check_final_merge.py`［第 1 項已併入 `sync_dinggao_raw.py`］）、1 份被取代的舊流程手冊（`回覆套用標準流程_20261211.md`）、3 個未被程式引用的舊資料asset（`pua_map.json`、`pua_map_extra.json`、`seg_split_overrides.tsv`），另把 `note_render.py` 併入 `site_assets.py`。原檔備份在專案外 `C:\Users\lionc\OneDrive\桌面\XW\_清理備份_20261228\_src_整理_20261228`；歷史以 `git log` 查，勿復活進 `_src/`。
+> 2026-12-28 清理：77 份 `REPORT_*.md`、7 份 `_log_*.txt`、2 份舊審閱紀錄、10 支一次性／舊稽核或被取代的腳本（`export_pian_txt.py`、`make_beilan_materials.py`、`mk_retranslate_materials.py`、`make_beilan_dinggao.py`、`book_consistency.py`、`compress_pdfs.py`、`export_hebian_chapter_txt.py`、`local_corpus.py`、`recheck_scan.py`、`check_final_merge.py`［第 1 項已併入 `sync_dinggao_raw.py`］）、1 份被取代的舊流程手冊（`回覆套用標準流程_20261211.md`）、3 個未被程式引用的舊資料asset（`pua_map.json`、`pua_map_extra.json`、`seg_split_overrides.tsv`），另把 `note_render.py` 併入 `site_assets.py`。原檔備份已依指示刪除，歷史以 `git log` 查，勿復活進 `_src/`。
 
 ## 資料流
 
 ```text
 定稿/*.jsonl（唯一來源）
-  ├─→ render_canonical_cb.py / site_hebian2.py / yf22 / 章節頁 → docs/<book>/
+  ├─→ render_canonical_cb.py --map-only → 定稿/*_key_pian.json（影印版分篇依據）
   ├─→ export_kaiti_books.py / export_hebian_books.py → 白話對照本/（一般版 WORD/PDF）
   ├─→ export_photocopy_books.py → 白話對照本/影印版_*（黑白影印版）
-  └─→ make_bundles.py → ZIP → yf30_sync_release_assets.py → GitHub Release
+  ├─→ export_combined_books.py → 白話對照本/影印版_合訂/（尼鈔・義鈔合訂本）
+  └─（--site）render_canonical_cb.py / site_hebian2.py / yf22 / 章節頁 → docs/<book>/
+       → make_bundles.py → ZIP → yf30_sync_release_assets.py → GitHub Release
                           → build_download_page.py → docs/download.html
 ```
 
-完整入口為 `_src/build_all.py`（守門→網站→一般版→影印版→打包→離線版→QA）。
+完整入口為 `_src/build_all.py`：**預設只重出全部 PDF（一般版＋影印版＋合訂）＋QA，不動 `docs/`**；加 `--site` 才重建靜態網站與打包／離線版／下載頁；`--release` 隱含 `--site` 並同步 Release。
 
 ## 目前狀態（2026-12-28）
 

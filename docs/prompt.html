@@ -65,8 +65,8 @@ body.page-prompt .prompt-box { white-space: pre-wrap; }
 <li><b>套用回寫定稿</b>：一律用標準工具 <code>_src/apply_reply_all.py</code>：先 dry-run（errors 須為 0，
 warnings「內容不同者」人工核對），再加 <code>--apply</code>（串接寫回定稿→底本同步→trim→重建→驗證）。
 資持記無可靠底本，不同步。拆段／併段／改標籤等結構修正不得走回覆套用（見審閱手冊 §2.3）。</li>
-<li><b>網站與出書重建</b>：<code>python -X utf8 _src/build_all.py</code>（守門→網站→Word/PDF→打包→離線版→QA），
-任一步失敗即中止，不手改產出補洞；加 <code>--release</code> 才同步 GitHub Release（需 <code>GH_TOKEN</code> 環境變數）。</li>
+<li><b>網站與出書重建</b>：<code>python -X utf8 _src/build_all.py</code>（預設只重出全部 PDF：守門→一般版／合編／影印版／合訂→QA，不動網站）；加 <code>--site</code> 才重建靜態網站（含打包 ZIP、離線版、下載頁），加 <code>--release</code> 才同步 GitHub Release（需 <code>GH_TOKEN</code> 環境變數），
+任一步失敗即中止，不手改產出補洞。</li>
 <li><b>驗收</b>：<code>_src/canonical_guard.py</code> 六書 0 錯、<code>_src/validate_site.py</code> errors 0
 （SIZE 警告可忽略）；<code>source == raw</code>、未定位 0、重疊 0。</li>
 <li><b>記錄與清理</b>：材料與結果放同一批次資料夾；收尾跑 <code>_src/cleanup_workspace.py</code>

@@ -1,6 +1,6 @@
 # AGENTS.md — 南山律典白話專案：維護者手冊
 
-最後更新：2026-12-28（_src 清理收斂、影印版欄名移頁首與 cantSplit 取捨、全線重建提交與 Release 同步）
+最後更新：2026-12-29（`build_all.py` 預設只重出全部 PDF、靜態網站改 `--site` 選項；影印版合訂併入 PDF 流程）
 對象：接手維護的人與 AGENT（不假設你是本專案專家）。
 **第一次接手先看 §0.6 絕對禁區、§1.3 十五分鐘檢查、§2 兩遍流程、§2.2 操作指引；細節查 `_src/審閱翻譯流程手冊_20261220.md`（第二遍）與 `_src/翻譯流程_20261223.md`（第一遍），不要猜。**
 
@@ -177,11 +177,12 @@ python -X utf8 _src/apply_reply_all.py --reply <回覆檔> --book <book> --apply
 3. 沒錯誤才跑正式版：同一指令最後加 `--apply`。跑完等它自己結束，中間不要關閉 PowerShell 視窗。
 4. 最後跑 §1.3 的兩行驗證，errors 0 才算完成；並依 §4 選擇性提交本批檔案。
 
-**情況 B：沒有新回覆，只想把現有定稿重新產出網站／Word／PDF**
+**情況 B：沒有新回覆，只想把現有定稿重新產出 PDF／網站**
 
-1. 跑 `python -X utf8 _src/build_all.py`，等全部跑完（含 Word/PDF 與影印版重出，影印版約 20+ 分鐘；不要中途關視窗）。只改網站不動定稿時，改用 §3.2 最小流程，不要跑全量。
-2. 若在 PDF 步驟失敗，多半是沒裝 LibreOffice：裝好後重跑即可，不是資料壞掉。
-3. 跑完用 §1.3 的 `validate_site.py` 確認 errors 0。
+1. 只重出全部 PDF（一般版＋影印版，約 19 分鐘）：`python -X utf8 _src/build_all.py`。流程＝守門 → 更新 key→篇映射（map-only，不寫網頁）→ 六書／合編／影印版 Word/PDF → 影印版合訂 → 影印版 QA → 全量 QA；**預設完全不動 `docs/`、不重打包 ZIP**。
+2. 要連靜態網站一起重建（含打包 ZIP、離線版、下載頁，約 21 分鐘）：加 `--site`；要同步 Release 加 `--release`（隱含 `--site`）。只改網站不動定稿時，改用 §3.2 最小流程。
+3. 若在 PDF 步驟失敗，多半是沒裝 LibreOffice：裝好後重跑即可，不是資料壞掉。
+4. 跑完看終端「全量 QA」是否 `ALL OK`；有重建網站時再跑 §1.3 的 `validate_site.py` 確認 errors 0（流程已內建）。
 
 **情況 C：要產第一遍重翻材料**
 
@@ -196,24 +197,28 @@ python -X utf8 _src/apply_reply_all.py --reply <回覆檔> --book <book> --apply
 ## 3. 網站、出書與打包
 
 ```powershell
-python -X utf8 _src/build_all.py            # 守門→網站→Word/PDF→打包→離線版→QA
-python -X utf8 _src/build_all.py --release  # 另同步 GitHub Release（需 GH_TOKEN 環境變數）
+python -X utf8 _src/build_all.py            # 只重出全部 PDF（一般版＋影印版）＋QA，不動網站
+python -X utf8 _src/build_all.py --site     # 另重建靜態網站（含打包 ZIP、離線版、下載頁）
+python -X utf8 _src/build_all.py --release  # 完整重建（同 --site）並同步 GitHub Release（需 GH_TOKEN）
 ```
 
 - `build_all.py` 串接順序（任一步失敗即中止，不要手改產出補洞）：
 
 ```text
 ① 定稿守門 canonical_guard.py（七書）
-② 靜態資源同步 _src → docs
-③ 網站：render_canonical_cb.py（五書：戒疏／業疏／尼鈔／義鈔／備覽）
+② 靜態網站（只有 --site／--release 才跑）：靜態資源同步 _src → docs
+   → render_canonical_cb.py（五書：戒疏／業疏／尼鈔／義鈔／備覽）
    → build_pian_volume_map.py → site_hebian2.py（合編卷頁）
    → yf22_rebuild_20261219.py（五書）→ site_hebian_chapters.py（合編章節頁）
    → build_search_index.py → build_nav_data.py → validate_site.py
-④ 一般版 Word/PDF：export_kaiti_books.py（六書＋備覽）、export_hebian_books.py（合編）
-⑤ 黑白影印版：export_photocopy_books.py → qa_photocopy.py
-⑥ 打包與下游：make_bundles.py → manifest／下載頁（兩輪）
-   → make_offline_site.py／make_single_file_site.py → 全量 QA qa_all_outputs.py
-⑦ 可選 --release：make_release.py＋yf30_sync_release_assets.py
+   （預設 PDF 模式只跑 render_canonical_cb.py --map-only 更新 key→篇映射，不寫 docs）
+③ 全部 PDF：export_kaiti_books.py（六書＋備覽）、export_hebian_books.py（合編）
+   → export_photocopy_books.py（黑白影印版）→ export_combined_books.py（影印版合訂）
+   → qa_photocopy.py
+④ 打包與下游（只有 --site／--release 才跑）：make_bundles.py → manifest／下載頁（兩輪）
+   → make_offline_site.py／make_single_file_site.py
+⑤ 全量 QA qa_all_outputs.py（PDF 模式加 --no-bundles 略過 ZIP 段）
+⑥ 可選 --release：make_release.py＋yf30_sync_release_assets.py＋下載頁＋最終 QA
 ```
 
 - 單書局部重建、EXPECT 常數修改規則見審閱手冊 §2.7。尼鈔／義鈔有人工切分（尼鈔已切 8/9、義鈔內嵌切分），重建前先備份 `docs/` 並驗證 pair 數與非目標內容。
@@ -250,6 +255,9 @@ python -X utf8 _src/build_all.py --release  # 另同步 GitHub Release（需 GH_
 **重建指令**（專案根目錄；Word→PDF 需 LibreOffice `soffice`）
 
 ```powershell
+# 0) 全部 PDF 一次重出（六書＋合編＋影印版＋合訂）＋QA；預設不動網站，加 --site 才重出網站與下游
+python -X utf8 _src/build_all.py
+
 # 1) 全量重建（單＋雙欄，約 20+ 分鐘）；重寫影印版_index.json 並清掉不在 index 的孤兒檔
 python -X utf8 _src/export_photocopy_books.py
 
@@ -289,7 +297,7 @@ python -X utf8 _src/build_download_page.py
 
 ### 3.2 網站閱讀工具列與靜態資源（v93，2026-12-24）
 
-- 靜態資源以 `_src/` 為源：`site.css`→`docs/style.css`、`nav.js`、`search.js`、`ui.js`。`build_all.py` 開頭會自動同步；**只改網頁資源、不重出書時**要手動複製這幾支到 `docs/`。
+- 靜態資源以 `_src/` 為源：`site.css`→`docs/style.css`、`nav.js`、`search.js`、`ui.js`。`build_all.py --site` 開頭會自動同步；**只改網頁資源、不重出書時**要手動複製這幾支到 `docs/`。
 - 資源版本號在 `_src/site_assets.py` 的 `ASSET_VERSION`（現 `'93'`）。升版：改常數 → 同步資源到 `docs/` → 把 `docs/**/*.html` 內 `?v=<舊>` 與 `data-nav-version="<舊>"` 批次換新號 → 跑 `validate_site.py` → 重出離線包並同步 Release。**只改網站時不要重出 Word/PDF**。
 - 頂欄 `.topbar` **必須維持單行**（使用者明確要求）；`.tb-readtools` 直屬 `.topbar`、`flex: 0 0 auto` 不壓縮，段別按鈕組 `.tb-labelseg` 以 `order:-1` 排最前。讓位階梯見 `site.css` 檔末（1420→1320→1220→1120→960→720）。
 - 正文標楷體 `DFKai-SB`；原文 `--fs-o: calc(var(--fs) * 1.06)`（約 19px）、白話 `--fs-t: var(--fs)`（18px），`--fs` 滑桿同步縮放兩者；圖表段保留 `NSimSun` 等寬維持框線對齊。
@@ -369,7 +377,7 @@ python -X utf8 _src/build_download_page.py
 
 ## 7. 修訂歷程索引
 
-逐輪明細以 `git log` 為準。歷史批次 `REPORT_*.md`、`_log_*.txt`、舊審閱紀錄與 9 支已退役腳本已於 2026-12-28 清理（原檔備份在專案外 `C:\Users\lionc\OneDrive\桌面\XW\_清理備份_20261228`），不再放回 `_src/`。
+逐輪明細以 `git log` 為準。歷史批次 `REPORT_*.md`、`_log_*.txt`、舊審閱紀錄與 9 支已退役腳本已於 2026-12-28 清理（原檔備份亦已依指示刪除，僅存 git 歷史），不再放回 `_src/`。
 
 | 輪次 | 日期 | 重點 | 結果 |
 |:--|:--|:--|:--|
@@ -383,7 +391,8 @@ python -X utf8 _src/build_download_page.py
 | 手冊整理 | 2026-12-27 | 全文重寫：兩遍流程口徑釐清（LOW/HIGH 只屬審閱稿）、§3.1 去重、錯位輪次歸位、基準更新 | — |
 | 多輪圖表／校訂 | 2026-12-28 | 重寫〈結界圖〉／〈戒場大界圖〉文字示意、補《可學九句三品表》／《七滅諍對應四諍九品總表》等、修義理歸屬與圖示引註；`qa_photocopy.py` 期望值與 `coalesce_diagram_items` 同源 | `aa1cd5b` 定稿與產生器修復 |
 | 版面定案 | 2026-12-28 | 影印版雙欄欄名移頁首、左右外框保留；實測 `cantSplit` 後依使用者決定不加回，收斂 26 冊（最多 397 頁） | `aa1cd5b` |
-| 清理與重建 | 2026-12-28 | 工作區大清（7,457＋342 退役檔，備份專案外）、`_src` 由 149 收斂至 48 檔（`check_final_merge` 就地合併、`note_render` 併入 `site_assets`）、全線重建、Release 123 檔同步、三份文件重整 | `d4418f9` 重建、`350dd42` Release 同步、`d36c59c` 文件整理；本版手冊 |
+| 清理與重建 | 2026-12-28 | 工作區大清（7,457＋342 退役檔，備份專案外）、`_src` 由 149 收斂至 48 檔（`check_final_merge` 就地合併、`note_render` 併入 `site_assets`）、全線重建、Release 123 檔同步、三份文件重整 | `d4418f9` 重建、`350dd42` Release 同步、`d36c59c` 文件整理 |
+| PDF 優先模式 | 2026-12-29 | `build_all.py` 預設只重出全部 PDF（一般版＋影印版＋合訂），靜態網站改 `--site` 選項、`--release` 隱含 `--site`；`render_canonical_cb.py` 加 `--map-only`；`qa_all_outputs.py` 加 `--no-bundles` 與合訂檢查；合訂本同步至最新影印版 | 本版手冊 |
 
 ---
 
@@ -473,7 +482,7 @@ python -X utf8 _src/docx_to_reply.py 待更新WORD\<改好的檔名>.docx --book
 python -X utf8 _src/apply_reply_all.py --reply 待更新WORD\<檔名>_回覆.txt --book <書代號>
 python -X utf8 _src/apply_reply_all.py --reply 待更新WORD\<檔名>_回覆.txt --book <書代號> --apply
 
-# 5) 重建網站與 Word/PDF，跑驗收
+# 5) 重出全部 PDF，跑驗收（要同步更新網站時加 --site）
 python -X utf8 _src/build_all.py
 python -X utf8 _src/canonical_guard.py
 python -X utf8 _src/validate_site.py

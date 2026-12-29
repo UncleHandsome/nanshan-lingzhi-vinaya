@@ -132,15 +132,16 @@ git status --short
 
 任何一項不符（含缺檔、列數不同、errors > 0）：停手，把完整輸出貼回報給使用者，不要自行修定稿或 `docs/`。
 
-### 第 5 步（選配但建議）：試跑完整重建一次
+### 第 5 步（選配但建議）：試跑重建一次
 
 ```powershell
-python -X utf8 _src/build_all.py
+python -X utf8 _src/build_all.py          # 只重出全部 PDF（一般版＋影印版＋合訂）＋QA
+python -X utf8 _src/build_all.py --site   # 另重建靜態網站與打包／離線／下載頁
 ```
 
-- 這會重新產生網站、Word／PDF、黑白影印版（26 冊）與打包檔，全線約 21 分鐘，不要中途關視窗；中斷可能留下寫一半的損壞 DOCX，需重出並跑 QA。
+- 預設只重出全部 PDF（約 19 分鐘），不動 `docs/`；加 `--site` 才會重新產生網站、ZIP 打包與離線版（全線約 21 分鐘）。都不要中途關視窗；中斷可能留下寫一半的損壞 DOCX，需重出並跑 QA。
 - 若失敗在 PDF／LibreOffice 步驟：B-3 裝好 LibreOffice 後重跑即可；其餘步驟失敗先依 `AGENTS.md` 第 8 節對照表排查，查不到就停手回報。
-- 重跑後再次執行 `validate_site.py` 確認 errors 0；產出差異若只是時間／排版造成且驗證通過，照第 4 節紀律選擇性回報，不要自動 commit 全部產出。
+- 有重建網站時，重跑後再次執行 `validate_site.py` 確認 errors 0；產出差異若只是時間／排版造成且驗證通過，照第 4 節紀律選擇性回報，不要自動 commit 全部產出。
 
 ### 第 6 步：回報給使用者（固定格式）
 
@@ -160,7 +161,7 @@ python -X utf8 _src/build_all.py
 
 - 操作手冊：專案根目錄 `AGENTS.md`（原則、流程、禁區、常見錯誤對照表）。
 - 收到審閱回覆要更新網站：照 `AGENTS.md` §2.2 情況 A，**先 dry-run 檢查、errors 歸零才 `--apply`**。
-- 只想重新產網站／Word／PDF：`python -X utf8 _src/build_all.py`（見 `AGENTS.md` §2.2 情況 B；只改網頁不動定稿時用 §3.2 最小流程，不要重出 Word/PDF）。
+- 只想重新產 PDF：`python -X utf8 _src/build_all.py`（預設只重出全部 PDF，不動網站）；要連網站一起重建加 `--site`（見 `AGENTS.md` §2.2 情況 B；只改網頁不動定稿時用 §3.2 最小流程，不要重出 Word/PDF）。
 - 影印版重建／只改網站資源的流程見 `AGENTS.md` §3.1、§3.2；打包上傳 Release 用 `yf30_sync_release_assets.py`（需 `GH_TOKEN`）。
 - 提交程式／文件修改：`git status` 先看懂，只 add 本次真改的檔案，push 前再跑一次兩個驗證腳本。
 
@@ -194,7 +195,7 @@ python -X utf8 _src/build_all.py
 1. 使用者把改好的單書版 DOCX（只改白話段落，不要動原文、不要增刪／合併段落、檔名不要改）放進專案根目錄的 `待更新WORD/`，並告訴 Agent 書別。
 2. Agent 跑 `python -X utf8 _src/docx_to_reply.py 待更新WORD\<檔名>.docx --book <書代號>`，產生回覆 txt 與差異報告。
 3. Agent 先看差異報告（變更合理、警告可接受）→ 跑 `apply_reply_all.py` dry-run（errors 0）→ 沒問題才 `--apply` 寫回定稿。
-4. Agent 跑 `build_all.py` 重建網站與 Word／PDF，再跑 `canonical_guard.py` 與 `validate_site.py` 驗收，最後跑 E-1 的清理收尾。
+4. Agent 跑 `build_all.py` 重出全部 PDF（需要時加 `--site` 重建網站），再跑 `canonical_guard.py`（有重建網站時再跑 `validate_site.py`）驗收，最後跑 E-1 的清理收尾。
 5. 合編版 DOCX 不支援此流程（腳本會拒絕），資持記／合編的修改改走審閱 txt 流程（`AGENTS.md` 第 2 節）。
 
 ---

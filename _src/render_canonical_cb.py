@@ -495,6 +495,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--book', choices=sorted(BOOKS))
     ap.add_argument('--apply', action='store_true', help='把已產生的 .new 原子替換成 .html')
+    ap.add_argument('--map-only', action='store_true',
+                    help='只更新 定稿/<book>_key_pian.json（供影印版分篇），不產生、不改動任何網頁')
     ap.add_argument('--compare', action='store_true',
                     help='離線對照：四書全 row 比較 pairs_legacy() 與 extract_blocks()'
                          '（只讀，不寫頁；有真差異回傳非 0）')
@@ -677,6 +679,20 @@ def main():
                 core = title.split('　', 1)[-1].replace('（續）', '').strip()
                 if core and core in (r.get('source') or ''):
                     pian_override[str(r.get('key'))] = vol_display[v].get(nxt, nxt)
+
+        if args.map_only:
+            # 只收集 key→(卷,篇) 映射（與頁面第二遍同源），不輸出任何頁面；
+            # 供不重建網站的 PDF 流程刷新影印版分篇依據。
+            for v, _a, _b in intervals:
+                local = per_vol_marks[v]
+                for r in vol_rows[v]:
+                    ck = chunk_of(r['raw_start'], local, '卷首')
+                    KEY_PIAN.setdefault(book, {})[str(r.get('key'))] = dict(
+                        vol=v, pian=pian_override.get(str(r.get('key')),
+                                                       vol_display[v].get(ck, ck)))
+            print('%s key→篇映射（map-only，不寫頁面）：%d 列'
+                  % (short, len(KEY_PIAN.get(book, {}))))
+            continue
 
         # ── 第二遍：輸出頁面 ──
         for v, a, b in intervals:

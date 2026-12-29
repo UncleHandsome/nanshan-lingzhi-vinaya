@@ -10,6 +10,7 @@
   python -X utf8 _src/build_all.py --release    # 完整重建（同 --site）並同步 GitHub Release（需 GH_TOKEN）
 """
 import argparse
+import glob
 import io
 import json
 import os
@@ -31,6 +32,51 @@ def run(name, cmd):
     if r.returncode != 0:
         raise SystemExit('%s 失敗（exit %d），流程中止' % (name, r.returncode))
     print('--- %s 完成（%.1fs）---' % (name, time.time() - t), flush=True)
+
+
+def print_done(do_site, release):
+    """完成摘要：列出本次產出與接下來可用的指令。"""
+    print('\n' + '=' * 56)
+    print('重建完成：%s' % ('完整（靜態網站＋全部 PDF＋打包）' if do_site else '全部 PDF（一般版＋影印版＋合訂）'))
+    print('=' * 56)
+    try:
+        gen = len(glob.glob(os.path.join(B, '白話對照本', '標楷_*_PDF', '*.pdf')))
+        idx = json.load(io.open(os.path.join(B, '白話對照本', '影印版_index.json'),
+                                encoding='utf-8'))
+        items = idx.get('items', [])
+        mx = max([it.get('pages', 0) for it in items] or [0])
+        print('本次產出：')
+        print('  一般版 PDF %d 份（白話對照本/標楷_單欄_PDF、標楷_雙欄_PDF）' % gen)
+        print('  黑白影印版 %d 冊、最多 %d 頁（白話對照本/影印版_單欄_*、影印版_雙欄_*）'
+              % (len(items), mx))
+        print('  影印版合訂本 2 份（白話對照本/影印版_合訂）')
+        if do_site:
+            print('  靜態網站 docs/、打包 ZIP、離線版與下載頁')
+        else:
+            print('  （docs/ 未動、打包 ZIP 未重打包）')
+    except Exception:
+        pass
+    print('\n接下來還可以：')
+    if not do_site:
+        print('  • 重建靜態網站（含打包 ZIP、離線版、下載頁）：')
+        print('      python -X utf8 _src/build_all.py --site')
+        print('  • 完整重建並同步 GitHub Release（需 GH_TOKEN）：')
+        print('      python -X utf8 _src/build_all.py --release')
+    elif not release:
+        print('  • 同步 GitHub Release（需 GH_TOKEN；會再跑一次完整重建）：')
+        print('      python -X utf8 _src/build_all.py --release')
+    else:
+        try:
+            man = json.load(io.open(os.path.join(B, 'docs', 'download_manifest.json'),
+                                    encoding='utf-8'))
+            print('  • Release 已同步：%s' % man.get('release_url', ''))
+        except Exception:
+            pass
+    print('  • 檢視本次變更，選擇性提交（不要 git add -A）：')
+    print('      git status --short')
+    print('  • 清理退役暫存（先看白名單清單，再加 --apply）：')
+    print('      python -X utf8 _src/cleanup_workspace.py')
+    print()
 
 
 def main():
@@ -107,7 +153,7 @@ def main():
         run('Release 同步', [PY, '-X', 'utf8', os.path.join(S, 'yf30_sync_release_assets.py')])
         run('下載頁（最終）', [PY, '-X', 'utf8', os.path.join(S, 'build_download_page.py')])
         run('最終 QA', [PY314, '-X', 'utf8', os.path.join(S, 'qa_all_outputs.py')])
-    print('\n全部完成。', flush=True)
+    print_done(do_site, a.release)
 
 
 if __name__ == '__main__':

@@ -97,18 +97,19 @@ def build_index(nav):
                             % (out, v, html.escape(v)) for v in vols)
             nunit = '%d 卷' % len(vols)
         by = (html.escape(author) + '　·　' if author else '') + nunit
-        # 書卡特設連結（如義鈔科判 kepan.html）：由 nav.json specials 單一來源驅動
+        # 書卡特設連結（如各科判 kepan.html）：由 nav.json specials 單一來源驅動，
+        # 放在「章節（N）」摺疊列右側，不佔書名列
         specials = ''.join(
-            '<a class="card-special" href="%s/%s.html" title="%s">%s ↗</a>'
-            % (out, sp[1], html.escape(sp[0]), html.escape(sp[0]))
+            '<a class="card-special" href="%s/%s.html" title="%s">科判 ↗</a>'
+            % (out, sp[1], html.escape(sp[0]))
             for sp in (nav.get('specials') or {}).get(out, []) if len(sp) >= 2)
         by_out[out] = ('<section class="card">'
                        '<div class="cardhead"><h2><a href="%s/index.html">%s</a></h2>'
-                       '%s<span class="cardmeta">%s</span></div>'
-                       '<details class="homechaps"><summary>章節（%d）</summary>'
+                       '<span class="cardmeta">%s</span></div>'
+                       '<details class="homechaps"><summary>章節（%d）%s</summary>'
                        '<div class="grp">%s</div></details></section>'
-                       % (out, html.escape(title), specials, by,
-                          len(chs) if chs else len(vols), links))
+                       % (out, html.escape(title), by,
+                          len(chs) if chs else len(vols), specials, links))
     left = ''.join(by_out[x] for x in ('hebian', 'jieshu', 'yeshu') if x in by_out)
     right = ''.join(by_out[x] for x in ('nicao', 'yichao', 'beilan') if x in by_out)
     parts.append('<div class="home-grid"><div class="home-col">%s</div>'

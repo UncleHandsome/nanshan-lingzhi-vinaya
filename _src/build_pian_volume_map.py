@@ -189,6 +189,13 @@ def main():
               % (book, len(items), len(cross), sum(it['pairs'] for it in items), unmapped))
         for it in cross:
             print('   跨卷 %s → %s' % (it['label'], '、'.join(it['vols'])))
+    # 守住不變量：任何一本书的映射為空即中止，絕不把空映射覆寫到既有檔
+    # （空的 pian_volume_map.json 會讓三鈔 kepan.html 整頁變空殼）。
+    empty = [k for k, v in out.items() if not v]
+    if len(out) < 7 or empty:
+        raise SystemExit('篇→卷映射不完整（書數 %d，空書 %s）：'
+                         '請確認 site_chapters／site_hebian_chapters 已寫回 nav.json.chapters，'
+                         '拒絕覆寫 %s' % (len(out), empty, OUT))
     io.open(OUT, 'w', encoding='utf-8', newline='\n').write(
         json.dumps(out, ensure_ascii=False, indent=1) + '\n')
     print('已寫', OUT)

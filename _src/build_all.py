@@ -115,7 +115,6 @@ def main():
         for bk in ('jieshu', 'yeshu', 'nicao', 'yichao', 'beilan', 't1895'):
             run('渲染 %s（產生 key→篇映射）' % bk,
                 [PY, '-X', 'utf8', os.path.join(S, 'render_canonical_cb.py'), '--book', bk, '--apply'])
-        run('篇→卷映射 JSON', [PY, '-X', 'utf8', os.path.join(S, 'build_pian_volume_map.py')])
         run('合編卷頁（定稿→docs/hebian）', [PY, '-X', 'utf8', os.path.join(S, 'site_hebian2.py')])
         # yf22 的 hebian 分支會走通用 site_chapters.py，會覆掉 site_hebian_chapters.py
         # 所做的「被卷切斷短段併回」；合編必須只交給自己的章節產生器。
@@ -123,6 +122,9 @@ def main():
         run('網站重建（六書）', [PY, '-X', 'utf8', os.path.join(S, 'yf22_rebuild_20261219.py'),
                             'yeshu', 'jieshu', 'nicao', 'yichao', 'beilan', 't1895'])
         run('合編章節頁（含短段併回）', [PY, '-X', 'utf8', os.path.join(S, 'site_hebian_chapters.py')])
+        # 篇→卷映射必須在 site_chapters／site_hebian_chapters 寫回 nav.json.chapters 之後執行：
+        # 放在之前會讀到中斷重建留下的空 chapters，把映射與三鈔科判總表一起清空。
+        run('篇→卷映射 JSON', [PY, '-X', 'utf8', os.path.join(S, 'build_pian_volume_map.py')])
         # 三鈔科判對位：定稿/<book>_kepan_align.json 是人工對位唯一權威，
         # 只由 apply_kepan_split_match.py 驗收寫回，build 一律直接讀取、
         # 不跑也不跳過任何 DP（DP 只寫 .dp.json 草稿，見 align_kepan.py／align_xia_dp.py）。

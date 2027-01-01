@@ -53,9 +53,10 @@ BOOKSETS = {
     'nicao': ('nicao',),
     'yichao': ('yichao',),
     'beilan': ('beilan',),
+    't1895': ('t1895',),
 }
 PATHS = {b: os.path.join(B, '定稿', b + '.jsonl') for b in
-         ('xingshichao', 'zhichi', 'yeshu', 'jieshu', 'nicao', 'yichao', 'beilan')}
+         ('xingshichao', 'zhichi', 'yeshu', 'jieshu', 'nicao', 'yichao', 'beilan', 't1895')}
 
 SENT_END = set('。！？」』…')
 CJK = re.compile(r'[\u4e00-\u9fff\uf900-\ufaff\u3400-\u4dbf]')

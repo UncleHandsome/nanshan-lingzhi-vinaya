@@ -73,6 +73,7 @@ BOOKS = {
     'nicao': ['_flat'],
     'yichao': ['_flat'],
     'beilan': ['_flat'],
+    't1895': ['_flat'],
 }
 
 STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
@@ -115,8 +116,9 @@ EXTRA_PAGES = {'yichao': {'kepan.html'}, 'nicao': {'kepan.html'},
 # 2026-12-25 戒疏第001冊校對：根治 22 處 00_卷首_0001-g* 補洞列與後列 segments[0] 律文
 # 重複（重複律文 seg 移除、正規白話移至 g 列）；pair/search -23（27768→27745），
 # 定稿列數／source／raw_* 不變，非內容流失，為重複列清除。
-EXPECT_PAIRS = 27745
-EXPECT_SEARCH = 27745
+# 2027-01-01 第八書 t1895《量處輕重儀》上線：新增 243 pairs/search（LQ0001–LQ0243）。
+EXPECT_PAIRS = 27988
+EXPECT_SEARCH = 27988
 
 BOX = re.compile(r'[┌┐└┘│─├┤┬┴┼]')
 SIZE_WARN = 1.0 * 1024 * 1024
@@ -125,7 +127,7 @@ H2_RE = re.compile(r'<h2 class="sec"([^>]*)>(.*?)</h2>', re.S)
 ID_RE = re.compile(r'\bid="([^"]+)"')
 STEM_RE = re.compile(r'^.+__p\d+\.html$')
 H1_RE = re.compile(r'<h1[^>]*>')
-FLAT_BOOKS = {'hebian', 'jieshu', 'yeshu', 'nicao', 'yichao', 'beilan'}
+FLAT_BOOKS = {'hebian', 'jieshu', 'yeshu', 'nicao', 'yichao', 'beilan', 't1895'}
 
 
 def han(s):
@@ -246,6 +248,9 @@ def check_punct(rel, main, book, bad):
         if pids and pids[-1] in sids:
             continue
         if book == 'jieshu' and re.match(r'【[^】]+】【(?:目錄|條目)】', x):
+            continue
+        # t1895 底本無句讀之刊記／署款段（如「貞享五年…謹書于…方丈」），忠實保留底本原字
+        if book == 't1895' and re.search(r'(?:謹書于|緝敘|重更條理)', x):
             continue
         nh = len(han(x))
         punct = len(re.findall(r'[，。；：、！？]', x))

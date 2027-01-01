@@ -112,7 +112,7 @@ def main():
         print('靜態資源已同步 _src → docs')
         # 篇→卷映射：渲染器先匯出 key→(卷,篇)，再據此建立 pian_volume_map.json。
         # 必須在章節頁產生「之前」完成，篇頁的「下載本篇」按鈕才會讀到最新映射。
-        for bk in ('jieshu', 'yeshu', 'nicao', 'yichao', 'beilan'):
+        for bk in ('jieshu', 'yeshu', 'nicao', 'yichao', 'beilan', 't1895'):
             run('渲染 %s（產生 key→篇映射）' % bk,
                 [PY, '-X', 'utf8', os.path.join(S, 'render_canonical_cb.py'), '--book', bk, '--apply'])
         run('篇→卷映射 JSON', [PY, '-X', 'utf8', os.path.join(S, 'build_pian_volume_map.py')])
@@ -120,8 +120,8 @@ def main():
         # yf22 的 hebian 分支會走通用 site_chapters.py，會覆掉 site_hebian_chapters.py
         # 所做的「被卷切斷短段併回」；合編必須只交給自己的章節產生器。
         # yf22 內部會再跑一次渲染器（key→篇映射冪等，不怕重複）。
-        run('網站重建（五書）', [PY, '-X', 'utf8', os.path.join(S, 'yf22_rebuild_20261219.py'),
-                            'yeshu', 'jieshu', 'nicao', 'yichao', 'beilan'])
+        run('網站重建（六書）', [PY, '-X', 'utf8', os.path.join(S, 'yf22_rebuild_20261219.py'),
+                            'yeshu', 'jieshu', 'nicao', 'yichao', 'beilan', 't1895'])
         run('合編章節頁（含短段併回）', [PY, '-X', 'utf8', os.path.join(S, 'site_hebian_chapters.py')])
         # 尼鈔（X0723 允堪尾綴起字）：單調 DP 對位
         run('nicao 科判逐科對位',
@@ -144,7 +144,7 @@ def main():
         run('網站驗證', [PY, '-X', 'utf8', os.path.join(S, 'validate_site.py')])
     if not do_site and not a.site_only:
         # 不重建網站：只刷新影印版分篇依據的 key→篇映射（map-only，不寫 docs 頁面）
-        for bk in ('jieshu', 'yeshu', 'nicao', 'yichao', 'beilan'):
+        for bk in ('jieshu', 'yeshu', 'nicao', 'yichao', 'beilan', 't1895'):
             run('更新 %s key→篇映射（map-only）' % bk,
                 [PY, '-X', 'utf8', os.path.join(S, 'render_canonical_cb.py'), '--book', bk, '--map-only'])
 

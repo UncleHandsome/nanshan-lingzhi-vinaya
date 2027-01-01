@@ -46,9 +46,10 @@ BOOK_TITLES = {
     'nicao': '四分比丘尼鈔',
     'yichao': '四分律拾毗尼義鈔',
     'beilan': '南山律在家備覽略編',
+    't1895': '量處輕重儀',
     'hebian': '四分律行事鈔資持記・句級合編',
 }
-BOOK_ORDER = ['xingshichao', 'jieshu', 'yeshu', 'zhichi', 'nicao', 'yichao', 'beilan', 'hebian']
+BOOK_ORDER = ['xingshichao', 'jieshu', 'yeshu', 'zhichi', 'nicao', 'yichao', 'beilan', 't1895', 'hebian']
 
 PAIR_START = re.compile(r'<div class="pair(?:[^"]*)"([^>]*)>')
 HEAD_RE = re.compile(r'<h2 class="sec"[^>]*>(.*?)</h2>', re.S)

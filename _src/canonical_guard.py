@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """定稿守門：所有下游產出前先執行，錯誤直接擋下，不再逐案補檔。
 
-檢查（七書）：
+檢查（八書）：
   1. key 不重複
   2. han(source) == TXT_句讀校定/<book>.txt 的 [raw_start:raw_end]
   3. 列序 raw_start 單調且不重疊
@@ -35,6 +35,7 @@ ALLOWED = {
     'nicao': ['卷上', '卷中', '卷下'],
     'yichao': ['卷上', '卷中'],
     'beilan': ['全書'],  # 全書一冊，不依掃描冊界分卷
+    't1895': ['全書'],   # 量處輕重儀，全書一冊
 }
 KEY_VOL = re.compile(r'^\d+[a-z]?_(卷[一二三四]|上|中|下)')
 KEY_JY = re.compile(r'^\d+[a-z]?_卷([一二三四])')
@@ -286,7 +287,7 @@ def errors_of(book):
     for r in rows:
         k = r['key']
         # 底本座標只對兩大部有定義；其餘書的 raw 座標属另一套底本，不在此強制。
-        if book in ('jieshu', 'yeshu', 'beilan'):
+        if book in ('jieshu', 'yeshu', 'beilan', 't1895'):
             if han(r.get('source', '')) != base[r['raw_start']:r['raw_end']]:
                 errs.append('%s 原文與底本切片不符' % k)
         if not (r.get('source') or '').strip():

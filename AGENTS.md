@@ -1,10 +1,10 @@
 # AGENTS.md — 南山律典白話專案：維護者手冊
 
-最後更新：2027-01-01（義鈔 X0746／尼鈔 X0723 對位科判；業疏 X0728／戒疏 X0714 底本原書排科直接抽取；`build_all.py --site-only`）
+最後更新：2027-01-01（新增第八書 t1895《量處輕重儀》243 列定稿與 22 章節網站；義鈔 X0746／尼鈔 X0723 對位科判；業疏 X0728／戒疏 X0714 底本原書排科直接抽取；`build_all.py --site-only`）
 對象：接手維護的人與 AGENT（不假設你是本專案專家）。
 **第一次接手先看 §0.6 絕對禁區、§1.3 十五分鐘檢查、§2 兩遍流程、§2.2 操作指引；細節查 `_src/審閱翻譯流程手冊_20261220.md`（第二遍）與 `_src/翻譯流程_20261223.md`（第一遍），不要猜。**
 
-專案現有 **七書**：六書（行事鈔、戒疏、業疏、尼鈔、義鈔、資持記）＋**南山律在家備覽略編（備覽，`beilan`）**；備覽只進一般版與網站，不在黑白影印版範圍（§3.1）。
+專案現有 **八書**：六書（行事鈔、戒疏、業疏、尼鈔、義鈔、資持記）＋**南山律在家備覽略編（備覽，`beilan`）**＋**量處輕重儀（`t1895`）**；備覽與量處輕重儀只進網站，不在黑白影印版範圍（§3.1）。
 
 | 章節 | 何時看 |
 |:--|:--|
@@ -26,7 +26,7 @@
 ### 0.1 唯一資料來源
 
 ```text
-定稿/*.jsonl              唯一資料來源（七書定稿，見 §1.1）
+定稿/*.jsonl              唯一資料來源（八書定稿，見 §1.1）
 TXT_句讀校定/<book>.txt   底本原文（句讀校定本，raw 座標以此為準）
 TXT/<書>.txt              CBETA 原始純文字（查證底本原字用）
 ```
@@ -49,7 +49,7 @@ TXT/<書>.txt              CBETA 原始純文字（查證底本原字用）
 source == raw（定稿漢字序列與底本切片一致）
 未定位 0、重疊 0
 缺口如實列出，不得假補洞歸零
-canonical_guard.py 七書 0 錯
+canonical_guard.py 八書 0 錯
 validate_site.py errors 0
 ```
 
@@ -65,7 +65,7 @@ validate_site.py errors 0
 
 - `.workbuddy-ai/`：其他 AI 工具的記憶資料，與本專案無關，**不要刪、不要改、不要讀取後外傳**。
 - 金鑰／Token 檔：`.cbeta_key`、`.gh_token`、`.gemini_key`、`.qwen_key`、`.deepseek_key` 等（留本機、不入版控、不打包對外）。
-- `TXT_句讀校定/` 七書底本（`jieshu/yeshu/xingshichao/zhichi/nicao/yichao/beilan.txt`）與 `TXT/` 原檔：底本唯一實體在這裡（git 沒有備份）。
+- `TXT_句讀校定/` 八書底本（`jieshu/yeshu/xingshichao/zhichi/nicao/yichao/beilan/t1895.txt`）與 `TXT/` 原檔：底本唯一實體在這裡（git 沒有備份）。
 - `定稿/*.jsonl`：權威資料，只能透過 §2 的標準工具寫回，不要用記事本手改格式、不要整檔覆蓋。
 - `docs/`：不要手改任何 HTML（見 §0.5）。
 
@@ -77,7 +77,7 @@ validate_site.py errors 0
 
 | 路徑 | 作用 | 版控 |
 |:--|:--|:--:|
-| `定稿/*.jsonl` | 七書定稿，唯一資料來源 | 追蹤 |
+| `定稿/*.jsonl` | 八書定稿，唯一資料來源 | 追蹤 |
 | `_src/` | 現行管線（43 支 py，全部在執行鏈上）＋2 份流程手冊＋4 個網站靜態資源＋`hb_align.json`，共 50 檔；分組清單見 `README_專案結構.md` | 追蹤 |
 | `docs/` | 網站輸出（產生器產出，禁手改） | 追蹤 |
 | `白話對照本/` | Word／PDF 成品（一般版 4 目錄＋黑白影印版 4 目錄＋`影印版_合訂/`） | 追蹤 |
@@ -91,7 +91,7 @@ validate_site.py errors 0
 
 名詞速解：**定稿**＝權威譯文資料（`定稿/*.jsonl`）；**底本**＝句讀校定原文（`TXT_句讀校定/`）；**翻譯材料**＝第一遍重翻用、白話留空的 txt；**審閱稿**＝第二遍送審、附現成白話的 txt；**回覆**＝譯者／審閱者改好的 txt；**同步**＝把定稿原文對回底本座標；**trim**＝刪掉已回覆完的審閱檔；**守門**＝`canonical_guard.py` 的定稿檢查。
 
-### 1.1 七書定稿現況
+### 1.1 八書定稿現況
 
 | 書 | 定稿 | 列數 | 底本同步 |
 |:--|:--|:--:|:--:|
@@ -102,10 +102,12 @@ validate_site.py errors 0
 | 尼鈔 | `定稿/nicao.jsonl` | 808 | 有 |
 | 義鈔 | `定稿/yichao.jsonl` | 364 | 有 |
 | 備覽 | `定稿/beilan.jsonl` | 2,601 | 有（`TXT_句讀校定/beilan.txt`；代號 `BL0001`…、`vol=全書`） |
+| 量處輕重儀 | `定稿/t1895.jsonl` | 243 | 有（`TXT_句讀校定/t1895.txt`；CBETA T1895，代號 `LQ0001`–`LQ0243`、`vol=全書`） |
 
 - 戒疏補入律文段不翻譯（譯文留空、網站顯示「（本段尚未白話）」、羯磨文綠色標示），維持空譯文政策。
 - 戒疏既有未解（unresolved）5 列，同步時需 `--allow-unresolved` 並在報告註明：`09a_卷二下之二_0023`、`11b_卷三上之二_0043`、`JE-G09`、`16a_卷四上之一_0052`、`16c_卷四上之一_0046`。
 - 備覽 2026-12-23 新增：只進網站與一般版 Word/PDF，**不在黑白影印版範圍**；其定稿 `source == raw` 對 `TXT_句讀校定/beilan.txt`。
+- 量處輕重儀 2027-01-01 新增：CBETA T1895（大正藏第 45 冊，唐道宣緝敘，含日本貞享五年新刻序／後序），243 段／22,473 漢字，由 `_src/mk_t1895_materials.py` 產 1500 字材料、`_src/build_t1895_dinggao.py` 依 `rep.txt` 建列；**只進網站**（22 章節），不在 PDF／ZIP／Release 範圍；其定稿 `source == raw` 對 `TXT_句讀校定/t1895.txt`。
 - 合編本（行事鈔＋資持記句級對照）由兩書定稿生成，無獨立定稿檔。
 
 ### 1.2 定稿模型與命名
@@ -125,8 +127,8 @@ python -X utf8 _src/validate_site.py
 git status --short
 ```
 
-- 第 1 行應顯示七書列數（4609／2799／2118／4345／808／364／2601）並寫「定稿守門通過：7 本、0 錯」。
-- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；2027-01-01 基準：`pages 122 (all html 127) anchors 112 pairs 27745 brbr 0 punct 0 search 27745 searchbad 0 errors 0 warns 5 v94`。
+- 第 1 行應顯示八書列數（4609／2799／2118／4345／808／364／2601／243）並寫「定稿守門通過：8 本、0 錯」。
+- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；2027-01-01 t1895 上線後基準：`pages 146 (all html 151) anchors 134 pairs 27988 brbr 0 punct 0 search 27988 searchbad 0 errors 0 warns 13 v98`。
 - 第 3 行是尚未提交的修改清單：**不要 `git add -A` 整包提交**，先看懂再選擇性提交（§4）。
 - 任何一行報錯：先停手，保留完整錯誤訊息，回報交付者，不要自行改資料／改網頁硬湊通過。
 
@@ -165,7 +167,7 @@ python -X utf8 _src/apply_reply_all.py --reply <回覆檔> --book <book> --apply
 
 - 一律用 `apply_reply_all.py`（串接 `apply_gepian_reply.py` → `sync_dinggao_raw.py` → `trim_gepian_txt.py` → 重建 → `validate_site.py`），**不要手寫一次性 apply 腳本**。完整規則見審閱手冊第 2 節。
 - **底本同步方向固定「定稿 source → 底本」**，只改定稿 `raw_*` 不改底本內容之外的東西；資持記不同步。同日重跑同步備份已存在會中止，先改名保留舊備份再跑（手冊 §2.5）。
-- `--book` 對照（七書統一口徑）：`xingshichao`、`zhichi`、`jieshu`、`yeshu`、`nicao`、`yichao`、`beilan`；**額外** `hebian`＝行事鈔＋資持記（合編為預設，單書務必明寫）。
+- `--book` 對照（八書統一口徑）：`xingshichao`、`zhichi`、`jieshu`、`yeshu`、`nicao`、`yichao`、`beilan`、`t1895`；**額外** `hebian`＝行事鈔＋資持記（合編為預設，單書務必明寫）。
 - 每批把回覆檔與批次紀錄放自建的批次資料夾（用完依 §9 清掉，不再於 `_src/` 累積 `REPORT_*.md`）。
 
 ### 2.2 非專業操作指引（三種最常見情況）
@@ -206,7 +208,7 @@ python -X utf8 _src/build_all.py --release  # 完整重建（同 --site）並同
 - `build_all.py` 串接順序（任一步失敗即中止，不要手改產出補洞）：
 
 ```text
-① 定稿守門 canonical_guard.py（七書）
+① 定稿守門 canonical_guard.py（八書）
 ② 靜態網站（只有 --site／--release 才跑）：靜態資源同步 _src → docs
    → render_canonical_cb.py（五書：戒疏／業疏／尼鈔／義鈔／備覽）
    → build_pian_volume_map.py → site_hebian2.py（合編卷頁）

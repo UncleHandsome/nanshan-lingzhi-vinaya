@@ -30,6 +30,7 @@ BOOKS = [
     ('nicao', '四分比丘尼鈔', '唐·道宣律師　述'),
     ('yichao', '四分律拾毗尼義鈔', '唐·道宣律師　撰'),
     ('beilan', '南山律在家備覽略編', '民國・弘一律師　撰'),
+    ('t1895', '量處輕重儀', '唐・道宣律師　緝敘'),
 ]
 TITLES = {b[0]: b[1] for b in BOOKS}
 AUTHORS = {b[0]: b[2] for b in BOOKS}
@@ -64,7 +65,7 @@ def build_index(nav):
         '<section class="homehero">',
         '<div class="homehero-head">',
         '<h1>南山律典<span class="hh-sep">・</span>白話對照</h1>',
-        '<p class="homehero-sub">南山律典（行事鈔資持記、戒疏、羯磨疏濟緣記、尼鈔、義鈔、在家備覽略編）的白話對照本，逐段原文與白話並列；'
+        '<p class="homehero-sub">南山律典（行事鈔資持記、戒疏、羯磨疏濟緣記、尼鈔、義鈔、在家備覽略編、量處輕重儀）的白話對照本，逐段原文與白話並列；'
         '原文採 CBETA 電子佛典（大正藏／卍續藏）。</p>',
         '</div>',
         '<div class="homehero-bar">',
@@ -111,12 +112,12 @@ def build_index(nav):
                        % (out, html.escape(title), by,
                           len(chs) if chs else len(vols), specials, links))
     left = ''.join(by_out[x] for x in ('hebian', 'jieshu', 'yeshu') if x in by_out)
-    right = ''.join(by_out[x] for x in ('nicao', 'yichao', 'beilan') if x in by_out)
+    right = ''.join(by_out[x] for x in ('nicao', 'yichao', 'beilan', 't1895') if x in by_out)
     parts.append('<div class="home-grid"><div class="home-col">%s</div>'
                  '<div class="home-col">%s</div></div>' % (left, right))
     return SA.page('目錄', ''.join(parts), body_class='page-home',
                    book_short='目錄', book_label='南山律典・白話對照',
-                   description='南山律典白話對照：行事鈔資持記、戒疏、羯磨疏濟緣記、尼鈔、義鈔、在家備覽略編。')
+                   description='南山律典白話對照：行事鈔資持記、戒疏、羯磨疏濟緣記、尼鈔、義鈔、在家備覽略編、量處輕重儀。')
 
 
 # ── 搜尋 ────────────────────────────────────────────────────

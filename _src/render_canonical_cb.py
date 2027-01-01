@@ -88,6 +88,13 @@ BOOKS = {
         vols=('全書',),
         pat=r'$^',
         rows_vol=True),
+    't1895': dict(
+        name='量處輕重儀', short='量處輕重儀',
+        author='唐·道宣律師　緝敘',
+        raw='TXT_句讀校定/t1895.txt',
+        vols=('全書',),
+        pat=r'$^',
+        rows_vol=True),
 }
 
 LABELS = ('疏文', '記文', '鈔文', '律文', '註文', '序文', '羯磨文', '說明')
@@ -477,6 +484,15 @@ def build_section_marks(book, raw, hpos, body_start):
         # 篇界落在段中間時該段歸前篇。定稿 chunk 仍為最深綱目標題（Word 目錄用），網站只以篇分頁。
         marks = [(0, '卷首'), (4390, '宗體篇'), (45004, '持犯篇'),
                  (87312, '懺悔篇'), (90885, '別行篇'), (114579, '附文')]
+    elif book == 't1895':
+        # 節界取定稿 chunk 第一次出現的 raw_start（與材料章節標籤一致）
+        rows = [json.loads(x) for x in io.open(os.path.join(C, 't1895.jsonl'), encoding='utf-8') if x.strip()]
+        seen = set()
+        for r in rows:
+            ch = r.get('chunk') or ''
+            if ch and ch not in seen:
+                seen.add(ch)
+                marks.append((r['raw_start'], ch))
     marks.sort()
     return marks
 
@@ -785,6 +801,7 @@ def main():
                           description='%s　%s：原文與白話逐段對照。' % (name, v),
                           style_suffix=('&d=3' if book == 'beilan' else ''))
             page_path = os.path.join(B, 'docs', book, v + '.html')
+            os.makedirs(os.path.dirname(page_path), exist_ok=True)
             io.open(page_path + '.new', 'w', encoding='utf-8', newline='\n').write(out)
             total_pairs += pairs_n
             total_missing += missing

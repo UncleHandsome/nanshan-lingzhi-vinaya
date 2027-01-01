@@ -126,8 +126,11 @@ EXTRA_PAGES = {'yichao': {'kepan.html'}, 'nicao': {'kepan.html'},
 #   實測 29175（28767+408）：串流核對鈔 4949＋記 4342＝9291 全數渲染、零遺失；
 #   與手估 29176 差的 1 為合編 units 重映射後既有渲染正規化（9 筆 build_ji 一貫
 #   不入串流列：8 筆 a 尾碼列＋9382 卷尾標題，改掛前後行為相同，非本次回歸）。
-EXPECT_PAIRS = 29175
-EXPECT_SEARCH = 29175
+# 2027-01-02 戒疏／業疏合段人工判斷回覆套用（apply_manual_split_reply.py）：
+#   669 案（業疏 194／戒疏 475）依人工指定的 893 個切點拆開既有 segments，
+#   定稿列數不變（4609／2799），pair/search +893（29175→30068）；零文字增刪。
+EXPECT_PAIRS = 30068
+EXPECT_SEARCH = 30068
 
 BOX = re.compile(r'[┌┐└┘│─├┤┬┴┼]')
 SIZE_WARN = 1.0 * 1024 * 1024

@@ -19,6 +19,7 @@ import json
 import os
 import re
 import time
+from collections import defaultdict
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
@@ -29,17 +30,23 @@ VARIANTS = str.maketrans({
     '祗': '祇', '巳': '已', '它': '他', '𢍉': '卑', '䔉': '蒜', '胷': '胸',
     '葢': '蓋', '牀': '床', '廻': '迴', '汙': '污',
     '摠': '總', '衆': '眾', '虗': '虛', '爲': '為', '註': '注',
+    # 2027-01-01 補：X0714/X0728 排科串與 X0713/X0727 樹名用字差異（歸一到排科本用字）
+    '𨳝': '閏', '𣑽': '梵', '煑': '煮', '淫': '婬', '厨': '廚', '藉': '籍',
 })
-ORD_RE = r'(?:初|[二三四五六七八九十]+)'
+# 序數只認「初／十X／單一字」，絕不貪婪吞併科名開頭的數字（舊版 `[二三四五六七八九十]+`
+# 把「二七戒不同」的「二七」整個當序數剝掉，core 只剩「戒不同」而誤中上一串「五戒不同」）。
+ORD_RE = r'(?:初|十[一二三四五六七八九]|[二三四五六七八九十])'
 # 剝除科首「二元下／三高下／二注X下／二下」起字標記（保留序號以便與原書排科精確對位），
 # 惟須在其後仍有實質科名（至少 1 字）時才剝除，以免誤傷「就下」無後文者。
 XIA_PREFIX_RE = re.compile(r'^(' + ORD_RE + r')(?:注?[一-鿿]下(?=[一-鿿])|下(?=[一-鿿]))')
-STRIP_ORD_RE = re.compile(r'^' + ORD_RE + r'(?=[一-鿿]{2})')
+STRIP_ORD_RE = re.compile(r'^(?:初|十[一二三四五六七八九]|[二三四五六七八九十])(?=[一-鿿]{2})')
 
 
 def norm(s):
     s = re.sub(r'[○〇▲]|（[^）]*）|\([^)]*\)|〔[^〕]*〕|\[[A-Z]\d+\]|．.*', '', s or '')
-    s = re.sub(r'[^一-鿿]', '', s).translate(VARIANTS)
+    # 先歸一異體（𨳝 等擴展區字不在 一-鿿 內，必須在刪除非漢字前替換）
+    s = s.translate(VARIANTS)
+    s = re.sub(r'[^一-鿿]', '', s)
     return XIA_PREFIX_RE.sub(r'\1', s)
 
 
@@ -205,6 +212,66 @@ def load_shu_pairs(book, stem):
     return out
 
 
+def collapse_rescue(native, rows, min_group=8):
+    """塌陷群救援：同一排科錨點被 ≥min_group 個連續樹節點共用（多為 X0713/X0727 與
+    X0714/X0728 分卷邊界不同、整棵子樹在所屬卷內找不到排科）時，取該樹前序連續區段
+    在全書 native（自群錨點起、至區段後第一節點錨點止）重跑單調對齊，寫回 rows。"""
+    by_aid = defaultdict(list)
+    for i, r in enumerate(rows):
+        by_aid[r['_aid']].append(i)
+    fixed = skipped = 0
+    # 依樹前序處理各群：stem 守門需讀「群前一行」的最新 stem，先處理前面的群才可靠
+    for aid, idxs in sorted(by_aid.items(), key=lambda kv: kv[1][0]):
+        if len(idxs) < min_group:
+            continue
+        i0, i1 = min(idxs), max(idxs)
+        if i1 - i0 + 1 != len(idxs):
+            print('  塌陷群 %s 非連續（%d 節點散布），跳過自動救援' % (aid, len(idxs)))
+            skipped += 1
+            continue
+        j0 = next((k for k, r in enumerate(native) if r['_aid'] == aid), None)
+        if j0 is None:
+            continue
+        if i1 + 1 < len(rows):
+            nxt_aid = rows[i1 + 1]['_aid']
+            j1 = next((k for k, r in enumerate(native) if r['_aid'] == nxt_aid), len(native))
+            j1 = max(j1, j0 + 2)
+        else:
+            j1 = len(native)
+        sub = [(rows[k]['path'], rows[k]['tree_t']) for k in range(i0, i1 + 1)]
+        # 跨卷子樹的真正排科多在下一卷（如 X0713 卷二末子樹對 X0714 卷三 p005），
+        # 窗口按子樹規模放大，不受區段後第一錨點限制。
+        j1 = min(len(native), max(j1, j0 + max(60, 3 * len(sub))))
+        # 窗口起點收緊到「群前一行樹節點」的排科列：樹前序與排科順序單調一致，
+        # 群內節點的真正排科不可能早於前一行。直接用塌陷錨點 j0 起窗會把更早的
+        # 同名排科串放進候選，+5 單調獎勵讓邊界重複匹配勝出（戒疏「二注下牒釋」
+        # 曾因此誤回 p004、修正後又誤對同頁較早的「二牒釋二初戒緣」）。
+        jmap = {r['_aid']: k for k, r in enumerate(native)}
+        prev_aid = rows[i0 - 1]['_aid'] if i0 > 0 else None
+        j_prev = jmap.get(prev_aid)
+        w0 = j_prev if (j_prev is not None and j_prev < j1) else j0
+
+        def rescue_window(ws):
+            sub_native = native[ws:j1]
+            if len(sub_native) < 2:
+                return None, 0
+            return align_tree_list(sub, sub_native)
+
+        rs, na = rescue_window(w0)
+        if rs is None or na <= 1 or not any(r['exact'] for r in rs):
+            print('  塌陷群 %s（%d 節點）救援失敗：僅 %d 錨點，保留原位' % (aid, len(idxs), na))
+            skipped += 1
+            continue
+        for k, r2 in zip(range(i0, i1 + 1), rs):
+            rows[k].update({'_aid': r2['_aid'], 'stem': r2['stem'], 'ord': r2['ord'],
+                            'note': r2['note'], 'native_t': r2['native_t'],
+                            'exact': r2['exact']})
+        fixed += 1
+        print('  塌陷救援 %s：%d 節點 → %d 錨點（native %d..%d，窗起 %d）'
+              % (aid, len(idxs), na, w0, j1, j0))
+    return fixed, skipped
+
+
 def snap_next_shu_by_xia(book, native, rows):
     """修正 X0714/X0728 XML 偶見 [科] 落在前一個 <p> 尾端而早 1 段疏文的情況：
     若樹科含明確 X下 起字、當前疏文不含該起字（句首或句讀後皆無），
@@ -281,12 +348,23 @@ def main():
     for root in tree['roots']:
         for p, _t in flatten(root['c'], root['id']):
             rows.append(by_path[p])
+    rescued, skipped = collapse_rescue(native, rows)
     moved = snap_next_shu_by_xia(book, native, rows)
     if moved:
         write_json(align_p, native)
     p = os.path.join(B, '定稿', book + '_kepan_tree_align.json')
     write_json(p, rows)
-    print('%s：共 %d 樹科、%d 錨點、校準 %d 處 → %s' % (book, len(rows), tot_a, moved, p))
+    # 塌陷告警：仍被 ≥8 節點共用的錨點
+    from collections import defaultdict as _dd
+    resid = _dd(int)
+    for r in rows:
+        resid[r['_aid']] += 1
+    big = [(a, n) for a, n in resid.items() if n >= 8]
+    print('%s：共 %d 樹科、%d 錨點、塌陷救援 %d 群（跳過 %d）、校準 %d 處、殘餘塌陷群 %d → %s'
+          % (book, len(rows), tot_a, rescued, skipped, moved, len(big), p))
+    for a, n in sorted(big, key=lambda kv: -kv[1])[:10]:
+        ex = next(r for r in rows if r['_aid'] == a)
+        print('  殘餘塌陷 %s：%d 節點（%s %s ord%d）' % (a, n, ex['stem'], ex['note'], ex['ord']))
 
 
 if __name__ == '__main__':

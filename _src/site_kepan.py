@@ -129,6 +129,10 @@ KP_NOTES = {
         ('則序正流通', '底本作「則」，母科作「別」，兩處異文並存。'),
         ('二然下然六和釋', '底本重出「然」字，疑衍，存疑備考。'),
         ('二注釋', '底本作「二注釋」，相鄰同級皆作「二釋注」，體例不一。'),
+        ('刖配', '底本 X0713／X0714 作「刖配」，依體例疑為「列配」之訛，存疑備考。'),
+        ('品位作下', '底本 X0714 誤於「作便有犯」處斷科，「作便有犯」四字實屬上一科「餘七十六，並是止持」末句，存疑備考。'),
+        ('三戒單缺又下', '底本 X0714 誤於「又闕第三，捨還非用」首字斷章，前四戒疏文被割入後三戒一段，存疑備考。'),
+        ('二正明名下', '底本 X0713 作「二名下正明」，對應疏文起首無「名」字，疑底本有訛，存疑備考。'),
     ],
     'yeshu': [
         ('初明四僧秉法通塞', '底本標「(五)」，其下實有 8 項，子科數不符。'),
@@ -136,6 +140,10 @@ KP_NOTES = {
         ('初間相如可足', '底本作「間」，疑為「問」之訛，存疑備考。'),
         ('初引被所執', '底本作「被」，疑為「彼」之訛，存疑備考。'),
         ('初約法情往分', '底本作「往」，疑為「性」之訛，存疑備考。'),
+        ('二問自衣須否', '底本 X0728 作「衣」，X0727 作「二問自依須否」，疏文亦作「自身他依，復須依不」，疑當作「依」，存疑備考。'),
+        ('初通示兩位', '底本 X0727 標「(三)」，X0728 作「二」，其下實有 2 科，此依 X0728 顯示。'),
+        ('三通喻意', '底本 X0728 作「通喻意」，X0727 作「通論意」；此段會通《五百問》論意而非譬喻，疑當作「論」，存疑備考。'),
+        ('二善五德', '底本 X0727 作「善五德」，疏文作「二、差五德者」、記文作「次差五德」，疑「善」為「差」之形訛，存疑備考。'),
     ],
     'xingshichao': [
         ('八導俗化方篇第三十四', '底本 X0738 即作「第三十四」，依篇次實為「第二十四」，存疑備考。'),
@@ -597,6 +605,16 @@ def norm_kp_match(s):
     return re.sub(r'[^一-鿿]', '', s)
 
 
+def next_elem_id(base, seen):
+    """同一段前渲染多個同源節點時，產生 aid／aid-2／aid-3 …的唯一元素 ID。"""
+    if base not in seen:
+        return base
+    n = 2
+    while ('%s-%d' % (base, n)) in seen:
+        n += 1
+    return '%s-%d' % (base, n)
+
+
 def head_html(rec, short=None, back_id=None, depth=None, full_path='', struct=False,
               css_lv=None, indent_d=None, elem_id=None, is_paren_cue=False):
     """結構化科判行：序號／科名／N科／側欄定位紐，依深度分級。"""
@@ -624,12 +642,12 @@ def head_html(rec, short=None, back_id=None, depth=None, full_path='', struct=Fa
     st_cls = ' kp-struct' if struct else ''
     st_style = (' style="--d:%d"' % max(1, min(indent_d, 8))) if indent_d is not None else ''
     return ('<div class="kp-head lv%d%s" data-depth="%d" id="%s"%s%s%s%s>'
-            '%s<span class="kp-title">%s</span>%s%s%s'
+            '%s%s<span class="kp-title">%s</span>%s%s'
             '<button type="button" class="kp-locate" data-aid="%s" data-tn="%s" '
             'title="定位科判（Alt 開總表）" aria-label="定位科判">↗</button>'
             '</div>'
             % (lv, st_cls, lv, aid, cb_attr, path_attr, st_style, title_attr,
-               num_html, circle(p['title']), cue_html, cnt_html, ruwen_html,
+               num_html, cue_html, circle(p['title']), cnt_html, ruwen_html,
                aid, target))
 
 
@@ -894,10 +912,10 @@ def body_tools_html(page_rows, src_id, short_by_aid=None, depth_by_aid=None, dra
             num = ('<span class="kp-num">%s</span>' % circle(p['num'])) if p['num'] else ''
             cue = ('<span class="kp-cue">%s</span>' % esc(p['cue'])) if p['cue'] else ''
             cls = ' class="is-struct"' if e.get('struct') else ''
-            items.append('<li id="d-%s" data-aid="%s"%s style="--dl:%d"><a href="#%s">%s'
-                         '<span class="kp-title">%s</span>%s%s</a></li>'
+            items.append('<li id="d-%s" data-aid="%s"%s style="--dl:%d"><a href="#%s">%s%s'
+                         '<span class="kp-title">%s</span>%s</a></li>'
                          % (e['id'], e['id'], cls, max(0, min(e.get('dl', 0), 8)), e['id'],
-                            num, circle(p['title']), cue,
+                            num, cue, circle(p['title']),
                             ('<span class="kp-count">%d科</span>' % p['count']) if p['count'] else ''))
     else:
         min_d = min((depth_by_aid.get(r['_aid'], r['depth']) for r in page_rows), default=1)
@@ -907,9 +925,9 @@ def body_tools_html(page_rows, src_id, short_by_aid=None, depth_by_aid=None, dra
             d_rel = max(0, min(depth_by_aid.get(r['_aid'], r['depth']) - min_d, 8))
             num = ('<span class="kp-num">%s</span>' % circle(p['num'])) if p['num'] else ''
             cue = ('<span class="kp-cue">%s</span>' % esc(p['cue'])) if p['cue'] else ''
-            items.append('<li id="d-%s" data-aid="%s" style="--dl:%d"><a href="#%s">%s'
-                         '<span class="kp-title">%s</span>%s%s</a></li>'
-                         % (r['_aid'], r['_aid'], d_rel, r['_aid'], num, circle(p['title']), cue,
+            items.append('<li id="d-%s" data-aid="%s" style="--dl:%d"><a href="#%s">%s%s'
+                         '<span class="kp-title">%s</span>%s</a></li>'
+                         % (r['_aid'], r['_aid'], d_rel, r['_aid'], num, cue, circle(p['title']),
                             ('<span class="kp-count">%d科</span>' % p['count']) if p['count'] else ''))
     return (
         '<div class="kp-pagebar" id="kp-pagebar">'
@@ -1193,6 +1211,8 @@ def main():
     # 建立原生排科書 LCA 祖先展開所需索引（X0727／X0713 樹結構）
     tree_children, tree_node_t, tree_trow = {}, {}, {}
     primary_path_by_aid = {}
+    paths_by_aid = {}
+    path_eid = {}
     if trows:
         def idx_children(ns, path=''):
             for i, n in enumerate(ns):
@@ -1211,6 +1231,9 @@ def main():
             tree_trow[tr['path']] = tr_copy
             aid = tr.get('_aid')
             if aid:
+                # 同一排科錨點常承載多層連寫的多個樹節點（X0714/X0728 一個 [科NN] 串含父＋初＋二…）；
+                # trows 為樹前序，append 順序即父子順序，正文渲染須全部輸出，絕不可只留 winner。
+                paths_by_aid.setdefault(aid, []).append(tr['path'])
                 sc = (1 if tr.get('exact') else 0, tr['path'].count('/'))
                 if aid not in prim_score or sc >= prim_score[aid]:
                     prim_score[aid] = sc
@@ -1268,8 +1291,10 @@ def main():
             head_parts = []
             for r in head_rows:
                 if trows:
-                    cur_p = primary_path_by_aid.get(r['_aid'])
-                    if cur_p is None and prev_anc:
+                    # 同一排科錨點（X0714/X0728 一個 [科NN] 串）常承載 X0713/X0727 樹的多個
+                    # 節點（父＋初＋二…）：依樹前序全部渲染，絕不可只留 winner 漏掉「初」子科。
+                    cur_ps = paths_by_aid.get(r['_aid'])
+                    if not cur_ps and prev_anc:
                         # 未直接對上的排科列：嘗試對齊目前祖先層內的同名子科
                         target_norm = norm_kp_match(leaf_label(r['t']))
                         if len(target_norm) >= 2:
@@ -1279,53 +1304,56 @@ def main():
                                      if norm_kp_match(tree_node_t.get(ch, '')) == target_norm),
                                     None)
                                 if matched_ch:
-                                    cur_p = matched_ch
+                                    cur_ps = [matched_ch]
                                     break
-                    if cur_p:
-                        cur_anc = anc_chain(cur_p)
-                        lca = 0
-                        while lca < len(prev_anc) and lca < len(cur_anc) and prev_anc[lca] == cur_anc[lca]:
-                            lca += 1
-                        if lca == 0:
-                            start_idx = page_start_idx(cur_anc, stem)
-                            branch_base = start_idx
-                        else:
-                            start_idx = lca
-                        # 先展開所有新開啟的上層結構母科（確保 ○一/初 緣(四)/二本文 等父層完整出現）
-                        for idx_a in range(start_idx, len(cur_anc) - 1):
-                            ap = cur_anc[idx_a]
-                            at = tree_node_t.get(ap, '')
-                            tr_a = tree_trow.get(ap, {})
-                            tid_a = tr_a.get('_tid', ap.replace('/', '-'))
-                            sid = 's-' + tid_a
-                            if sid in seen_elem_ids:
-                                n_dup = 2
-                                while ('%s-%d' % (sid, n_dup)) in seen_elem_ids:
-                                    n_dup += 1
-                                sid = '%s-%d' % (sid, n_dup)
-                            seen_elem_ids.add(sid)
-                            rel_d = max(1, (idx_a - branch_base) + 1)
-                            head_parts.append(head_html(
-                                r, at, tid_a, css_lv=min(rel_d, 4), indent_d=rel_d,
-                                full_path=path2crumb.get(ap, ''), struct=True, elem_id=sid,
-                                is_paren_cue=(book == 'nicao')))
-                            drawer_entries.append({'id': sid, 'label': at, 'dl': rel_d - 1, 'struct': True})
-                        rel_d = max(1, (len(cur_anc) - 1 - branch_base) + 1)
-                        lbl = tree_node_t.get(cur_p, short_by_aid.get(r['_aid']) or leaf_label(r['t']))
-                        tid_cur = tree_trow.get(cur_p, {}).get('_tid', aid2tn.get(r['_aid'], r['_aid']))
-                        key = (lbl, tid_cur)
-                        if key == last_head_key:
-                            aid_alias[r['_aid']] = last_head_aid
-                        else:
+                    if cur_ps:
+                        rendered_any = False
+                        for cur_p in cur_ps:
+                            cur_anc = anc_chain(cur_p)
+                            lca = 0
+                            while lca < len(prev_anc) and lca < len(cur_anc) and prev_anc[lca] == cur_anc[lca]:
+                                lca += 1
+                            if lca == 0:
+                                start_idx = page_start_idx(cur_anc, stem)
+                                branch_base = start_idx
+                            else:
+                                start_idx = lca
+                            # 先展開所有新開啟的上層結構母科（確保 ○一/初 緣(四)/二本文 等父層完整出現）
+                            for idx_a in range(start_idx, len(cur_anc) - 1):
+                                ap = cur_anc[idx_a]
+                                at = tree_node_t.get(ap, '')
+                                tr_a = tree_trow.get(ap, {})
+                                tid_a = tr_a.get('_tid', ap.replace('/', '-'))
+                                sid = next_elem_id('s-' + tid_a, seen_elem_ids)
+                                seen_elem_ids.add(sid)
+                                path_eid.setdefault(ap, (stem, sid))
+                                rel_d = max(1, (idx_a - branch_base) + 1)
+                                head_parts.append(head_html(
+                                    r, at, tid_a, css_lv=min(rel_d, 4), indent_d=rel_d,
+                                    full_path=path2crumb.get(ap, ''), struct=True, elem_id=sid,
+                                    is_paren_cue=(book == 'nicao')))
+                                drawer_entries.append({'id': sid, 'label': at, 'dl': rel_d - 1, 'struct': True})
+                            rel_d = max(1, (len(cur_anc) - 1 - branch_base) + 1)
+                            lbl = tree_node_t.get(cur_p, short_by_aid.get(r['_aid']) or leaf_label(r['t']))
+                            tid_cur = tree_trow.get(cur_p, {}).get('_tid', aid2tn.get(r['_aid'], r['_aid']))
+                            key = (lbl, tid_cur)
+                            prev_anc = cur_anc
+                            if key == last_head_key:
+                                continue  # 與上一行完全重複的節點不重複渲染
                             last_head_key = key
                             last_head_aid = r['_aid']
-                            seen_elem_ids.add(r['_aid'])
+                            eid = next_elem_id(r['_aid'], seen_elem_ids)
+                            seen_elem_ids.add(eid)
+                            path_eid.setdefault(cur_p, (stem, eid))
                             head_parts.append(head_html(
                                 r, lbl, tid_cur, css_lv=min(rel_d, 4), indent_d=rel_d,
-                                full_path=path2crumb.get(cur_p, ''),
+                                full_path=path2crumb.get(cur_p, ''), elem_id=eid,
                                 is_paren_cue=(book == 'nicao')))
-                            drawer_entries.append({'id': r['_aid'], 'label': lbl, 'dl': rel_d - 1, 'struct': False})
-                        prev_anc = cur_anc
+                            drawer_entries.append({'id': eid, 'label': lbl, 'dl': rel_d - 1, 'struct': False})
+                            rendered_any = True
+                        if not rendered_any:
+                            # 整個錨點的節點都與上一行重複：URL 別名指到上一行，保持錨點有效
+                            aid_alias[r['_aid']] = last_head_aid
                     else:
                         lbl = short_by_aid.get(r['_aid']) or leaf_label(r['t'])
                         key = (lbl, aid2tn.get(r['_aid']))
@@ -1453,6 +1481,16 @@ def main():
         first_anchor = {k: canon_aid(v) for k, v in first_anchor.items()}
 
     # 2) 全科判總表頁（統一「卷 → 篇 → 科分 → 科樹」導覽，消除重複清單與扁平雜亂）
+    # 同一錨點多節點時，樹節點連結改指該節點實際渲染的元素 ID（aid／aid-2／s-tn-x…），
+    # 讓「初五戒不同」等共用錨點的子科也能直達自己的科名行。
+    # 僅在元素確實渲染在該節點所屬頁時才覆寫；跨頁（對齊偏差遺留）時保留原錨點連結，避免失效目標。
+    if trows and path_eid:
+        for tr in trows:
+            pe = path_eid.get(tr['path'])
+            if pe and tr.get('_aid'):
+                estem, eid = pe
+                if estem == tr['stem']:
+                    tree_links[tr['path']] = '%s.html#%s' % (tr['stem'], eid)
     use_links = tree_links if trows else links
     use_ids = tree_path2aid if trows else path2aid
     use_cbeta = dict(tree_cbeta if trows else cbeta)

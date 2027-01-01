@@ -119,33 +119,35 @@ def main():
         nid = '%s%02d' % (cfg['pref'], j)
         items = parse_juan(t)
         stems = vol_chaps[j]
-        # 把該卷所有篇章的 .pair 串成一條漢字序列（只取疏文作錨點參照）
+        # 把該卷所有篇章的 .pair 串成一條漢字序列（疏文＋記文＋註文全納入錨點參照：
+        # X0714/X0728 排科本的 [科NN] 錨點有落在記文段者，只串疏文會找不到而黏回上一科）。
         pairs = []
-        offs, text = [], ''
+        offs, txt_idx, text = [], [], ''
         for stem in stems:
             for k, p in enumerate(load_chapter_pairs(book, stem)):
                 p['stem'], p['ord'] = stem, k
-                pairs.append(p)
-                if p['cls'] == 'shu':
+                if p['s']:
                     offs.append(len(text))
+                    txt_idx.append(len(pairs))
                     text += p['s']
-        # 疏文偏移 → 原 pairs 索引
-        shu_idx = [i for i, p in enumerate(pairs) if p['cls'] == 'shu']
+                pairs.append(p)
 
-        def pos2shu(q):
-            k = 0
-            for i, o in enumerate(offs):
-                if o <= q:
-                    k = i
+        def pos2txt(q):
+            lo, hi = 0, len(offs) - 1
+            while lo < hi:
+                mid = (lo + hi + 1) // 2
+                if offs[mid] <= q:
+                    lo = mid
                 else:
-                    break
-            return k
+                    hi = mid - 1
+            return lo
 
         def pos2pair(q):
-            return shu_idx[pos2shu(q)]
+            return txt_idx[pos2txt(q)] if txt_idx else 0
 
         children = []
         cur = 0
+        fallbacks = []
         for note_id, kewen, anchor in items:
             if not kewen:
                 continue
@@ -158,15 +160,13 @@ def main():
                     if pos >= 0:
                         found = (pos, n)
                         break
-                if not found and shu_idx:
+                if not found and txt_idx:
                     # 短單句過渡段（如「二解歸意者」「四約境真偽者」≤7字）：
-                    # 先在接下來數個疏文段內比對段首完全符合，避免誤撞遠處且不退回上一科。
-                    sk = pos2shu(cur)
-                    hi_k = min(len(shu_idx), sk + 8)
+                    # 先在接下來數個段落內比對段首完全符合，避免誤撞遠處且不退回上一科。
+                    sk = pos2txt(cur)
+                    hi_k = min(len(txt_idx), sk + 8)
                     for k in range(sk, hi_k):
-                        s_txt = pairs[shu_idx[k]]['s']
-                        if not s_txt:
-                            continue
+                        s_txt = pairs[txt_idx[k]]['s']
                         if s_txt == anchor or (len(anchor) >= 3 and s_txt.startswith(anchor[:min(len(anchor), 8)])):
                             found = (offs[k], len(anchor))
                             break
@@ -186,6 +186,7 @@ def main():
                     cur = q
                 else:
                     q = cur
+                    fallbacks.append((note_id, kewen[:24], anchor[:16]))
             pi = pos2pair(min(q, len(text) - 1)) if text else 0
             p = pairs[pi]
             # 以 CBETA 排科錨點作穩定 ID，日後補漏科也不會位移舊書籤
@@ -197,8 +198,11 @@ def main():
             children.append({'t': kewen, 'c': []})
         roots.append({'id': nid, 't': '卷' + '一二三四'[j - 1], 'juan': j, 'chapter': None,
                       'c': children})
-        print('  %s 卷%d：%d 條排科 → %d 個疏文段（%s）'
-              % (book, j, len(children), len(shu_idx), ','.join(stems)))
+        print('  %s 卷%d：%d 條排科 → %d 個正文段（%s）'
+              % (book, j, len(children), len(txt_idx), ','.join(stems)))
+        if fallbacks:
+            print('    錨點定位 fallback（找不到對應正文、黏回上一科）：%d 條，例：%s'
+                  % (len(fallbacks), '；'.join('%s|%s' % (f[0], f[1]) for f in fallbacks[:5])))
 
     data = {
         'book': cfg['book'],

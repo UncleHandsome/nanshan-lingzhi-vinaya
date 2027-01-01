@@ -603,6 +603,12 @@ window.__NAV_DATA__={
     "義鈔科判",
     "kepan"
    ]
+  ],
+  "nicao": [
+   [
+    "尼鈔科判",
+    "kepan"
+   ]
   ]
  }
 };

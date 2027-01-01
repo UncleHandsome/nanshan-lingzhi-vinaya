@@ -123,9 +123,11 @@ def main():
         run('網站重建（五書）', [PY, '-X', 'utf8', os.path.join(S, 'yf22_rebuild_20261219.py'),
                             'yeshu', 'jieshu', 'nicao', 'yichao', 'beilan'])
         run('合編章節頁（含短段併回）', [PY, '-X', 'utf8', os.path.join(S, 'site_hebian_chapters.py')])
-        run('義鈔科判逐科對位（CBETA X0746）',
-            [PY, '-X', 'utf8', os.path.join(S, 'align_yichao_kepan.py')])
-        run('義鈔科判嵌入正文與總表', [PY, '-X', 'utf8', os.path.join(S, 'site_yichao_kepan.py')])
+        for bk in ('yichao', 'nicao'):
+            run('%s 科判逐科對位' % bk,
+                [PY, '-X', 'utf8', os.path.join(S, 'align_kepan.py'), '--book', bk])
+            run('%s 科判嵌入正文與總表' % bk,
+                [PY, '-X', 'utf8', os.path.join(S, 'site_kepan.py'), '--book', bk])
         run('靜態首頁／搜尋／附錄／提示詞', [PY, '-X', 'utf8', os.path.join(S, 'render_static.py')])
         run('下載頁（資源版本同步）', [PY, '-X', 'utf8', os.path.join(S, 'build_download_page.py')])
         run('全站搜尋索引', [PY, '-X', 'utf8', os.path.join(S, 'build_search_index.py')])

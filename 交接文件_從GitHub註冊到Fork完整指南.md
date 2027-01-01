@@ -117,7 +117,7 @@ git status --short
 
 預期結果：
 - `canonical_guard.py` 顯示七書列數 4609／2799／2118／4345／808／364／2601 並寫「定稿守門通過：7 本、0 錯」。
-- `validate_site.py` 結尾 `errors 0`（SIZE 警告可忽略）；2027-01-01 基準：`pages 119 (all html 124) anchors 112 pairs 27745 brbr 0 punct 0 search 27745 searchbad 0 errors 0 warns 4 v94`。
+- `validate_site.py` 結尾 `errors 0`（SIZE 警告可忽略）；2027-01-01 基準：`pages 120 (all html 125) anchors 112 pairs 27745 brbr 0 punct 0 search 27745 searchbad 0 errors 0 warns 4 v94`。
 - `git status --short` 應乾淨，或僅列第 3 步若有修正的檔案；不應出現原文材料目錄、不應出現金鑰檔。
 
 任何一項不符（缺檔、列數不同、errors > 0）：停手，把完整輸出貼給使用者，不要自行修定稿或 `docs/`。

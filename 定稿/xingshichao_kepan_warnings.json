@@ -1,551 +1,92 @@
 [
  {
-  "path": "x001/0/1/0/1",
-  "_aid": "kp-xingshichao-7",
-  "t": "二自下廣敘弘傳以生起",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1",
-  "_aid": "kp-xingshichao-9",
-  "t": "二逮下像季弘傳",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/0/1",
-  "_aid": "kp-xingshichao-12",
-  "t": "二所下別示此方",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/0/1/0/1",
-  "_aid": "kp-xingshichao-15",
-  "t": "二欲下列其所失",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/0/1/0/2",
-  "_aid": "kp-xingshichao-16",
-  "t": "三豈下結示難易",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/0/1/1",
-  "_aid": "kp-xingshichao-17",
-  "t": "二然下別彰講解之過",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/0/1/1/0/1",
-  "_aid": "kp-xingshichao-20",
-  "t": "二致下列示乖諍",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/0/1/1/0/2",
-  "_aid": "kp-xingshichao-21",
-  "t": "三自下結歎難能",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/0/1/1/1",
-  "_aid": "kp-xingshichao-22",
-  "t": "二常下嗟撰集",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/0/1/1/1/0/1",
-  "_aid": "kp-xingshichao-25",
-  "t": "二時下義集繁闕",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/0/1/1/1/1",
-  "_aid": "kp-xingshichao-26",
-  "t": "二並下總斥",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/1",
-  "_aid": "kp-xingshichao-27",
-  "t": "二余下明今述作",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/1/1",
-  "_aid": "kp-xingshichao-29",
-  "t": "二包下別示文體",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/1/1/1",
-  "_aid": "kp-xingshichao-31",
-  "t": "二或下述作體勢",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/1/1/2",
-  "_aid": "kp-xingshichao-32",
-  "t": "三并下統會成宗",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/1/2",
-  "_aid": "kp-xingshichao-33",
-  "t": "三然下勒卷分篇",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/1/2/0/0/1",
-  "_aid": "kp-xingshichao-37",
-  "t": "二今下示今意",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/1/2/0/0/2",
-  "_aid": "kp-xingshichao-38",
-  "t": "三若下指所闕",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/1/2/0/1",
-  "_aid": "kp-xingshichao-39",
-  "t": "二然下示所詮三位",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x001/0/1/0/1/1/1/2/1",
-  "_aid": "kp-xingshichao-40",
-  "t": "二但下以類分篇",
-  "stem": "p001",
-  "ord": 83,
-  "off": 0,
-  "why": "unmatched"
- },
- {
   "path": "x001/0/1/0/1/1/1/2/1/1",
   "_aid": "kp-xingshichao-42",
   "t": "二標下列名",
   "stem": "p001",
-  "ord": 83,
+  "ord": 81,
   "off": 0,
   "why": "unmatched"
  },
  {
-  "path": "x021/1",
-  "_aid": "kp-xingshichao-941",
-  "t": "二先下正釋",
+  "path": "x001/0/1/1/2",
+  "_aid": "kp-xingshichao-96",
+  "t": "三此下總結指廣○",
+  "stem": "p001",
+  "ord": 160,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "x001/0/1/2",
+  "_aid": "kp-xingshichao-97",
+  "t": "三夫下總示所詮所相○",
+  "stem": "p001",
+  "ord": 160,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "x012/0/1",
+  "_aid": "kp-xingshichao-225",
+  "t": "二若下別對",
+  "stem": "p002",
+  "ord": 1,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "x012/0/2",
+  "_aid": "kp-xingshichao-226",
+  "t": "三此下雙結",
+  "stem": "p002",
+  "ord": 1,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "x012/1",
+  "_aid": "kp-xingshichao-227",
+  "t": "二然下示難離過",
+  "stem": "p002",
+  "ord": 1,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "x012/2",
+  "_aid": "kp-xingshichao-228",
+  "t": "三今下結略伸勸",
+  "stem": "p002",
+  "ord": 1,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "x021/1/1/1/2/1/0/1",
+  "_aid": "kp-xingshichao-977",
+  "t": "二又下正明總法",
   "stem": "p007",
-  "ord": 173,
-  "off": 63,
+  "ord": 126,
+  "off": 6,
   "why": "unmatched"
  },
  {
-  "path": "x021/1/0/1",
-  "_aid": "kp-xingshichao-944",
-  "t": "二但下立圖相",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/0/1/1/1/1",
-  "_aid": "kp-xingshichao-950",
-  "t": "二其下明遠近",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/0/1/1/1/2",
-  "_aid": "kp-xingshichao-951",
-  "t": "三且下指餘界",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/0/1/2",
-  "_aid": "kp-xingshichao-952",
-  "t": "三此下釋相",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/0/1/2/1",
-  "_aid": "kp-xingshichao-954",
-  "t": "二其下戒場相",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/0/1/2/2",
-  "_aid": "kp-xingshichao-955",
-  "t": "三其下大界相",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/0/1/3",
-  "_aid": "kp-xingshichao-956",
-  "t": "四上下結指",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/1",
-  "_aid": "kp-xingshichao-957",
-  "t": "二今下結法",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/1/1",
-  "_aid": "kp-xingshichao-959",
-  "t": "二初下別釋",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/1/1/0/0/1",
-  "_aid": "kp-xingshichao-963",
-  "t": "二今下斥非法",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/1/1/0/0/2",
-  "_aid": "kp-xingshichao-964",
-  "t": "三問下決成否",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/1/1/0/1",
-  "_aid": "kp-xingshichao-965",
-  "t": "二今下總示非法",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/1/1/1",
-  "_aid": "kp-xingshichao-966",
-  "t": "二二下結戒場",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/1/1/1/1",
-  "_aid": "kp-xingshichao-968",
-  "t": "二羯下正羯磨",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x021/1/1/1/1/2",
-  "_aid": "kp-xingshichao-971",
-  "t": "三結下結已法",
-  "stem": "p007",
-  "ord": 173,
-  "off": 63,
-  "why": "unmatched"
- },
- {
-  "path": "x044/0/1/1",
-  "_aid": "kp-xingshichao-1773",
-  "t": "二出下廣引多翻",
-  "stem": "p011",
-  "ord": 60,
+  "path": "x035/1/1/3",
+  "_aid": "kp-xingshichao-1396",
+  "t": "四應下教授出眾",
+  "stem": "p009",
+  "ord": 129,
   "off": 0,
   "why": "unmatched"
  },
  {
-  "path": "x044/0/1/2",
-  "_aid": "kp-xingshichao-1774",
-  "t": "三俱下會通今目",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/0/0/1",
-  "_aid": "kp-xingshichao-1779",
-  "t": "二然下斥時輕慢",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/0/0/2",
-  "_aid": "kp-xingshichao-1780",
-  "t": "三昔下彰今述作",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/0/1",
-  "_aid": "kp-xingshichao-1781",
-  "t": "二然下引文證",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/0/1/1",
-  "_aid": "kp-xingshichao-1783",
-  "t": "二善下引示諸文",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1",
-  "_aid": "kp-xingshichao-1784",
-  "t": "二就下開章釋",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1",
-  "_aid": "kp-xingshichao-1786",
-  "t": "二初下隨釋",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1",
-  "_aid": "kp-xingshichao-1789",
-  "t": "二初下隨釋",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/0/1",
-  "_aid": "kp-xingshichao-1792",
-  "t": "二四下別釋四義",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/0/1/1",
-  "_aid": "kp-xingshichao-1794",
-  "t": "二僧下食前食後",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/0/1/2",
-  "_aid": "kp-xingshichao-1795",
-  "t": "三四下明增減",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/0/1/2/1",
-  "_aid": "kp-xingshichao-1797",
-  "t": "二但下斥古偽傳",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/0/1/3",
-  "_aid": "kp-xingshichao-1798",
-  "t": "四四下時非時",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/1/1",
-  "_aid": "kp-xingshichao-1801",
-  "t": "二五下正釋",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/1/1/0/1",
-  "_aid": "kp-xingshichao-1804",
-  "t": "二十下行籌",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/1/1/0/1/1",
-  "_aid": "kp-xingshichao-1806",
-  "t": "二五下明製法",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/1/1/0/1/2",
-  "_aid": "kp-xingshichao-1807",
-  "t": "三四下示梵名",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/1/1/0/2",
-  "_aid": "kp-xingshichao-1808",
-  "t": "三五下散華莊嚴",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/1/1/0/3",
-  "_aid": "kp-xingshichao-1809",
-  "t": "四僧下淨水等物",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/1/1/1",
-  "_aid": "kp-xingshichao-1810",
-  "t": "二僧下人法是非",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/1/1/1/1",
-  "_aid": "kp-xingshichao-1812",
-  "t": "二五下恭敬志誦等法",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/1/1/1/2",
-  "_aid": "kp-xingshichao-1813",
-  "t": "三十下供給知法等法",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/2/1",
-  "_aid": "kp-xingshichao-1816",
-  "t": "二此下正釋",
-  "stem": "p011",
-  "ord": 60,
-  "off": 0,
+  "path": "x041/1/0/1/1/2",
+  "_aid": "kp-xingshichao-1539",
+  "t": "三此下問成否",
+  "stem": "p009",
+  "ord": 296,
+  "off": 11,
   "why": "unmatched"
  },
  {
@@ -553,151 +94,16 @@
   "_aid": "kp-xingshichao-1818",
   "t": "二一下別釋",
   "stem": "p011",
-  "ord": 60,
-  "off": 0,
+  "ord": 50,
+  "off": 6,
   "why": "unmatched"
  },
  {
-  "path": "x059/1",
-  "_aid": "kp-xingshichao-2758",
-  "t": "二然下正明",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1",
-  "_aid": "kp-xingshichao-2760",
-  "t": "二上下引證",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1",
-  "_aid": "kp-xingshichao-2762",
-  "t": "二俱下廣引諸文",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1/0/0/1",
-  "_aid": "kp-xingshichao-2766",
-  "t": "二分下別釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1/0/0/1/0/1",
-  "_aid": "kp-xingshichao-2769",
-  "t": "二因下因不定",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1/0/0/1/1",
-  "_aid": "kp-xingshichao-2770",
-  "t": "二若下釋定",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1/0/0/1/1/1",
-  "_aid": "kp-xingshichao-2772",
-  "t": "二若下廣示",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1/0/0/1/1/1/1",
-  "_aid": "kp-xingshichao-2774",
-  "t": "二於下明徧能非能境",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1/0/0/1/1/1/1/1",
-  "_aid": "kp-xingshichao-2776",
-  "t": "二若下示能境生諸過",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1/0/0/1/1/1/1/1/1",
-  "_aid": "kp-xingshichao-2778",
-  "t": "二若下約得捨明過",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1/0/0/1/1/1/1/1/2",
-  "_aid": "kp-xingshichao-2779",
-  "t": "三縱下約惡心明過",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1/0/0/1/1/1/1/2/1",
-  "_aid": "kp-xingshichao-2782",
-  "t": "二義下約義答通",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1/0/1/1",
-  "_aid": "kp-xingshichao-2785",
-  "t": "二故下引善生轉證",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1/0/2/1",
-  "_aid": "kp-xingshichao-2788",
-  "t": "二故下因明戒福",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1/0/2/1/1/1/1",
-  "_aid": "kp-xingshichao-2794",
-  "t": "二又下就一眾解",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x059/1/1/1/1",
-  "_aid": "kp-xingshichao-2795",
-  "t": "二次下發戒多少",
-  "stem": "p015",
-  "ord": 721,
+  "path": "x044/1/1/1/0/1/2/1/1/0/8/0/2/1/0/3",
+  "_aid": "kp-xingshichao-1880",
+  "t": "四彼下受囑復座",
+  "stem": "p011",
+  "ord": 132,
   "off": 0,
   "why": "unmatched"
  },
@@ -706,1016 +112,62 @@
   "_aid": "kp-xingshichao-2797",
   "t": "二集下別釋",
   "stem": "p015",
-  "ord": 721,
+  "ord": 300,
   "off": 0,
   "why": "unmatched"
  },
  {
-  "path": "x062/1",
-  "_aid": "kp-xingshichao-2866",
-  "t": "二性下釋相",
+  "path": "x061/1/1/0/1",
+  "_aid": "kp-xingshichao-2835",
+  "t": "二淫下釋戒相",
   "stem": "p015",
-  "ord": 721,
+  "ord": 340,
   "off": 0,
   "why": "unmatched"
  },
  {
-  "path": "x062/1/1",
-  "_aid": "kp-xingshichao-2868",
-  "t": "二初下列釋",
+  "path": "x062/1/1/1/2",
+  "_aid": "kp-xingshichao-3025",
+  "t": "三然下結非囑累○",
   "stem": "p015",
-  "ord": 721,
+  "ord": 553,
   "off": 0,
   "why": "unmatched"
  },
  {
-  "path": "x062/1/1/0/1",
-  "_aid": "kp-xingshichao-2871",
-  "t": "二問下別問無主",
+  "path": "x063/1/1/0/1/1/1/1",
+  "_aid": "kp-xingshichao-3041",
+  "t": "二十下釋",
   "stem": "p015",
-  "ord": 721,
+  "ord": 567,
+  "off": 1,
+  "why": "unmatched"
+ },
+ {
+  "path": "x087/1/0/1/1/1/2/1",
+  "_aid": "kp-xingshichao-3391",
+  "t": "二上下準義釋通",
+  "stem": "p016",
+  "ord": 294,
   "off": 0,
   "why": "unmatched"
  },
  {
-  "path": "x062/1/1/1/1",
-  "_aid": "kp-xingshichao-2874",
-  "t": "二今下隨釋五種",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1",
-  "_aid": "kp-xingshichao-2876",
-  "t": "二就下正釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1",
-  "_aid": "kp-xingshichao-2879",
-  "t": "二初下隨釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1",
-  "_aid": "kp-xingshichao-2882",
-  "t": "二所下正釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/0/1",
-  "_aid": "kp-xingshichao-2885",
-  "t": "二故下引示",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/0/2",
-  "_aid": "kp-xingshichao-2886",
-  "t": "三聖下伸誡",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1",
-  "_aid": "kp-xingshichao-2887",
-  "t": "二今下盜用差別",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1",
-  "_aid": "kp-xingshichao-2889",
-  "t": "二初下隨釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/0/1",
-  "_aid": "kp-xingshichao-2895",
-  "t": "二若下望主結",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/0/1/1",
-  "_aid": "kp-xingshichao-2897",
-  "t": "二故下引證",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/0/1/1/1",
-  "_aid": "kp-xingshichao-2899",
-  "t": "二摩下證從守護",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/0/1/1/1/1",
-  "_aid": "kp-xingshichao-2901",
-  "t": "二十下文證",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/0/1/2",
-  "_aid": "kp-xingshichao-2902",
-  "t": "三所下推所以",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/0/2",
-  "_aid": "kp-xingshichao-2903",
-  "t": "三必下盜供養",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/0/2/1",
-  "_aid": "kp-xingshichao-2905",
-  "t": "二摩下決伽論結犯",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/1/0/0/1",
-  "_aid": "kp-xingshichao-2910",
-  "t": "二文下引證",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/1/0/1",
-  "_aid": "kp-xingshichao-2911",
-  "t": "二五下損壞",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/1/0/2",
-  "_aid": "kp-xingshichao-2912",
-  "t": "三十下借拒",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/1/0/3",
-  "_aid": "kp-xingshichao-2913",
-  "t": "四正下盜寫",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/2/1",
-  "_aid": "kp-xingshichao-2917",
-  "t": "二然下列釋四種",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/2/1/1",
-  "_aid": "kp-xingshichao-2919",
-  "t": "二一下別釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/2/1/1/1/1",
-  "_aid": "kp-xingshichao-2923",
-  "t": "二僧下引示",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/2/1/1/1/1/1",
-  "_aid": "kp-xingshichao-2925",
-  "t": "二薩下不作相",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/2/2",
-  "_aid": "kp-xingshichao-2928",
-  "t": "三四下別示初位",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/2/2/0/1",
-  "_aid": "kp-xingshichao-2931",
-  "t": "二因下正斥",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/2/2/0/2",
-  "_aid": "kp-xingshichao-2932",
-  "t": "三四下通律意",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/2/2/1",
-  "_aid": "kp-xingshichao-2933",
-  "t": "二然下彰過重",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/2/2/1/1",
-  "_aid": "kp-xingshichao-2935",
-  "t": "二又下業重",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/0/2/2/1/2",
-  "_aid": "kp-xingshichao-2936",
-  "t": "三五下報重",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1",
-  "_aid": "kp-xingshichao-2939",
-  "t": "二就下隨釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/0/1",
-  "_aid": "kp-xingshichao-2942",
-  "t": "二寶下廣辨通塞",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/0/1/0/1",
-  "_aid": "kp-xingshichao-2945",
-  "t": "二若下準安設",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/0/1/0/2",
-  "_aid": "kp-xingshichao-2946",
-  "t": "三問下釋招提",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/0/1/0/3",
-  "_aid": "kp-xingshichao-2947",
-  "t": "四五下證暫用",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/0/1/1",
-  "_aid": "kp-xingshichao-2948",
-  "t": "二十下明人畜",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/0/1/2",
-  "_aid": "kp-xingshichao-2949",
-  "t": "三薩下明田園",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/0/1/2/1",
-  "_aid": "kp-xingshichao-2957",
-  "t": "二上下準文誡誥",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/1/1",
-  "_aid": "kp-xingshichao-2960",
-  "t": "二謂下釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/1/1/1",
-  "_aid": "kp-xingshichao-2962",
-  "t": "二若下別釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/1/1/1/0/1",
-  "_aid": "kp-xingshichao-2965",
-  "t": "二若下二處通塞",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/1/1/1/0/2",
-  "_aid": "kp-xingshichao-2966",
-  "t": "三若下本通可否",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/1/1/1/1",
-  "_aid": "kp-xingshichao-2967",
-  "t": "二善下僧物",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/1/1/1/1/1",
-  "_aid": "kp-xingshichao-2969",
-  "t": "二十下與餘處",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/1/1/1/1/2",
-  "_aid": "kp-xingshichao-2970",
-  "t": "三五下諸雜用",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/1/1/1/1/2/1",
-  "_aid": "kp-xingshichao-2972",
-  "t": "二準下義決",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/1/1/1/1/2/1/1",
-  "_aid": "kp-xingshichao-2974",
-  "t": "二若下莊所通用",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/1/1/1/1/2/1/2",
-  "_aid": "kp-xingshichao-2975",
-  "t": "三若下將帶人畜",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/2/1",
-  "_aid": "kp-xingshichao-2978",
-  "t": "二薩下引釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/2/2",
-  "_aid": "kp-xingshichao-2984",
-  "t": "三準下誡誥",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/3/1",
-  "_aid": "kp-xingshichao-2987",
-  "t": "二先下釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/3/1/0/1",
-  "_aid": "kp-xingshichao-2990",
-  "t": "二一下別釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/3/1/2/1",
-  "_aid": "kp-xingshichao-2994",
-  "t": "二若下別釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/3/1/2/1/0/1",
-  "_aid": "kp-xingshichao-2997",
-  "t": "二初下簡受用",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/3/1/2/1/0/2",
-  "_aid": "kp-xingshichao-2998",
-  "t": "三常下示人畜",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/3/1/2/1/1",
-  "_aid": "kp-xingshichao-2999",
-  "t": "二若下二種現前",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x062/1/1/1/1/1/0/1/0/1/1/1/1/1/4/1",
-  "_aid": "kp-xingshichao-3002",
-  "t": "二僧下釋",
-  "stem": "p015",
-  "ord": 721,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x151/1",
-  "_aid": "kp-xingshichao-4185",
-  "t": "二五下釋相",
+  "path": "x150/1",
+  "_aid": "kp-xingshichao-4183",
+  "t": "二五下列緣",
   "stem": "p017",
   "ord": 454,
   "off": 0,
   "why": "unmatched"
  },
  {
-  "path": "x151/1/0/1",
-  "_aid": "kp-xingshichao-4188",
-  "t": "二律下隨釋",
-  "stem": "p017",
-  "ord": 454,
+  "path": "x215/1/1",
+  "_aid": "kp-xingshichao-5212",
+  "t": "二鈔下通結中卷○",
+  "stem": "p020",
+  "ord": 59,
   "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x151/1/0/1/1",
-  "_aid": "kp-xingshichao-4193",
-  "t": "二十下別釋",
-  "stem": "p017",
-  "ord": 454,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x151/1/0/1/1/0/1",
-  "_aid": "kp-xingshichao-4199",
-  "t": "二義下決名遮濫",
-  "stem": "p017",
-  "ord": 454,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x151/1/0/1/1/1",
-  "_aid": "kp-xingshichao-4200",
-  "t": "二四下第四",
-  "stem": "p017",
-  "ord": 454,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x151/1/0/1/1/1/0/1",
-  "_aid": "kp-xingshichao-4203",
-  "t": "二律下示法相",
-  "stem": "p017",
-  "ord": 454,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x151/1/0/1/1/1/0/1/0/1",
-  "_aid": "kp-xingshichao-4206",
-  "t": "二能下正明",
-  "stem": "p017",
-  "ord": 454,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1",
-  "_aid": "kp-xingshichao-5693",
-  "t": "二初下依門別釋",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1",
-  "_aid": "kp-xingshichao-5696",
-  "t": "二初下隨釋",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/0/1",
-  "_aid": "kp-xingshichao-5699",
-  "t": "二僧下廣列物數",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/0/1/1",
-  "_aid": "kp-xingshichao-5701",
-  "t": "二十下受法須不",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/0/1/1/1",
-  "_aid": "kp-xingshichao-5703",
-  "t": "二善下簡須不",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1",
-  "_aid": "kp-xingshichao-5706",
-  "t": "二初下隨釋",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/0/1",
-  "_aid": "kp-xingshichao-5710",
-  "t": "二僧下廣辨眾物",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/0/1/1/1",
-  "_aid": "kp-xingshichao-5714",
-  "t": "二十下造作著用",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/0/1/1/2",
-  "_aid": "kp-xingshichao-5715",
-  "t": "三十下毀破暫開",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/0/1/2",
-  "_aid": "kp-xingshichao-5716",
-  "t": "三今下餘衣",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/0/1/2/1",
-  "_aid": "kp-xingshichao-5718",
-  "t": "二十下制斷俗外",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/0/1/2/2",
-  "_aid": "kp-xingshichao-5719",
-  "t": "三中下開畜之物",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/0/1/2/2/1",
-  "_aid": "kp-xingshichao-5721",
-  "t": "二四下列眾物",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/0/1/2/2/1/1",
-  "_aid": "kp-xingshichao-5723",
-  "t": "二四下受畜貴物",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/0/1/2/2/1/2",
-  "_aid": "kp-xingshichao-5724",
-  "t": "三四下聽畜諸物",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/0/1/2/2/1/2/1",
-  "_aid": "kp-xingshichao-5726",
-  "t": "二四下簡辨得不",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/1",
-  "_aid": "kp-xingshichao-5727",
-  "t": "二四下邊方曲開",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/2",
-  "_aid": "kp-xingshichao-5728",
-  "t": "三律下皮革靴履",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/2/1/1",
-  "_aid": "kp-xingshichao-5732",
-  "t": "二五下製造",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/2/1/3",
-  "_aid": "kp-xingshichao-5734",
-  "t": "四五下作淨",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/0/2/1/4",
-  "_aid": "kp-xingshichao-5735",
-  "t": "五四下雜相",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/1/1",
-  "_aid": "kp-xingshichao-5738",
-  "t": "二初下隨科別釋",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/1/1/0/1",
-  "_aid": "kp-xingshichao-5741",
-  "t": "二母下不說無開",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/1/1/0/2",
-  "_aid": "kp-xingshichao-5742",
-  "t": "三地下大小同制",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/1/1/1/1",
-  "_aid": "kp-xingshichao-5745",
-  "t": "二前下引文別簡",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/1/1/1/1/0/1",
-  "_aid": "kp-xingshichao-5748",
-  "t": "二五下揀可不",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/1/1/1/1/0/2",
-  "_aid": "kp-xingshichao-5749",
-  "t": "三十下辨多少",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/1/1/1/1/0/3",
-  "_aid": "kp-xingshichao-5750",
-  "t": "四薩下制簡德",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/1/1/1/1/1",
-  "_aid": "kp-xingshichao-5751",
-  "t": "二錢下揀錢寶等施主",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/1/1/2/1",
-  "_aid": "kp-xingshichao-5754",
-  "t": "二先下釋",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/1/1/2/1/0/1",
-  "_aid": "kp-xingshichao-5757",
-  "t": "二次下似不須請",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x229/1/0/1/1/1/1/1/2/1/1",
-  "_aid": "kp-xingshichao-5758",
-  "t": "二請下列示請法",
-  "stem": "p021",
-  "ord": 318,
-  "off": 34,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1",
-  "_aid": "kp-xingshichao-5911",
-  "t": "二然下釋",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1/1",
-  "_aid": "kp-xingshichao-5913",
-  "t": "二今下述意總標",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1/2",
-  "_aid": "kp-xingshichao-5914",
-  "t": "三一下依位別釋",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1/2/0/1",
-  "_aid": "kp-xingshichao-5917",
-  "t": "二若下決判",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1/2/0/2",
-  "_aid": "kp-xingshichao-5918",
-  "t": "三此下結示",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1/2/1/1",
-  "_aid": "kp-xingshichao-5921",
-  "t": "二初下決判",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1/2/1/1/0/1",
-  "_aid": "kp-xingshichao-5924",
-  "t": "二一下別釋",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1/2/1/1/0/1/2/1",
-  "_aid": "kp-xingshichao-5929",
-  "t": "二一下別列三位",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1/2/1/1/1",
-  "_aid": "kp-xingshichao-5933",
-  "t": "二但下廣分七種",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1/2/1/1/1/1",
-  "_aid": "kp-xingshichao-5935",
-  "t": "二十下引示儀式",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1/2/1/1/1/2",
-  "_aid": "kp-xingshichao-5936",
-  "t": "三第下引文正判",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1/2/1/1/1/2/0/1",
-  "_aid": "kp-xingshichao-5939",
-  "t": "二四下釋",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1/2/1/1/1/2/0/1/0/2",
-  "_aid": "kp-xingshichao-5943",
-  "t": "三被下被",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x233/1/2/1/1/1/2/0/1/0/3",
-  "_aid": "kp-xingshichao-5944",
-  "t": "四薄下氈",
-  "stem": "p021",
-  "ord": 567,
-  "off": 1,
   "why": "unmatched"
  },
  {
@@ -1723,35 +175,8 @@
   "_aid": "kp-xingshichao-5945",
   "t": "五氍下文綺",
   "stem": "p021",
-  "ord": 567,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1",
-  "_aid": "kp-xingshichao-6022",
-  "t": "二初下隨釋",
-  "stem": "p021",
-  "ord": 609,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1/1/0/1",
-  "_aid": "kp-xingshichao-6027",
-  "t": "二初下別示",
-  "stem": "p021",
-  "ord": 609,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1/1/0/1/0/1",
-  "_aid": "kp-xingshichao-6030",
-  "t": "二今下別釋",
-  "stem": "p021",
-  "ord": 609,
-  "off": 1,
+  "ord": 518,
+  "off": 0,
   "why": "unmatched"
  },
  {
@@ -1759,89 +184,8 @@
   "_aid": "kp-xingshichao-6033",
   "t": "二前下正釋",
   "stem": "p021",
-  "ord": 609,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1/1/0/1/0/1/0/1/0/1",
-  "_aid": "kp-xingshichao-6036",
-  "t": "二僧下瞻病捨衣",
-  "stem": "p021",
-  "ord": 609,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1/1/0/1/0/1/0/1/0/2",
-  "_aid": "kp-xingshichao-6037",
-  "t": "三眾下處判諸物",
-  "stem": "p021",
-  "ord": 609,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1/1/0/1/0/1/0/1/0/3",
-  "_aid": "kp-xingshichao-6038",
-  "t": "四但下加法賞勞",
-  "stem": "p021",
-  "ord": 609,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1/1/0/1/0/1/0/1/0/3/1",
-  "_aid": "kp-xingshichao-6040",
-  "t": "二若下告勅問和",
-  "stem": "p021",
-  "ord": 609,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1/1/0/1/0/1/0/1/0/3/2",
-  "_aid": "kp-xingshichao-6041",
-  "t": "三大下正加賞法",
-  "stem": "p021",
-  "ord": 609,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1/1/0/1/0/1/0/1/1",
-  "_aid": "kp-xingshichao-6042",
-  "t": "二次下差分輕物",
-  "stem": "p021",
-  "ord": 609,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1/1/0/1/0/1/0/1/1/1",
-  "_aid": "kp-xingshichao-6044",
-  "t": "二律下釋",
-  "stem": "p021",
-  "ord": 609,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1/1/0/1/0/1/0/1/1/1/0/1",
-  "_aid": "kp-xingshichao-6047",
-  "t": "二持下制知合賞",
-  "stem": "p021",
-  "ord": 609,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1/1/0/1/0/1/0/1/1/1/1",
-  "_aid": "kp-xingshichao-6048",
-  "t": "二今下明作法",
-  "stem": "p021",
-  "ord": 609,
-  "off": 1,
+  "ord": 619,
+  "off": 0,
   "why": "unmatched"
  },
  {
@@ -1849,43 +193,7 @@
   "_aid": "kp-xingshichao-6051",
   "t": "二文下作羯磨",
   "stem": "p021",
-  "ord": 609,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1/1/0/1/0/1/0/1/1/1/1/1",
-  "_aid": "kp-xingshichao-6052",
-  "t": "二作下分物法",
-  "stem": "p021",
-  "ord": 609,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x238/1/1",
-  "_aid": "kp-xingshichao-6081",
-  "t": "二就下分章解釋",
-  "stem": "p022",
-  "ord": 9,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x238/1/1/1",
-  "_aid": "kp-xingshichao-6083",
-  "t": "二初下隨釋",
-  "stem": "p022",
-  "ord": 9,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x238/1/1/1/0/1",
-  "_aid": "kp-xingshichao-6086",
-  "t": "二一下列釋",
-  "stem": "p022",
-  "ord": 9,
+  "ord": 637,
   "off": 0,
   "why": "unmatched"
  },
@@ -1894,7 +202,7 @@
   "_aid": "kp-xingshichao-6089",
   "t": "二持下隨釋",
   "stem": "p022",
-  "ord": 9,
+  "ord": 6,
   "off": 0,
   "why": "unmatched"
  }

@@ -235,9 +235,12 @@ def build_flat(nodes, prefix, book, inherited=None):
         for i, n in enumerate(ns):
             p = '%s/%d' % (path, i)
             cue, note, orig = parse_xia(n['t'], book)
+            inh = False
             if cue is None and inherit and i == 0:
                 cue, note = inherit
+                inh = True
             rec = {'path': p, 't': clean_t(n['t']), 'cue': cue, 'note': note,
+                   'inherited': inh,
                    'orig': orig, 'children': len(n['c']), 'own': None, 'pos': None,
                    'warn': ''}
             flat.append(rec)
@@ -301,34 +304,37 @@ def run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex):
             info[k] = {q: (f, b) for q, _s, f, b in cands}
         else:
             n['warn'] = 'unmatched'
-    states = {None: (0.0, None)}
+    # 狀態 {q 或 None(尚未匹配任何科): (score, prev_q, matched_here)}；
+    # 略過時保留 qp（重罰 140），絕不洗成 None 以免後續科倒退重配後被單調收斂壓扁。
+    states = {None: (0.0, None, False)}
     step_states = [states]
     for k, cands in seq:
-        nxt = {}
-        nxt[None] = max(((sp - 140.0, qp) for qp, (sp, _) in states.items()), key=lambda x: x[0])
+        nxt = {qp: (sp - 140.0, qp, False) for qp, (sp, _, _) in states.items()}
+        strict = not flat[k].get('inherited')
         for q, s, _f, _b in cands:
             best, bp = -1e9, None
-            for qp, (sp, _) in states.items():
-                if qp is None or qp <= q:
+            for qp, (sp, _, _) in states.items():
+                if qp is None or (qp < q if strict else qp <= q):
                     v = sp + s - (0.008 * (q - qp) if qp is not None else 0)
                     if v > best:
                         best, bp = v, qp
-            if best > nxt.get(q, (-1e9, None))[0]:
-                nxt[q] = (best, bp)
+            if best > nxt.get(q, (-1e9, None, False))[0]:
+                nxt[q] = (best, bp, True)
         states = nxt
         step_states.append(states)
     q = max(states, key=lambda k: states[k][0])
     pos, warn = {}, {}
     for j in range(len(seq) - 1, -1, -1):
         k, _cands = seq[j]
-        if q is not None:
+        _sc, bp, matched = step_states[j + 1][q]
+        if matched and q is not None:
             pos[k] = q
             f, b = info[k].get(q, (False, False))
             if f or not b:
                 warn[k] = 'fuzzy' if f else 'non-boundary'
         else:
             warn[k] = 'unmatched'
-        q = None if q is None else step_states[j + 1][q][1]
+        q = bp
     for k, n in enumerate(flat):
         n['own'] = pos.get(k)
         n['pos'] = pos.get(k)
@@ -365,8 +371,6 @@ def run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex):
                       pstart, pos2pair)
         if q is not None and lower <= q <= upper + 40:
             n['pos'] = min(q, upper)
-        elif n['children'] and pos2pair(upper) > pos2pair(lower):
-            n['pos'] = pstart[pos2pair(upper)]
         else:
             n['pos'] = lower
         n['pos'] = min(max(n['pos'], lower), upper)
@@ -475,43 +479,57 @@ def main():
                                        pstart, pos2pair, book)
                     if cands:
                         seq.append((ri, cands))
-            st = {None: (0.0, None)}; steps = [st]
+            st = {None: (0.0, None, False)}; steps = [st]
             for _ri, cands in seq:
-                nxt = {None: max(((sp - 140.0, qp) for qp, (sp, _) in st.items()),
-                                 key=lambda x: x[0])}
+                nxt = {qp: (sp - 140.0, qp, False) for qp, (sp, _, _) in st.items()}
                 for q, s, _f, _b in cands:
                     best, bp = -1e9, None
-                    for qp, (sp, _) in st.items():
-                        if qp is None or qp <= q:
+                    for qp, (sp, _, _) in st.items():
+                        if qp is None or qp < q:
                             v = sp + s - (0.008 * (q - qp) if qp is not None else 0)
                             if v > best: best, bp = v, qp
-                    if best > nxt.get(q, (-1e9, None))[0]:
-                        nxt[q] = (best, bp)
+                    if best > nxt.get(q, (-1e9, None, False))[0]:
+                        nxt[q] = (best, bp, True)
                 st = nxt; steps.append(st)
             q = max(st, key=lambda k: st[k][0]) if seq else None
             rpos = {}
             for j in range(len(seq) - 1, -1, -1):
                 ri, _cands = seq[j]
-                rpos[ri] = q
-                q = None if q is None else steps[j + 1][q][1]
+                _sc, bp, matched = steps[j + 1][q]
+                rpos[ri] = q if matched else None
+                q = bp
             page_stems = ['p015', 'p016', 'p017', 'p018']
+            cur_stem = 'p015'
             for ri, root in enumerate(grp):
                 v = rpos.get(ri)
                 if isinstance(v, int):
                     stem = pairs[pos2pair(v)]['stem']
-                    if stem in page_stems:
-                        ranges[root['id']] = chap_range[stem]
-    # 依卷根分塊跑單調 DP
+                    if stem in page_stems and page_stems.index(stem) >= page_stems.index(cur_stem):
+                        cur_stem = stem
+                # 未配上的根跟隨目前進度頁（不退回 p015 觸發跨頁夾斷壓扁）
+                ranges[root['id']] = chap_range[cur_stem]
+    # 依同範圍連續卷根合併跑單調 DP（避免前一根誤撞篇尾 cue 拖垮後續所有根）
     results, warnings = [], []
+    groups = []
     for root in d['roots']:
-        flat = build_flat(root['c'], root['id'], book)
-        lo, hi = ranges.get(root['id'], (0, len(text)))
+        rng = ranges.get(root['id'], (0, len(text)))
+        if groups and groups[-1][0] == rng:
+            groups[-1][1].append(root)
+        else:
+            groups.append((rng, [root]))
+    for (lo, hi), groots in groups:
+        flat = []
+        for root in groots:
+            rf = build_flat(root['c'], root['id'], book)
+            for n in rf:
+                n['_block'] = root['id']
+            flat.extend(rf)
         run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex)
         for r in flat:
             p = pairs[pos2pair(r['pos'])]
             off = max(0, r['pos'] - pstart[p['idx']])
             aid = 'kp-%s-%d' % (book, len(results))
-            results.append({'block': root['id'], 'path': r['path'], '_aid': aid,
+            results.append({'block': r['_block'], 'path': r['path'], '_aid': aid,
                             't': r['t'], 'depth': r['path'].count('/'),
                             'pos': r['pos'], 'stem': p['stem'], 'ord': p['ord'],
                             'off': off, 'id': p['id'],

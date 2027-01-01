@@ -320,23 +320,21 @@ class NicaoDP:
             if cands:
                 seq.append((k, cands))
                 cand_info[k] = {q: (fuzzy, boundary) for q, _s, fuzzy, boundary in cands}
-        # 狀態 {q 或 None: (score, prev_q)}；None 表示略過該科（重罰）
-        states = {None: (0.0, None)}
+        # 狀態 {q 或 None(尚未匹配任何科): (score, prev_q, matched_here)}；
+        # 略過該科時保留 qp（重罰 140），絕不洗成 None 以免後續科倒退重配後被壓扁成同一段。
+        states = {None: (0.0, None, False)}
         step_states = [states]
         for k, cands in seq:
-            nxt = {}
-            best_skip, best_q = max(((sp - 140.0, qp) for qp, (sp, _) in states.items()),
-                                    key=lambda x: x[0])
-            nxt[None] = (best_skip, best_q)
+            nxt = {qp: (sp - 140.0, qp, False) for qp, (sp, _, _) in states.items()}
             for q, s, _fuzzy, _boundary in cands:
                 best, bp = -1e9, None
-                for qp, (sp, _) in states.items():
+                for qp, (sp, _, _) in states.items():
                     if qp is None or qp <= q:
-                        v = sp + s - (0.025 * (q - qp) if qp is not None else 0)
+                        v = sp + s - (0.004 * (q - qp) if qp is not None else 0)
                         if v > best:
                             best, bp = v, qp
-                if best > nxt.get(q, (-1e9, None))[0]:
-                    nxt[q] = (best, bp)
+                if best > nxt.get(q, (-1e9, None, False))[0]:
+                    nxt[q] = (best, bp, True)
             states = nxt
             step_states.append(states)
         # 回推 + 低信心標記（模糊／非句首／略過）
@@ -344,14 +342,15 @@ class NicaoDP:
         pos, warn = {}, {}
         for j in range(len(seq) - 1, -1, -1):
             k, cands = seq[j]
-            if q is not None:
+            _sc, bp, matched = step_states[j + 1][q]
+            if matched and q is not None:
                 pos[k] = q
                 fuzzy, boundary = cand_info[k].get(q, (False, False))
                 if fuzzy or not boundary:
                     warn[k] = 'fuzzy' if fuzzy else 'non-boundary'
             else:
                 warn[k] = 'unmatched'
-            q = None if q is None else step_states[j + 1][q][1]
+            q = bp
         for k, n in enumerate(flat):
             n['own'] = pos.get(k)
             n['pos'] = pos.get(k)
@@ -378,7 +377,7 @@ class NicaoDP:
         if self.overrides:
             for n in flat:
                 ov = self.overrides.get(n['path'])
-                if ov:
+                if ov and not ov.get('post_clamp'):
                     for pi in range(self.pos2pair(self.lo), self.pos2pair(self.hi - 1) + 1):
                         p = self.pindex.get(pi)
                         if p and p['stem'] == ov['stem'] and p['ord'] == ov['ord']:
@@ -408,8 +407,6 @@ class NicaoDP:
                           min(upper + 40, self.hi), self.pstart, self.pos2pair)
             if q is not None and lower <= q <= upper + 40:
                 n['pos'] = min(q, upper)
-            elif n['has_ch'] and self.pos2pair(upper) > self.pos2pair(lower):
-                n['pos'] = self.pstart[self.pos2pair(upper)]
             else:
                 n['pos'] = lower
             n['pos'] = min(max(n['pos'], lower), upper)
@@ -520,6 +517,19 @@ def main():
             for r in flat:
                 r['pos'] = min(max(r['pos'], prev), hi - 1)
                 prev = r['pos']
+            # 總目／存根類節點（如尼鈔 n20/1/0/4..6、n20/1/1）在樹中位於 n21–n23 之前，
+            # 正文卻落在該篇末尾；於單調 clamp 之後套用 post_clamp 硬錨點，不牽動後續節點。
+            if overrides:
+                for r in flat:
+                    ov = overrides.get(r['path'])
+                    if ov and ov.get('post_clamp'):
+                        for pi in range(pos2pair(lo), pos2pair(hi - 1) + 1):
+                            p = pindex.get(pi)
+                            if p and p['stem'] == ov['stem'] and p['ord'] == ov['ord']:
+                                r['pos'] = pstart[pi] + ov.get('off', 0)
+                                r['own'] = r['pos']
+                                r['warn'] = 'override'
+                                break
         else:
             subtrees = []
             for item in items:
@@ -538,6 +548,19 @@ def main():
             for r in flat:
                 r['pos'] = min(max(r['pos'], prev), hi - 1)
                 prev = r['pos']
+            # 總目／存根類節點（如尼鈔 n20/1/0/4..6、n20/1/1）在樹中位於 n21–n23 之前，
+            # 正文卻落在該篇末尾；於單調 clamp 之後套用 post_clamp 硬錨點，不牽動後續節點。
+            if overrides:
+                for r in flat:
+                    ov = overrides.get(r['path'])
+                    if ov and ov.get('post_clamp'):
+                        for pi in range(pos2pair(lo), pos2pair(hi - 1) + 1):
+                            p = pindex.get(pi)
+                            if p and p['stem'] == ov['stem'] and p['ord'] == ov['ord']:
+                                r['pos'] = pstart[pi] + ov.get('off', 0)
+                                r['own'] = r['pos']
+                                r['warn'] = 'override'
+                                break
         for r in flat:
             p = pairs[pos2pair(r['pos'])]
             off = max(0, r['pos'] - pstart[p['idx']])

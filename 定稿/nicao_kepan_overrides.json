@@ -1,0 +1,30 @@
+{
+  "n20/1/0/4": {
+    "stem": "p022",
+    "ord": 245,
+    "off": 0,
+    "post_clamp": true,
+    "note": "第四篇，八提舍尼"
+  },
+  "n20/1/0/5": {
+    "stem": "p022",
+    "ord": 246,
+    "off": 0,
+    "post_clamp": true,
+    "note": "第五篇，眾學戒"
+  },
+  "n20/1/0/6": {
+    "stem": "p022",
+    "ord": 247,
+    "off": 0,
+    "post_clamp": true,
+    "note": "七滅諍，亦僧尼同有"
+  },
+  "n20/1/1": {
+    "stem": "p022",
+    "ord": 248,
+    "off": 0,
+    "post_clamp": true,
+    "note": "上來所列諸戒者（二結示）"
+  }
+}

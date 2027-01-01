@@ -68,14 +68,19 @@ def main():
     by_path = {r['path']: r for r in rows}
     stubs, exps = [], []
 
-    # 1) 索引原始節點（_orig 保存原 path，供對齊列還原）
+    # 1) 索引原始節點（_orig 保存原 path，doc_order 保存真正前序文件順序）
+    # 略過已合併的 wrap=1 節點，確保重複執行絕對冪等、不會誤搬已歸位子樹。
+    doc_order = {}
+    seq = [0]
     def index(ns, path=''):
         for i, n in enumerate(ns):
             p = '%s/%d' % (path, i)
             n['_orig'] = p
+            doc_order[p] = seq[0]
+            seq[0] += 1
             if n['t'].rstrip().endswith('○'):
                 stubs.append((p, n))
-            if n['t'].lstrip().startswith('○'):
+            if n['t'].lstrip().startswith('○') and not n.get('wrap'):
                 exps.append((p, n))
             index(n['c'], p)
     for r in d['roots']:
@@ -84,7 +89,6 @@ def main():
     stub_by_key = collections.defaultdict(list)
     for p, n in stubs:
         stub_by_key[(ordinal(n['t']), norm_key(n['t']))].append((p, n))
-    order = {p: i for i, (p, _n) in enumerate(stubs + exps)}
     replacements = {}   # stub_path -> (exp_path, deepcopy(exp_node))
     removed = set()
     unmatched, ambiguous = [], []
@@ -94,7 +98,7 @@ def main():
         if not cands:
             unmatched.append({'path': p, 't': n['t']})
             continue
-        valid = [(sp, sn) for sp, sn in cands if order.get(sp, 0) < order.get(p, 0)
+        valid = [(sp, sn) for sp, sn in cands if doc_order.get(sp, 0) < doc_order.get(p, 0)
                  and sp not in replacements]
         if not valid:
             ambiguous.append({'path': p, 't': n['t'], 'cands': [sp for sp, _ in cands]})

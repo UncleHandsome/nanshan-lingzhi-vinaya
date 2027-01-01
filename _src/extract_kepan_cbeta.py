@@ -132,14 +132,17 @@ def main():
         # 疏文偏移 → 原 pairs 索引
         shu_idx = [i for i, p in enumerate(pairs) if p['cls'] == 'shu']
 
-        def pos2pair(q):
+        def pos2shu(q):
             k = 0
             for i, o in enumerate(offs):
                 if o <= q:
                     k = i
                 else:
                     break
-            return shu_idx[k]
+            return k
+
+        def pos2pair(q):
+            return shu_idx[pos2shu(q)]
 
         children = []
         cur = 0
@@ -155,6 +158,28 @@ def main():
                     if pos >= 0:
                         found = (pos, n)
                         break
+                if not found and shu_idx:
+                    # 短單句過渡段（如「二解歸意者」「四約境真偽者」≤7字）：
+                    # 先在接下來數個疏文段內比對段首完全符合，避免誤撞遠處且不退回上一科。
+                    sk = pos2shu(cur)
+                    hi_k = min(len(shu_idx), sk + 8)
+                    for k in range(sk, hi_k):
+                        s_txt = pairs[shu_idx[k]]['s']
+                        if not s_txt:
+                            continue
+                        if s_txt == anchor or (len(anchor) >= 3 and s_txt.startswith(anchor[:min(len(anchor), 8)])):
+                            found = (offs[k], len(anchor))
+                            break
+                        if len(s_txt) >= 3 and anchor.startswith(s_txt):
+                            found = (offs[k], len(s_txt))
+                            break
+                    if not found and len(anchor) >= 4:
+                        win_end = min(len(text), cur + 1200)
+                        for n in range(min(len(anchor), 7), 3, -1):
+                            pos = text.find(anchor[:n], cur, win_end)
+                            if pos >= 0:
+                                found = (pos, n)
+                                break
                 if found:
                     # 必須取匹配起點 found[0]（而非 found[0]+found[1]，否則短疏文整段匹配時會順延至下一段）
                     q = found[0]

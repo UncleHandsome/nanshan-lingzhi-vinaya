@@ -50,11 +50,23 @@ MERGE_MAX_RATIO = 0.25    # 且不及同篇總段的 1/4 才併，避免把兩�
 
 
 def read(p):
-    return io.open(p, encoding='utf-8').read()
+    with io.open(p, encoding='utf-8') as f:
+        return f.read()
 
 
 def write(p, s):
-    io.open(p, 'w', encoding='utf-8', newline='\n').write(s)
+    import time
+    tmp = p + '.tmp'
+    for i in range(6):
+        try:
+            with io.open(tmp, 'w', encoding='utf-8', newline='\n') as f:
+                f.write(s)
+            os.replace(tmp, p)
+            return
+        except OSError:
+            if i == 5:
+                raise
+            time.sleep(0.4 * (i + 1))
 
 
 def esc(s):

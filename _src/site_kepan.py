@@ -2,8 +2,9 @@
 """科判上線（義鈔／尼鈔／業疏／戒疏共用）：逐科插入白話對照正文＋全科判總表。
 
 輸入：
-  定稿/<book>_kepan.json          科判全文樹（roots）
-  定稿/<book>_kepan_align.json    逐科對位／原書排科落點
+  定稿/<book>_kepan.json          科判全文樹（roots；業疏／戒疏取 X0727／X0713 嵌套樹）
+  定稿/<book>_kepan_align.json    逐科對位／原書排科落點（正文插入位置）
+  定稿/<book>_kepan_tree_align.json  （業疏／戒疏）科判樹 node → 排科落點的單調對齊
 輸出：
   docs/<book>/pNNN.html           對應對照段前插入 <div class="kp-head"> 科名行（不增加 pair）
   docs/<book>/kepan.html          全科判總表，每條連到「原文｜白話」對應位置
@@ -42,12 +43,12 @@ BOOKS = {
               'author': '宋·允堪', 'nav_label': '尼鈔科判', 'chapters': 31,
               'unit': '科分', 'item_unit': '科目',
               'pointers': [('n00/1/1/1/1', 'p003'), ('n00/1/2', 'p031')]},
-    'yeshu': {'source': '底本 X0728 原書排科（宋·元照 排科）',
+    'yeshu': {'source': '宋·元照《四分律刪補隨機羯磨疏科》（X0727）＋底本 X0728 原書排科',
               'author': '宋·元照', 'nav_label': '業疏科判', 'chapters': 12,
-              'unit': '卷', 'item_unit': '科文', 'pointers': [], 'native': True},
-    'jieshu': {'source': '底本 X0714 原書排科（宋·元照 排科）',
+              'unit': '卷', 'item_unit': '科目', 'pointers': [], 'native': True},
+    'jieshu': {'source': '宋·元照《釋四分律含注戒本疏科》（X0713）＋底本 X0714 原書排科',
                'author': '宋·元照', 'nav_label': '戒疏科判', 'chapters': 12,
-               'unit': '卷', 'item_unit': '科文', 'pointers': [], 'native': True},
+               'unit': '卷', 'item_unit': '科目', 'pointers': [], 'native': True},
 }
 
 
@@ -185,14 +186,16 @@ def block_box(root, links, path2aid, cbeta, first_target, open_first, item_unit)
                tree_html(root['c'], links, path2aid, cbeta, root['id'], first_target, 1)))
 
 
-def head_html(rec):
+def head_html(rec, short=None, back_id=None):
     lv = min(rec['depth'], 4)
     back = ('<a class="kp-back" href="kepan.html#%s" title="在科判總表中定位">科判 ↑</a>'
-            % rec['_aid'])
+            % (back_id or rec['_aid']))
     cb_attr = (' data-cbeta="%s"' % rec['note']) if rec.get('note') else ''
+    title_attr = (' title="原書排科全串：%s"' % esc(rec['t'])) if short else ''
     return ('<div class="kp-head lv%d" id="%s"%s><span class="kp-tag">科</span>'
-            '<span class="kp-t">%s</span>%s</div>'
-            % (lv, rec['_aid'], cb_attr, circle(rec['t']), back))
+            '<span class="kp-t"%s>%s</span>%s</div>'
+            % (lv, rec['_aid'], cb_attr, title_attr,
+               circle(short or rec['t']), back))
 
 
 def tools_html(has_notes=False):
@@ -333,9 +336,32 @@ def main():
     ydir = os.path.join(DOCS, book)
     d = json.load(io.open(os.path.join(B, '定稿', book + '_kepan.json'), encoding='utf-8'))
     rows = json.load(io.open(os.path.join(B, '定稿', book + '_kepan_align.json'), encoding='utf-8'))
+    trows = (json.load(io.open(os.path.join(B, '定稿', book + '_kepan_tree_align.json'),
+                               encoding='utf-8')) if cfg.get('native') else None)
     src, st = d['source'], d['stats']
     roots = d['roots']
     nav = json.load(io.open(os.path.join(DOCS, 'nav.json'), encoding='utf-8'))
+
+    # 原生排科書（業疏／戒疏）：科判樹取 X0727／X0713 的 <ul> 層級，
+    # 正文落點取 X0728／X0714 的 [科NN] 錨點，由 tree_align 單調對齊。
+    tree_links, tree_path2aid, tree_cbeta, aid2tn, short_by_aid = {}, {}, {}, {}, {}
+    if trows:
+        for i, tr in enumerate(trows):
+            tid = 'tn-%d' % i
+            tree_path2aid[tr['path']] = tid
+            if tr['_aid']:
+                tree_links[tr['path']] = '%s.html#%s' % (tr['stem'], tr['_aid'])
+                tree_cbeta[tr['path']] = tr['note']
+                aid2tn.setdefault(tr['_aid'], tid)
+                short_by_aid.setdefault(tr['_aid'], tr['tree_t'])
+        # 確保每條正文排科都有可回連的樹節點
+        for r in rows:
+            if r['_aid'] not in aid2tn:
+                cand = [tr['path'] for tr in trows if tr['block'] == r['block']]
+                if cand:
+                    aid2tn[r['_aid']] = tree_path2aid[cand[0]]
+                    short_by_aid.setdefault(r['_aid'],
+                                            next(tr['tree_t'] for tr in trows if tr['path'] == cand[0]))
 
     idx = strip_local(read(os.path.join(ydir, 'index.html')))
     i0 = idx.find(MAIN_OPEN)
@@ -373,7 +399,8 @@ def main():
         chunks = main.split('<div class="pair')
         new = [chunks[0]]
         for j, c in enumerate(chunks[1:]):
-            heads = ''.join(head_html(r) for r in groups.get(j, []))
+            heads = ''.join(head_html(r, short_by_aid.get(r['_aid']), aid2tn.get(r['_aid']))
+                            for r in groups.get(j, []))
             total_ins += len(groups.get(j, []))
             new.append(heads + '<div class="pair' + c)
         main = ''.join(new)
@@ -418,35 +445,38 @@ def main():
                     for k, v in sorted(d['notes'].items()))
     collations = KP_NOTES.get(book, [])
     coll_html = ''.join(
-        '<li><a href="#%s">%s</a>：%s</li>' % (aid, esc(label), esc(msg))
+        '<li><a href="#%s">%s</a>：%s</li>' % (aid2tn.get(aid, aid), esc(label), esc(msg))
         for aid, label, msg in collations)
     if cfg.get('native'):
-        pair = 'X0713' if book == 'jieshu' else 'X0727'
-        intro = ('本頁依 <a href="%s" target="_blank" rel="noopener">CBETA %s《%s》</a>'
-                 ' 底本原書排科（[科] 錨點），將每條科文直接標示於其對應疏文之前，'
-                 '未經自動對位；點任一科名或「對應原文白話」即可直達正文中該科名與原文白話對照段。'
-                 '（%s 為元照另錄之科判，%s 為道宣疏與元照記文的排科合刊本，兩者科文相互對應；'
-                 '本頁直接取 %s 原書排科，故點科判會跳到含疏、記文的正文。）'
-                 % (esc(src['url']), esc(src['id']), esc(src['title']),
-                    pair, src['id'], src['id']))
+        pair = 'X0728' if book == 'yeshu' else 'X0714'
+        intro = ('本頁科判層級依 <a href="%s" target="_blank" rel="noopener">CBETA %s《%s》</a>'
+                 ' 原書嵌套科判；正文落點則取底本 <a href="https://cbetaonline.dila.edu.tw/zh-tw/%s"'
+                 ' target="_blank" rel="noopener">%s</a> 每段疏文前的 [科] 排科錨點，'
+                 '兩者依卷內單調對齊，故點任一科名或「對應原文白話」即可直達正文中該科名與原文白話對照段。'
+                 '正文科名行只顯示單科名，滑鼠移過可看原書全串排科。'
+                 % (esc(src['url']), esc(src['id']), esc(src['title']), pair, pair))
     else:
         intro = ('本頁依 <a href="%s" target="_blank" rel="noopener">CBETA %s《%s》</a>'
                  ' 收錄%s所撰科判全文（%s），並已逐科對位嵌入《%s》各篇白話對照正文；'
                  '點任一科名或「對應原文白話」即可直達正文中該科名與原文白話對照段。'
                  % (esc(src['url']), esc(src['id']), esc(src['title']),
                     esc(cfg['author']), esc(src['alt_title']), esc(d['book'])))
+    use_links = tree_links if trows else links
+    use_ids = tree_path2aid if trows else path2aid
+    use_cbeta = tree_cbeta if trows else cbeta
     blocks = ''.join(
-        block_box(root, links, path2aid, cbeta,
+        block_box(root, use_links, use_ids, use_cbeta,
                   first_target.get(root['id'], links.get(root['id'] + '/0', '')),
-                  root['id'] in ('k01', 'k02', 'k10', 'n00'), cfg['item_unit'])
+                  root['id'] in ('k01', 'k02', 'k10', 'n00', 'j01'), cfg['item_unit'])
         for root in roots)
+    byline_extra = ('｜正文 %s 處排科' % fmt(len(rows))) if trows else ''
     head_part = (
         '<div id="kp-main" class="kp-view-logical">'
         '<h1>%s・科判</h1>'
-        '<p class="byline">%s｜%s｜%d %s／%s %s</p>'
+        '<p class="byline">%s｜%s｜%d %s／%s %s%s</p>'
         '<p class="kp-entry">%s</p>'
         % (esc(d['book']), esc(src['byline']), esc(src['canon']), len(roots), cfg['unit'],
-           fmt(st['items']), cfg['item_unit'], intro)
+           fmt(st['items']), cfg['item_unit'], byline_extra, intro)
     )
     coll_section = (
         '<div class="kp-collation">'
@@ -480,7 +510,7 @@ def main():
 
     # 3) 書目錄 index.html 加科判入口
     if cfg.get('native'):
-        how = '%d 條原書排科標示於各篇正文' % total_ins
+        how = '%d 處原書排科落點標示於各篇正文' % total_ins
     else:
         how = '%d 科逐科對位嵌入各篇正文' % total_ins
     entry = ('<p class="kp-entry">科判：%s（%s，%d %s／%s %s，%s）'

@@ -127,8 +127,9 @@ def main():
         for bk in ('yichao', 'nicao'):
             run('%s 科判逐科對位' % bk,
                 [PY, '-X', 'utf8', os.path.join(S, 'align_kepan.py'), '--book', bk])
-        # 業疏／戒疏：底本 X0728／X0714 自帶排科錨點，科文與落點已由
-        # extract_kepan_cbeta.py 直接抽取至定稿，不跑對位演算法
+        # 業疏／戒疏：底本 X0728／X0714 自帶排科錨點，正文落點由
+        # extract_kepan_cbeta.py 抽取；科判樹層級取 X0727／X0713 嵌套樹，
+        # 兩者由 map_kepan_tree.py 單調對齊（定稿 JSON 均已就緒，不跑對位演算法）
         for bk in ('yichao', 'nicao', 'yeshu', 'jieshu'):
             run('%s 科判嵌入正文與總表' % bk,
                 [PY, '-X', 'utf8', os.path.join(S, 'site_kepan.py'), '--book', bk])

@@ -7,9 +7,10 @@ id="n0148k03">` 就是原書給定的科文。因此**不需要任何「X下」�
 只要照錨點順序把科文放到該段疏文之前，即為原書精確位置。
 
 執行一次即可，把結果寫入權威資料：
-  定稿/<book>_kepan.json        4 卷 roots，每卷 c = [{t: 科文, c: []}, ...]
-  定稿/<book>_kepan_align.json  每條科文的 path／_aid／stem／ord／id
-之後日常重建只讀這兩份 JSON，不需網路。
+  定稿/<book>_kepan_align.json  每條排科的 path／_aid（CBETA 錨點）／stem／ord／note
+科判樹層級另由 X0727／X0713 獨立科判提供（定稿/<book>_kepan.json），
+兩者由 map_kepan_tree.py 單調對齊為定稿/<book>_kepan_tree_align.json。
+之後日常重建只讀這幾份 JSON，不需網路。
 
 用法：
   python -X utf8 _src/extract_kepan_cbeta.py --book yeshu

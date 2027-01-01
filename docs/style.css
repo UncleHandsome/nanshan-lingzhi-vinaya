@@ -1642,6 +1642,13 @@ body.page-home .ui-dl-inline { display: none !important; }
   margin-left: auto; flex: 0 0 auto;
   color: var(--fg2); font-size: 11px; line-height: 1.5; white-space: nowrap;
 }
+.home-grid .card .card-special {
+  flex: 0 0 auto; align-self: center;
+  padding: .06rem .4rem; border: 1px solid var(--accent2); border-radius: 4px;
+  background: var(--surface-3); color: var(--accent); text-decoration: none;
+  font-size: 11px; line-height: 1.5; white-space: nowrap;
+}
+.home-grid .card .card-special:hover { background: var(--surface-4); text-decoration: underline; }
 .home-grid .card .grp { margin-top: 0; gap: .22rem; }
 .home-grid .card .grp a {
   padding: .08rem .46rem; border-radius: 5px;

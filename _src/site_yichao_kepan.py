@@ -94,40 +94,49 @@ def strip_local(t):
     return t
 
 
-def tree_html(nodes, prefix='', open_depth=1):
-    """科判總表用的階層樹。"""
+def tree_html(nodes, links, path='', fallback='', open_depth=1):
+    """科判總表用的階層樹；每一條連到「原文｜白話」對應科名行。"""
     if not nodes:
         return ''
     out = ['<ul class="kp-tree">']
-    for i, n in enumerate(nodes, 1):
-        aid = ('%s-%d' % (prefix, i)) if prefix else ''
+    for i, n in enumerate(nodes):
+        p = '%s/%d' % (path, i)
         has_ch = bool(n['c'])
         open_attr = ' open' if (open_depth > 0 and has_ch) else ''
+        url = links.get(p) or fallback
+        #  container／總目指針沒有直接內嵌科名時，沿父路徑找最近對應
+        if not url:
+            q = p
+            while '/' in q:
+                q = q.rsplit('/', 1)[0]
+                if q in links:
+                    url = links[q]
+                    break
         text = esc(n['t'])
-        if aid:
-            text = '<a class="kp-a" id="%s" href="#%s">%s</a>' % (aid, aid, text)
+        if url:
+            text = ('<a class="kp-a" href="%s" title="前往原文白話對應位置">%s</a>'
+                    % (url, text))
         else:
             text = '<span class="kp-t">%s</span>' % text
         if has_ch:
             out.append('<li class="kp-item has-ch"><details%s><summary>%s</summary>%s</details></li>'
-                       % (open_attr, text, tree_html(n['c'], aid, open_depth - 1)))
+                       % (open_attr, text, tree_html(n['c'], links, p, fallback, open_depth - 1)))
         else:
             out.append('<li class="kp-item">%s</li>' % text)
     out.append('</ul>')
     return ''.join(out)
 
 
-def block_box(block, first_anchor):
+def block_box(block, links, fallback, first_target):
     ch = block['chapter']
-    ch_link = ('<a class="kp-ch" href="%s.html%s">對應本篇 →</a>'
-               % (ch, ('#' + first_anchor) if first_anchor else '')) if ch else ''
+    ch_link = ('<a class="kp-ch" href="%s">對應原文白話 →</a>' % first_target) if first_target else ''
     n = count(block['tree'])
     open_attr = ' open' if block['id'] in ('k01', 'k02', 'k10') else ''
     return ('<section class="kp-block" id="%s">'
             '<details class="kp-sec"%s><summary><span class="kp-st">%s</span>'
             '<span class="kp-sc">%d 科目</span>%s</summary>%s</details></section>'
             % (block['id'], open_attr, esc(block['title']), n, ch_link,
-               tree_html(block['tree'], block['id'], 1)))
+               tree_html(block['tree'], links, block['id'], fallback, 1)))
 
 
 def head_html(rec):
@@ -147,18 +156,27 @@ def main():
     i1 = idx.find(MAIN_CLOSE, i0)
     pre, post = idx[:i0 + len(MAIN_OPEN)], idx[i1:]
 
-    # 每篇第一個科判錨點（供總表「對應本篇」直達）
+    # 每條科判 → 白話對照正文的直達 URL；每篇／每科分的第一個錨點
+    links = {}
     first_anchor = {}
+    first_target = {}
     by_page = {}
-    block_seq = {}
     for r in rows:
-        k = (r['block'], r['stem'])
-        n = block_seq.get(k, 0)
-        block_seq[k] = n + 1
-        r['_aid'] = 'kp-%s-%d' % (r['block'], n)
+        url = '%s.html#%s' % (r['stem'], r['_aid'])
+        links[r['path']] = url
+        first_target.setdefault(r['block'], url)
         if r['stem'] not in first_anchor:
             first_anchor[r['stem']] = r['_aid']
         by_page.setdefault(r['stem'], {}).setdefault(r['ord'], []).append(r)
+
+    # k02「二本文(十六)」的 15 個總目指針（二起戒差別○…十六四諍○）→ 各篇首個內嵌科名
+    for i in range(1, 16):
+        stem = 'p%03d' % (i + 2)
+        if stem in first_anchor:
+            links['k02/1/%d' % i] = '%s.html#%s' % (stem, first_anchor[stem])
+    for path, bid in (('k02/0', 'k02-1'), ('k02/1', 'k02-2-1')):
+        if bid in first_target:
+            links[path] = first_target[bid]
 
     # 1) 逐科插入對照正文
     total_ins = 0
@@ -184,13 +202,11 @@ def main():
         main = main[:k2] + note + main[k2:]
         write(p, t[:i0 + len(MAIN_OPEN)] + main + t[i1:])
 
-    # 2) 科判總表頁
+    # 2) 科判總表頁（每一條科名連到對應原文白話位置）
     toc = []
     for b in d['blocks']:
-        ch = b['chapter']
-        fa = first_anchor.get(ch, '') if ch else ''
-        ch_link = ('<a class="kp-ch" href="%s.html%s">本篇科判 →</a>'
-                   % (ch, ('#' + fa) if fa else '')) if ch else ''
+        ft = first_target.get(b['id'], '')
+        ch_link = ('<a class="kp-ch" href="%s">對應原文白話 →</a>' % ft) if ft else ''
         toc.append('<li><a href="#%s">%s</a>%s</li>' % (b['id'], esc(b['title']), ch_link))
     notes = ''.join('<li><b>[%s]</b> %s</li>' % (esc(k), esc(v))
                     for k, v in sorted(d['notes'].items()))
@@ -199,7 +215,7 @@ def main():
         '<p class="byline">%s｜%s｜%d 科分／%d 科目</p>'
         '<p class="kp-entry">本頁依 <a href="%s" target="_blank" rel="noopener">CBETA %s《%s》</a>'
         ' 收錄宋·元照所撰科判全文（%s），並已逐科對位嵌入《四分律拾毗尼義鈔》各篇白話對照正文；'
-        '點「本篇科判」可直達該篇正文中的對應科名。</p>'
+        '點任一科名或「對應原文白話」即可直達正文中該科名與原文白話對照段。</p>'
         '<h2 class="sec" id="kp-toc">科判總覽</h2>'
         '<ul class="kp-toc">%s</ul>'
         '%s'
@@ -207,7 +223,8 @@ def main():
         '<ul class="kp-notes">%s</ul>'
         % (esc(src['byline']), esc(src['canon']), st['blocks'], st['items'],
            esc(src['url']), esc(src['id']), esc(src['title']), esc(src['alt_title']),
-           ''.join(toc), ''.join(block_box(b, first_anchor.get(b['chapter'], ''))
+           ''.join(toc), ''.join(block_box(b, links, first_target.get(b['id'], ''),
+                                          first_target.get(b['id'], ''))
                                  for b in d['blocks']), notes))
     pre_k = pre.replace('<title>四分律拾毗尼義鈔｜全書篇目</title>',
                         '<title>四分律拾毗尼義鈔・科判｜全書篇目</title>')

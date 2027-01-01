@@ -133,11 +133,12 @@ def main():
             rec['pos'] = parent_pos
         return rec['pos']
 
-    def flatten(nodes, out=None, depth=0):
+    def flatten(nodes, out=None, depth=0, path=''):
         out = out if out is not None else []
-        for n in nodes:
-            out.append((n, depth))
-            flatten(n['c'], out, depth + 1)
+        for i, n in enumerate(nodes):
+            p = '%s/%d' % (path, i)
+            out.append((n, depth, p))
+            flatten(n['c'], out, depth + 1, p)
         return out
 
     def scope(stem, a, b):
@@ -147,19 +148,21 @@ def main():
         hi = end if (b is None or b >= len(idx)) else pstart[idx[b]]
         return lo, hi
 
-    def do_block(nodes, lo, hi, block, results):
+    def do_block(nodes, lo, hi, block, results, path_prefix=None):
         tree = []
         align(nodes, lo, hi, tree, [lo])
         for r in tree:
             resolve(r, lo)
-        flat = flatten(tree)
+        flat = flatten(tree, path=path_prefix or block)
         prev = lo
-        for r, _dep in flat:
+        for r, _dep, _path in flat:
             r['pos'] = min(max(r['pos'], prev), hi - 1)
             prev = r['pos']
-        for r, dep in flat:
+        for k, (r, dep, path) in enumerate(flat):
             p = pairs[pos2pair(r['pos'])]
-            results.append({'block': block, 't': r['t'], 'depth': dep,
+            results.append({'block': block, 'path': path,
+                            '_aid': 'kp-%s-%d' % (block, k),
+                            't': r['t'], 'depth': dep,
                             'stem': p['stem'], 'ord': p['ord'], 'id': p['id'],
                             'anchored': r['own'] is not None})
 
@@ -179,10 +182,12 @@ def main():
                 'k11', 'k12', 'k13', 'k14', 'k15', 'k16', 'k17', 'k18'):
         roots[bid] = blocks[bid]['tree']
 
+    # k02 兩段在科判樹中的實際路徑（對應 tree_html 從 k02 根遍歷）
+    PATH_PREFIX = {'k02-1': 'k02/0', 'k02-2-1': 'k02/1/0'}
     results = []
     for bid, stem, a, b in BLOCK_SCOPES:
         lo, hi = scope(stem, a, b)
-        do_block(roots[bid], lo, hi, bid, results)
+        do_block(roots[bid], lo, hi, bid, results, PATH_PREFIX.get(bid))
     io.open(OUT, 'w', encoding='utf-8', newline='\n').write(
         json.dumps(results, ensure_ascii=False, indent=1) + '\n')
     print('義鈔科判對位：%d 科（有錨點 %d）→ %d 段，寫入 %s'

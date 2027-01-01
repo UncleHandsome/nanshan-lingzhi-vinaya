@@ -202,8 +202,9 @@ def topbar_html(prefix='', current_label=None, book_label=None, book_short=None,
         'aria-label="全站全文搜尋" title="輸入關鍵字後按 Enter（Ctrl/⌘ K）">'
         '<button class="tb-searchgo" type="submit" title="送出搜尋">搜尋</button>'
         '</form>'
-        '<a class="tb-btn tb-searchbtn" href="' + prefix + 'search.html" '
-        'aria-label="全文搜尋" title="全文搜尋（Ctrl/⌘ K）">搜尋</a>'
+        + ('' if simple else
+         '<a class="tb-btn tb-searchbtn" href="' + prefix + 'search.html" '
+         'aria-label="全文搜尋" title="全文搜尋（Ctrl/⌘ K）">搜尋</a>')
     )
 
     bars = (
@@ -264,7 +265,9 @@ def nav_parts(prefix='', prev_url=None, next_url=None,
         + '</div>',
         '<div id="navtree" data-root="' + prefix + '" '
         'data-nav-version="' + ASSET_VERSION + '">'
-        '<noscript><a href="' + prefix + 'index.html">目錄</a></noscript></div>',
+        + ('' if simple else
+           '<noscript><a href="' + prefix + 'index.html">目錄</a></noscript>')
+        + '</div>',
         '</nav>',
     ]
     return ''.join(head), ''.join(parts)

@@ -14,7 +14,7 @@
 import html
 import re
 
-ASSET_VERSION = '94'
+ASSET_VERSION = '95'
 
 BOOK_OPTIONS = [
     ('鈔記', 'hebian/index.html'),

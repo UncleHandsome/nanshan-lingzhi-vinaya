@@ -24,8 +24,9 @@ import os
 import re
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ORD1 = r'(?:初|[一二三四五六七八九十]|十[一二三四五六七八九])'
-VARIANTS = {'𣑽': '梵', '佗': '他', '闕': '缺', '祗': '祇', '它': '他', '巳': '已'}
+ORD1 = r'(?:第(?:[一二三四五六七八九十]|十[一二三四五六七八九])|初|[一二三四五六七八九十]|十[一二三四五六七八九])'
+VARIANTS = {'𣑽': '梵', '佗': '他', '闕': '缺', '祗': '祇', '它': '他', '巳': '已',
+            '別': '則', '所相': '行相'}
 CN = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7,
       '八': 8, '九': 9, '十': 10}
 
@@ -33,6 +34,7 @@ CN = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7,
 def norm_key(t):
     s = (t or '').strip().strip('○〇')
     s = re.sub(r'\(\s*(?:[一二三四五六七八九十\d]+|如文)\s*\)', '', s)
+    s = re.sub(r'^大段', '', s)
     s = re.sub(r'^' + ORD1, '', s)
     s = re.sub(r'^[一-鿿]{1,2}下', '', s)
     for a, b in VARIANTS.items():
@@ -41,8 +43,9 @@ def norm_key(t):
 
 
 def ordinal(t):
-    m = re.match(r'^' + ORD1, (t or '').strip().strip('○〇'))
-    return m.group(0) if m else ''
+    m = re.match(r'^' + ORD1, re.sub(r'^大段', '', (t or '').strip().strip('○〇')))
+    v = m.group(0) if m else ''
+    return v[1:] if v.startswith('第') else v
 
 
 def child_count(t):
@@ -130,7 +133,7 @@ def main():
     def walk_out(ns, path):
         for i, n in enumerate(ns):
             p = '%s/%d' % (path, i)
-            orig = n.get('_orig', '')
+            orig = n.get('_orig', p)
             rec = by_path.get(orig)
             if rec is None and n.get('alias_aid'):
                 alias = n['alias_aid']
@@ -151,7 +154,9 @@ def main():
         return sum(1 + cnt(n['c']) for n in nodes)
     total = sum(cnt(r['c']) for r in d['roots'])
     d['stats']['children'] = total
-    d['stats']['items'] = total + len(d['roots'])
+    # 保留最初原典列數，反覆合併不覆寫，供頁首「原典 N 列」口徑顯示
+    d['stats'].setdefault('orig_items', d['stats']['items'])
+    d['stats']['items'] = d['stats']['orig_items']
     d['stats']['logical'] = True
     io.open(pdata, 'w', encoding='utf-8', newline='\n').write(
         json.dumps(d, ensure_ascii=False, indent=1) + '\n')
@@ -164,7 +169,34 @@ def main():
              len(unmatched), len(ambiguous)))
     print('  邏輯科數 %d（原典列 %d），align %d 列'
           % (total, d['stats']['items'], len(new_rows)))
-    rp = os.path.join(B, '_src', 'REPORT_kepan_wrap_稽核_20270101.md')
+    # 稽核：(N) 子科數符合率、最大樹深、各卷合併統計
+    bad_n, ok_n, max_depth = [], 0, 0
+    def audit(ns, path='', depth=0):
+        nonlocal ok_n, max_depth
+        for n in ns:
+            d0 = depth + 1
+            max_depth = max(max_depth, d0)
+            want = child_count(n['t'])
+            if want is not None and '(如文)' not in n['t']:
+                if len(n['c']) == want:
+                    ok_n += 1
+                else:
+                    bad_n.append((path, n['t'], want, len(n['c'])))
+            audit(n['c'], path, d0)
+    for r in d['roots']:
+        audit(r['c'], r['id'], 0)
+    rate = (100.0 * ok_n / (ok_n + len(bad_n))) if (ok_n + len(bad_n)) else 0.0
+    vol_stat = collections.defaultdict(lambda: [0, 0, 0])
+    for p, _n in stubs:
+        vol_stat[p.split('/')[0]][0] += 1
+    for p, _n in exps:
+        vol = p.split('/')[0]
+        vol_stat[vol][1] += 1
+        if p in removed:
+            vol_stat[vol][2] += 1
+    print('  子科數符合率 %.1f%%（%d/%d），最大樹深 %d'
+          % (rate, ok_n, ok_n + len(bad_n), max_depth))
+    rp = os.path.join(B, '_src', 'REPORT_kepan_wrap_稽核_%s.md' % book)
     lines = ['# 科判 ○ 折行邏輯樹合併稽核（%s）' % book, '',
              '- 存根總數：%d' % len(stubs),
              '- 展開總數：%d' % len(exps),
@@ -173,13 +205,23 @@ def main():
              '- 歧義（取最近前置存根並列名）：%d' % len(ambiguous),
              '- 合併後邏輯科數：%d（原典列 %d，含 %d 卷根）'
              % (total, d['stats']['items'], len(d['roots'])),
-             '', '## 未匹配展開清單（前 40）', '']
+             '- 最大樹深：%d' % max_depth,
+             '- 子科數 `(N)` 符合率：%.1f%%（%d/%d）'
+             % (rate, ok_n, ok_n + len(bad_n)),
+             '', '## 各卷統計（卷／存根／展開／合併）', '']
+    for vol in sorted(vol_stat):
+        s = vol_stat[vol]
+        lines.append('- `%s`：%d／%d／%d' % (vol, s[0], s[1], s[2]))
+    lines += ['', '## 未匹配展開清單（前 40）', '']
     for x in unmatched[:40]:
         lines.append('- `%s` %s' % (x['path'], x['t']))
     lines += ['', '## 歧義清單', '']
     for x in ambiguous[:40]:
         lines.append('- `%s` %s → %s（候選 %s）'
                      % (x['path'], x['t'], x.get('chosen', '-'), ','.join(x['cands'])))
+    lines += ['', '## 子科數不符清單（前 40）', '']
+    for p, t, want, got in bad_n[:40]:
+        lines.append('- `%s` %s（標 %d，實 %d）' % (p, t, want, got))
     io.open(rp, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
     print('  稽核報告 →', os.path.relpath(rp, B))
 

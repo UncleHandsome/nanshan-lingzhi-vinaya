@@ -194,15 +194,23 @@ def dp_hint_candidates(h, text, lo, hi, pstart, pos2pair):
         if h in HIGH_FREQ:
             s -= 18
         pi = pos2pair(q)
+        # 不切開《書名》／「引文」：僅允許匹配落在引號緊後第一字
+        if text.rfind('《', pstart[pi], q) > text.rfind('》', pstart[pi], q) and text[q - 1] != '《':
+            continue
+        if text.rfind('「', pstart[pi], q) > text.rfind('」', pstart[pi], q) and text[q - 1] != '「':
+            continue
         boundary = False
         if q == pstart[pi]:
             s += 45; boundary = True
-        if q > 0 and text[q - 1] in '　':
+        elif text[q - 1] in '　':
             s += 35; boundary = True
-        if q > 0 and text[q - 1] in '。；：！？':
+        elif text[q - 1] in '。；：！？，':
             s += 18; boundary = True
-        if q > 0 and text[q - 1] in '「『〔':
+        elif text[q - 1] in '「『〔（《':
             s += 20; boundary = True
+        # 單字起字必須落在真正句／段／引文起首，杜絕句中誤撞
+        if len(h) == 1 and not note and not boundary:
+            continue
         if not boundary and (h in HIGH_FREQ or fuzzy):
             s -= 25
         # 夾注判定僅限同一段，避免跨段誤判
@@ -217,6 +225,46 @@ def dp_hint_candidates(h, text, lo, hi, pstart, pos2pair):
             s -= 60  # 去注正文流：一般起字不應落在夾注內
         out.append((q, s, fuzzy, boundary))
     return out
+
+
+def core_phrase(t):
+    """無起字科的科名核心詞（去序數、括號、○、尾綴計數）。"""
+    s = clean_t(t).strip().lstrip('○▲').strip()
+    s = re.sub(r'\([^)]*\)', '', s)
+    s = re.sub(r'^[一二三四五六七八九十]+', '', s)
+    return re.sub(r'[一二三四五六七八九十\d]+$', '', s).strip()
+
+
+def find_core(phrase, text, lo, hi, pstart, pos2pair):
+    """在錨點區間內以科名核心詞完全匹配定位無起字科（含 解／釋 互通）。"""
+    if len(phrase) < 2 or lo >= hi:
+        return None
+    pat = re.escape(phrase)
+    variants = [pat]
+    if '解' in phrase:
+        variants.append(pat.replace('解', '釋'))
+    if '釋' in phrase:
+        variants.append(pat.replace('釋', '解'))
+    best = None
+    for v in variants:
+        for m in re.finditer(v, text[lo:hi]):
+            q = lo + m.start()
+            pi = pos2pair(q)
+            # 不切開《書名》／「引文」：僅允許匹配落在引號起首
+            if text.rfind('《', pstart[pi], q) > text.rfind('》', pstart[pi], q):
+                continue
+            if text.rfind('「', pstart[pi], q) > text.rfind('」', pstart[pi], q):
+                continue
+            s = 0
+            if q == pstart[pi]:
+                s += 40
+            elif q > 0 and text[q - 1] in '言':
+                s += 30
+            elif q > 0 and text[q - 1] in '。；：！？，　\n':
+                s += 25
+            if best is None or s > best[0]:
+                best = (s, q)
+    return best[1] if best else None
 
 
 class NicaoDP:
@@ -251,7 +299,8 @@ class NicaoDP:
         step_states = [states]
         for k, cands in seq:
             nxt = {}
-            best_skip, best_q = max((sp - 140.0, qp) for qp, (sp, _) in states.items())
+            best_skip, best_q = max(((sp - 140.0, qp) for qp, (sp, _) in states.items()),
+                                    key=lambda x: x[0])
             nxt[None] = (best_skip, best_q)
             for q, s, _fuzzy, _boundary in cands:
                 best, bp = -1e9, None
@@ -308,31 +357,37 @@ class NicaoDP:
                         p = self.pindex.get(pi)
                         if p and p['stem'] == ov['stem'] and p['ord'] == ov['ord']:
                             n['pos'] = self.pstart[pi] + ov.get('off', 0)
+                            n['own'] = n['pos']
                             n['warn'] = 'override'
                             break
-        # 由底而上：純父結構科繼承第一個子科位置
-        by_parent = {}
-        for i, n in enumerate(flat):
-            by_parent.setdefault(n['path'].rsplit('/', 1)[0], []).append(i)
+        # 無起字科：錨點區間＋科名核心詞完全匹配（不往後拉到子科起字）
+        nxt = self.hi - 1
+        next_own = [nxt] * len(flat)
         for i in range(len(flat) - 1, -1, -1):
-            n = flat[i]
-            kids = by_parent.get(n['path'], [])
-            ds = [flat[c]['pos'] for c in kids if flat[c]['pos'] is not None]
-            if ds:
-                n['pos'] = min([n['own']] + ds if n['own'] is not None else ds)
-        # 無起字葉科夾縫規則：落在前後已錨定葉科之間唯一未佔用段落
-        p0, p1 = self.pos2pair(self.lo), self.pos2pair(self.hi - 1)
-        used_pairs = {self.pos2pair(n['pos']) for n in flat if n['pos'] is not None}
+            next_own[i] = nxt
+            if flat[i]['own'] is not None:
+                nxt = flat[i]['own']
+        prev_own, prev_pos = self.lo, self.lo
         for i, n in enumerate(flat):
-            if n['pos'] is not None:
+            if n['own'] is not None:
+                n['pos'] = n['own']
+                prev_own = prev_pos = n['own']
                 continue
-            prev_p = max([self.pos2pair(flat[c]['pos']) for c in range(i)
-                          if flat[c]['pos'] is not None] or [p0])
-            next_p = min([self.pos2pair(flat[c]['pos']) for c in range(i + 1, len(flat))
-                          if flat[c]['pos'] is not None] or [p1])
-            gaps = [pi for pi in range(prev_p, next_p + 1) if pi not in used_pairs]
-            n['pos'] = self.pstart[gaps[0]] if len(gaps) == 1 else (
-                self.pstart[next_p] if next_p <= p1 else self.lo)
+            if n['pos'] is not None:  # 先驗（牒篇名／開章／總標）或 overrides
+                prev_pos = n['pos']
+                continue
+            lower = max(prev_own, prev_pos)
+            upper = max(lower, next_own[i])
+            q = find_core(core_phrase(n['t']), self.text, lower,
+                          min(upper + 40, self.hi), self.pstart, self.pos2pair)
+            if q is not None and lower <= q <= upper + 40:
+                n['pos'] = min(q, upper)
+            elif n['c'] and self.pos2pair(upper) > self.pos2pair(lower):
+                n['pos'] = self.pstart[self.pos2pair(upper)]
+            else:
+                n['pos'] = lower
+            n['pos'] = min(max(n['pos'], lower), upper)
+            prev_pos = n['pos']
         # 強制全章節單調不回頭
         prev = self.lo
         for i, n in enumerate(flat):
@@ -435,6 +490,10 @@ def main():
                                     overrides, pindex)
                             .align(node['c'][lo_i:hi_i], node_path))
             flat = tree
+            prev = lo
+            for r in flat:
+                r['pos'] = min(max(r['pos'], prev), hi - 1)
+                prev = r['pos']
         else:
             subtrees = []
             for item in items:

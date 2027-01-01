@@ -96,8 +96,25 @@ def parse_xia(t, book='yichao'):
 
 
 def strip_text(inner):
-    inner = re.sub(r'<span class="kp-inline"[^>]*>.*?</span>', '', inner, flags=re.S)
-    s = re.sub(r'<br\s*/?>', '\n', inner)
+    """平衡移除含巢狀 span/a 的 .kp-inline，避免重跑時殘字污染本文與 offset。"""
+    out, i = [], 0
+    while True:
+        j = inner.find('<span class="kp-inline"', i)
+        if j < 0:
+            out.append(inner[i:])
+            break
+        out.append(inner[i:j])
+        depth, k = 0, j
+        while k < len(inner):
+            m = re.search(r'<span\b|</span>', inner[k:])
+            if not m:
+                break
+            depth += 1 if m.group(0).startswith('<span') else -1
+            k += m.end()
+            if depth == 0:
+                break
+        i = k
+    s = re.sub(r'<br\s*/?>', '\n', ''.join(out))
     return html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 
 
@@ -140,8 +157,26 @@ def load_pairs(book, cfg):
     return pairs
 
 
+OPEN_PUNCT = '《「『〔（〈【'
+CLAUSE_END = '。；：！？，　\n'
+
+
+def at_clause_start(q, text, pstart, pi):
+    """判斷是否為真正的句／段／引文起首，杜絕句中單字誤撞。"""
+    if q == pstart[pi]:
+        return True
+    if text[q - 1] in CLAUSE_END:
+        return True
+    if text[q - 1] in OPEN_PUNCT:
+        k = q - 2
+        while k >= pstart[pi] and text[k] in OPEN_PUNCT:
+            k -= 1
+        return k < pstart[pi] or text[k] in CLAUSE_END + '云曰問答'
+    return False
+
+
 def candidates(cue, note, text, lo, hi, pstart, pos2pair, book):
-    """邊界加權＋混淆表＋詞頻降權的候選句點。"""
+    """句首硬閘門＋引用起首加分＋混淆表＋詞頻降權的候選句點。"""
     pat = re.escape(cue)
     exact = [(m, 100, False) for m in re.finditer(pat, text[lo:hi])]
     ms = list(exact)
@@ -154,19 +189,30 @@ def candidates(cue, note, text, lo, hi, pstart, pos2pair, book):
     out = []
     for m, base, fuzzy in ms:
         q = lo + m.start()
+        pi = pos2pair(q)
+        # 不切開《書名》／「引文」：僅允許匹配落在引號緊後第一字
+        if text.rfind('《', pstart[pi], q) > text.rfind('》', pstart[pi], q) and text[q - 1] != '《':
+            continue
+        if text.rfind('「', pstart[pi], q) > text.rfind('」', pstart[pi], q) and text[q - 1] != '「':
+            continue
+        boundary = at_clause_start(q, text, pstart, pi)
+        # 單字起字（非注科）必須落在句／段／引文起首，句中一律不候選
+        if len(cue) == 1 and not note and not boundary:
+            continue
         s = base - 10 * math.log(1 + freq)
         if cue in HIGH_FREQ_CUE:
             s -= 20
-        pi = pos2pair(q)
-        boundary = False
         if q == pstart[pi]:
-            s += 45; boundary = True
-        if q > 0 and text[q - 1] in '　':
-            s += 35; boundary = True
-        if q > 0 and text[q - 1] in '。；：！？':
-            s += 18; boundary = True
-        if q > 0 and text[q - 1] in '「『〔':
-            s += 20; boundary = True
+            s += 45
+        elif text[q - 1] in OPEN_PUNCT:
+            s += 28
+        elif text[q - 1] in '　':
+            s += 35
+        elif text[q - 1] in '。；：！？':
+            s += 18
+        # 引律／引論起首（如「善見亦云」「如善見云」）為元照 X下 最典型落點
+        if re.match(r'^' + re.escape(cue) + r'.{0,5}(?:云|曰|律|論|經)', text[q:q + 10]):
+            s += 40
         if not boundary and (cue in HIGH_FREQ_CUE or fuzzy):
             s -= 25
         p_end = pstart[pi + 1] if pi + 1 < len(pstart) else len(text)
@@ -201,6 +247,47 @@ def build_flat(nodes, prefix, book, inherited=None):
     return flat
 
 
+def core_phrase(t):
+    """無起字科的科名核心詞（去序數、括號、○、X下提示字）。"""
+    s = clean_t(t)
+    s = re.sub(r'^[一二三四五六七八九十]+', '', s)
+    s = re.sub(r'\([^)]*\)', '', s)
+    s = re.sub(r'^[一-鿿]{1,2}下', '', s)
+    return s.strip()
+
+
+def find_core(phrase, text, lo, hi, pstart, pos2pair):
+    """在錨點區間內以科名核心詞完全匹配定位無起字科（含 解／釋 互通）。"""
+    if len(phrase) < 2 or lo >= hi:
+        return None
+    pat = re.escape(phrase)
+    variants = [pat]
+    if '解' in phrase:
+        variants.append(pat.replace('解', '釋'))
+    if '釋' in phrase:
+        variants.append(pat.replace('釋', '解'))
+    best = None
+    for v in variants:
+        for m in re.finditer(v, text[lo:hi]):
+            q = lo + m.start()
+            pi = pos2pair(q)
+            # 不切開《書名》／「引文」：僅允許匹配落在引號起首
+            if text.rfind('《', pstart[pi], q) > text.rfind('》', pstart[pi], q):
+                continue
+            if text.rfind('「', pstart[pi], q) > text.rfind('」', pstart[pi], q):
+                continue
+            s = 0
+            if q == pstart[pi]:
+                s += 40
+            elif q > 0 and text[q - 1] == '言':
+                s += 30
+            elif q > 0 and text[q - 1] in CLAUSE_END:
+                s += 25
+            if best is None or s > best[0]:
+                best = (s, q)
+    return best[1] if best else None
+
+
 def run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex):
     """單塊單調 DP＋雙向繼承＋無起字葉科夾縫規則。"""
     seq = []
@@ -223,7 +310,7 @@ def run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex):
             best, bp = -1e9, None
             for qp, (sp, _) in states.items():
                 if qp is None or qp <= q:
-                    v = sp + s - (0.025 * (q - qp) if qp is not None else 0)
+                    v = sp + s - (0.008 * (q - qp) if qp is not None else 0)
                     if v > best:
                         best, bp = v, qp
             if best > nxt.get(q, (-1e9, None))[0]:
@@ -246,16 +333,7 @@ def run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex):
         n['own'] = pos.get(k)
         n['pos'] = pos.get(k)
         n['warn'] = warn.get(k, 'ok' if n['cue'] else 'no-hint')
-    by_parent = {}
-    for i, n in enumerate(flat):
-        by_parent.setdefault(n['path'].rsplit('/', 1)[0], []).append(i)
-    # 由下而上：純父結構科承第一個子科
-    for i in range(len(flat) - 1, -1, -1):
-        ds = [flat[c]['pos'] for c in by_parent.get(flat[i]['path'], [])
-              if flat[c]['pos'] is not None]
-        if ds:
-            flat[i]['pos'] = min([flat[i]['own']] + ds if flat[i]['own'] is not None else ds)
-    # overrides 硬錨點
+    # overrides 硬錨點（先於無起字科區間定位）
     for n in flat:
         ov = overrides.get(n['path'])
         if ov:
@@ -264,25 +342,35 @@ def run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex):
                 p = pindex.get(pi)
                 if p and p['stem'] == ov['stem'] and p['ord'] == ov['ord']:
                     n['pos'] = pstart[pi] + ov.get('off', 0)
+                    n['own'] = n['pos']
                     n['warn'] = 'override'
                     break
-    # 無起字葉科：夾縫規則
-    p0, p1 = pos2pair(lo), pos2pair(hi - 1)
-    used = {pos2pair(n['pos']) for n in flat if n['pos'] is not None}
+    # 無起字科：錨點區間＋科名核心詞完全匹配
+    # 不「由下而上承首子科」、不「夾縫往後推」，避免「初標／初制門／初就教」滑到 X下 句後
+    next_own = [hi - 1] * len(flat)
+    nxt = hi - 1
+    for i in range(len(flat) - 1, -1, -1):
+        next_own[i] = nxt
+        if flat[i]['own'] is not None:
+            nxt = flat[i]['own']
+    prev_own, prev_pos = lo, lo
     for i, n in enumerate(flat):
-        if n['pos'] is not None:
+        if n['own'] is not None:
+            n['pos'] = n['own']
+            prev_own = prev_pos = n['own']
             continue
-        prev_p = max([pos2pair(flat[c]['pos']) for c in range(i)
-                      if flat[c]['pos'] is not None] or [p0])
-        next_p = min([pos2pair(flat[c]['pos']) for c in range(i + 1, len(flat))
-                      if flat[c]['pos'] is not None] or [p1])
-        gaps = [pi for pi in range(prev_p, next_p + 1) if pi not in used]
-        n['pos'] = pstart[gaps[0]] if len(gaps) == 1 else (
-            pstart[next_p] if next_p <= p1 else lo)
-    prev = lo
-    for n in flat:
-        n['pos'] = min(max(n['pos'], prev), hi - 1)
-        prev = n['pos']
+        lower = max(prev_own, prev_pos)
+        upper = max(lower, next_own[i])
+        q = find_core(core_phrase(n['t']), text, lower, min(upper + 40, hi),
+                      pstart, pos2pair)
+        if q is not None and lower <= q <= upper + 40:
+            n['pos'] = min(q, upper)
+        elif n['children'] and pos2pair(upper) > pos2pair(lower):
+            n['pos'] = pstart[pos2pair(upper)]
+        else:
+            n['pos'] = lower
+        n['pos'] = min(max(n['pos'], lower), upper)
+        prev_pos = n['pos']
     return flat
 
 
@@ -311,9 +399,12 @@ def main():
     # 依卷根 ID 對應篇章範圍（義鈔 k01/k02 序＋毗尼大綱，k03–k18 對應 p003–p017）
     ranges = {}
     if book == 'yichao':
+        # k10「▲中卷分」與 k11「九十三僧殘」同在 p010 起頭，故 k11 起對 p010..p017
         stem_of = {'k01': 'p001', 'k02': 'p001'}
-        for i in range(3, 19):
+        for i in range(3, 11):
             stem_of['k%02d' % i] = 'p%03d' % i
+        for i in range(11, 19):
+            stem_of['k%02d' % i] = 'p%03d' % (i - 1)
         for rid, stem in stem_of.items():
             idx = [i for i, p in enumerate(pairs) if p['stem'] == stem]
             lo = pstart[idx[0]] if idx else 0
@@ -346,7 +437,10 @@ def main():
                     return e['stem']
             return None
         # 序文與前兩篇、以及「XX下N篇」總科的根 → 篇章對照
-        early = {'x001': 'p001', 'x012': 'p002', 'x013': 'p002', 'x014': 'p003'}
+        early = {'x001': 'p001', 'x012': 'p002', 'x013': 'p002', 'x014': 'p003',
+                 'x053': 'p013', 'x054': 'p014', 'x055': 'p015',
+                 'x210': 'p019', 'x215': 'p020', 'x225': 'p021',
+                 'x226': 'p021', 'x238': 'p022'}
         core_map = {}
         for e in pvm:
             lab = re.sub(r'^第\d+篇\s*', '', e['label'])
@@ -360,7 +454,6 @@ def main():
             bare = re.sub(r'^[一二三四五六七八九十]+', '', rt)
             c = early.get(root['id']) or chap_of(rt)
             if not c:
-                # 僅在篇名開頭比對（避免「食過受戒」誤撞「受戒篇」）
                 for core, stem in core_map.items():
                     if bare.startswith(core) or bare.startswith('○' + core):
                         c = stem
@@ -368,6 +461,46 @@ def main():
             if c and stem_i.get(c, -1) >= stem_i.get(cur, 0):
                 cur = c
             ranges[root['id']] = chap_range.get(cur, (0, len(text)))
+        # 第14篇〈隨戒釋相〉橫跨 p015–p018：以根代表有起字科在 4 頁範圍內跑
+        # 二級單調 DP，把 155 個戒條科分分配到正確分頁（不全部擠在 p015）
+        grp = [r for r in d['roots'] if ranges[r['id']] == chap_range.get('p015')]
+        if grp and all(k in chap_range for k in ('p015', 'p016', 'p017', 'p018', 'p019')):
+            g_lo, g_hi = chap_range['p015'][0], chap_range['p018'][1]
+            seq = []
+            for ri, root in enumerate(grp):
+                flat = build_flat(root['c'], root['id'], book)
+                n = next((x for x in flat if x['cue']), None)
+                if n:
+                    cands = candidates(n['cue'], n['note'], text, g_lo, g_hi,
+                                       pstart, pos2pair, book)
+                    if cands:
+                        seq.append((ri, cands))
+            st = {None: (0.0, None)}; steps = [st]
+            for _ri, cands in seq:
+                nxt = {None: max(((sp - 140.0, qp) for qp, (sp, _) in st.items()),
+                                 key=lambda x: x[0])}
+                for q, s, _f, _b in cands:
+                    best, bp = -1e9, None
+                    for qp, (sp, _) in st.items():
+                        if qp is None or qp <= q:
+                            v = sp + s - (0.008 * (q - qp) if qp is not None else 0)
+                            if v > best: best, bp = v, qp
+                    if best > nxt.get(q, (-1e9, None))[0]:
+                        nxt[q] = (best, bp)
+                st = nxt; steps.append(st)
+            q = max(st, key=lambda k: st[k][0]) if seq else None
+            rpos = {}
+            for j in range(len(seq) - 1, -1, -1):
+                ri, _cands = seq[j]
+                rpos[ri] = q
+                q = None if q is None else steps[j + 1][q][1]
+            page_stems = ['p015', 'p016', 'p017', 'p018']
+            for ri, root in enumerate(grp):
+                v = rpos.get(ri)
+                if isinstance(v, int):
+                    stem = pairs[pos2pair(v)]['stem']
+                    if stem in page_stems:
+                        ranges[root['id']] = chap_range[stem]
     # 依卷根分塊跑單調 DP
     results, warnings = [], []
     for root in d['roots']:

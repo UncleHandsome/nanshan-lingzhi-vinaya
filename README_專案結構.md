@@ -7,19 +7,19 @@
 | 路徑 | 檔案數 | 作用 |
 |:--|:--:|:--|
 | `定稿/` | 126 | **唯一資料來源**：七書 `.jsonl`（`xingshichao`、`zhichi`、`jieshu`、`yeshu`、`nicao`、`yichao`、`beilan`）及對位索引 `對位結果_20261125/` |
-| `_src/` | 48（41 支 py＋2 份手冊＋4 個靜態資源＋`hb_align.json`） | 現行管線，全部在執行鏈上；2026-12-28 已由 149 收斂，清掉 101 檔歷史報告／log／一次性工具並合併 2 個小模組 |
+| `_src/` | 50（43 支 py＋2 份手冊＋4 個靜態資源＋`hb_align.json`） | 現行管線，全部在執行鏈上；2026-12-28 已由 149 收斂，清掉 101 檔歷史報告／log／一次性工具並合併 2 個小模組 |
 | `docs/` | 140 | 網站：`hebian/`（合編 35 章）、`jieshu/`（13）、`yeshu/`（13）、`nicao/`（32）、`yichao/`（18）、`beilan/`（7）、`search/` 與首頁／下載／搜尋／提示詞等 5 頁 |
 | `白話對照本/` | 218 | 一般版 4 目錄（各 27 檔：13 單欄＋13 雙欄 DOCX／PDF 等）、黑白影印版 4 目錄（單欄各 28、雙欄各 24，含封面）＋`影印版_合訂/`（4 檔）、`影印版_index.json`、`說明.md` |
 | `README.md`、`README_專案結構.md`、`AGENTS.md`、`交接文件_從GitHub註冊到Fork完整指南.md`、`LICENSE`、`.gitignore`、`requirements.txt` | 各 1 | 說明、手冊、授權、忽略規則、Python 套件需求 |
 
-## `_src/` 分組（41 支 py，依實際執行鏈）
+## `_src/` 分組（43 支 py，依實際執行鏈）
 
 | 類別 | 程式 | 入口／用途 |
 |:--|:--|:--|
-| 總入口 | `build_all.py` | 守門→（可選 `--site`）靜態網站→全部 PDF（一般版＋合編＋影印版＋合訂）→（可選）打包／離線／下載頁→QA→可選 `--release` |
+| 總入口 | `build_all.py` | 守門→（`--site-only`／`--site`）靜態網站含義鈔科判嵌入→全部 PDF（一般版＋合編＋影印版＋合訂）→（可選）打包／離線／下載頁→QA→可選 `--release` |
 | 定稿守門／QA | `canonical_guard.py`、`validate_site.py`、`qa_photocopy.py`、`qa_all_outputs.py` | 七書受保護欄位與列數、網站 pair／錨點／資源、影印版 26 冊、全量產出 |
 | 材料與回覆套用 | `render_prompt_page.py`、`mk_gepian_txt.py`、`apply_reply_all.py`、`apply_gepian_reply.py`、`sync_dinggao_raw.py`、`trim_gepian_txt.py`、`docx_to_reply.py` | 兩遍提示詞／審閱稿切分、回覆寫回定稿、底本座標同步（含 `source == raw` 就地核對）、已回覆稿清理、Word 回流 |
-| 網站產生 | `render_canonical_cb.py`、`build_pian_volume_map.py`、`site_hebian.py`、`site_hebian2.py`、`yf22_rebuild_20261219.py`、`site_hebian_chapters.py`、`site_chapters.py`、`build_search_index.py`、`build_nav_data.py`、`split_by_section.py`、`rebuild_after_edit.py`、`render_static.py` | 五書與合編卷頁／章節頁、搜尋與導航、局部重建、靜態首頁 |
+| 網站產生 | `render_canonical_cb.py`、`build_pian_volume_map.py`、`site_hebian.py`、`site_hebian2.py`、`yf22_rebuild_20261219.py`、`site_hebian_chapters.py`、`site_chapters.py`、`build_search_index.py`、`build_nav_data.py`、`split_by_section.py`、`rebuild_after_edit.py`、`render_static.py`、`align_yichao_kepan.py`、`site_yichao_kepan.py` | 五書與合編卷頁／章節頁、搜尋與導航、局部重建、靜態首頁、義鈔科判逐科對位與嵌入 |
 | 共用模組 | `extract_blocks.py`、`canon_titles.py`、`pian_link.py`、`structural_rows.py`、`site_assets.py`（含 `note_html`）、`retire_files.py` | 段譯文提取、卷題歸屬、篇連結、結構行索引、頁面骨架／補註輸出／資源版本、退役暫存 |
 | Word/PDF 匯出 | `export_kaiti_books.py`、`export_hebian_books.py`、`export_photocopy_books.py`、`export_combined_books.py` | 一般版、合編、黑白影印版（單／雙欄）、影印版合訂 |
 | 打包／下載／Release | `make_bundles.py`、`make_offline_site.py`、`make_single_file_site.py`、`build_download_page.py`、`make_release.py`、`yf30_sync_release_assets.py`、`cleanup_workspace.py` | ZIP、離線包、下載頁、Release 資產同步與暫存清理 |
@@ -41,10 +41,11 @@
                           → build_download_page.py → docs/download.html
 ```
 
-完整入口為 `_src/build_all.py`：**預設只重出全部 PDF（一般版＋影印版＋合訂）＋QA，不動 `docs/`**；加 `--site` 才重建靜態網站與打包／離線版／下載頁；`--release` 隱含 `--site` 並同步 Release。
+完整入口為 `_src/build_all.py`：**預設只重出全部 PDF（一般版＋影印版＋合訂）＋QA，不動 `docs/`**；`--site-only` 只重建靜態網站（含義鈔科判逐科嵌入）；`--site` 另打包 ZIP／離線版／下載頁；`--release` 隱含 `--site` 並同步 Release。
 
 ## 目前狀態（2026-12-28）
 
-- 全站驗收：118 頁（html 共 123）、27,745 組對照、errors 0、資源 v93；定稿守門七書 0 錯。
+- 全站驗收：119 頁（html 共 124）、27,745 組對照、errors 0、資源 v94；定稿守門七書 0 錯。
+- 義鈔科判：`定稿/yichao_kepan.json`（CBETA X0746 全文樹）＋`定稿/yichao_kepan_align.json`（2113 科逐科對位）；17 篇對照正文逐科插入 `.kp-head` 科名行，另有 `docs/yichao/kepan.html` 科判總表。
 - 影印版：26 冊（單欄 14＋雙欄 12），內文最多 397 頁；`qa_photocopy.py` ALL OK。
 - 最新 Release：`books-20261220-67cda1b`（manifest 123 檔）；main 最新 commit 以 `git log` 為準。

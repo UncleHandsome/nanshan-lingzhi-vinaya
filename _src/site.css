@@ -2022,3 +2022,74 @@ body.page-download .dl-photo-links .dl-zip:hover {
   }
   .topbar > .tb-right { margin-left: 0; }
 }
+
+/* ── 義鈔科判（CBETA X0746） ── */
+.kp-entry {
+  margin: .5rem 0 1rem; padding: .6rem .85rem;
+  border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  border-radius: 5px; background: var(--surface-2);
+  font-size: .92em; line-height: 1.7; color: var(--fg2);
+}
+.kp-entry a { color: var(--accent); font-weight: 600; }
+.kp-entry a:hover { text-decoration: underline; }
+.kp-toc { list-style: none; margin: .4rem 0 1.2rem; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .35rem; }
+.kp-toc li { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem;
+  padding: .35rem .6rem; border: 1px solid var(--line); border-radius: 5px;
+  background: var(--surface); font-size: .92em; }
+.kp-toc li a { color: var(--fg); text-decoration: none; }
+.kp-toc li a:hover { color: var(--accent); text-decoration: underline; }
+.kp-toc .kp-ch { color: var(--accent2); font-size: .82em; white-space: nowrap; }
+.kp-block { margin: .9rem 0; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface); overflow: hidden; }
+.kp-sec > summary {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem;
+  padding: .58rem .8rem; cursor: pointer; font-weight: 600;
+  background: var(--surface-3); color: var(--fg);
+  list-style-position: inside;
+}
+.kp-sec > summary:hover { background: var(--surface-4); }
+.kp-st { color: var(--accent); font-size: 1.04em; }
+.kp-sc, .kp-ch, .kp-all {
+  font-size: .82em; font-weight: 400; color: var(--fg2);
+  font-variant-numeric: tabular-nums;
+}
+.kp-ch { color: var(--accent); margin-left: auto; }
+.kp-ch:hover { text-decoration: underline; }
+.kp-tree, .kp-tree ul { list-style: none; margin: 0; padding: 0; }
+.kp-tree { padding: .45rem .8rem .6rem; }
+.kp-tree ul { margin-left: 1.15rem; padding-left: .55rem;
+  border-left: 1px dotted var(--line); }
+.kp-item { margin: .12rem 0; line-height: 1.65; }
+.kp-item > details > summary { display: inline; cursor: pointer; list-style: none; }
+.kp-item > details > summary::-webkit-details-marker { display: none; }
+.kp-item > details > summary::before { content: "▸ "; color: var(--accent2); }
+.kp-item > details[open] > summary::before { content: "▾ "; }
+.kp-item > details > ul { display: block; }
+.kp-t, .kp-a { color: var(--fg); text-decoration: none; }
+.kp-a:hover { color: var(--accent); text-decoration: underline; }
+.kp-tree .kp-item:has(> .kp-t) { color: var(--fg2); }
+.kp-notes { margin: .4rem 0 1.2rem; padding-left: 1.4rem; font-size: .9em;
+  color: var(--fg2); line-height: 1.7; }
+.kp-notes b { color: var(--accent); }
+
+/* 逐科嵌入對照正文的科名行（全寬，不增加 pair） */
+.kp-head {
+  display: flex; align-items: baseline; gap: .5rem;
+  margin: .75rem 0 .15rem; padding: .25rem .6rem;
+  border-left: 3px solid var(--accent2); border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-3); color: var(--accent);
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: .9em; font-weight: 600; line-height: 1.5;
+}
+.kp-head.lv1 { margin-left: 0; }
+.kp-head.lv2 { margin-left: .7rem; }
+.kp-head.lv3 { margin-left: 1.4rem; }
+.kp-head.lv4 { margin-left: 2.1rem; font-weight: 500; }
+.kp-tag {
+  flex: 0 0 auto; padding: 0 .28rem;
+  border: 1px solid var(--accent2); border-radius: 3px;
+  font-size: .78em; font-weight: 600; color: var(--accent2);
+}
+.kp-t { color: var(--fg); }

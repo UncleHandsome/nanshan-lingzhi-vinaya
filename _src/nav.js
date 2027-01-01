@@ -208,6 +208,13 @@
         '<span class="vname">' + esc(b.title) + '</span>' +
         '<span class="vcount">' + b.chapters.length + ' 章節</span></summary><ul>' +
         '<li class="wholevol"><a href="' + root + b.out + '/index.html">全書目錄</a></li>';
+      // 等特殊頁（如義鈔科判 kepan.html）：不列入 chapters，避免被當成 pair 篇頁驗收
+      ((DATA.specials && DATA.specials[b.out]) || []).forEach(function (sp) {
+        var spHere = !!(sp[1] && sp[1] === curStem);
+        html += '<li><a href="' + root + b.out + '/' + sp[1] + '.html' +
+          '" title="' + esc(sp[0]) + '"' +
+          (spHere ? ' class="cursec" aria-current="page"' : '') + '>' + esc(sp[0]) + '</a></li>';
+      });
       b.chapters.forEach(function (c) {
         var here = !!(c[2] && c[2] === curStem);
         html += '<li><a href="' + root + b.out + '/' + c[2] + '.html' +

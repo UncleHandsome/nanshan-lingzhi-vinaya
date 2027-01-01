@@ -369,8 +369,10 @@ def main():
                      % (rows[0]['stem'], esc(rows[0]['label'])) if rows else '')
         write(os.path.join(d, 'index.html'), pre + main + idx_pager + post)
 
-        # 刪舊頁
-        keep = {r['stem'] + '.html' for r in rows} | {'index.html'}
+        # 刪舊頁（保留特別頁，如義鈔科判 kepan.html）
+        specials = {s[1] + '.html' for s in (nav.get('specials') or {}).get(book, [])
+                    if len(s) >= 2}
+        keep = {r['stem'] + '.html' for r in rows} | {'index.html'} | specials
         for f in old_files:
             if f not in keep:
                 retire(os.path.join(d, f), 'site_chapters_' + book)

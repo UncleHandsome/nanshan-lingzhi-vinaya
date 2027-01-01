@@ -6,6 +6,7 @@
 
 用法：
   python -X utf8 _src/build_all.py              # 只重出全部 PDF（一般版＋影印版）＋QA
+  python -X utf8 _src/build_all.py --site-only  # 只重建靜態網站（含義鈔科判、驗證，不出 PDF）
   python -X utf8 _src/build_all.py --site       # 另重建靜態網站（含打包 ZIP、離線版、下載頁）
   python -X utf8 _src/build_all.py --release    # 完整重建（同 --site）並同步 GitHub Release（需 GH_TOKEN）
 """
@@ -34,10 +35,12 @@ def run(name, cmd):
     print('--- %s 完成（%.1fs）---' % (name, time.time() - t), flush=True)
 
 
-def print_done(do_site, release):
+def print_done(do_site, release, site_only=False):
     """完成摘要：列出本次產出與接下來可用的指令。"""
     print('\n' + '=' * 56)
-    print('重建完成：%s' % ('完整（靜態網站＋全部 PDF＋打包）' if do_site else '全部 PDF（一般版＋影印版＋合訂）'))
+    print('重建完成：%s' % ('只重建靜態網站（含義鈔科判）' if site_only else
+                           ('完整（靜態網站＋全部 PDF＋打包）' if do_site else
+                            '全部 PDF（一般版＋影印版＋合訂）')))
     print('=' * 56)
     try:
         gen = len(glob.glob(os.path.join(B, '白話對照本', '標楷_*_PDF', '*.pdf')))
@@ -51,13 +54,20 @@ def print_done(do_site, release):
               % (len(items), mx))
         print('  影印版合訂本 2 份（白話對照本/影印版_合訂）')
         if do_site:
-            print('  靜態網站 docs/、打包 ZIP、離線版與下載頁')
+            print('  靜態網站 docs/（含義鈔科判）、打包 ZIP、離線版與下載頁')
+        elif site_only:
+            print('  靜態網站 docs/（含義鈔科判逐科嵌入正文與科判總表）；PDF／ZIP 未重出')
         else:
             print('  （docs/ 未動、打包 ZIP 未重打包）')
     except Exception:
         pass
     print('\n接下來還可以：')
-    if not do_site:
+    if site_only:
+        print('  • 重出全部 PDF（一般版＋影印版）：')
+        print('      python -X utf8 _src/build_all.py')
+        print('  • 重建靜態網站並重打包 ZIP／離線版／下載頁：')
+        print('      python -X utf8 _src/build_all.py --site')
+    elif not do_site:
         print('  • 重建靜態網站（含打包 ZIP、離線版、下載頁）：')
         print('      python -X utf8 _src/build_all.py --site')
         print('  • 完整重建並同步 GitHub Release（需 GH_TOKEN）：')
@@ -81,16 +91,19 @@ def print_done(do_site, release):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument('--site-only', action='store_true',
+                    help='只重建靜態網站（含義鈔科判、搜尋索引與驗證），不出 PDF／ZIP')
     ap.add_argument('--site', action='store_true',
                     help='重建靜態網站（docs 頁面、搜尋索引、離線版、下載頁、ZIP 打包）；未加時只重出全部 PDF')
     ap.add_argument('--release', action='store_true',
                     help='完整重建（同 --site）並同步 GitHub Release 資產（需 GH_TOKEN）')
     a = ap.parse_args()
     do_site = a.site or a.release
+    do_pdf = not a.site_only
 
     run('定稿守門', [PY, '-X', 'utf8', os.path.join(S, 'canonical_guard.py')])
 
-    if do_site:
+    if do_site or a.site_only:
         # 靜態資源同步：_src/ 是源（site.css/nav.js/search.js/ui.js），docs/ 是副本。
         # 改源後必須同步，否則 validate 的 ASSETDIFF 會攔下（且離線版會用到舊副本）。
         for src, dst in (('site.css', 'style.css'), ('nav.js', 'nav.js'),
@@ -110,21 +123,27 @@ def main():
         run('網站重建（五書）', [PY, '-X', 'utf8', os.path.join(S, 'yf22_rebuild_20261219.py'),
                             'yeshu', 'jieshu', 'nicao', 'yichao', 'beilan'])
         run('合編章節頁（含短段併回）', [PY, '-X', 'utf8', os.path.join(S, 'site_hebian_chapters.py')])
+        run('義鈔科判逐科對位（CBETA X0746）',
+            [PY, '-X', 'utf8', os.path.join(S, 'align_yichao_kepan.py')])
+        run('義鈔科判嵌入正文與總表', [PY, '-X', 'utf8', os.path.join(S, 'site_yichao_kepan.py')])
+        run('靜態首頁／搜尋／附錄／提示詞', [PY, '-X', 'utf8', os.path.join(S, 'render_static.py')])
+        run('下載頁（資源版本同步）', [PY, '-X', 'utf8', os.path.join(S, 'build_download_page.py')])
         run('全站搜尋索引', [PY, '-X', 'utf8', os.path.join(S, 'build_search_index.py')])
         # 內嵌目錄資料：nav_data.js 由 nav.json 產生，供線上／離線共用同一份 JS 讀取。
         run('內嵌目錄資料 nav_data.js', [PY, '-X', 'utf8', os.path.join(S, 'build_nav_data.py')])
         run('網站驗證', [PY, '-X', 'utf8', os.path.join(S, 'validate_site.py')])
-    else:
+    if not do_site and not a.site_only:
         # 不重建網站：只刷新影印版分篇依據的 key→篇映射（map-only，不寫 docs 頁面）
         for bk in ('jieshu', 'yeshu', 'nicao', 'yichao', 'beilan'):
             run('更新 %s key→篇映射（map-only）' % bk,
                 [PY, '-X', 'utf8', os.path.join(S, 'render_canonical_cb.py'), '--book', bk, '--map-only'])
 
-    run('六書 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_kaiti_books.py')])
-    run('合編 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_hebian_books.py')])
-    run('黑白影印版 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_photocopy_books.py')])
-    run('影印版合訂本', [PY314, '-X', 'utf8', os.path.join(S, 'export_combined_books.py')])
-    run('黑白影印版 QA', [PY314, '-X', 'utf8', os.path.join(S, 'qa_photocopy.py')])
+    if do_pdf:
+        run('六書 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_kaiti_books.py')])
+        run('合編 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_hebian_books.py')])
+        run('黑白影印版 Word/PDF', [PY314, '-X', 'utf8', os.path.join(S, 'export_photocopy_books.py')])
+        run('影印版合訂本', [PY314, '-X', 'utf8', os.path.join(S, 'export_combined_books.py')])
+        run('黑白影印版 QA', [PY314, '-X', 'utf8', os.path.join(S, 'qa_photocopy.py')])
 
     if do_site:
         run('打包 ZIP', [PY, '-X', 'utf8', os.path.join(S, 'make_bundles.py')])
@@ -153,7 +172,7 @@ def main():
         run('Release 同步', [PY, '-X', 'utf8', os.path.join(S, 'yf30_sync_release_assets.py')])
         run('下載頁（最終）', [PY, '-X', 'utf8', os.path.join(S, 'build_download_page.py')])
         run('最終 QA', [PY314, '-X', 'utf8', os.path.join(S, 'qa_all_outputs.py')])
-    print_done(do_site, a.release)
+    print_done(do_site, a.release, a.site_only)
 
 
 if __name__ == '__main__':

@@ -96,7 +96,7 @@ _母本\
 
 ### 第 3 步：確認沒有硬編絕對路徑（已修正，只需驗證）
 
-舊維護者寫死的本機路徑已全數改為「依腳本自身位置推導專案根目錄」，`build_all.py` 的 Word 步驟解譯器改為環境變數 `PY314` 或當前 Python；`_src/` 已收斂為 48 檔（41 支 py＋2 份手冊＋4 個靜態資源＋`hb_align.json`），分組見 `README_專案結構.md`。你只需驗證殘留為 0：
+舊維護者寫死的本機路徑已全數改為「依腳本自身位置推導專案根目錄」，`build_all.py` 的 Word 步驟解譯器改為環境變數 `PY314` 或當前 Python；`_src/` 已收斂為 50 檔（43 支 py＋2 份手冊＋4 個靜態資源＋`hb_align.json`），分組見 `README_專案結構.md`。你只需驗證殘留為 0：
 
 ```powershell
 Select-String -Path _src\*.py -Pattern 'lionc'
@@ -117,7 +117,7 @@ git status --short
 
 預期結果：
 - `canonical_guard.py` 顯示七書列數 4609／2799／2118／4345／808／364／2601 並寫「定稿守門通過：7 本、0 錯」。
-- `validate_site.py` 結尾 `errors 0`（SIZE 警告可忽略）；2026-12-28 基準：`pages 118 (all html 123) anchors 112 pairs 27745 brbr 0 punct 0 search 27745 searchbad 0 errors 0 warns 4 v93`。
+- `validate_site.py` 結尾 `errors 0`（SIZE 警告可忽略）；2027-01-01 基準：`pages 119 (all html 124) anchors 112 pairs 27745 brbr 0 punct 0 search 27745 searchbad 0 errors 0 warns 4 v94`。
 - `git status --short` 應乾淨，或僅列第 3 步若有修正的檔案；不應出現原文材料目錄、不應出現金鑰檔。
 
 任何一項不符（缺檔、列數不同、errors > 0）：停手，把完整輸出貼給使用者，不要自行修定稿或 `docs/`。
@@ -126,6 +126,7 @@ git status --short
 
 ```powershell
 python -X utf8 _src/build_all.py          # 只重出全部 PDF（一般版＋影印版＋合訂）＋QA
+python -X utf8 _src/build_all.py --site-only # 只重建靜態網站（含義鈔科判嵌入）
 python -X utf8 _src/build_all.py --site   # 另重建靜態網站與打包／離線／下載頁
 ```
 

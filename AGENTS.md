@@ -1,6 +1,6 @@
 # AGENTS.md — 南山律典白話專案：維護者手冊
 
-最後更新：2026-12-29（`build_all.py` 預設只重出全部 PDF、靜態網站改 `--site` 選項；影印版合訂併入 PDF 流程）
+最後更新：2027-01-01（義鈔科判 CBETA X0746 逐科對位嵌入白話對照正文；`build_all.py --site-only`）
 對象：接手維護的人與 AGENT（不假設你是本專案專家）。
 **第一次接手先看 §0.6 絕對禁區、§1.3 十五分鐘檢查、§2 兩遍流程、§2.2 操作指引；細節查 `_src/審閱翻譯流程手冊_20261220.md`（第二遍）與 `_src/翻譯流程_20261223.md`（第一遍），不要猜。**
 
@@ -78,7 +78,7 @@ validate_site.py errors 0
 | 路徑 | 作用 | 版控 |
 |:--|:--|:--:|
 | `定稿/*.jsonl` | 七書定稿，唯一資料來源 | 追蹤 |
-| `_src/` | 現行管線（41 支 py，全部在執行鏈上）＋2 份流程手冊＋4 個網站靜態資源＋`hb_align.json`，共 48 檔；分組清單見 `README_專案結構.md` | 追蹤 |
+| `_src/` | 現行管線（43 支 py，全部在執行鏈上）＋2 份流程手冊＋4 個網站靜態資源＋`hb_align.json`，共 50 檔；分組清單見 `README_專案結構.md` | 追蹤 |
 | `docs/` | 網站輸出（產生器產出，禁手改） | 追蹤 |
 | `白話對照本/` | Word／PDF 成品（一般版 4 目錄＋黑白影印版 4 目錄＋`影印版_合訂/`） | 追蹤 |
 | `TXT/` | CBETA 原始純文字（5 個大檔＋`資持記/` 17 檔，查證用） | 忽略* |
@@ -126,7 +126,7 @@ git status --short
 ```
 
 - 第 1 行應顯示七書列數（4609／2799／2118／4345／808／364／2601）並寫「定稿守門通過：7 本、0 錯」。
-- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；2026-12-28 基準：`pages 118 (all html 123) anchors 112 pairs 27745 brbr 0 punct 0 search 27745 searchbad 0 errors 0 warns 4 v93`。
+- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；2027-01-01 基準：`pages 119 (all html 124) anchors 112 pairs 27745 brbr 0 punct 0 search 27745 searchbad 0 errors 0 warns 4 v94`。
 - 第 3 行是尚未提交的修改清單：**不要 `git add -A` 整包提交**，先看懂再選擇性提交（§4）。
 - 任何一行報錯：先停手，保留完整錯誤訊息，回報交付者，不要自行改資料／改網頁硬湊通過。
 
@@ -198,6 +198,7 @@ python -X utf8 _src/apply_reply_all.py --reply <回覆檔> --book <book> --apply
 
 ```powershell
 python -X utf8 _src/build_all.py            # 只重出全部 PDF（一般版＋影印版）＋QA，不動網站
+python -X utf8 _src/build_all.py --site-only # 只重建靜態網站（含義鈔科判嵌入，不出 PDF／ZIP）
 python -X utf8 _src/build_all.py --site     # 另重建靜態網站（含打包 ZIP、離線版、下載頁）
 python -X utf8 _src/build_all.py --release  # 完整重建（同 --site）並同步 GitHub Release（需 GH_TOKEN）
 ```
@@ -297,7 +298,7 @@ python -X utf8 _src/build_download_page.py
 
 ### 3.2 網站閱讀工具列與靜態資源（v93，2026-12-24）
 
-- 靜態資源以 `_src/` 為源：`site.css`→`docs/style.css`、`nav.js`、`search.js`、`ui.js`。`build_all.py --site` 開頭會自動同步；**只改網頁資源、不重出書時**要手動複製這幾支到 `docs/`。
+- 靜態資源以 `_src/` 為源：`site.css`→`docs/style.css`、`nav.js`、`search.js`、`ui.js`。`build_all.py --site`／`--site-only` 開頭會自動同步，並在網站鏈重建 `render_static.py`、`build_download_page.py` 以同步 `?v=` 版本；**只改網頁資源、不重出書時**跑 `--site-only` 即可。
 - 資源版本號在 `_src/site_assets.py` 的 `ASSET_VERSION`（現 `'93'`）。升版：改常數 → 同步資源到 `docs/` → 把 `docs/**/*.html` 內 `?v=<舊>` 與 `data-nav-version="<舊>"` 批次換新號 → 跑 `validate_site.py` → 重出離線包並同步 Release。**只改網站時不要重出 Word/PDF**。
 - 頂欄 `.topbar` **必須維持單行**（使用者明確要求）；`.tb-readtools` 直屬 `.topbar`、`flex: 0 0 auto` 不壓縮，段別按鈕組 `.tb-labelseg` 以 `order:-1` 排最前。讓位階梯見 `site.css` 檔末（1420→1320→1220→1120→960→720）。
 - 正文標楷體 `DFKai-SB`；原文 `--fs-o: calc(var(--fs) * 1.06)`（約 19px）、白話 `--fs-t: var(--fs)`（18px），`--fs` 滑桿同步縮放兩者；圖表段保留 `NSimSun` 等寬維持框線對齊。
@@ -392,6 +393,7 @@ python -X utf8 _src/build_download_page.py
 | 多輪圖表／校訂 | 2026-12-28 | 重寫〈結界圖〉／〈戒場大界圖〉文字示意、補《可學九句三品表》／《七滅諍對應四諍九品總表》等、修義理歸屬與圖示引註；`qa_photocopy.py` 期望值與 `coalesce_diagram_items` 同源 | `aa1cd5b` 定稿與產生器修復 |
 | 版面定案 | 2026-12-28 | 影印版雙欄欄名移頁首、左右外框保留；實測 `cantSplit` 後依使用者決定不加回，收斂 26 冊（最多 397 頁） | `aa1cd5b` |
 | 清理與重建 | 2026-12-28 | 工作區大清（7,457＋342 退役檔，備份專案外）、`_src` 由 149 收斂至 48 檔（`check_final_merge` 就地合併、`note_render` 併入 `site_assets`）、全線重建、Release 123 檔同步、三份文件重整 | `d4418f9` 重建、`350dd42` Release 同步、`d36c59c` 文件整理 |
+| 義鈔科判嵌入 | 2027-01-01 | 收錄 CBETA X0746《四分律拾毗尼義鈔科》（宋·元照錄，18 科分／2149 科目）為 `定稿/yichao_kepan.json`；`align_yichao_kepan.py` 以「X下」起字錨點逐科對位 2113 科至 1044 個對照段（`定稿/yichao_kepan_align.json`）；`site_yichao_kepan.py` 逐科插入 `.kp-head` 科名行並產 `docs/yichao/kepan.html` 科判總表；`validate_site.py` 白名單 `EXTRA_PAGES`、`nav.specials`；`build_all.py` 加 `--site-only`；資源 v94 | 本版手冊 |
 | PDF 優先模式 | 2026-12-29 | `build_all.py` 預設只重出全部 PDF（一般版＋影印版＋合訂），靜態網站改 `--site` 選項、`--release` 隱含 `--site`；`render_canonical_cb.py` 加 `--map-only`；`qa_all_outputs.py` 加 `--no-bundles` 與合訂檢查；合訂本同步至最新影印版 | 本版手冊 |
 
 ---
@@ -442,7 +444,7 @@ python -X utf8 _src/build_download_page.py
 | 等待處理的更新 Word | `待更新WORD/`（見 §10，不入版控） |
 | 執行中間檔（非得留在專案內才用） | 用完當次清掉；`.gitignore` 已擋 `_log_*.txt` 等，不代表可永久留 |
 
-`_src/` 已於 2026-12-28 收斂為 **48 檔**（42 支現行 py＋2 份手冊＋4 個靜態資源＋`hb_align.json`），歷史報告／log／一次性工具不再滯留；但若日後累積，依下表清理。
+`_src/` 已於 2027-01-01 收斂為 **50 檔**（43 支現行 py＋2 份手冊＋4 個靜態資源＋`hb_align.json`），歷史報告／log／一次性工具不再滯留；但若日後累積，依下表清理。
 
 **收尾固定動作**：任何一批維護結束前，跑一次清理腳本（預設只列不刪）：
 

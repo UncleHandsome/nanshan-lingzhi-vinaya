@@ -596,5 +596,13 @@ window.__NAV_DATA__={
     ]
    ]
   }
- ]
+ ],
+ "specials": {
+  "yichao": [
+   [
+    "義鈔科判",
+    "kepan"
+   ]
+  ]
+ }
 };

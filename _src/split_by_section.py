@@ -342,11 +342,16 @@ def process_book(book, nav_book):
                              % (book, name))
         if name not in vols:
             vols.append(name)
+    # 特別頁（如義鈔科判 kepan.html）不是卷頁，勿當成殘葉處理
+    specials = {s[1] for s in (json.load(io.open(NAV, encoding='utf-8'))
+                               .get('specials') or {}).get(book, []) if len(s) >= 2}
     extra = []
     for f in os.listdir(d):
         if not f.endswith('.html') or STEM_RE.match(f):
             continue
         stem = f[:-5]
+        if stem in specials:
+            continue
         if stem not in vols:
             extra.append(stem)
     if extra:

@@ -77,6 +77,8 @@ BOOKS = {
 
 STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
                 'download.html', 'prompt.html']
+# 書目录內的「特別頁」：非 pair 篇頁，由 site_yichao_kepan.py 等產生器重建
+EXTRA_PAGES = {'yichao': {'kepan.html'}}
 # 全站總數（2026-11-30 卷首～第03篇記文改 CBETA 段落單位：zhichi pairs -244、
 # 合編 -247；pairs 29443、search 29419）
 # 2026-12-20 A15 根源重建：戒疏篇界改以 TXT_句讀校定 對齊定稿座標；
@@ -378,14 +380,31 @@ def main():
                 if page_pairs.get((book, stem0)) != n0:
                     bad.append(('TOCPAIRCOUNT', '%s/index.html' % book, stem0, n0,
                                 page_pairs.get((book, stem0))))
+            # 特別頁（如義鈔科判 kepan.html）：共用骨架檢查，不計 pair／punct
+            for f in sorted(EXTRA_PAGES.get(book, ())):
+                rel = '%s/%s' % (book, f)
+                p = os.path.join(DOCS, book, f)
+                if not os.path.exists(p):
+                    bad.append(('NOEXTRA', rel))
+                    continue
+                t = read(p)
+                n_pages += 1
+                main, pairs, _size = common_page_checks(rel, t, bad, warn)
+                if main is not None and pairs:
+                    bad.append(('EXTRAPAIR', rel, pairs))
             # 檔案清單
             d = os.path.join(DOCS, book)
-            expected = {(stem + '.html') for (_s, _l, stem) in arts} | {'index.html'}
+            expected = ({(stem + '.html') for (_s, _l, stem) in arts}
+                        | {'index.html'} | EXTRA_PAGES.get(book, set()))
             for f in sorted(os.listdir(d)):
                 if not f.endswith('.html') or f in expected:
                     continue
                 bad.append(('EXTRAHTML' if not STEM_RE.match(f) else 'STALE',
                             '%s/%s' % (book, f)))
+            # nav.specials 的連結必須指向存在的特別頁
+            for _sp in (nav.get('specials') or {}).get(book, []):
+                if len(_sp) >= 2 and _sp[1] + '.html' not in expected:
+                    bad.append(('SPECIALMISS', book, _sp))
             continue
         vols_expected = BOOKS[book]
         navy = [v.get('v') for v in nb.get('vols') or []]

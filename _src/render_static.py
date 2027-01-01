@@ -175,6 +175,9 @@ def add_table_a11y(body):
                        block, count=1)
         block = re.sub(r'\s+scope="col"', '', block)
         block = re.sub(r'<th(?=[\s>])', '<th scope="col"', block)
+        # 3～4 欄表在手機需橫向捲動，包 .scroll（可重複執行不双层包裹）
+        if '<div class="scroll">' not in body[max(0, m.start() - 24):m.start()]:
+            block = '<div class="scroll">' + block + '</div>'
         out.append(body[last:m.start()])
         out.append(block)
         last = end

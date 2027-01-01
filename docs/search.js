@@ -289,11 +289,18 @@
         var a = document.createElement('a');
         a.className = 'hit';
         a.href = hitHref(x, q);
-        var field = '';
+        // 多關鍵字可能跨欄命中：逐詞檢查原文／白話／篇卷名，不再碰到第一詞就 break
+        var fO = false, fT = false, fV = false;
         for (var ti = 0; ti < terms.length; ti++) {
-          if (norm(x.o).indexOf(terms[ti]) >= 0) { field = '原文命中'; break; }
-          if (norm(x.t).indexOf(terms[ti]) >= 0) { field = '白話命中'; break; }
+          if (norm(x.o).indexOf(terms[ti]) >= 0) fO = true;
+          if (norm(x.t).indexOf(terms[ti]) >= 0) fT = true;
+          if (norm(x.vv || x.v).indexOf(terms[ti]) >= 0) fV = true;
         }
+        var fields = [];
+        if (fO) fields.push('原文命中');
+        if (fT) fields.push('白話命中');
+        if (fV && !fO && !fT) fields.push('篇卷名命中');
+        var field = fields.join('／');
         a.innerHTML = '<div class="meta">' + esc(x.vv || x.v) +
           (x.s ? '　·　' + esc(x.s) : '') +
           (x.n ? '　·　本篇第 ' + esc(x.n) + ' 段' : '') +
@@ -308,10 +315,15 @@
     hitsEl.innerHTML = '';
     hitsEl.appendChild(frag);
     activeIndex = -1;
-    var note = failed ? '（' + failed + ' 本書索引載入失敗）' : '';
     var cap = shown < total ? '（顯示 ' + shown + ' 筆）' : '';
-    if (countEl) countEl.textContent = '找到 ' + total + ' 筆' + cap + note + '　·　' + elapsed + ' ms';
-    if (statusEl) statusEl.textContent = '找到 ' + total + ' 筆結果' + note;
+    if (countEl) countEl.textContent = '找到 ' + total + ' 筆' + cap + '　·　' + elapsed + ' ms';
+    if (statusEl) statusEl.textContent = '找到 ' + total + ' 筆結果';
+    // 部分索引失敗也要給重試鈕，不能只靜默標在筆數旁
+    if (failed > 0 && errorEl) {
+      errorEl.hidden = false;
+      errorEl.innerHTML = '<span>' + failed + ' 本書索引載入失敗。</span>'
+        + '<button type="button" id="searchretry">重試</button>';
+    }
   }
 
   function setActive(i) {

@@ -185,7 +185,8 @@
 
   // ── 頁面右上角的大下載鈕 ───────────────────────────────
   function addDownloadCta() {
-    // 下載頁與功能頁（搜尋／附錄／提示詞）頂欄已有下載入口，不再塞重複 CTA
+    // 首頁與功能頁（下載／搜尋／附錄／提示詞）不插入重複或隱藏的下載 CTA
+    if (document.body.classList.contains('page-home')) return;
     if (/(download|search|appendix|prompt)\.html?$/.test(location.pathname)) return;
     // 篇頁已由產生器放上「四顆直接下載鈕」（.pian-dl），不再插入舊的單一按鈕，
     // 避免同一頁出現兩個下載入口（線上與離線共用此 js，一併生效）。
@@ -245,7 +246,10 @@
     var gap = parseFloat(cs0.columnGap) || 25.6;
     // 讀原文字級（非縮小後的白話字級），小一號檔差 1px 時上限放寬到 44%
     var fs = parseFloat(getComputedStyle(rows[0].querySelector('.o, .o2')).fontSize) || 19;
-    var usableW = (main ? main.getBoundingClientRect().width : 1180) - 28 - gap;
+    // 實測 main 左右內距（html.twocol main 為各 1.4rem ≈ 44.8px，不再是舊的 28px）
+    var mcs = main ? getComputedStyle(main) : null;
+    var padX = mcs ? (parseFloat(mcs.paddingLeft) || 0) + (parseFloat(mcs.paddingRight) || 0) : 44.8;
+    var usableW = (main ? main.getBoundingClientRect().width : 1180) - padX - gap;
     // 左欄至少 19 個中文字；極窄／大字時上限放寬到 46% 護住可讀下限
     var minPct = Math.min(46, Math.max(34, Math.ceil(19 * fs / Math.max(1, usableW) * 100)));
     var clamp = function (p) { return minPct > 44 ? minPct : Math.max(minPct, Math.min(44, p)); };
@@ -275,6 +279,8 @@
     return clamp(p);
   }
   function updateLayout() {
+    // <1200px 時雙欄網格停用，不以單欄寬度重算並寫回 --col-l／--col-r
+    if (window.innerWidth < 1200) return;
     var mode = getColMode();
     var pct = mode === 'auto' ? computeAutoLeftPct() : parseInt(mode, 10);
     applyColRatio(pct);

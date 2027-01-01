@@ -100,8 +100,8 @@ def build_index(nav):
         # 書卡特設連結（如各科判 kepan.html）：由 nav.json specials 單一來源驅動，
         # 放在「章節（N）」摺疊列右側，不佔書名列
         specials = ''.join(
-            '<a class="card-special" href="%s/%s.html" title="%s">科判 ↗</a>'
-            % (out, sp[1], html.escape(sp[0]))
+            '<a class="card-special" href="%s/%s.html" title="%s">%s ↗</a>'
+            % (out, sp[1], html.escape(sp[0]), html.escape(sp[0]))
             for sp in (nav.get('specials') or {}).get(out, []) if len(sp) >= 2)
         by_out[out] = ('<section class="card">'
                        '<div class="cardhead"><h2><a href="%s/index.html">%s</a></h2>'

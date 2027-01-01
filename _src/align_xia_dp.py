@@ -42,8 +42,16 @@ CONFUSABLE = {
 }
 # 高頻泛詞（起字單字或二字提示），降權避免濫撞
 HIGH_FREQ_CUE = set('若今又云此然故卽即如下彼有問答僧婆祇律')
-# X0746 原典起字訛誤校正（僅套用義鈔）
-CUE_FIX = {'比': '此', '故': '鼻'}
+# 義鈔原典僅極少數處「比→此」「故→鼻」（如 鼻奈耶云）；
+# 絕不可盲目覆寫全部「故/比」，否則 7/8 正常「故下」（如 故善見云／故多論云）會降成 fuzzy 誤撞。
+CUE_FIX = {}
+GENERIC_TITLE_RE = re.compile(
+    r'隨釋|正釋|別釋|隨明|正明|標章|標示|總標|結示|簡示|引證|引示|引文|諸文|證成|'
+    r'釋妨|釋疑|釋難|問答|示相|略明|廣明|通釋|通示|正示|列釋|別列|對辨|會通|'
+    r'牒名|列緣|隨相|別解|通列|通標|舉號|示緣|隨篇'
+)
+TOPIC_STOP = set('之以於而則故此彼者也與及不無有無為是如一二三四五六七八九十初前後上下中大小諸眾並皆亦更又今昔明辨解示標結簡別總通廣略引隨正')
+NON_ANCHOR_TITLE_RE = re.compile(r'^(?:標|標章|標示|標名|標目|舉號|總標|總示|正明|正釋|隨釋|別釋|隨明|通標|通示|通釋|分文|分章|牒名|牒章|敘意|敘問|答釋|問答|結示|釋妨|釋疑|釋難|初標|初分|初敘|初正|初隨|初別|初總|初通|二隨|二別|二正|二釋|二答|二問)$')
 # X0746 校勘／原典瑕疵（僅供警示與校註，不自動改底本）
 KNOWN_ISSUES = {
     'yichao': {
@@ -175,14 +183,49 @@ def at_clause_start(q, text, pstart, pi):
     return False
 
 
-def candidates(cue, note, text, lo, hi, pstart, pos2pair, book):
-    """句首硬閘門＋引用起首加分＋混淆表＋詞頻降權的候選句點。"""
+def topic_bonus(title, text, q, p_end):
+    """以科名主題詞（去泛稱後之二字詞／特徵字）加權候選段，減少高頻 X下 單字誤撞。"""
+    if not title:
+        return 0.0
+    desc = clean_t(title)
+    desc = re.sub(r'^' + ORD + r'(?:注)?[一-鿿]下', '', desc)
+    desc = re.sub(r'^' + ORD, '', desc)
+    desc = re.sub(r'[○〇▲（）()\[\]\d]', '', desc).strip()
+    if not desc:
+        return 0.0
+    win = text[q:min(p_end, q + 180)]
+    bonus = 0.0
+    if '問' in desc and '問' in text[q:min(p_end, q + 12)]:
+        bonus += 18.0
+    core = GENERIC_TITLE_RE.sub('', desc)
+    if len(core) < 2:
+        return bonus
+    b_hits = 0
+    for i in range(len(core) - 1):
+        bg = core[i:i + 2]
+        if bg[0] in TOPIC_STOP and bg[1] in TOPIC_STOP:
+            continue
+        if bg in win:
+            b_hits += 1
+    bonus += min(56.0, 28.0 * b_hits)
+    c_hits = 0
+    seen_ch = set()
+    for ch in core:
+        if ch not in TOPIC_STOP and ch not in seen_ch and ch in win:
+            seen_ch.add(ch)
+            c_hits += 1
+    bonus += min(18.0, 6.0 * c_hits)
+    return bonus
+
+
+def candidates(cue, note, text, lo, hi, pstart, pos2pair, book, title=''):
+    """句首硬閘門＋引用起首加分＋主題詞加權＋混淆表＋詞頻降權的候選句點。"""
     pat = re.escape(cue)
     exact = [(m, 100, False) for m in re.finditer(pat, text[lo:hi])]
     ms = list(exact)
     alt = CONFUSABLE.get(cue)
     if alt and alt != cue:
-        ms += [(m, 58, True) for m in re.finditer(re.escape(alt), text[lo:hi])]
+        ms += [(m, 76, True) for m in re.finditer(re.escape(alt), text[lo:hi])]
     if not ms:
         return []
     freq = max(1, len(exact))
@@ -216,6 +259,7 @@ def candidates(cue, note, text, lo, hi, pstart, pos2pair, book):
         if not boundary and (cue in HIGH_FREQ_CUE or fuzzy):
             s -= 25
         p_end = pstart[pi + 1] if pi + 1 < len(pstart) else len(text)
+        s += topic_bonus(title, text, q, p_end)
         l = text.rfind('〔', pstart[pi], q)
         r = text.find('〕', q, p_end)
         in_note = l >= 0 and r >= 0 and r > l
@@ -251,30 +295,78 @@ def build_flat(nodes, prefix, book, inherited=None):
 
 
 def core_phrase(t):
-    """無起字科的科名核心詞（去序數、括號、○、X下提示字）。"""
+    """無起字科的科名核心詞（去序數、括號、尾綴○/欠科、X下提示字）。"""
     s = clean_t(t)
-    s = re.sub(r'^[一二三四五六七八九十]+', '', s)
-    s = re.sub(r'\([^)]*\)', '', s)
+    s = re.sub(r'[○〇]+$', '', s).strip()
+    s = re.sub(r'[（(](?:欠科|如文|[一二三四五六七八九十廿卅\d]+)[）)]\s*$', '', s).strip()
+    s = re.sub(r'^(?:第)?(?:初|廿[一二三四五六七八九]?|卅[一二三四五六七八九]?|十[一二三四五六七八九]|[一二三四五六七八九十]+)', '', s)
+    s = re.sub(r'\([^)]*\)|（[^）]*）', '', s)
     s = re.sub(r'^[一-鿿]{1,2}下', '', s)
     return s.strip()
 
 
-def find_core(phrase, text, lo, hi, pstart, pos2pair):
-    """在錨點區間內以科名核心詞完全匹配定位無起字科（含 解／釋 互通及去尾綴「戒／尼／法」）。"""
+def _in_inline_note(text, pstart, pi, q):
+    p_end = pstart[pi + 1] if pi + 1 < len(pstart) else len(text)
+    l = text.rfind('〔', pstart[pi], q)
+    r = text.find('〕', q, p_end)
+    return l >= 0 and r >= 0 and r > l
+
+
+def _subseq_head_match(phrase, text, lo, hi, pstart, pos2pair):
+    """緊縮科名（如「開不犯」／「減半浴」／「藏衣鉢」／「不知請」）比對段首戒目，僅限段首 24 字內。"""
+    if len(phrase) < 3 or lo >= hi:
+        return None
+    p0, p1 = pos2pair(lo), pos2pair(max(lo, hi - 1))
+    norm_p = phrase.replace('鉢', '盋').replace('祇', '祗')
+    best = None
+    for pi in range(p0, p1 + 1):
+        ps = pstart[pi]
+        pe = min(hi, pstart[pi + 1] if pi + 1 < len(pstart) else len(text), ps + 24)
+        if pe <= lo:
+            continue
+        head = text[ps:pe].replace('鉢', '盋').replace('祇', '祗')
+        # 需為真正的段首戒條／小節標（排除夾注與長引文）
+        if head.startswith('〔') or head.startswith('《'):
+            continue
+        # 依序子序列匹配（跨度 <= len+8）
+        idx = 0
+        first = -1
+        for k, ch in enumerate(head):
+            if ch == norm_p[idx]:
+                if first < 0:
+                    first = k
+                idx += 1
+                if idx == len(norm_p):
+                    q = ps + first
+                    if q >= lo and (k - first + 1) <= len(norm_p) + 8 and not _in_inline_note(text, pstart, pi, q):
+                        sc = 30 - (k - first) - first
+                        if best is None or sc > best[0]:
+                            best = (sc, ps)
+                    break
+    return best[1] if best else None
+
+
+def find_core(phrase, text, lo, hi, pstart, pos2pair, raw_t=''):
+    """在錨點區間內定位無起字科：精確詞 → 去動詞/尾綴戒尼法 → 段首緊縮戒名（皆排除夾注與書名號內）。"""
     if len(phrase) < 2 or lo >= hi:
         return None
-    cands_p = [phrase]
+    is_note_heading = '注' in (raw_t or '')[:4]
+    cands_p = [(phrase, 0)]
     if '解' in phrase:
-        cands_p.append(phrase.replace('解', '釋'))
+        cands_p.append((phrase.replace('解', '釋'), -1))
     if '釋' in phrase:
-        cands_p.append(phrase.replace('釋', '解'))
-    # 戒條科名常帶「戒／尼／法」（如「衣纏頸戒」「覆頭戒」），正文常作「衣纏頸者」「覆頭者」
-    if len(phrase) >= 3 and phrase[-1] in '戒尼法':
-        cands_p.append(phrase[:-1])
+        cands_p.append((phrase.replace('釋', '解'), -1))
+    # 戒條科名常帶「戒／尼／法／篇」（如「衣纏頸戒」「覆頭戒」「七滅諍篇」），正文常省尾字或作「…者」
+    if len(phrase) >= 3 and phrase[-1] in '戒尼法篇':
+        cands_p.append((phrase[:-1], -2))
+    # 「開不犯」→「不犯」、「明教宗」→「教宗」等常見前置動詞
+    if len(phrase) >= 3 and phrase[0] in '開明辨釋論敘':
+        cands_p.append((phrase[1:], -4))
     best = None
-    for idx_p, ph in enumerate(cands_p):
+    for ph, base_s in cands_p:
+        if len(ph) < 2:
+            continue
         v = re.escape(ph)
-        base_s = 0 if idx_p == 0 else (-2 if ph == phrase[:-1] else -1)
         for m in re.finditer(v, text[lo:hi]):
             q = lo + m.start()
             pi = pos2pair(q)
@@ -283,16 +375,29 @@ def find_core(phrase, text, lo, hi, pstart, pos2pair):
                 continue
             if text.rfind('「', pstart[pi], q) > text.rfind('」', pstart[pi], q):
                 continue
+            if not is_note_heading and _in_inline_note(text, pstart, pi, q):
+                continue
             s = base_s
             if q == pstart[pi]:
-                s += 40
+                s += 45
+            elif q - pstart[pi] <= 5 and re.match(r'^(?:第)?[一二三四五六七八九十廿卅\d]+[、，．.\s]*$', text[pstart[pi]:q]):
+                s += 42
             elif q > 0 and text[q - 1] == '言':
                 s += 30
             elif q > 0 and text[q - 1] in CLAUSE_END:
                 s += 25
-            if best is None or s > best[0]:
-                best = (s, q)
-    return best[1] if best else None
+            # 略過純句子中間的非標題出現（除非精確長詞 >= 3）
+            if base_s <= -4 and s < 20:
+                continue
+            # 「第X…戒」等段首匹配時，吸附至段首而非跳過序數
+            anchor_q = pstart[pi] if (q - pstart[pi] <= 5 and re.match(r'^(?:第)?[一二三四五六七八九十廿卅\d]+[、，．.\s]*$', text[pstart[pi]:q])) else q
+            if best is None or s > best[0] or (s == best[0] and anchor_q < best[1]):
+                best = (s, anchor_q)
+    if best is not None:
+        return best[1]
+    if len(phrase) >= 3 and not NON_ANCHOR_TITLE_RE.match(phrase):
+        return _subseq_head_match(phrase, text, lo, hi, pstart, pos2pair)
+    return None
 
 
 def run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex):
@@ -302,7 +407,7 @@ def run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex):
     for k, n in enumerate(flat):
         if not n['cue']:
             continue
-        cands = candidates(n['cue'], n['note'], text, lo, hi, pstart, pos2pair, book)
+        cands = candidates(n['cue'], n['note'], text, lo, hi, pstart, pos2pair, book, title=n['t'])
         if cands:
             seq.append((k, cands))
             info[k] = {q: (f, b) for q, _s, f, b in cands}
@@ -365,20 +470,45 @@ def run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex):
             nxt = flat[i]['own']
     prev_own, prev_pos = lo, lo
     for i, n in enumerate(flat):
+        n['core_hit'] = False
         if n['own'] is not None:
             n['pos'] = n['own']
             prev_own = prev_pos = n['own']
             continue
         lower = max(prev_own, prev_pos)
         upper = max(lower, next_own[i])
-        q = find_core(core_phrase(n['t']), text, lower, min(upper + 40, hi),
-                      pstart, pos2pair)
-        if q is not None and lower <= q <= upper + 40:
-            n['pos'] = min(q, upper)
+        q = find_core(core_phrase(n['t']), text, lower, upper + 1 if upper >= lower else hi,
+                      pstart, pos2pair, raw_t=n['t'])
+        if q is not None and lower <= q <= upper:
+            n['pos'] = q
+            n['core_hit'] = True
         else:
             n['pos'] = lower
         n['pos'] = min(max(n['pos'], lower), upper)
         prev_pos = n['pos']
+    # 未匹配到自身詞的容器科：若首子科（後代）已明確定位在較後段落，
+    # 由下而上對齊至該後代起點，避免整個大科／戒條黏在上一科開頭（如五十屏共語留在一九〇）。
+    for i in range(len(flat) - 1, -1, -1):
+        n = flat[i]
+        if n['own'] is not None or n['core_hit'] or not n['children']:
+            continue
+        pref = n['path'] + '/'
+        desc_pos = None
+        for j in range(i + 1, len(flat)):
+            m = flat[j]
+            if not m['path'].startswith(pref):
+                break
+            if m['own'] is not None or m.get('core_hit'):
+                desc_pos = m['pos']
+                break
+        if desc_pos is not None and desc_pos > n['pos']:
+            # 不跨越前一個已定位節點或下一個同級之後
+            n['pos'] = desc_pos
+    # 確認單調
+    prev_m = lo
+    for n in flat:
+        n['pos'] = min(max(n['pos'], prev_m), hi - 1)
+        prev_m = n['pos']
     return flat
 
 
@@ -486,7 +616,7 @@ def main():
                 n = next((x for x in flat if x['cue']), None)
                 if n:
                     cands = candidates(n['cue'], n['note'], text, g_lo, g_hi,
-                                       pstart, pos2pair, book)
+                                       pstart, pos2pair, book, title=n['t'])
                     if cands:
                         seq.append((ri, cands))
             st = {None: (0.0, None, False)}; steps = [st]
@@ -604,7 +734,7 @@ def main():
                     anchored, warn = True, 'override'
                     break
         elif cue:
-            cands = candidates(cue, note, text, lo, hi, pstart, pos2pair, book)
+            cands = candidates(cue, note, text, lo, hi, pstart, pos2pair, book, title=root['t'])
             if cands:
                 # 區間內取分數最高且最靠前的真正句首／引文起首
                 best = max(cands, key=lambda x: x[1] - 0.008 * (x[0] - lo))

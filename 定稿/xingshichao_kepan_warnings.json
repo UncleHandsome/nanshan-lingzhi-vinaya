@@ -68,16 +68,16 @@
   "t": "二又下正明總法",
   "stem": "p007",
   "ord": 126,
-  "off": 6,
+  "off": 8,
   "why": "unmatched"
  },
  {
-  "path": "x035/1/1/3",
-  "_aid": "kp-xingshichao-1396",
-  "t": "四應下教授出眾",
+  "path": "x035/1/1/1",
+  "_aid": "kp-xingshichao-1394",
+  "t": "二應下和僧",
   "stem": "p009",
-  "ord": 129,
-  "off": 0,
+  "ord": 127,
+  "off": 1,
   "why": "unmatched"
  },
  {
@@ -94,8 +94,8 @@
   "_aid": "kp-xingshichao-1818",
   "t": "二一下別釋",
   "stem": "p011",
-  "ord": 50,
-  "off": 6,
+  "ord": 52,
+  "off": 7,
   "why": "unmatched"
  },
  {
@@ -113,7 +113,7 @@
   "t": "二集下別釋",
   "stem": "p015",
   "ord": 300,
-  "off": 0,
+  "off": 9,
   "why": "unmatched"
  },
  {
@@ -121,7 +121,7 @@
   "_aid": "kp-xingshichao-2835",
   "t": "二淫下釋戒相",
   "stem": "p015",
-  "ord": 340,
+  "ord": 343,
   "off": 0,
   "why": "unmatched"
  },
@@ -130,8 +130,8 @@
   "_aid": "kp-xingshichao-3025",
   "t": "三然下結非囑累○",
   "stem": "p015",
-  "ord": 553,
-  "off": 0,
+  "ord": 555,
+  "off": 6,
   "why": "unmatched"
  },
  {
@@ -139,8 +139,8 @@
   "_aid": "kp-xingshichao-3041",
   "t": "二十下釋",
   "stem": "p015",
-  "ord": 567,
-  "off": 1,
+  "ord": 569,
+  "off": 0,
   "why": "unmatched"
  },
  {
@@ -166,8 +166,8 @@
   "_aid": "kp-xingshichao-5212",
   "t": "二鈔下通結中卷○",
   "stem": "p020",
-  "ord": 59,
-  "off": 0,
+  "ord": 61,
+  "off": 2,
   "why": "unmatched"
  },
  {
@@ -184,7 +184,7 @@
   "_aid": "kp-xingshichao-6033",
   "t": "二前下正釋",
   "stem": "p021",
-  "ord": 619,
+  "ord": 622,
   "off": 0,
   "why": "unmatched"
  },
@@ -202,7 +202,7 @@
   "_aid": "kp-xingshichao-6089",
   "t": "二持下隨釋",
   "stem": "p022",
-  "ord": 6,
+  "ord": 7,
   "off": 0,
   "why": "unmatched"
  }

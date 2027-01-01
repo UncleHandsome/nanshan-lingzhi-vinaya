@@ -465,26 +465,19 @@ def snap_sentence_start(chars, t, shift):
     return t
 
 
-def insert_inline(o_html, markers):
-    """一次插入同段所有 `.kp-inline`，不破壞既有標籤、不逆序、不劈開書名／引號。
-
-    markers: [(off, marker_html), ...]，依科判順序（父→子）傳入。
-    兼容兩種原文結構：尼鈔／義鈔 `<div class="seg-prose">…</div>`，
-    以及合編行事鈔 `<div class="o">【鈔文】…</div>`（無 seg-prose，且需扣除標籤前綴）。
-    """
+def parse_o_chars(o_html):
+    """將原文 HTML 轉為 (inner, base, tail, shift, chars, cnt) 供句首退回與段內插科共用。"""
     i = o_html.find('class="seg-prose"')
     if i >= 0:
         j = o_html.find('>', i) + 1
         k = o_html.find('</div>', j)
         if k < 0:
-            return o_html
+            return None
         inner, base, tail = o_html[j:k], o_html[:j], o_html[k:]
     else:
         inner, base, tail = o_html, '', ''
-    # 扣掉段首【鈔文／疏文…】標籤（align 端已排除此標籤）
     mlab = re.match(r'^【[^】]+】', inner)
     shift = len(mlab.group(0)) if mlab and not inner.startswith('<') else 0
-    # 純文字第 n 字 → HTML 位移對照表（(html_pos, ch) 序列）
     chars, cnt = [], 0
     for m in re.finditer(r'<[^>]+>|[^<]+', inner):
         if m.group(0).startswith('<'):
@@ -494,6 +487,30 @@ def insert_inline(o_html, markers):
             chars.append((hpos, ch))
             hpos += 1
         cnt += len(m.group(0))
+    return inner, base, tail, shift, chars, cnt
+
+
+def snapped_is_para_start(o_html, off):
+    """判斷原本 off>0 的科判經 snap_sentence_start 退回後，是否落在段首（t == shift）。"""
+    parsed = parse_o_chars(o_html)
+    if parsed is None:
+        return False
+    _inner, _base, _tail, shift, chars, cnt = parsed
+    t = max(0, min(off + shift, cnt))
+    return snap_sentence_start(chars, t, shift) == shift
+
+
+def insert_inline(o_html, markers):
+    """一次插入同段所有 `.kp-inline`，不破壞既有標籤、不逆序、不劈開書名／引號。
+
+    markers: [(off, marker_html), ...]，依科判順序（父→子）傳入。
+    兼容兩種原文結構：尼鈔／義鈔 `<div class="seg-prose">…</div>`，
+    以及合編行事鈔 `<div class="o">【鈔文】…</div>`（無 seg-prose，且需扣除標籤前綴）。
+    """
+    parsed = parse_o_chars(o_html)
+    if parsed is None:
+        return o_html
+    inner, base, tail, shift, chars, cnt = parsed
     by_pos = {}
     for off, marker in markers:
         t = max(0, min(off + shift, cnt))
@@ -944,10 +961,15 @@ def body_page_script():
   var curIdx=0;
   function updateCrumb(){
     if(!heads.length) return;
-    var y=140, found=0;
+    var y=140, found=-1;
     for(var i=0;i<heads.length;i++){
+      if(heads[i].offsetParent===null) continue;
       var r=heads[i].getBoundingClientRect();
-      if(r.top<=y) found=i; else break;
+      if(r.top<=y) found=i; else if(found>=0) break;
+    }
+    if(found<0){
+      for(var k=0;k<heads.length;k++){ if(heads[k].offsetParent!==null){ found=k; break; } }
+      if(found<0) return;
     }
     curIdx=found;
     var dp=heads[found].getAttribute('data-path');
@@ -966,6 +988,7 @@ def body_page_script():
   updateCrumb();
   function step(d){
     var n=curIdx+d;
+    while(n>=0&&n<heads.length&&heads[n].offsetParent===null) n+=d;
     if(n<0||n>=heads.length) return;
     var h=heads[n]; h.scrollIntoView({block:'center',behavior:'smooth'});
     h.classList.add('kp-hl'); setTimeout(function(){h.classList.remove('kp-hl');},2000);
@@ -1212,10 +1235,19 @@ def main():
         drawer_entries = [] if trows else None
         for j, c in enumerate(chunks[1:]):
             rs = groups.get(j, [])
-            head_parts = []
+            mo_o = (re.search(r'(<div class="o[^"]*">)(.*?)(</div><div class="t">)', c, re.S)
+                    if rs else None)
+            head_rows, inl_rows = [], []
             for r in rs:
-                if r.get('off'):
-                    continue
+                if not r.get('off'):
+                    head_rows.append(r)
+                elif mo_o and snapped_is_para_start(mo_o.group(2), r['off']):
+                    # 退回句首後已落在段首的科判，提升為段前 .kp-head（受精簡／隱藏模式控管，不黏貼在首句頭上）
+                    head_rows.append(r)
+                else:
+                    inl_rows.append(r)
+            head_parts = []
+            for r in head_rows:
                 if trows:
                     cur_p = primary_path_by_aid.get(r['_aid'])
                     if cur_p is None and prev_anc:
@@ -1315,9 +1347,7 @@ def main():
                         full_path=crumb_by_aid.get(r['_aid'], '')))
             heads = ''.join(head_parts)
             inlines, seen_in = [], {}
-            for r in rs:
-                if not r.get('off'):
-                    continue
+            for r in inl_rows:
                 key = (r['off'], r['t'], aid2tn.get(r['_aid']))
                 if key in seen_in:
                     aid_alias[r['_aid']] = seen_in[key]
@@ -1325,14 +1355,12 @@ def main():
                 seen_in[key] = r['_aid']
                 inlines.append(r)
             total_ins += len(rs)
-            if inlines:
+            if inlines and mo_o:
                 # 同段全部一次插入：同位置依科判順序合併，避免反覆前插造成逆序
-                mo = re.search(r'(<div class="o[^"]*">)(.*?)(</div><div class="t">)', c, re.S)
-                if mo:
-                    markers = [(r['off'], inline_html(r, aid2tn.get(r['_aid'])))
-                               for r in inlines]
-                    o_html = insert_inline(mo.group(2), markers)
-                    c = c[:mo.start(2)] + o_html + c[mo.end(2):]
+                markers = [(r['off'], inline_html(r, aid2tn.get(r['_aid'])))
+                           for r in inlines]
+                o_html = insert_inline(mo_o.group(2), markers)
+                c = c[:mo_o.start(2)] + o_html + c[mo_o.end(2):]
             if heads:
                 # 緊貼對應段落輸出，不可跨段累積延後至下個無科段落（曾導致 16 條堆疊於後段）
                 new.append('<div class="kp-group" role="region" aria-label="科判階層">%s</div>'

@@ -252,47 +252,115 @@ def dp_hint_candidates(h, text, lo, hi, pstart, pos2pair):
     return out
 
 
+NON_ANCHOR_TITLE_RE = re.compile(r'^(?:標|標章|標示|標名|標目|舉號|總標|總示|正明|正釋|隨釋|別釋|隨明|通標|通示|通釋|分文|分章|牒名|牒章|敘意|敘問|答釋|問答|結示|釋妨|釋疑|釋難|初標|初分|初敘|初正|初隨|初別|初總|初通)$')
+
+
 def core_phrase(t):
     """無起字科的科名核心詞（去序數、括號、○、尾綴計數）。"""
-    s = clean_t(t).strip().lstrip('○▲').strip()
-    s = re.sub(r'\([^)]*\)', '', s)
-    s = re.sub(r'^[一二三四五六七八九十]+', '', s)
+    s = clean_t(t).strip().lstrip('○〇▲').rstrip('○〇').strip()
+    s = re.sub(r'\([^)]*\)|（[^）]*）', '', s)
+    s = re.sub(r'^(?:第)?(?:初|廿[一二三四五六七八九]?|卅[一二三四五六七八九]?|十[一二三四五六七八九]|[一二三四五六七八九十]+)', '', s)
     return re.sub(r'[一二三四五六七八九十\d]+$', '', s).strip()
 
 
-def find_core(phrase, text, lo, hi, pstart, pos2pair):
-    """在錨點區間內以科名核心詞完全匹配定位無起字科（含 解／釋 互通及去尾綴「戒／尼／法」）。"""
+def _in_inline_note(text, pstart, pi, q):
+    p_end = pstart[pi + 1] if pi + 1 < len(pstart) else len(text)
+    l = text.rfind('〔', pstart[pi], q)
+    r = text.find('〕', q, p_end)
+    return l >= 0 and r >= 0 and r > l
+
+
+def _subseq_head_match(phrase, text, lo, hi, pstart, pos2pair):
+    """緊縮科名（如「減半浴」／「藏衣鉢」／「不知請」／「屏共語」）比對段首戒目，僅限段首 28 字內。"""
+    if len(phrase) < 3 or lo >= hi:
+        return None
+    p0, p1 = pos2pair(lo), pos2pair(max(lo, hi - 1))
+    norm_p = phrase.replace('鉢', '盋').replace('祇', '祗').replace('牀', '床')
+    best = None
+    for pi in range(p0, p1 + 1):
+        ps = pstart[pi]
+        pe = min(hi, pstart[pi + 1] if pi + 1 < len(pstart) else len(text), ps + 28)
+        if pe <= lo:
+            continue
+        head = text[ps:pe].replace('鉢', '盋').replace('祇', '祗').replace('牀', '床')
+        if head.startswith('〔') or head.startswith('《'):
+            continue
+        # 依序子序列匹配（跨度 <= len+9）
+        idx = 0
+        first = -1
+        for k, ch in enumerate(head):
+            if ch == norm_p[idx]:
+                if first < 0:
+                    first = k
+                idx += 1
+                if idx == len(norm_p):
+                    q = ps + first
+                    if q >= lo and (k - first + 1) <= len(norm_p) + 9 and not _in_inline_note(text, pstart, pi, q):
+                        sc = 30 - (k - first) - first
+                        if best is None or sc > best[0]:
+                            best = (sc, ps)
+                    break
+        # 若為「露洗身」對「露身洗浴」這類相鄰二字換位戒題：段首 14 字內全字命中（僅限 len>=3 且至少 2 字相鄰或首字在段首 8 字內）
+        if best is None and len(norm_p) >= 3:
+            head_short = head[:16]
+            if all(ch in head_short for ch in norm_p):
+                # 限制必須真的落在戒題句（含「戒」或「者」或「篇」）且段首 >= lo
+                full_head = text[ps:min(hi, ps + 24)]
+                if ps >= lo and ('戒' in full_head or '篇' in full_head) and not _in_inline_note(text, pstart, pi, ps):
+                    sc = 12 - sum(head_short.find(ch) for ch in norm_p) * 0.2
+                    if best is None or sc > best[0]:
+                        best = (sc, ps)
+    return best[1] if best else None
+
+
+def find_core(phrase, text, lo, hi, pstart, pos2pair, raw_t=''):
+    """在錨點區間內定位無起字科：精確詞 → 去動詞/尾綴戒尼法 → 段首緊縮戒名（排除夾注與書名號內）。"""
     if len(phrase) < 2 or lo >= hi:
         return None
-    cands_p = [phrase]
+    is_note_heading = '注' in (raw_t or '')[:4]
+    cands_p = [(phrase, 0)]
     if '解' in phrase:
-        cands_p.append(phrase.replace('解', '釋'))
+        cands_p.append((phrase.replace('解', '釋'), -1))
     if '釋' in phrase:
-        cands_p.append(phrase.replace('釋', '解'))
-    if len(phrase) >= 3 and phrase[-1] in '戒尼法':
-        cands_p.append(phrase[:-1])
+        cands_p.append((phrase.replace('釋', '解'), -1))
+    if len(phrase) >= 3 and phrase[-1] in '戒尼法篇':
+        cands_p.append((phrase[:-1], -2))
+    if len(phrase) >= 3 and phrase[0] in '開明辨釋論敘':
+        cands_p.append((phrase[1:], -4))
     best = None
-    for idx_p, ph in enumerate(cands_p):
+    for ph, base_s in cands_p:
+        if len(ph) < 2:
+            continue
         v = re.escape(ph)
-        base_s = 0 if idx_p == 0 else (-2 if ph == phrase[:-1] else -1)
         for m in re.finditer(v, text[lo:hi]):
             q = lo + m.start()
             pi = pos2pair(q)
-            # 不切開《書名》／「引文」：僅允許匹配落在引號起首
             if text.rfind('《', pstart[pi], q) > text.rfind('》', pstart[pi], q):
                 continue
             if text.rfind('「', pstart[pi], q) > text.rfind('」', pstart[pi], q):
                 continue
+            # 防止「二不犯」等非注科誤撞 〔除十六枚器，不犯。〕 夾注
+            if not is_note_heading and _in_inline_note(text, pstart, pi, q):
+                continue
             s = base_s
             if q == pstart[pi]:
-                s += 40
+                s += 45
+            elif q - pstart[pi] <= 5 and re.match(r'^(?:第)?[一二三四五六七八九十廿卅\d]+[、，．.\s]*$', text[pstart[pi]:q]):
+                s += 42
             elif q > 0 and text[q - 1] in '言':
                 s += 30
             elif q > 0 and text[q - 1] in '。；：！？，　\n':
                 s += 25
-            if best is None or s > best[0]:
-                best = (s, q)
-    return best[1] if best else None
+            if base_s <= -4 and s < 20:
+                continue
+            anchor_q = pstart[pi] if (q - pstart[pi] <= 5 and re.match(r'^(?:第)?[一二三四五六七八九十廿卅\d]+[、，．.\s]*$', text[pstart[pi]:q])) else q
+            if best is None or s > best[0] or (s == best[0] and anchor_q < best[1]):
+                best = (s, anchor_q)
+    if best is not None:
+        return best[1]
+    if len(phrase) >= 3 and not NON_ANCHOR_TITLE_RE.match(phrase):
+        return _subseq_head_match(phrase, text, lo, hi, pstart, pos2pair)
+    return None
 
 
 class NicaoDP:
@@ -305,15 +373,20 @@ class NicaoDP:
         self.pindex = pindex or {}
 
     def align(self, nodes, prefix=''):
+        return self.align_many([(nodes, prefix, 0)])
+
+    def align_many(self, subtrees):
+        """同範圍多子樹合併跑單調 DP，杜絕前子樹末尾無錨點科越界壓扁後子樹（如 n21 壓垮 n22 離衣戒）。"""
         flat = []
-        def walk(ns, path):
+        def walk(ns, path, offset=0):
             for i, n in enumerate(ns):
-                p = '%s/%d' % (path, i)
+                p = '%s/%d' % (path, offset + i)
                 flat.append({'path': p, 't': clean_t(n['t']),
                              'h': anchor(n['t'], 'paren'), 'own': None,
                              'has_ch': bool(n['c'])})
-                walk(n['c'], p)
-        walk(nodes, prefix)
+                walk(n['c'], p, 0)
+        for nodes, prefix, offset in subtrees:
+            walk(nodes, prefix, offset)
         # 只把有有效候選的科列入 DP 狀態序列
         seq = []
         cand_info = {}
@@ -397,23 +470,43 @@ class NicaoDP:
                 nxt = flat[i]['own']
         prev_own, prev_pos = self.lo, self.lo
         for i, n in enumerate(flat):
+            n['core_hit'] = False
             if n['own'] is not None:
                 n['pos'] = n['own']
                 prev_own = prev_pos = n['own']
                 continue
             if n['pos'] is not None:  # 先驗（牒篇名／開章／總標）或 overrides
+                n['core_hit'] = True
                 prev_pos = n['pos']
                 continue
             lower = max(prev_own, prev_pos)
             upper = max(lower, next_own[i])
             q = find_core(core_phrase(n['t']), self.text, lower,
-                          min(upper + 40, self.hi), self.pstart, self.pos2pair)
-            if q is not None and lower <= q <= upper + 40:
-                n['pos'] = min(q, upper)
+                          upper + 1 if upper >= lower else self.hi,
+                          self.pstart, self.pos2pair, raw_t=n['t'])
+            if q is not None and lower <= q <= upper:
+                n['pos'] = q
+                n['core_hit'] = True
             else:
                 n['pos'] = lower
             n['pos'] = min(max(n['pos'], lower), upper)
             prev_pos = n['pos']
+        # 未匹配到自身詞的容器科：若首後代已明確定位於較後段落，由下而上拉至該後代起點
+        for i in range(len(flat) - 1, -1, -1):
+            n = flat[i]
+            if n['own'] is not None or n['core_hit'] or not n['has_ch']:
+                continue
+            pref = n['path'] + '/'
+            desc_pos = None
+            for j in range(i + 1, len(flat)):
+                m = flat[j]
+                if not m['path'].startswith(pref):
+                    break
+                if m['own'] is not None or m.get('core_hit'):
+                    desc_pos = m['pos']
+                    break
+            if desc_pos is not None and desc_pos > n['pos']:
+                n['pos'] = desc_pos
         # 強制全章節單調不回頭
         prev = self.lo
         for i, n in enumerate(flat):
@@ -507,15 +600,14 @@ def main():
     for stem, a0, b0, items in cfg['groups']:
         lo, hi = scope(stem, a0, b0)
         if cfg['anchor'] == 'paren':
-            tree = []
+            subtrees = []
             for item in items:
-                label, node_path = item[0], item[1]
+                _label, node_path = item[0], item[1]
                 lo_i, hi_i = (item[2], item[3]) if len(item) >= 4 else (0, None)
                 node = get_node(roots, node_path)
-                tree.extend(NicaoDP(text, pstart, pos2pair, lo, hi,
-                                    overrides, pindex)
-                            .align(node['c'][lo_i:hi_i], node_path))
-            flat = tree
+                subtrees.append((node['c'][lo_i:hi_i], node_path, lo_i))
+            flat = NicaoDP(text, pstart, pos2pair, lo, hi,
+                           overrides, pindex).align_many(subtrees)
             prev = lo
             for r in flat:
                 r['pos'] = min(max(r['pos'], prev), hi - 1)

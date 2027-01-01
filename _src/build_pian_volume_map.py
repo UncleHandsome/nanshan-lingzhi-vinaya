@@ -92,8 +92,40 @@ def build_id2vol(rows, prefix='u'):
     return m
 
 
+def build_id2vol_kp(book, rows, kp):
+    """與 render_canonical_cb.make_id 同源：由 key_pian 建立「頁上 pair id → 卷」。
+
+    過往先看篇章標題再用 key_pian 的篇名分布估算，跨卷拆分篇（僧殘一／二）會
+    各自拿到整篇總段數，beilan「卷首（全書）」更因標題不含「卷X」而得到空卷。
+    根源改法：直接照渲染器的 id 生成規則（含同卷碰撞後綴 -2…）把每個 pair id
+    映射到 key_pian 的正確卷，再從實際章節頁統計卷與段數，不靠標題猜測。
+    """
+    import render_canonical_cb as rc
+    used = collections.defaultdict(set)
+    m = {}
+    for r in rows:
+        key = str(r.get('key'))
+        ent = kp.get(key)
+        if not ent:
+            continue
+        vol = ent['vol']
+        for si, pr in enumerate(rc.pairs(book, r)):
+            if not pr[1]:
+                continue
+            base = uid('u', key, (si + 1) if si else '')
+            if not base:
+                continue
+            cand, n = base, 1
+            while cand in used[vol]:
+                n += 1
+                cand = base + '-%d' % n
+            used[vol].add(cand)
+            m[cand] = vol
+    return m
+
+
 def vols_of(pair_ids, id2vol):
-    """統計 pair 落在哪些卷；回傳有意義的卷清單（含跨卷）。"""
+    """統計 pair 落在哪些卷；回傳卷清單與本章節頁實際 pair 數。"""
     c = collections.Counter(id2vol.get(x) for x in pair_ids if x in id2vol)
     if not c:
         return [], 0
@@ -130,71 +162,31 @@ def main():
 
         if book == 'hebian':
             # 合編沒有自己的定稿；pair 的 key 是資持記 row key，查 zhichi 定稿的 vol。
-            rows = load_rows('zhichi')
-            id2vol = build_id2vol(rows, prefix='uj')
+            id2vol = build_id2vol(load_rows('zhichi'), prefix='uj')
             pair_re = re.compile(r'id="(uj-[^"]+)"')
-            kp = None
         else:
-            # 四書：用渲染器同源的 key→(卷,篇) 映射（render_canonical_cb.py 匯出），
-            # 不用 pair id 反查（id 後綴規則會造成大量誤判集中到單一卷）。
+            # 其餘七書：由 key_pian＋渲染器 id 規則精確還原每個 pair 的卷
             kp_path = os.path.join(B, '定稿', book + '_key_pian.json')
             kp = json.load(io.open(kp_path, encoding='utf-8')) if os.path.isfile(kp_path) else None
-            id2vol = build_id2vol(load_rows(book)) if not kp else None
+            id2vol = build_id2vol_kp(book, load_rows(book), kp) if kp \
+                else build_id2vol(load_rows(book))
             pair_re = PAIR_ID
 
-        # 若用 key_pian：先按「歸一篇名」彙總每篇的卷分布
-        pian_vols = None
-        if kp:
-            pian_vols = collections.defaultdict(collections.Counter)
-            for _key, v in kp.items():
-                pian_vols[base_pian(v['pian'])][v['vol']] += 1
-
-        # 同一主篇若被切成（一）（二）多個章節頁，按出現順序把篇的卷分布依序分配：
-        # 第 k 個分塊對應按卷序排的第 k 個卷段（戒疏僧殘（一）→卷二、（二）→卷三）。
-        pian_parts = collections.defaultdict(list)
-        if pian_vols is not None:
-            for idx, (_sid, label, stem) in enumerate(chapters):
-                pian_parts[base_pian(label)].append(idx)
-        part_seq = {}
-        for bp, idxs in pian_parts.items():
-            bc = pian_vols.get(bp, collections.Counter())
-            ordered = sorted([v for v, n in bc.items() if n >= 1], key=vol_sort_key)
-            for seq, idx in enumerate(idxs):
-                part_seq[idx] = (ordered, seq)
-
         items = []
-        for idx, (_sid, label, stem) in enumerate(chapters):
+        unmapped = 0
+        for _sid, label, stem in chapters:
             p = os.path.join(DOCS, book, stem + '.html')
             if not os.path.isfile(p):
                 continue
             t = io.open(p, encoding='utf-8').read()
-            if pian_vols is not None:
-                # 卷首（卷N）章節頁：key_pian 篇名是「卷首」，直接取其括號內卷名
-                m_shou = re.match(r'^卷首[（(](卷[上中下一二三四]+)[）)]$', label)
-                if m_shou:
-                    vols = [m_shou.group(1)]
-                    npair = len(PAIR_ID.findall(t))
-                    items.append(dict(label=label, stem=stem, vols=vols, pairs=npair))
-                    continue
-                bc = pian_vols.get(base_pian(label), collections.Counter())
-                total = sum(bc.values())
-                ordered, seq = part_seq.get(idx, ([], 0))
-                if len(ordered) > 1 and idx in part_seq:
-                    # 跨卷篇且被切成多塊：每塊只認自己那一段卷
-                    vols = [ordered[seq]] if seq < len(ordered) else [ordered[-1]]
-                else:
-                    vols = [v for v, n in bc.items()
-                            if n / total >= 0.08] if total else []
-                    vols = sorted(vols, key=vol_sort_key)
-                npair = total
-            else:
-                ids = pair_re.findall(t)
-                vols, npair = vols_of(ids, id2vol)
+            ids = pair_re.findall(t)
+            unmapped += sum(1 for x in ids if x not in id2vol)
+            vols, npair = vols_of(ids, id2vol)
             items.append(dict(label=label, stem=stem, vols=vols, pairs=npair))
         out[book] = items
         cross = [it for it in items if len(it['vols']) > 1]
-        print('%s：%d 篇，跨卷 %d 篇，覆蓋 pair %d'
-              % (book, len(items), len(cross), sum(it['pairs'] for it in items)))
+        print('%s：%d 篇，跨卷 %d 篇，覆蓋 pair %d（未對應 id %d）'
+              % (book, len(items), len(cross), sum(it['pairs'] for it in items), unmapped))
         for it in cross:
             print('   跨卷 %s → %s' % (it['label'], '、'.join(it['vols'])))
     io.open(OUT, 'w', encoding='utf-8', newline='\n').write(

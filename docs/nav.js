@@ -20,11 +20,14 @@
   var SCROLL_KEY = 'dsh-nav-scroll-v3:' + path;
   var SIDE_KEY = 'dsh-nav-side-v2';
   var DATA = null;
-  // 選書下拉簡稱（單一資料源：out → 簡稱；書目清單與順序取自 __NAV_DATA__.books）
+  // 選書下拉簡稱（單一資料源：nav.json 各書 short 欄位；此表僅供未帶 short 的舊資料退回）
   var BOOK_SHORTS = {
     hebian: '鈔記', jieshu: '戒疏', yeshu: '業疏',
-    nicao: '尼鈔', yichao: '義鈔', beilan: '備覽略編'
+    nicao: '尼鈔', yichao: '義鈔', beilan: '備覽略編', t1895: '輕重儀'
   };
+  function shortName(b) {
+    return (b && (b.short || BOOK_SHORTS[b.out])) || (b && b.title) || '';
+  }
   var curBook = null;
   var openVol = null;
   var bodyEl = null;
@@ -120,20 +123,26 @@
   }
 
   function renderHome() {
-    var HOME_ORDER = {xingshichao: 0, zhichi: 1, hebian: 2, jieshu: 3, yeshu: 4, nicao: 5, yichao: 6};
-    var books = (DATA.books || []).slice().sort(function (a, b) {
-      return (HOME_ORDER[a.out] == null ? 99 : HOME_ORDER[a.out]) -
-             (HOME_ORDER[b.out] == null ? 99 : HOME_ORDER[b.out]);
-    });
+    // 順序直接取自 nav.json（單一資料源，不再寫死已刪除的 xingshichao／zhichi）
+    var books = DATA.books || [];
     var html = '<p class="navgrouplabel">書目</p><div class="navhometree">';
     books.forEach(function (b) {
       var chs = b.chapters || [];
       if (chs.length) {
+        var hereIdx = curStem === 'index';
         html += '<details class="navbookhome" data-book="' + esc(b.out) + '">' +
           '<summary><span class="bk">' + esc(b.title) + '</span>' +
           '<span class="bcount">' + chs.length + ' 章節</span></summary>' +
           '<ul class="secs">' +
-          '<li class="wholevol"><a href="' + root + b.out + '/index.html">全書目錄</a></li>';
+          '<li class="wholevol"><a href="' + root + b.out + '/index.html"' +
+          (hereIdx ? ' class="cursec" aria-current="page"' : '') +
+          '>全書目錄</a></li>';
+        ((DATA.specials && DATA.specials[b.out]) || []).forEach(function (sp) {
+          var spHere = !!(sp[1] && sp[1] === curStem);
+          html += '<li><a href="' + root + b.out + '/' + sp[1] + '.html' +
+            '" title="' + esc(sp[0]) + '"' +
+            (spHere ? ' class="cursec" aria-current="page"' : '') + '>' + esc(sp[0]) + '</a></li>';
+        });
         chs.forEach(function (c) {
           var p = secParts(c[1]);
           html += '<li><a href="' + root + b.out + '/' + c[2] + '.html" title="' + esc(c[1]) + '">' +
@@ -207,7 +216,9 @@
       html += '<details class="vol" open data-v=""><summary>' +
         '<span class="vname">' + esc(b.title) + '</span>' +
         '<span class="vcount">' + b.chapters.length + ' 章節</span></summary><ul>' +
-        '<li class="wholevol"><a href="' + root + b.out + '/index.html">全書目錄</a></li>';
+        '<li class="wholevol"><a href="' + root + b.out + '/index.html"' +
+        (curStem === 'index' ? ' class="cursec" aria-current="page"' : '') +
+        '>全書目錄</a></li>';
       // 等特殊頁（如義鈔科判 kepan.html）：不列入 chapters，避免被當成 pair 篇頁驗收
       ((DATA.specials && DATA.specials[b.out]) || []).forEach(function (sp) {
         var spHere = !!(sp[1] && sp[1] === curStem);
@@ -262,23 +273,8 @@
     box.innerHTML = '';
     box.appendChild(bodyEl);
 
-    bindBooks();
     bindVols();
     revealCurrent();
-  }
-
-  function bindBooks() {
-    bodyEl.querySelectorAll('.navbookpick button').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        curBook = btn.getAttribute('data-out');
-        openVol = null;
-        render();
-        var f = bodyEl.querySelector('.navbookpick');
-        if (f) f.open = false;
-        var s = bodyEl.querySelector('.navbookpick > summary');
-        if (s) s.focus();
-      });
-    });
   }
 
   function bindVols() {
@@ -323,7 +319,6 @@
   var heads = [];
   var headTops = [];
   var secLinks = {};
-  var activeLink = null;
   var scrollTick = false;
 
   function collectHeads() {
@@ -422,6 +417,11 @@
       var cs = window.getComputedStyle(bar);
       if (cs.display !== 'none') h = bar.getBoundingClientRect().height;
     }
+    // 科判貼附列（總表 .kp-tools+.kp-breadcrumb／篇頁 .kp-pagebar）由 ui.js 實測寫入
+    // --kp-bar-h（無貼附列時為 0）；與 CSS 的容器 scroll-padding + 目標 scroll-margin 對齊。
+    var kph = parseFloat(window.getComputedStyle(document.documentElement)
+      .getPropertyValue('--kp-bar-h'));
+    if (kph > 0) return (h > 0 ? h : 0) + kph + 12;
     return h > 0 ? h + 12 : 14;
   }
 
@@ -676,7 +676,8 @@
       focusOrGoSearch();
       return;
     }
-    if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+    if (e.target && (e.target.isContentEditable ||
+                     /input|textarea|select/i.test(e.target.tagName || ''))) return;
     // 目錄開合：Alt+M 或 [（不搶輸入框；不用先找按鈕）
     if ((e.altKey && !e.ctrlKey && !e.metaKey && String(e.key || '').toLowerCase() === 'm') ||
         (e.key === '[' && !e.ctrlKey && !e.metaKey && !e.altKey)) {
@@ -690,7 +691,7 @@
     }
   }
 
-  // v71：頂部列「上篇／下篇」——以 nav.json 的全書篇序為準（跨卷串接）
+  // 頂部列「上篇／下篇」——以 nav.json 的全書 chapters 順序為準（單一資料源）
   function setupChapterNav(attempt) {
     var crumb = document.querySelector('.tb-crumb');
     if (!crumb || crumb.querySelector('.tb-pian')) return;
@@ -700,14 +701,10 @@
       return;
     }
     var b = bookByOut(bookOfPath());
-    if (!b || !b.vols) return;
-    var list = [];
-    for (var i = 0; i < b.vols.length; i++) {
-      var secs = b.vols[i].secs || [];
-      for (var j = 0; j < secs.length; j++) {
-        if (secs[j] && secs[j][2]) list.push({ stem: secs[j][2], label: secs[j][1] || '' });
-      }
-    }
+    if (!b || !(b.chapters || []).length) return;
+    var list = b.chapters.map(function (c) {
+      return { stem: c[2], label: c[1] || '' };
+    }).filter(function (x) { return !!x.stem; });
     var at = -1;
     for (var k = 0; k < list.length; k++) { if (list[k].stem === curStem) { at = k; break; } }
     if (at < 0) return;
@@ -763,7 +760,7 @@
     }
     var opts = ['<option value="">選書…</option>'];
     data.books.forEach(function (b) {
-      var s = BOOK_SHORTS[b.out] || b.title || b.out;
+      var s = shortName(b) || b.out;
       var sel = short && short === s ? ' selected' : '';
       opts.push('<option value="' + prefix + b.out + '/index.html"' + sel + '>' + s + '</option>');
     });
@@ -905,7 +902,8 @@
       }
       if (btn.hasAttribute('data-copy-anchor')) {
         var el = topVisibleAnchor();
-        var url = location.origin + location.pathname + (el && el.id ? '#' + el.id : '');
+        // file:// 下 location.origin 為 "null"，會複製出 null/...html；用目前完整網址去掉 hash 最安全
+        var url = location.href.split('#')[0] + (el && el.id ? '#' + el.id : '');
         var old = btn.textContent;
         copyText(url).then(function () {
           btn.textContent = '已複製';
@@ -963,9 +961,13 @@
     });
   }
 
-  // 初始化：桌面預設展開；首頁一律展開，不讓舊的收合狀態綁住入口
+  // 初始化：桌面預設展開；首頁與科判頁一律展開，不讓舊的收合狀態綁住入口
+  function forceSidebarOpen() {
+    return document.body.classList.contains('page-home') ||
+           document.body.classList.contains('page-kepan');
+  }
   pinned = readStr(SIDE_KEY) !== 'collapsed';
-  if (document.body.classList.contains('page-home')) pinned = true;
+  if (forceSidebarOpen()) pinned = true;
   initReadTools();
   initLabelFilters();
   syncNav();
@@ -1023,7 +1025,7 @@
       drawerOpen = false;
       peeking = false;
       pinned = readStr(SIDE_KEY) !== 'collapsed';
-      if (document.body.classList.contains('page-home')) pinned = true;
+      if (forceSidebarOpen()) pinned = true;
     }
     syncNav();
   }

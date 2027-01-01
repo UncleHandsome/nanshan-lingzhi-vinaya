@@ -16,9 +16,14 @@
   不使用寬鬆二字模糊比對。
 * 輸出精確 `off`（段內字元偏移）供段內嵌科；低信心警示＋overrides.json 硬錨點。
 
-用法：
+用法（離線草稿工具，不在 build 鏈上）：
   python -X utf8 _src/align_xia_dp.py --book yichao
   python -X utf8 _src/align_xia_dp.py --book xingshichao
+
+輸出 定稿/<book>_kepan_align.dp.json（DP 草稿）。
+**不寫 定稿/<book>_kepan_align.json**：該檔是人工對位唯一權威，由
+apply_kepan_split_match.py 驗收寫回、site_kepan.py 直接讀取；DP 草稿與權威檔
+路徑分離，故任何誤跑都不可能覆蓋人工對位，無需 lock／跳過開關。
 """
 import argparse
 import html
@@ -66,13 +71,13 @@ KNOWN_ISSUES = {
 BOOKS = {
     'yichao': {
         'data': '定稿/yichao_kepan.json',
-        'align': '定稿/yichao_kepan_align.json',
+        'align': '定稿/yichao_kepan_align.dp.json',
         'dir': 'yichao', 'chapters': 17, 'stream': 'all',
         'blocks': [('k01', 'p001', 0, 4), ('k02', 'p001', 4, 40)],
     },
     'xingshichao': {
         'data': '定稿/xingshichao_kepan.json',
-        'align': '定稿/xingshichao_kepan_align.json',
+        'align': '定稿/xingshichao_kepan_align.dp.json',
         'dir': 'hebian', 'chapters': 34, 'stream': 'chao',
         'blocks': [],
     },
@@ -518,16 +523,9 @@ def run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--book', required=True, choices=sorted(BOOKS))
-    ap.add_argument('--force', action='store_true', help='忽略人工鎖定檔強制重跑 DP')
+    ap.add_argument('--force', action='store_true', help='保留參數（已無鎖定檔，人工對位由 build 直接讀取）')
     a = ap.parse_args()
     book, cfg = a.book, BOOKS[a.book]
-    lock_path = os.path.join(B, '定稿', book + '_kepan_align.lock')
-    if os.path.exists(lock_path) and not a.force:
-        lock = json.load(io.open(lock_path, encoding='utf-8'))
-        if lock.get('mode') == 'manual' and not lock.get('stems'):
-            print('%s 已存在人工鎖定檔（%s），跳過 DP 對位；需強制重算請加 --force。'
-                  % (book, os.path.relpath(lock_path, B)))
-            return
     d = json.load(io.open(os.path.join(B, cfg['data']), encoding='utf-8'))
     pairs = load_pairs(book, cfg)
     pstart, text = [], ''
@@ -770,7 +768,7 @@ def main():
     out = os.path.join(B, cfg['align'])
     io.open(out, 'w', encoding='utf-8', newline='\n').write(
         json.dumps(results, ensure_ascii=False, indent=1) + '\n')
-    wpath = os.path.join(B, '定稿', book + '_kepan_warnings.json')
+    wpath = os.path.join(B, '定稿', book + '_kepan_warnings.dp.json')
     io.open(wpath, 'w', encoding='utf-8', newline='\n').write(
         json.dumps(warnings, ensure_ascii=False, indent=1) + '\n')
     print('%s 科判 DP：%d 科（有錨點 %d）→ %d 鈔文段，段內嵌科 %d，低信心 %d'

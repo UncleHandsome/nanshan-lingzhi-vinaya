@@ -3,6 +3,7 @@ window.__NAV_DATA__={
   {
    "out": "jieshu",
    "title": "四分律含注戒本疏行宗記",
+   "short": "戒疏",
    "chapters": [
     [
      "p1",
@@ -69,6 +70,7 @@ window.__NAV_DATA__={
   {
    "out": "yeshu",
    "title": "四分律刪補隨機羯磨疏濟緣記",
+   "short": "業疏",
    "chapters": [
     [
      "p1",
@@ -135,6 +137,7 @@ window.__NAV_DATA__={
   {
    "out": "nicao",
    "title": "四分比丘尼鈔",
+   "short": "尼鈔",
    "chapters": [
     [
      "p1",
@@ -296,6 +299,7 @@ window.__NAV_DATA__={
   {
    "out": "yichao",
    "title": "四分律拾毗尼義鈔",
+   "short": "義鈔",
    "chapters": [
     [
      "p1",
@@ -558,11 +562,13 @@ window.__NAV_DATA__={
      "第30篇　諸部別行",
      "p034"
     ]
-   ]
+   ],
+   "short": "鈔記"
   },
   {
    "out": "beilan",
    "title": "南山律在家備覽略編",
+   "short": "備覽略編",
    "chapters": [
     [
      "p1",
@@ -599,6 +605,7 @@ window.__NAV_DATA__={
   {
    "out": "t1895",
    "title": "量處輕重儀",
+   "short": "輕重儀",
    "chapters": [
     [
      "p1",

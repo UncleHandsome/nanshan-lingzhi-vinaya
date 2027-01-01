@@ -19,6 +19,7 @@ import re
 
 from retire_files import retire
 import pian_link
+import site_assets as SA
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
@@ -431,6 +432,7 @@ def main():
 
         nb.pop('vols', None)
         nb['title'] = title
+        nb['short'] = SA.BOOK_SHORTS.get(book, nb.get('short', ''))
         nb['chapters'] = [[r['sid'], r['label'], r['stem']] for r in rows]
         fix_volnav(book)
         print('%s：%d 章節頁、%d 段（原 %d 篇頁）'

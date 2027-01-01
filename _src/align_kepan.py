@@ -14,12 +14,14 @@ extract_kepan_cbeta.py 直接抽取原書科文與落點，再由 map_kepan_tree
 * 無起字結構科（隨篇解、開章、分門、列釋、隨章正釋…）跟隨**第一個有錨點的後代**，
   不再往前黏到篇題；並輸出 `off`（段內字元偏移），供段內嵌科使用。
 
-用法：
+用法（離線草稿工具，不在 build 鏈上）：
   python -X utf8 _src/align_kepan.py --book yichao
   python -X utf8 _src/align_kepan.py --book nicao
 
-輸出 定稿/<book>_kepan_align.json，每列含 path／_aid／stem／ord／id／off，
-供 site_kepan.py 逐科插入 .kp-head／.kp-inline 並讓 kepan.html 每條連到對應原文白話。
+輸出 定稿/<book>_kepan_align.dp.json（DP 草稿，每列含 path／_aid／stem／ord／id／off）。
+**不寫 定稿/<book>_kepan_align.json**：該檔是人工對位唯一權威，由
+apply_kepan_split_match.py 驗收寫回、site_kepan.py 直接讀取；DP 草稿與權威檔
+路徑分離，故任何誤跑都不可能覆蓋人工對位，無需 lock／跳過開關。
 """
 import argparse
 import html
@@ -47,7 +49,7 @@ CONFUSABLE = {
 BOOKS = {
     'yichao': {
         'data': '定稿/yichao_kepan.json',
-        'align': '定稿/yichao_kepan_align.json',
+        'align': '定稿/yichao_kepan_align.dp.json',
         'anchor': 'xia',
         'chapters': 17,
         'groups': [
@@ -74,7 +76,7 @@ BOOKS = {
     },
     'nicao': {
         'data': '定稿/nicao_kepan.json',
-        'align': '定稿/nicao_kepan_align.json',
+        'align': '定稿/nicao_kepan_align.dp.json',
         'anchor': 'paren',
         'chapters': 31,
         'groups': [
@@ -518,15 +520,8 @@ class NicaoDP:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--book', required=True, choices=sorted(BOOKS))
-    ap.add_argument('--force', action='store_true', help='忽略人工鎖定檔強制重跑 DP')
+    ap.add_argument('--force', action='store_true', help='保留參數（已無鎖定檔，人工對位由 build 直接讀取）')
     a = ap.parse_args()
-    lock_path = os.path.join(B, '定稿', a.book + '_kepan_align.lock')
-    if os.path.exists(lock_path) and not a.force:
-        lock = json.load(io.open(lock_path, encoding='utf-8'))
-        if lock.get('mode') == 'manual' and not lock.get('stems'):
-            print('%s 已存在人工鎖定檔（%s），跳過 DP 對位；需強制重算請加 --force。'
-                  % (a.book, os.path.relpath(lock_path, B)))
-            return
     cfg = BOOKS[a.book]
     ydir = os.path.join(DOCS, a.book)
     data = json.load(io.open(os.path.join(B, cfg['data']), encoding='utf-8'))
@@ -683,7 +678,7 @@ def main():
     io.open(out, 'w', encoding='utf-8', newline='\n').write(
         json.dumps(results, ensure_ascii=False, indent=1) + '\n')
     if cfg['anchor'] == 'paren':
-        wpath = os.path.join(B, '定稿', a.book + '_kepan_warnings.json')
+        wpath = os.path.join(B, '定稿', a.book + '_kepan_warnings.dp.json')
         io.open(wpath, 'w', encoding='utf-8', newline='\n').write(
             json.dumps(warnings, ensure_ascii=False, indent=1) + '\n')
         print('低信心警示 %d 科（fuzzy %d／非句首 %d／未配 %d）→ %s'

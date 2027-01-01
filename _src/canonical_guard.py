@@ -484,8 +484,44 @@ def errors_of(book):
     return errs, len(rows), dict(cnt)
 
 
+# 三鈔科判人工對位寫入權唯一性（§0 根源原則：拆寫入路徑，不用 lock／跳過開關）
+MANUAL_ALIGN_BOOKS = ('nicao', 'yichao', 'xingshichao')
+DP_SCRIPTS = ('align_kepan.py', 'align_xia_dp.py')
+
+
+def align_source_guard():
+    """擋下「DP 草稿與人工對位共用寫入路徑」這類回歸。
+
+    定稿/<book>_kepan_align.json 只由 apply_kepan_split_match.py 驗收寫回；
+    DP 腳本只寫 .dp.json 草稿；build_all.py 只讀不跑 DP；不准有 lock 檔。
+    """
+    errs = []
+    src = os.path.join(B, '_src')
+    def code_only(path):
+        return '\n'.join(ln for ln in io.open(path, encoding='utf-8').read().splitlines()
+                         if not ln.lstrip().startswith('#'))
+    for fn in DP_SCRIPTS:
+        t = code_only(os.path.join(src, fn))
+        for bk in MANUAL_ALIGN_BOOKS:
+            if ('定稿/%s_kepan_align.json' % bk) in t:
+                errs.append('%s 指向人工對位權威檔 定稿/%s_kepan_align.json（應只寫 .dp.json）'
+                            % (fn, bk))
+        if '_kepan_align.lock' in t:
+            errs.append('%s 殘留 lock 判斷' % fn)
+    bcode = code_only(os.path.join(src, 'build_all.py'))
+    for fn in DP_SCRIPTS:
+        if fn in bcode:
+            errs.append('build_all.py 不得呼叫 %s（人工對位為唯一權威，直接讀取）' % fn)
+    for bk in MANUAL_ALIGN_BOOKS:
+        if os.path.exists(os.path.join(B, '定稿', bk + '_kepan_align.lock')):
+            errs.append('定稿/%s_kepan_align.lock 不得存在（已改路徑分離，無需 lock）' % bk)
+    return errs
+
+
 def validate_all(verbose=True):
-    all_errs = []
+    all_errs = align_source_guard()
+    for e in all_errs:
+        print('  ! [對位寫入權]', e)
     for book in ALLOWED:
         errs, n, cnt = errors_of(book)
         if verbose:

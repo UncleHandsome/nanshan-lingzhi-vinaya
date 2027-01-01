@@ -3,7 +3,7 @@
 
 涵蓋：
 * docs/index.html        目錄（由 nav.json 產生書卡，書名與 h1／nav 同源）
-* docs/search.html       全文搜尋（合編預設不載入、錯誤 role=alert）
+* docs/search.html       全文搜尋（七書全部納入、錯誤 role=alert）
 * docs/appendix.html     附錄（只重包頁殼，表格補 caption／scope）
 * docs/style.css、nav.js、search.js 由 _src 複製
 
@@ -24,13 +24,13 @@ SITE = os.path.join(B, 'docs')
 SRC = os.path.join(B, '_src')
 
 BOOKS = [
-    ('hebian', '四分律行事鈔資持記', '唐·道宣律師　鈔／宋·元照律師　記'),
-    ('jieshu', '四分律含注戒本疏行宗記', '唐·道宣律師　疏／宋·元照律師　記'),
-    ('yeshu', '四分律刪補隨機羯磨疏濟緣記', '唐·道宣律師　疏／宋·元照律師　記'),
-    ('nicao', '四分比丘尼鈔', '唐·道宣律師　述'),
-    ('yichao', '四分律拾毗尼義鈔', '唐·道宣律師　撰'),
-    ('beilan', '南山律在家備覽略編', '民國・弘一律師　撰'),
-    ('t1895', '量處輕重儀', '唐・道宣律師　緝敘'),
+    ('hebian', SA.BOOK_TITLES['hebian'], '唐·道宣律師　鈔／宋·元照律師　記'),
+    ('jieshu', SA.BOOK_TITLES['jieshu'], '唐·道宣律師　疏／宋·元照律師　記'),
+    ('yeshu', SA.BOOK_TITLES['yeshu'], '唐·道宣律師　疏／宋·元照律師　記'),
+    ('nicao', SA.BOOK_TITLES['nicao'], '唐·道宣律師　述'),
+    ('yichao', SA.BOOK_TITLES['yichao'], '唐·道宣律師　撰'),
+    ('beilan', SA.BOOK_TITLES['beilan'], '民國·弘一律師　撰'),
+    ('t1895', SA.BOOK_TITLES['t1895'], '唐·道宣律師　緝敘'),
 ]
 TITLES = {b[0]: b[1] for b in BOOKS}
 AUTHORS = {b[0]: b[2] for b in BOOKS}
@@ -181,14 +181,13 @@ def add_table_a11y(body):
 
 
 def build_appendix():
-    path = os.path.join(SITE, 'appendix.html')
-    t, body = main_body(path)
+    # 附錄內文以 _src/appendix_body.html 為唯一來源；docs/appendix.html 純為產出，禁止回讀手改
+    path = os.path.join(SRC, 'appendix_body.html')
+    body = rd(path).strip()
     body = add_table_a11y(body)
-    m = re.search(r'<style\b[^>]*>.*?</style>', t, re.S)
-    extra_head = m.group(0) if m else ''
-    return SA.page('附錄：名相、音注與度量衡', body, extra_head=extra_head,
+    return SA.page('附錄：名相、音注與度量衡', body,
                    book_short='附錄', book_label='附錄：名相、音注與度量衡',
-                   description='南山三大部白話對照本附錄：名相、音注與度量衡換算。')
+                   description='南山律典白話對照本附錄：名相、音注與度量衡換算。')
 
 
 # ── 共用資源 ────────────────────────────────────────────────
@@ -197,6 +196,9 @@ def copy_assets():
         dst = 'style.css' if name == 'site.css' else name
         shutil.copyfile(os.path.join(SRC, name), os.path.join(SITE, dst))
         print('copied %s -> %s' % (name, dst))
+    # 附檔名 .txt 讓靜態伺服器以 text/plain 直接顯示，避免無副檔名 LICENSE 被觸發下載
+    shutil.copyfile(os.path.join(B, 'LICENSE'), os.path.join(SITE, 'LICENSE.txt'))
+    print('copied LICENSE -> LICENSE.txt')
 
 
 def main():

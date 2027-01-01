@@ -11,7 +11,6 @@
   var statusEl = document.getElementById('searchstatus');
   var errorEl = document.getElementById('searcherror');
   var bookFilter = document.getElementById('bookfilter');
-  var withHebian = document.getElementById('withhebian');
   var navTree = document.getElementById('navtree');
   var BOOKS = window.SEARCH_BOOKS || [];
   var loaded = {};
@@ -24,8 +23,13 @@
   var timer = null;
   var navVersion = navTree ? (navTree.getAttribute('data-nav-version') || '11') : '11';
 
+  // 比對／計分用的異體字歸一（不改變顯示文字）：佛典常見異體混用不應漏檢
+  var VAR_MAP = { '毘': '毗', '盋': '鉢', '甎': '磚', '塼': '磚',
+                  '皷': '鼓', '糓': '穀', '踴': '踊', '麫': '麵' };
   function norm(s) {
-    return String(s || '').toLocaleLowerCase();
+    return String(s || '').toLocaleLowerCase().replace(/[毘盋甎塼皷糓踴麫]/g, function (c) {
+      return VAR_MAP[c] || c;
+    });
   }
 
   function esc(s) {
@@ -51,7 +55,9 @@
   function highlight(text, terms) {
     var t = String(text || '');
     if (!terms.length) return esc(t);
-    var re = new RegExp('(' + terms.map(escRe).join('|') + ')', 'gi');
+    // 依詞長降序：搜「戒 戒本」時先標較長詞，避免只標到「戒」
+    var sorted = terms.slice().sort(function (a, b) { return b.length - a.length; });
+    var re = new RegExp('(' + sorted.map(escRe).join('|') + ')', 'gi');
     var out = '', last = 0, m;
     while ((m = re.exec(t)) !== null) {
       out += esc(t.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>';
@@ -104,7 +110,7 @@
     return true;
   }
 
-  /* 合編是對讀本，原文與單書重複；預設不載入，勾選或明確選書時才納入。
+  /* 2026-11-30：行事鈔／資持記單書已移除，合編本就是主文，所有書一律納入；
      manifest 條目用 id，nav.json 條目用 out，兩邊都要認。 */
   function bookId(b) {
     return b.id || b.out || '';
@@ -113,22 +119,7 @@
   function includeBook(b) {
     var id = bookId(b);
     if (bookFilter && bookFilter.value) return bookFilter.value === id;
-    // 2026-11-30：行事鈔／資持記單書已移除，合編本就是主文，一律納入。
     return true;
-  }
-
-  function dedupeHebian(results) {
-    var singles = {};
-    results.forEach(function (r) {
-      if (r.bid === 'hebian') return;
-      var k = norm(r.o).slice(0, 60);
-      if (k) singles[k] = 1;
-    });
-    return results.filter(function (r) {
-      if (r.bid !== 'hebian') return true;
-      var k = norm(r.o).slice(0, 60);
-      return !k || !singles[k];
-    });
   }
 
   function loadBook(book) {
@@ -188,7 +179,23 @@
     var out = [], needle = norm(q);
     (navData.books || []).forEach(function (book) {
       if (out.length >= 8) return;
-      if (!includeBook(book)) return;   // 跟「限定書籍」與合編預設一致
+      if (!includeBook(book)) return;   // 跟「限定書籍」一致
+      // 新版 nav.json：books[].chapters = [[sid, label, stem], ...]
+      var chs = book.chapters || [];
+      if (chs.length) {
+        if (norm(book.title).indexOf(needle) >= 0) {
+          out.push({ bid: book.out, v: chs[0][2] || 'index', i: '',
+                     title: book.title, kind: '書' });
+        }
+        chs.forEach(function (c) {
+          if (out.length >= 8) return;
+          if (norm(c[1]).indexOf(needle) >= 0) {
+            out.push({ bid: book.out, v: c[2], i: '', title: c[1], kind: '篇' });
+          }
+        });
+        return;
+      }
+      // 舊版 vols 格式（保留相容）
       if (norm(book.title).indexOf(needle) >= 0) {
         var first = (book.vols || [])[0];
         if (first) out.push({ bid: book.out, v: first.v, i: '', title: book.title, kind: '書' });
@@ -201,7 +208,6 @@
         (vol.secs || []).forEach(function (sec) {
           if (out.length >= 8) return;
           if (norm(sec[1]).indexOf(needle) >= 0) {
-            // 一篇一頁：sec[2] 是篇頁 stem，直接開篇頁（no #pN）
             out.push({ bid: book.out, v: (sec[2] || vol.v),
                        i: (sec[2] ? '' : sec[0]), title: sec[1], kind: '篇' });
           }
@@ -247,15 +253,11 @@
     BOOKS.forEach(function (book) {
       var arr = byBook[book.id];
       if (!arr || !arr.length) return;
-      var isHeb = book.id === 'hebian';
-      // 合編是對讀本，內容與單書重複：勾選時只留少量，避免佔滿單書名額
-      var cap = isHeb ? ((bookFilter && bookFilter.value) ? 300 : 12) : perBook;
       var h = document.createElement('h3');
       h.className = 'hitbook';
-      h.textContent = book.title + '（' + arr.length +
-        (isHeb ? '；對讀本，內容與單書重複' : '') + '）';
+      h.textContent = book.title + '（' + arr.length + '）';
       frag.appendChild(h);
-      arr.slice(0, cap).forEach(function (x) {
+      arr.slice(0, perBook).forEach(function (x) {
         var a = document.createElement('a');
         a.className = 'hit';
         a.href = hitHref(x, q);
@@ -330,14 +332,15 @@
         (data.entries || []).forEach(function (e) {
           if (matches(e, currentTerms)) {
             results.push({
-              bid: book.id, v: e.v, o: e.o, t: e.t, i: e.i || '', n: e.n || 0,
+              bid: book.id, v: e.v, vv: e.vv || '', o: e.o, t: e.t,
+              i: e.i || '', n: e.n || 0,
               s: e.s || '', sc: score(e, currentTerms, norm(q)), order: order++
             });
           }
         });
         pending--;
         if (pending === 0) {
-          renderResults(dedupeHebian(results), q, currentTerms, Date.now() - started, failed);
+          renderResults(results, q, currentTerms, Date.now() - started, failed);
         } else if (statusEl) {
           statusEl.textContent = '已載入 ' + (targets.length - pending) + ' / ' + targets.length + ' 本書';
         }
@@ -355,7 +358,7 @@
               errorEl.innerHTML = '<span>無法載入搜尋索引。</span><button type="button" id="searchretry">重試</button>';
             }
           } else {
-            renderResults(dedupeHebian(results), q, currentTerms, Date.now() - started, failed);
+            renderResults(results, q, currentTerms, Date.now() - started, failed);
           }
         }
       });
@@ -382,6 +385,13 @@
       if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIndex + 1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIndex - 1); }
       else if (e.key === 'Enter') {
+        // 180ms debounce 期間按 Enter：立刻改查目前輸入，不誤開前一次查詢的舊結果
+        if (timer) {
+          e.preventDefault();
+          clearTimeout(timer); timer = null;
+          run(input.value);
+          return;
+        }
         var a = hitsEl ? hitsEl.querySelector('.hit.active') : null;
         if (!a) a = hitsEl ? hitsEl.querySelector('.hit') : null;
         if (a) location.href = a.href;
@@ -392,7 +402,6 @@
       }
     });
     if (bookFilter) bookFilter.addEventListener('change', function () { run(input.value); });
-    if (withHebian) withHebian.addEventListener('change', function () { run(input.value); });
     if (errorEl) errorEl.addEventListener('click', function (e) {
       if (!e.target.closest || !e.target.closest('#searchretry')) return;
       loaded = {};

@@ -32,7 +32,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from docx import Document
 from docx.enum.section import WD_SECTION
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
@@ -98,11 +98,21 @@ COL_RATIO = {'yeshu': (38, 62), 'jieshu': (38, 62), 'hebian': (31, 69)}
 COL_TOTAL_CM = round(PAGE_W_CM - MARGIN_IN_CM - MARGIN_OUT_CM, 2)
 _col_local = threading.local()
 
+# 行事鈔科判目錄測試（--kepan-test，僅 hebian，不影響正式產出）
+KEPAN_TEST = False
+KEPAN_NO_SPLIT = False
+LEFT_RATIO_ADD = 0
+KEPAN_ALIGN = os.path.join(B, '定稿', 'xingshichao_kepan_align.json')
+_KEPAN_MAP = None
+
 
 def set_col_widths(book):
     """依書設定當前執行緒的雙欄欄寬（cm），供 add_two_col 與量測共用。"""
     a, b = COL_RATIO.get(book, (40, 60))
     left = round(COL_TOTAL_CM * a / (a + b), 2)
+    if KEPAN_TEST and book == 'hebian' and LEFT_RATIO_ADD:
+        a, b = a + LEFT_RATIO_ADD, b - LEFT_RATIO_ADD
+        left = round(COL_TOTAL_CM * a / (a + b), 2)
     _col_local.left = left
     _col_local.right = round(COL_TOTAL_CM - left, 2)
 
@@ -111,6 +121,168 @@ def col_widths():
     l = getattr(_col_local, 'left', 7.0)
     r = getattr(_col_local, 'right', 10.6)
     return l, r
+
+
+# ---------- 行事鈔科判測試：對位座標 → 內文段落 ----------
+def load_kepan_map():
+    """回傳 (by_coord, rows)：by_coord[(stem, ord)] = 依 (off, depth) 排序的科判列。
+
+    資料來源為人工對位權威 定稿/xingshichao_kepan_align.json（只讀，不跑 DP）。
+    """
+    rows = json.load(io.open(KEPAN_ALIGN, encoding='utf-8'))
+    by_coord = {}
+    for r in rows:
+        by_coord.setdefault((r['stem'], int(r['ord'])), []).append(r)
+    for lst in by_coord.values():
+        lst.sort(key=lambda x: (int(x.get('off') or 0), int(x.get('depth') or 0), x['path']))
+    return by_coord, rows
+
+
+def kepan_coords():
+    """依 EH.load_vol 遍歷順序，回傳 9291 個內文段落的 (stem, ord) 座標。
+
+    與 docs/hebian/pNNN.html 的 .pair 順序逐段一致（實測 9291/9291、0 差異）。
+    """
+    coords = []
+    for _cid, _label, stem in EH.HB_NAV['chapters']:
+        t = io.open(os.path.join(EH.HB_DIR, stem + '.html'), encoding='utf-8').read()
+        coords += [(stem, i) for i in range(len(EH.PAIR_RE.findall(t)))]
+    return coords
+
+
+def kepan_booklet_rows(bunits, by_coord):
+    """依本冊內文順序回傳 [(row, 篇名)]，供內文前雙欄科判目錄與封面目錄共用。"""
+    coord2head = {}
+    for _vol, pian, it in bunits:
+        if len(it) > 5 and it[5] is not None:
+            coord2head[it[5]] = pian
+    coords = sorted(coord2head)
+    out = []
+    for c in coords:
+        for r in by_coord.get(c, ()):
+            out.append((r, coord2head[c]))
+    return out
+
+
+def build_front_kepan_toc(doc, kp, pages):
+    """內文前「本冊科判目錄」：雙欄、逐科、附頁碼（kp=[(row, 篇名)]）。"""
+    p = doc.add_paragraph(style='Heading 1')
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(8)
+    p.paragraph_format.page_break_before = True
+    add_text(p, '本冊科判目錄', 14, True, INK)
+    if not kp:
+        return
+    PER_COL = 68   # 8.5pt 固定行距下單欄單頁約 68 列
+    # 過多時切成多個表格列（每列兩欄各 PER_COL 行），跨頁自然延續
+    chunks = []
+    for i in range(0, len(kp), PER_COL * 2):
+        chunks.append(kp[i:i + PER_COL * 2])
+    tbl = doc.add_table(rows=len(chunks), cols=2)
+    tbl.autofit = False
+    for ci in range(2):
+        tbl.columns[ci].width = Cm(9.0)
+    for ri, chunk in enumerate(chunks):
+        row = tbl.rows[ri]
+        mid = (len(chunk) + 1) // 2
+        for ci, part in enumerate((chunk[:mid], chunk[mid:])):
+            cell = row.cells[ci]
+            cell.width = Cm(9.0)
+            for j, (r, _head) in enumerate(part):
+                p = cell.paragraphs[0] if j == 0 else cell.add_paragraph()
+                pf = p.paragraph_format
+                pf.space_before = Pt(0)
+                pf.space_after = Pt(0)
+                pf.line_spacing = Pt(10.5)
+                pf.left_indent = Cm(min(int(r.get('depth') or 0), 6) * 0.22)
+                pf.tab_stops.add_tab_stop(Cm(8.7), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+                add_text(p, r['t'], 8.5, int(r.get('depth') or 0) <= 2, INK)
+                gi = ri * PER_COL * 2 + (0 if ci == 0 else mid) + j
+                pg = pages.get(gi)
+                add_text(p, '\t' + str(pg if pg is not None else ''), 8.5, False, GREY)
+
+
+COVER_CAP = 96     # 封面一頁（11pt 固定行距雙欄，每欄 48 列）上限；超出即由兩層降為一層
+
+
+def add_cover_toc(doc, entries, pages):
+    """測試模式封面目錄：固定行距、單頁不溢出，支援篇＋科判兩層。"""
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.line_spacing = 1.0
+    add_text(p, '本冊目錄', 12, True, INK)
+    if not entries:
+        return
+    n = len(entries)
+    left_n = (n + 1) // 2
+    cols = [list(enumerate(entries[:left_n])),
+            [(i + left_n, e) for i, e in enumerate(entries[left_n:])]]
+    tbl = doc.add_table(rows=1, cols=2)
+    tbl.autofit = False
+    for ci in range(2):
+        tbl.columns[ci].width = Cm(8.7)
+    row = tbl.rows[0]
+    EK.no_row_split(row)
+    for ci, col in enumerate(cols):
+        cell = row.cells[ci]
+        cell.width = Cm(8.7)
+        first = True
+        for i, (text, level) in col:
+            p = cell.paragraphs[0] if first else cell.add_paragraph()
+            first = False
+            pf = p.paragraph_format
+            pf.space_before = Pt(0)
+            pf.space_after = Pt(0)
+            pf.line_spacing = Pt(11)
+            pf.left_indent = Cm(0 if level == 1 else 0.3)
+            pf.tab_stops.add_tab_stop(Cm(8.4), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+            add_text(p, text, 9.5 if level == 1 else 8.5, level == 1,
+                     INK if level == 1 else GREY)
+            pg = (pages or {}).get(i, '')
+            add_text(p, '\t' + str(pg), 8.5, False, GREY)
+
+
+def build_cover_kepan_entries(heads, kp, kp_page, head_page):
+    """封面目錄：篇＋兩層科判；超過 COVER_CAP 自動降為一層，仍超則只列篇。
+
+    回傳 (entries, pages, used_level)：entries=[(文字, level)]。
+    """
+    idx_by_head = {}
+    for ri, (_r, head) in enumerate(kp):
+        idx_by_head.setdefault(head, []).append(ri)
+    for level in (2, 1, 0):
+        entries, pages = [], {}
+        for hi, h in enumerate(heads):
+            entries.append((h, 1))
+            pages[len(entries) - 1] = head_page.get(hi, '')
+            if level == 0:
+                continue
+            for ri in idx_by_head.get(h, ()):
+                r = kp[ri][0]
+                if int(r.get('depth') or 0) > level:
+                    continue
+                entries.append(('　' * min(int(r.get('depth') or 0), 3) + r['t'], 2))
+                pages[len(entries) - 1] = kp_page.get(ri, '')
+        if len(entries) <= COVER_CAP:
+            return entries, pages, level
+    return entries, pages, 0
+
+
+def add_kepan_line(par, text, depth):
+    """科判行：用小字加粗＋階層縮排，並套 Heading 3 供 PDF 書籤／頁碼回填。"""
+    from docx.enum.text import WD_ALIGN_PARAGRAPH as _WA
+    par.style = 'Heading 3'
+    par.alignment = _WA.LEFT
+    pf = par.paragraph_format
+    pf.space_before = Pt(1)
+    pf.space_after = Pt(0)
+    pf.line_spacing = 1.0
+    pf.keep_with_next = True
+    pf.left_indent = Cm(min(int(depth or 0), 4) * 0.18)
+    add_text(par, text, 9, True, INK)
 
 
 def edition_dirs(prefix, two):
@@ -220,6 +392,17 @@ def setup_document(doc):
         hs.paragraph_format.space_after = Pt(2)
         hs.paragraph_format.keep_with_next = True
         hs.paragraph_format.line_spacing = 1.0
+    if KEPAN_TEST:
+        hs3 = doc.styles['Heading 3']
+        hs3.font.name = FONT
+        hs3.element.rPr.rFonts.set(qn('w:eastAsia'), FONT)
+        hs3.font.size = Pt(9)
+        hs3.font.bold = True
+        hs3.font.color.rgb = INK
+        hs3.paragraph_format.space_before = Pt(1)
+        hs3.paragraph_format.space_after = Pt(0)
+        hs3.paragraph_format.keep_with_next = True
+        hs3.paragraph_format.line_spacing = 1.0
     # LibreOffice 計算 PAGE／STYLEREF 域時套用 Footer／Header 樣式而非域 run 字級，
     # 若不明設會繼承 Normal 13pt，使頁碼／動態篇名變大、把內文上下頂高；
     # 明設與 page_field(9pt)、add_field(8pt) 一致。
@@ -319,7 +502,8 @@ def setup_body_section(sec, short, placeholder='', two=False):
 
 
 def add_cover(doc, title, series, short, prefix, vol_span, booklet, local_no,
-              local_total, heads, two, book='', pages=None):
+              local_total, heads, two, book='', pages=None,
+              cover_entries=None, cover_size=None):
     """首頁＝封面＋本冊目錄，與一般版共用 add_title／add_toc 設計（黑白）。"""
     edition = '白話對照本・黑白影印（%s）' % ('雙欄' if two else '單欄')
     author = ('唐·道宣律師　撰／宋·元照律師　述' if book == 'hebian'
@@ -328,11 +512,14 @@ def add_cover(doc, title, series, short, prefix, vol_span, booklet, local_no,
     EK.add_title(doc, title, series, vol_span, author, None, booklet=booklet,
                  edition_label=edition, mono=True, booklet_pad=3,
                  ver_line=EK.version_line(two, BODY_PT, TR_PT, mono=True))
-    entries = [(h, 2) for h in heads]
-    # 2026-12-27：封面仍有充裕空間，目錄左右均分並加大字級，避免全擠左欄右半留白
-    is_nicao = (book == 'nicao')
-    EK.add_toc(doc, entries, pages, two_col=True, mono=True,
-               size=15 if is_nicao else 14, half=True)
+    entries = cover_entries if cover_entries is not None else [(h, 2) for h in heads]
+    if cover_entries is not None:
+        add_cover_toc(doc, entries, pages)
+    else:
+        # 2026-12-27：封面仍有充裕空間，目錄左右均分並加大字級，避免全擠左欄右半留白
+        is_nicao = (book == 'nicao')
+        EK.add_toc(doc, entries, pages, two_col=True, mono=True,
+                   size=15 if is_nicao else 14, half=True)
 
 
 def pian_no(head):
@@ -363,36 +550,40 @@ def iter_segments(items, is_hebian):
                 yield lab, EK.clean(src or ''), EK.clean(tr or ''), ''
 
 
-def add_single(doc, items, is_hebian):
-    for lab, src, tr, note in iter_segments(items, is_hebian):
-        lines = [x for x in src.split('\n') if x.strip()]
-        diag = EK.is_diagram(src, tr)
-        dsz = min([EK._fit_pt(x) for x in lines] or [9.0]) if diag else BODY_PT
-        for i, line in enumerate(lines):
-            p = doc.add_paragraph()
-            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            p.paragraph_format.space_before = Pt(0)
-            p.paragraph_format.space_after = Pt(0)
-            p.paragraph_format.line_spacing = Pt(dsz + 2) if diag else Pt(LINE_PT)
-            if i == 0 and lab:
-                add_text(p, '【%s】' % lab, LABEL_PT, True, INK)
-            add_text(p, line, dsz, False, INK, font=EK.DIAG_FONT if diag else None)
-        tlines = [x for x in tr.split('\n') if x.strip()]
-        for i, line in enumerate(tlines):
-            p = doc.add_paragraph()
-            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            p.paragraph_format.left_indent = Cm(0.35)
-            p.paragraph_format.space_before = Pt(0)
-            p.paragraph_format.space_after = Pt(1 if i == len(tlines) - 1 else 0)
-            p.paragraph_format.line_spacing = Pt(LINE_PT)
-            left_border(p)
-            add_text(p, line, TR_PT, False, TR_INK)
-        for line in [x.strip() for x in (note or '').split('\n') if x.strip()]:
-            p = doc.add_paragraph()
-            p.paragraph_format.left_indent = Cm(0.35)
-            p.paragraph_format.space_before = Pt(1)
-            p.paragraph_format.space_after = Pt(2)
-            add_text(p, '補註：' + line, 10, False, TR_INK)
+def add_single(doc, items, is_hebian, kepan_by_coord=None):
+    for it in items:
+        if KEPAN_TEST and kepan_by_coord is not None and len(it) > 5:
+            for r in kepan_by_coord.get(it[5], ()):
+                add_kepan_line(doc.add_paragraph(), r['t'], r.get('depth'))
+        for lab, src, tr, note in iter_segments([it], is_hebian):
+            lines = [x for x in src.split('\n') if x.strip()]
+            diag = EK.is_diagram(src, tr)
+            dsz = min([EK._fit_pt(x) for x in lines] or [9.0]) if diag else BODY_PT
+            for i, line in enumerate(lines):
+                p = doc.add_paragraph()
+                p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+                p.paragraph_format.space_before = Pt(0)
+                p.paragraph_format.space_after = Pt(0)
+                p.paragraph_format.line_spacing = Pt(dsz + 2) if diag else Pt(LINE_PT)
+                if i == 0 and lab:
+                    add_text(p, '【%s】' % lab, LABEL_PT, True, INK)
+                add_text(p, line, dsz, False, INK, font=EK.DIAG_FONT if diag else None)
+            tlines = [x for x in tr.split('\n') if x.strip()]
+            for i, line in enumerate(tlines):
+                p = doc.add_paragraph()
+                p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+                p.paragraph_format.left_indent = Cm(0.35)
+                p.paragraph_format.space_before = Pt(0)
+                p.paragraph_format.space_after = Pt(1 if i == len(tlines) - 1 else 0)
+                p.paragraph_format.line_spacing = Pt(LINE_PT)
+                left_border(p)
+                add_text(p, line, TR_PT, False, TR_INK)
+            for line in [x.strip() for x in (note or '').split('\n') if x.strip()]:
+                p = doc.add_paragraph()
+                p.paragraph_format.left_indent = Cm(0.35)
+                p.paragraph_format.space_before = Pt(1)
+                p.paragraph_format.space_after = Pt(2)
+                add_text(p, '補註：' + line, 10, False, TR_INK)
 
 
 def cell_border(cell, side, color='888888', sz='4'):
@@ -406,7 +597,7 @@ def cell_border(cell, side, color='888888', sz='4'):
     borders.append(el)
 
 
-def add_two_col(doc, items, is_hebian):
+def add_two_col(doc, items, is_hebian, kepan_by_coord=None):
     LW, RW = col_widths()
     tbl = None
 
@@ -421,7 +612,7 @@ def add_two_col(doc, items, is_hebian):
             src_color=INK, tr_color=TR_INK, label_color=INK,
             border_fn=_diag_border)
 
-    def emit_pair(lab, src, tr, note):
+    def emit_pair(lab, src, tr, note, kepan_rows=()):
         row = tbl.add_row()
         # 2026-12-28 依使用者決定：影印版雙欄不使用 w:cantSplit。
         # 加 cantSplit 雖可消除跨頁「單欄空白＋孤兒短行」，但頁利用率下降使
@@ -431,6 +622,11 @@ def add_two_col(doc, items, is_hebian):
         # 一般版（export_kaiti_books／export_hebian_books）不受影響，仍保留 no_row_split。
         left, right = row.cells[0], row.cells[1]
         left.width = Cm(LW); right.width = Cm(RW)
+        first_p = True
+        for kr in kepan_rows:
+            p = left.paragraphs[0] if first_p and not left.paragraphs[0].text else left.add_paragraph()
+            first_p = False
+            add_kepan_line(p, kr['t'], kr.get('depth'))
         for i, line in enumerate([x for x in src.split('\n') if x.strip()]):
             p = left.paragraphs[0] if i == 0 and len(left.paragraphs) == 1 \
                 and not left.paragraphs[0].text else left.add_paragraph()
@@ -459,50 +655,61 @@ def add_two_col(doc, items, is_hebian):
             p = right.add_paragraph()
             add_text(p, '補註：' + note.strip().replace('\n', ' '), 10, False, TR_INK)
 
-    for lab, src, tr, note in EK.coalesce_diagram_items(list(iter_segments(items, is_hebian))):
-        if not src.strip() and not tr.strip():
-            continue
-        if tbl is None:
-            tbl = doc.add_table(rows=0, cols=2)
-            tbl.autofit = False
-            # 覆寫 Word 預設 108 twips(0.19cm) 儲存格左右內邊距，避免中央欄線兩側空白過多
-            cm = OxmlElement('w:tblCellMar')
-            for side, val in (('top', '0'), ('left', '28'), ('bottom', '0'), ('right', '28')):
-                e = OxmlElement('w:' + side)
-                e.set(qn('w:w'), val); e.set(qn('w:type'), 'dxa'); cm.append(e)
-            tbl._tbl.tblPr.append(cm)
-            tbl.columns[0].width = Cm(LW); tbl.columns[1].width = Cm(RW)
-            # 2026-12-28：欄名「原文｜白話對照」改置頁首（_add_two_col_header_line），
-            # 不另加 w:tblHeader 表格列，避免每頁多一列高度而把雙欄冊數逼過 400 頁上限。
-        if EK.is_diagram(src, tr):
-            # 原文散文、白話附重繪框圖：拆成對照列＋全寬圖列，保留雙欄對照線
-            if sum(1 for c in src if c in EK.DIAGRAM_CHARS) < 2:
-                prose, diagram = EK.split_diagram_block(tr)
-                if diagram:
-                    emit_pair(lab, src, prose, note)
-                    emit_full('', '', diagram)
-                    continue
-            emit_full(lab, src, tr)
-            continue
-        emit_pair(lab, src, tr, note)
+    if KEPAN_TEST and kepan_by_coord is not None:
+        seg_groups = [(kepan_by_coord.get(it[5], ()) if len(it) > 5 else (),
+                       list(EK.coalesce_diagram_items(list(iter_segments([it], is_hebian)))))
+                      for it in items]
+    else:
+        seg_groups = [((), list(EK.coalesce_diagram_items(list(iter_segments(items, is_hebian)))))]
+    for kepan_rows, segs in seg_groups:
+        for lab, src, tr, note in segs:
+            if not src.strip() and not tr.strip():
+                continue
+            if tbl is None:
+                tbl = doc.add_table(rows=0, cols=2)
+                tbl.autofit = False
+                # 覆寫 Word 預設 108 twips(0.19cm) 儲存格左右內邊距，避免中央欄線兩側空白過多
+                cm = OxmlElement('w:tblCellMar')
+                for side, val in (('top', '0'), ('left', '28'), ('bottom', '0'), ('right', '28')):
+                    e = OxmlElement('w:' + side)
+                    e.set(qn('w:w'), val); e.set(qn('w:type'), 'dxa'); cm.append(e)
+                tbl._tbl.tblPr.append(cm)
+                tbl.columns[0].width = Cm(LW); tbl.columns[1].width = Cm(RW)
+                # 2026-12-28：欄名「原文｜白話對照」改置頁首（_add_two_col_header_line），
+                # 不另加 w:tblHeader 表格列，避免每頁多一列高度而把雙欄冊數逼過 400 頁上限。
+            if EK.is_diagram(src, tr):
+                # 原文散文、白話附重繪框圖：拆成對照列＋全寬圖列，保留雙欄對照線
+                if sum(1 for c in src if c in EK.DIAGRAM_CHARS) < 2:
+                    prose, diagram = EK.split_diagram_block(tr)
+                    if diagram:
+                        emit_pair(lab, src, prose, note, kepan_rows)
+                        emit_full('', '', diagram)
+                        continue
+                emit_full(lab, src, tr)
+                continue
+            emit_pair(lab, src, tr, note, kepan_rows)
 
 
 def build_cover_docx(title, series, short, prefix, vol_span, booklet, local_no,
-                     local_total, heads, two, book='', pages=None):
+                     local_total, heads, two, book='', pages=None,
+                     cover_entries=None, cover_size=None):
     """封面＋本冊目錄單獨一份 DOCX（單頁，與內文分開便于單獨印製）。"""
     doc = Document()
     setup_document(doc)
     add_cover(doc, title, series, short, prefix, vol_span, booklet, local_no,
-              local_total, heads, two, book, pages)
+              local_total, heads, two, book, pages, cover_entries, cover_size)
     return doc
 
 
-def build_body_docx(title, series, short, heads, groups, is_hebian, two):
+def build_body_docx(title, series, short, heads, groups, is_hebian, two,
+                    kepan_by_coord=None, kp=None, kp_pages=None):
     """內文單獨一份 DOCX：第 1 頁即正文第 1 頁，無封面／空白分節。"""
     doc = Document()
     setup_document(doc)
     # 直接把首節設為正文節（不另加 NEW_PAGE 分節，否則會多一張空白首頁）
     setup_body_section(doc.sections[0], short, heads[0] if heads else '', two=two)
+    if KEPAN_TEST and kp is not None:
+        build_front_kepan_toc(doc, kp, kp_pages or {})
     last_head = None
     for _vol, head, items in groups:
         if head != last_head:
@@ -512,9 +719,9 @@ def build_body_docx(title, series, short, heads, groups, is_hebian, two):
             add_heading(doc, head, page_break=brk)
             last_head = head
         if two:
-            add_two_col(doc, items, is_hebian)
+            add_two_col(doc, items, is_hebian, kepan_by_coord)
         else:
-            add_single(doc, items, is_hebian)
+            add_single(doc, items, is_hebian, kepan_by_coord)
     return doc
 
 
@@ -844,22 +1051,47 @@ def emit_booklet(bunits, title, series, short, prefix, layout, is_hebian, two,
     cdocx = os.path.join(docx_dir, cover_base + '.docx')
     cpdf = os.path.join(pdf_dir, cover_base + '.pdf')
     groups = units_to_groups(bunits)
-    # 內文先產一份（書籤即正文真實頁碼），再用它回填封面目錄頁碼；內文不須重產
-    doc = build_body_docx(title, series, short, heads, groups, is_hebian, two)
+    kp, cover_entries, cover_pages, cover_size = None, None, None, None
+    by_coord = None
+    if KEPAN_TEST and book == 'hebian':
+        global _KEPAN_MAP
+        if _KEPAN_MAP is None:
+            _KEPAN_MAP = load_kepan_map()[0]
+        by_coord = _KEPAN_MAP
+        kp = kepan_booklet_rows(bunits, by_coord)
+    # 內文先產一份（書籤即正文真實頁碼），再用它回填封面／科判目錄頁碼
+    doc = build_body_docx(title, series, short, heads, groups, is_hebian, two,
+                          kepan_by_coord=by_coord, kp=kp, kp_pages=None)
     doc.save(docx)
     if not convert_pdf(docx, pdf):
         raise RuntimeError('PDF 轉換失敗：' + docx)
     outline, _n = EK._outline_pages(pdf)
     # 內文第 1 頁即印刷第 1 頁（無封面／空白分節），目錄印刷頁碼 = PDF 頁碼
     toc_pages = EK._map_pages(outline, [(h, 2) for h in heads], offset=0)
+    if kp is not None:
+        kp_page = EK._map_pages(outline, [(r['t'], 3) for r, _h in kp], offset=0)
+        # 第 2 次產內文：把真實頁碼填進「本冊科判目錄」（頁數不變，僅數字）
+        doc = build_body_docx(title, series, short, heads, groups, is_hebian, two,
+                              kepan_by_coord=by_coord, kp=kp, kp_pages=kp_page)
+        doc.save(docx)
+        if not convert_pdf(docx, pdf):
+            raise RuntimeError('PDF 轉換失敗（回填頁碼）：' + docx)
+        cover_entries, cover_pages, level = build_cover_kepan_entries(
+            heads, kp, kp_page, toc_pages)
+        cover_size = 9.5 if level else 14
+        print('    科判 %d 科；封面目錄 %d 列（科判 %d 層）' %
+              (len(kp), len(cover_entries), level), flush=True)
     cdoc = build_cover_docx(title, series, short, prefix, vol_span, no, gi, total,
-                            heads, two, book, toc_pages)
+                            heads, two, book, cover_pages if cover_pages is not None else toc_pages,
+                            cover_entries=cover_entries, cover_size=cover_size)
     cdoc.save(cdocx)
     if not convert_pdf(cdocx, cpdf):
         raise RuntimeError('封面 PDF 轉換失敗：' + cdocx)
     from pypdf import PdfReader
     pages = len(PdfReader(pdf).pages)
-    if pages > MAX_PAGES:
+    if pages > MAX_PAGES and KEPAN_NO_SPLIT:
+        print('    ⚠ 內文 %d 頁 > %d 頁：測試模式依指示不拆冊' % (pages, MAX_PAGES), flush=True)
+    elif pages > MAX_PAGES:
         if len(bunits) > 1:
             for p in (docx, pdf, cdocx, cpdf):
                 if os.path.exists(p):
@@ -920,7 +1152,7 @@ def collect_vols(book):
 
 
 def main():
-    global TEST_ROOT
+    global TEST_ROOT, KEPAN_TEST, KEPAN_NO_SPLIT, LEFT_RATIO_ADD
     ap = argparse.ArgumentParser()
     ap.add_argument('--book', default='', help='只處理指定 book slug（寫入測試版）')
     ap.add_argument('--vol', default='', help='只處理指定卷（寫入測試版）')
@@ -928,11 +1160,29 @@ def main():
     ap.add_argument('--layout', choices=('single', 'double'), default='')
     ap.add_argument('--official', action='store_true',
                     help='配合部分重建，仍寫入正式目錄並合併更新 index.json')
+    ap.add_argument('--kepan-test', action='store_true',
+                    help='行事鈔科判目錄測試（封面科判兩層／內文前雙欄全科判目錄／逐科嵌原文前）')
+    ap.add_argument('--no-split', action='store_true', help='超過 400 頁不拆冊（僅警示）')
+    ap.add_argument('--left-ratio', type=int, default=0,
+                    help='測試：合編原文欄比例 +N（31:69 → 32:68 → 33:67）')
+    ap.add_argument('--test-tag', default='', help='測試輸出子目錄後綴（避免多組互相覆蓋）')
     a = ap.parse_args()
-    test = bool(a.book or a.vol or a.layout or a.edition) and not a.official
+    KEPAN_TEST = a.kepan_test
+    KEPAN_NO_SPLIT = a.no_split
+    LEFT_RATIO_ADD = a.left_ratio
+    test = (bool(a.book or a.vol or a.layout or a.edition or a.kepan_test)
+            and not a.official)
     if test:
-        TEST_ROOT = os.path.join(B, '白話對照本', '影印版_測試')
+        TEST_ROOT = os.path.join(B, '白話對照本',
+                                 '影印版_測試' + ('_' + a.test_tag if a.test_tag else ''))
         print('部分重建：寫入 %s（不影響正式影印版）' % TEST_ROOT, flush=True)
+    if KEPAN_TEST:
+        if a.book and a.book != 'hebian':
+            raise SystemExit('--kepan-test 目前僅支援行事鈔合編（--book hebian）')
+        r = COL_RATIO['hebian']
+        print('行事鈔科判目錄測試：欄比 %d:%d、超 400 頁%s' %
+              (r[0] + LEFT_RATIO_ADD, r[1] - LEFT_RATIO_ADD,
+               '不拆' if KEPAN_NO_SPLIT else '自動拆'), flush=True)
     from canonical_guard import validate_all
     if not validate_all():
         raise SystemExit('定稿守門失敗，拒絕產生影印版')
@@ -958,6 +1208,12 @@ def main():
             # 每本書各自從 001 起編號
             state = {'no': 0}
             vols_data = collect_vols(book)
+            if KEPAN_TEST and book == 'hebian':
+                coords = iter(kepan_coords())
+                vols_data = [(v, [it + (next(coords),) if it[0] == 'p' else it
+                                  for it in items])
+                             for v, items in vols_data]
+                assert next(coords, None) is None, '科判座標數與合編段落數不符'
             if a.vol:
                 vols_data = [(v, its) for v, its in vols_data if v == a.vol]
                 if not vols_data:
@@ -996,7 +1252,12 @@ def main():
                                      gi, len(booklets), book)
             return made
 
-        book_list = [(b, t, s) for b, t, s in BOOKS if not a.book or a.book == b]
+        if a.book:
+            book_list = [x for x in BOOKS if x[0] == a.book]
+        elif KEPAN_TEST:
+            book_list = [x for x in BOOKS if x[0] == 'hebian']
+        else:
+            book_list = BOOKS
         workers = max(1, min(6, int(os.environ.get('PDF_WORKERS', '4'))))
         ed_made = []
         with ThreadPoolExecutor(max_workers=workers) as ex:

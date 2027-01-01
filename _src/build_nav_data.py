@@ -52,9 +52,23 @@ def ensure_page_refs():
 
 
 def main():
+    import json
     src = os.path.join(DOCS, 'nav.json')
     dst = os.path.join(DOCS, 'nav_data.js')
-    nav = io.open(src, encoding='utf-8').read().strip()
+    data = json.load(io.open(src, encoding='utf-8'))
+    # 全站簡稱單一資料源：補齊／校正每書 short，讓 nav.js 不必另維護一份對照表
+    changed = False
+    for b in data.get('books', []):
+        want = SA.BOOK_SHORTS.get(b.get('out'), '')
+        if want and b.get('short') != want:
+            b['short'] = want
+            changed = True
+    if changed:
+        nav = json.dumps(data, ensure_ascii=False, indent=1) + '\n'
+        io.open(src, 'w', encoding='utf-8', newline='\n').write(nav)
+        print('nav.json 已同步全站簡稱')
+    else:
+        nav = io.open(src, encoding='utf-8').read().strip()
     io.open(dst, 'w', encoding='utf-8', newline='\n').write(
         'window.__NAV_DATA__=' + nav + ';\n')
     print('已產生 nav_data.js（%d 字）← nav.json' % len(nav))

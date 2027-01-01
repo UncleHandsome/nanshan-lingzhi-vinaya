@@ -100,15 +100,17 @@ COPY_JS = '''<script>
     } catch (e) { done(false, label); }
   }
   document.querySelectorAll('.prompt-toolbar .copy-btn').forEach(function (btn) {
-    var job = JOBS[btn.getAttribute('data-copy')];
-    if (!job) return;
-    var el = document.getElementById(job.id);
-    var text = el ? el.textContent.trim() : '';
-    if (!text) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { done(true, job.label); },
-                                               function () { fallback(text, job.label); });
-    } else { fallback(text, job.label); }
+    btn.addEventListener('click', function () {
+      var job = JOBS[btn.getAttribute('data-copy')];
+      if (!job) return;
+      var el = document.getElementById(job.id);
+      var text = el ? el.textContent.trim() : '';
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true, job.label); },
+                                                 function () { fallback(text, job.label); });
+      } else { fallback(text, job.label); }
+    });
   });
 })();
 </script>'''
@@ -139,7 +141,7 @@ warnings「內容不同者」人工核對），再加 <code>--apply</code>（串
 資持記無可靠底本，不同步。拆段／併段／改標籤等結構修正不得走回覆套用（見審閱手冊 §2.3）。</li>
 <li><b>網站與出書重建</b>：<code>python -X utf8 _src/build_all.py</code>（預設只重出全部 PDF：守門→一般版／合編／影印版／合訂→QA，不動網站）；加 <code>--site</code> 才重建靜態網站（含打包 ZIP、離線版、下載頁），加 <code>--release</code> 才同步 GitHub Release（需 <code>GH_TOKEN</code> 環境變數），
 任一步失敗即中止，不手改產出補洞。</li>
-<li><b>驗收</b>：<code>_src/canonical_guard.py</code> 六書 0 錯、<code>_src/validate_site.py</code> errors 0
+<li><b>驗收</b>：<code>_src/canonical_guard.py</code> 八書 0 錯、<code>_src/validate_site.py</code> errors 0
 （SIZE 警告可忽略）；<code>source == raw</code>、未定位 0、重疊 0。</li>
 <li><b>記錄與清理</b>：材料與結果放同一批次資料夾；收尾跑 <code>_src/cleanup_workspace.py</code>
 （預設只列，<code>--apply</code> 才刪）；commit 只 stage 本次真正改的檔案，不 <code>git add -A</code>；
@@ -179,7 +181,7 @@ def build():
                   book_label='提示詞', book_short='提示詞',
                   body_class='page-prompt',
                   extra_head=TOOLBAR_CSS,
-                  description='南山律典白話現行提示詞：翻譯、審閱、名相辭典、句級重編，可整份複製。')
+                  description='南山律典白話現行提示詞：翻譯、審閱、句級重編與操作流程，可整份複製。')
     io.open(os.path.join(DOCS, 'prompt.html'), 'w', encoding='utf-8', newline='\n').write(out)
     print('prompt.html')
 

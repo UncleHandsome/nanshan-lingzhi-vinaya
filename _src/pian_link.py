@@ -14,6 +14,7 @@ MANIFEST = os.path.join(DOCS, 'download_manifest.json')
 SLUG2BK = {
     'xingshichao': '行事鈔', 'jieshu': '戒本疏', 'yeshu': '業疏',
     'nicao': '尼鈔', 'yichao': '義鈔', 'zhichi': '資持記', 'hebian': '合編',
+    'beilan': '備覽', 't1895': '量處輕重儀',
 }
 
 # 四顆按鈕的固定順序與標籤：單欄 Word／單欄 PDF／雙欄 Word／雙欄 PDF

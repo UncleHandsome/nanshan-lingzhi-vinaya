@@ -11,8 +11,10 @@
   docs/<book>/index.html          全書篇目加科判入口
   docs/nav.json                   specials.<book> → 側欄與首頁書卡按鈕
 
-必須在 site_chapters.py → align_kepan.py／extract_kepan_cbeta.py 之後、
-build_nav_data.py／validate_site.py 之前執行。所有 HTML 由本腳本重建，不手改 docs/。
+必須在 site_chapters.py 之後、build_nav_data.py／validate_site.py 之前執行；
+三鈔的 align.json 是人工對位權威（apply_kepan_split_match.py 寫回），業疏／戒疏
+由 extract_kepan_cbeta.py＋map_kepan_tree.py 抽取，均為既有定稿資料，本腳本只讀。
+所有 HTML 由本腳本重建，不手改 docs/。
 """
 import argparse
 import html
@@ -731,14 +733,32 @@ def page_script():
   var input=document.getElementById('kp-filter'), cnt=document.getElementById('kp-count');
   var crumb=document.getElementById('kp-breadcrumb');
   var blocks=[].slice.call(box.querySelectorAll('.kp-block'));
-  // 功能性科名極淡視覺區分（僅讀本節點自身標題，不讀子孫文字）
+  // 功能性科名極淡視覺區分：只讀本節點 .kp-t，排除起字提示 .kc／子科數 .kq，
+  // 並收斂到確定結構詞，避免誤傷「結界／結夏／結犯／結罪／竪標／不應答法」等實質科名。
+  function selfHeadOf(li){
+    return li.querySelector(':scope > details > summary')||li.querySelector(':scope > a.kp-a');
+  }
+  function titleText(head){
+    var t=head&&head.querySelector('.kp-t'); if(!t) return '';
+    var s='';
+    for(var n=0;n<t.childNodes.length;n++){
+      var c=t.childNodes[n];
+      if(c.nodeType===1&&(c.classList.contains('kc')||c.classList.contains('kq'))) continue;
+      s+=c.textContent||'';
+    }
+    return s.replace(/[○↗]/g,'').trim();
+  }
   var allItems=box.querySelectorAll('.kp-item');
   for(var k=0;k<allItems.length;k++){
-    var selfHead=allItems[k].querySelector(':scope > details > summary')||allItems[k].querySelector(':scope > a.kp-a');
-    var t=selfHead?selfHead.textContent:'';
-    if(/釋注/.test(t)) allItems[k].classList.add('kp-role-note');
-    else if(/問|答/.test(t)) allItems[k].classList.add('kp-role-qa');
-    else if(/標|結/.test(t)) allItems[k].classList.add('kp-role-mark');
+    var sh=selfHeadOf(allItems[k]), t=titleText(sh);
+    // 把 data-cbeta 複製到標題本身，避免 ::after 落到整棵子樹最底下
+    if(sh&&allItems[k].getAttribute('data-cbeta'))
+      sh.setAttribute('data-cbeta',allItems[k].getAttribute('data-cbeta'));
+    if(/^(?:初|二|三|四|五|六|七|八|九|十)*(?:標章|標名|標舉|標示|標列|標分|牒章|結略|結指|結示|結勸|結告|總結|雙結)$/.test(t))
+      allItems[k].classList.add('kp-role-mark');
+    else if(/^(?:問|答|敘問|答釋|通問|別答|釋疑|釋難|釋妨)|[問答]$/.test(t)&&
+            !/(?:不應答|對答|問答|答法|無答)/.test(t))
+      allItems[k].classList.add('kp-role-qa');
   }
   var VARMAP={'𣑽':'梵','佗':'他','闕':'缺','祗':'祇','巳':'已','它':'他',
               '𢍉':'卑','䔉':'蒜','胷':'胸','盋':'鉢','弐':'式','槌':'椎',
@@ -754,7 +774,7 @@ def page_script():
     var ds=box.querySelectorAll('details[data-depth]');
     for(var i=0;i<ds.length;i++) ds[i].open=(Number(ds[i].getAttribute('data-depth'))<n);
   }
-  function openTo(id){
+  function openTo(id,doScroll){
     var el=document.getElementById(id); if(!el) return;
     if(el.tagName==='DETAILS'){
       el.open=true;
@@ -776,13 +796,19 @@ def page_script():
     }
     el.classList.add('kp-hl');
     setTimeout(function(){el.classList.remove('kp-hl');},2600);
-    if(el.scrollIntoView) el.scrollIntoView({block:'center',behavior:'smooth'});
+    if(doScroll!==false&&el.scrollIntoView){
+      // content-visibility:auto 展開後需等兩幀高度穩定再定位；讓位由 --kp-bar-h 控制
+      requestAnimationFrame(function(){requestAnimationFrame(function(){
+        el.scrollIntoView({block:'start',behavior:'smooth'});
+      });});
+    }
   }
   if(location.hash&&HASH_RE.test(location.hash)){
-    setTimeout(function(){openTo(location.hash.slice(1));},60);
+    setTimeout(function(){openTo(location.hash.slice(1),false);},60);
   }
   window.addEventListener('hashchange',function(){
-    if(HASH_RE.test(location.hash)) openTo(location.hash.slice(1));
+    // 捲動由 nav.js::jumpToHash 處理，這裡只負責展開祖先，避免雙重平滑捲動
+    if(HASH_RE.test(location.hash)) openTo(location.hash.slice(1),false);
   });
   function applyFilter(){
     var q=normVar((input.value||'').trim().toLowerCase()); var hits=0, chapHits=0;
@@ -850,8 +876,9 @@ def page_script():
     if(lnk){
       var h=lnk.getAttribute('href');
       if(HASH_RE.test(h)){
-        var tgt=h.slice(1);
-        setTimeout(function(){openTo(tgt);},0);
+        e.preventDefault(); e.stopPropagation();
+        if(history.pushState) history.pushState(null,'',h); else location.hash=h;
+        openTo(h.slice(1),true);
       }
     }
     var b=e.target.closest('button[data-kp]'); if(!b) return;
@@ -880,16 +907,43 @@ def page_script():
       b.setAttribute('aria-pressed',on4?'true':'false');
     } else if(act==='copy'){
       var url=location.href.split('#')[0]+(crumb.getAttribute('data-aid')?'#'+crumb.getAttribute('data-aid'):'');
-      if(navigator.clipboard&&navigator.clipboard.writeText){
-        navigator.clipboard.writeText(url);
+      var old=b.textContent;
+      function fallback(){
+        var ta=document.createElement('textarea');
+        ta.value=url; ta.style.cssText='position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        try{document.execCommand('copy');b.textContent='已複製 ✓';}
+        catch(err){b.textContent='複製失敗，請手動複製';}
+        ta.remove();
+        setTimeout(function(){b.textContent=old;},1400);
       }
-      var old=b.textContent; b.textContent='已複製 ✓';
-      setTimeout(function(){b.textContent=old;},1400);
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){
+          b.textContent='已複製 ✓';
+          setTimeout(function(){b.textContent=old;},1400);
+        },fallback);
+      } else fallback();
     }
+  });
+  // 列印前展開所有 <details>（含閉合者），列印後復原原狀態
+  var printState=null;
+  window.addEventListener('beforeprint',function(){
+    printState=[];
+    var ds=box.querySelectorAll('details');
+    for(var pi=0;pi<ds.length;pi++){printState.push(ds[pi].open);ds[pi].open=true;}
+  });
+  window.addEventListener('afterprint',function(){
+    if(!printState) return;
+    var ds=box.querySelectorAll('details');
+    for(var pi=0;pi<ds.length&&pi<printState.length;pi++) ds[pi].open=printState[pi];
+    printState=null;
   });
   var ticking=false;
   function updateCrumb(){
-    var cur='科判總覽', aid='', y=140, bi=-1;
+    var cur='科判總覽', aid='', bi=-1;
+    var barEl=document.querySelector('.topbar');
+    var kph=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kp-bar-h'))||0;
+    var y=(barEl?barEl.getBoundingClientRect().height:0)+kph+24;
     for(var i=0;i<blocks.length;i++){
       if(blocks[i].style.display==='none') continue;
       if(blocks[i].getBoundingClientRect().top<=y){
@@ -1033,7 +1087,9 @@ def body_page_script():
   var curIdx=0;
   function updateCrumb(){
     if(!heads.length) return;
-    var y=140, found=-1;
+    var tb=document.querySelector('.topbar');
+    var kph=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kp-bar-h'))||0;
+    var y=(tb?tb.getBoundingClientRect().height:0)+kph+24, found=-1;
     for(var i=0;i<heads.length;i++){
       if(heads[i].offsetParent===null) continue;
       var r=heads[i].getBoundingClientRect();

@@ -14,24 +14,43 @@
 import html
 import re
 
-ASSET_VERSION = '98'
+ASSET_VERSION = '101'
+
+# 全站書名／簡稱單一資料源：nav.json、nav.js、下載頁、搜尋索引、首頁皆讀此處
+BOOK_SHORTS = {
+    'hebian': '鈔記', 'jieshu': '戒疏', 'yeshu': '業疏',
+    'nicao': '尼鈔', 'yichao': '義鈔', 'beilan': '備覽略編', 't1895': '輕重儀',
+}
+BOOK_TITLES = {
+    'xingshichao': '四分律刪繁補闕行事鈔',
+    'jieshu': '四分律含注戒本疏行宗記',
+    'yeshu': '四分律刪補隨機羯磨疏濟緣記',
+    'zhichi': '四分律行事鈔資持記',
+    'nicao': '四分比丘尼鈔',
+    'yichao': '四分律拾毗尼義鈔',
+    'hebian': '四分律行事鈔資持記',
+    'beilan': '南山律在家備覽略編',
+    't1895': '量處輕重儀',
+}
 
 BOOK_OPTIONS = [
-    ('鈔記', 'hebian/index.html'),
-    ('戒疏', 'jieshu/index.html'),
-    ('業疏', 'yeshu/index.html'),
-    ('尼鈔', 'nicao/index.html'),
-    ('義鈔', 'yichao/index.html'),
-    ('備覽略編', 'beilan/index.html'),
-    ('量處輕重儀', 't1895/index.html'),
+    (BOOK_SHORTS['hebian'], 'hebian/index.html'),
+    (BOOK_SHORTS['jieshu'], 'jieshu/index.html'),
+    (BOOK_SHORTS['yeshu'], 'yeshu/index.html'),
+    (BOOK_SHORTS['nicao'], 'nicao/index.html'),
+    (BOOK_SHORTS['yichao'], 'yichao/index.html'),
+    (BOOK_SHORTS['beilan'], 'beilan/index.html'),
+    (BOOK_SHORTS['t1895'], 't1895/index.html'),
 ]
 
 FOOTER = (
     '<footer class="sitefoot">'
-    '原文：CBETA 電子佛典（大正藏／卍續藏）。白話語譯：本站自製。'
+    '原文：<a href="https://www.cbeta.org/" target="_blank" rel="noopener">CBETA 電子佛典</a>'
+    '（大正藏／卍續藏，<a href="https://www.cbeta.org/right/nolimit.php" target="_blank" rel="noopener">授權說明</a>）。'
+    '白話語譯：本站自製。'
     '兩者均採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" rel="license">CC BY-NC-SA 4.0</a> 授權：'
     '姓名標示－非商業性－相同方式分享。轉載請保留出處，且不得作商業使用。'
-    '<br><a href="ROOTLICENSE">授權全文</a></footer>'
+    '<br><a href="ROOTLICENSE.txt">授權全文</a></footer>'
 )
 
 _HEAD_SCRIPT = (
@@ -315,8 +334,13 @@ def page(title, body, prefix='', prev_url=None, next_url=None,
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<title>' + e(title) + '｜南山律典・白話對照</title>'
         + desc +
+        '<meta property="og:type" content="website">'
+        '<meta property="og:site_name" content="南山律典・白話對照">'
+        '<meta property="og:title" content="' + e(title) + '｜南山律典・白話對照">'
+        + ('<meta property="og:description" content="' + e(description) + '">' if description else '') +
         '<meta name="DC.rights" content="CC BY-NC-SA 4.0">'
         '<meta name="citation_author" content="UncleHandsome">'
+        '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%238b5a20%27/%3E%3Ctext x=%2750%25%27 y=%2754%25%27 text-anchor=%27middle%27 dominant-baseline=%27middle%27 font-size=%2738%27 fill=%27%23fff%27%3E%E5%BE%8B%3C/text%3E%3C/svg%3E">'
         '<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">'
         '<link rel="stylesheet" href="' + asset(prefix, 'style.css', style_suffix) + '">'
         + (_HEAD_SCRIPT if head_script else '') + tags + extra_head + '</head><body' + bc + '>'

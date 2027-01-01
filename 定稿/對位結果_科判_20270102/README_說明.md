@@ -12,10 +12,12 @@ p007/p010 +51 段、尼鈔 p022 +143 段）與**行事鈔第 14 篇記文拆段 
 ## 權威檔在哪裡
 
 **唯一資料來源仍是 `定稿/<book>_kepan_align.json`**（live 檔，網站渲染直接讀取），
-配套 `<book>_kepan_overrides.json`（人工硬錨點／post_clamp 豁免）與
-`<book>_kepan_align.lock`（`mode=manual` 人工鎖定檔——`align_kepan.py`／
-`align_xia_dp.py` 見 lock 即跳過 DP 重算；`apply_kepan_split_match.py` 套用後一律
-重建 lock）。本資料夾是防覆蓋的**快照備份**，不做渲染輸入；下次套用回覆後，
+配套 `<book>_kepan_overrides.json`（人工硬錨點／post_clamp 豁免）。
+寫入權唯一：`apply_kepan_split_match.py` 驗收四欄回覆後寫回；DP 草稿腳本
+（`align_kepan.py`／`align_xia_dp.py`）只寫 `定稿/<book>_kepan_align.dp.json`，
+`build_all.py` 只讀不跑 DP——**路徑分離，無 lock、無跳過開關**；
+`canonical_guard.py::align_source_guard()` 守這個不變量。
+本資料夾是防覆蓋的**快照備份**，不做渲染輸入；下次套用回覆後，
 live 檔更新，應同步刷新本資料夾快照並更新 `SHA1SUMS.txt`。
 
 ## 檔案清單
@@ -24,16 +26,15 @@ live 檔更新，應同步刷新本資料夾快照並更新 `SHA1SUMS.txt`。
 |:--|:--|
 | `<book>_kepan_align.json` ×3 | 尼鈔 1,526 科／義鈔 2,131 科／行事鈔 7,485 科的逐科 stem／ord／off／warn 對位 |
 | `<book>_kepan_overrides.json` ×3 | 硬錨點（含 stem/ord）與 post_clamp 單調豁免條目 |
-| `<book>_kepan_align.lock` ×3 | 人工鎖定檔（防止 build 重跑 DP 覆蓋） |
 | `審閱回覆_20270101.txt` | 記文拆段 83 案審閱者權威判定（留首段／拆至第 2 段／維持並加⚠） |
 | `改掛判定_20270101.json` | 83 案的機器可讀判定（action／target／reason），`_src/apply_ji_unit_remap.py` 依此從備份冪等重建 |
 | `SHA1SUMS.txt` | 全部檔案 sha1 |
 
 ## 相關腳本
 
-- `_src/apply_kepan_split_match.py`：四欄回覆驗收＋套用（align／lock 一律寫回）
+- `_src/apply_kepan_split_match.py`：四欄回覆驗收＋套用（唯一寫回 align.json）
 - `_src/apply_ji_unit_remap.py`：記文 units 逐案改掛（冪等，依 `審閱回覆_20270101.txt`）
-- `_src/align_kepan.py`（尼鈔）／`_src/align_xia_dp.py`（義鈔／行事鈔）：DP 對位，lock 存在時跳過
+- `_src/align_kepan.py`（尼鈔）／`_src/align_xia_dp.py`（義鈔／行事鈔）：離線 DP 草稿工具，只寫 `.dp.json`，不在 build 鏈上
 
 ## 口徑文件
 

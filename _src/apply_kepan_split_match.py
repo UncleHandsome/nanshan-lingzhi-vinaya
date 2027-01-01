@@ -12,7 +12,7 @@
   8. 列級不變量：join(segments.source) == row.source, join(translation) == row.translation
   9. xingshichao 同步重映射 pairs_v2_index.json 與 seg_groups.json（驗證記文零遺失零重複）
  10. 備份至專案內批次備份夾＋原子寫入
- 11. 重寫 定稿/<book>_kepan_align.json 並建立 .lock（全書覆蓋時）
+ 11. 重寫 定稿/<book>_kepan_align.json（人工對位唯一權威，build 直接讀取、不重跑 DP）
 
 用法：
   python -X utf8 _src/apply_kepan_split_match.py --book yichao --reply-dir ... --manifest .../manifest.json
@@ -590,24 +590,8 @@ def main():
         ar['anchored'] = True
 
     atomic_write(align_path, json.dumps(align_rows, ensure_ascii=False, indent=1) + '\n')
-    # 一律建立人工鎖定檔（不限 full_book）：subset（每篇一檔）套用同樣會把
-    # 回覆驗證過的 stem／ord 以 warn=manual 寫進 align，若不鎖定，下次
-    # build_all --site-only 的 DP 重跑會整檔覆蓋、吃掉全部人工對位
-    # （2027-01-02 nicao p022 即因此被蓋，靠重放套用才復原）。
-    # 需重跑 DP 時刪除本 lock 或對 align 腳本加 --force。
-    lock_path = os.path.join(B, '定稿', a.book + '_kepan_align.lock')
-    lock_obj = {
-        'book': a.book,
-        'mode': 'manual',
-        'date': datetime.date.today().isoformat(),
-        'total': len(align_rows),
-        'added_segments': total_new_segs,
-        'sha1': sha1(io.open(align_path, encoding='utf-8').read()),
-    }
-    if not mf.get('full_book'):
-        lock_obj['scope'] = 'subset:' + ','.join(sorted({b['stem'] for b in mf['batches']}))
-    atomic_write(lock_path, json.dumps(lock_obj, ensure_ascii=False, indent=1) + '\n')
-    print('已建立鎖定檔：%s' % os.path.relpath(lock_path, B))
+    print('已更新人工對位：%s（%d 科，build 直接讀取，不重跑 DP）'
+          % (os.path.relpath(align_path, B), len(align_rows)))
 
     print('套用完成！備份於 %s；請重建網站（build_all.py --site-only）並更新 validate_site.py 的 EXPECT_PAIRS／EXPECT_SEARCH（+%d）。'
           % (os.path.relpath(bak_dir, B), total_new_segs))

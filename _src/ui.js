@@ -94,7 +94,8 @@
   var toc = null, tocBtn = null;
   function buildToc() {
     var items = [];
-    var nodes = document.querySelectorAll('h2.sec, h3.sub, h2.sec + h3, .content h3');
+    // 抓 main 內所有 h2/h3（含附錄等不帶 .sec 的大標），依文件順序不重複
+    var nodes = document.querySelectorAll('main h2, main h3');
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       var txt = (el.textContent || '').trim();
@@ -105,6 +106,7 @@
     if (items.length < 3) return;
     toc = document.createElement('nav');
     toc.className = 'ui-toc';
+    toc.id = 'ui-toc';
     toc.setAttribute('aria-label', '篇內目錄');
     var h = '<div class="ui-toc-h">篇內目錄</div>';
     for (var j = 0; j < items.length; j++) {
@@ -118,8 +120,23 @@
     tocBtn.className = 'ui-tocbtn';
     tocBtn.title = '篇內目錄';
     tocBtn.setAttribute('aria-label', '開合篇內目錄');
+    tocBtn.setAttribute('aria-controls', 'ui-toc');
+    tocBtn.setAttribute('aria-expanded', 'false');
     tocBtn.textContent = '☰';
-    tocBtn.addEventListener('click', function () { toc.classList.toggle('open'); });
+    function toggleToc(force) {
+      var open = typeof force === 'boolean' ? force : !toc.classList.contains('open');
+      toc.classList.toggle('open', open);
+      tocBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    tocBtn.addEventListener('click', function () { toggleToc(); });
+    // 手機版點章節連結後自動收合，避免目錄鋪滿全寬擋住內文
+    toc.addEventListener('click', function (ev) {
+      if (!ev.target.closest || !ev.target.closest('a')) return;
+      if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) toggleToc(false);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && toc.classList.contains('open')) toggleToc(false);
+    });
     document.body.appendChild(tocBtn);
   }
   function escU(s) {
@@ -147,7 +164,7 @@
   document.addEventListener('keydown', function (ev) {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     var tag = (ev.target.tagName || '').toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || ev.target.isContentEditable) return;
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || ev.target.isContentEditable) return;
     var k = ev.key;
     if (k === 'j') { navByKey(1); ev.preventDefault(); }
     else if (k === 'k') { navByKey(-1); ev.preventDefault(); }
@@ -172,7 +189,7 @@
     var topDl = document.querySelector('.tb-dl');
     a.href = topDl ? topDl.getAttribute('href') : 'download.html';
     a.textContent = '⬇ 下載 Word／PDF';
-    a.title = '下載六書白話對照本（Word／PDF）';
+    a.title = '下載白話對照本（Word／PDF）';
     h1.parentNode.insertBefore(a, h1);
   }
 
@@ -271,6 +288,28 @@
     }
   };
 
+  // ── 科判貼附列實測高度（單一來源 --kp-bar-h，供 nav.js 錨點與 CSS scroll-margin 共用）──
+  // 總表頁：.kp-tools + .kp-breadcrumb；篇頁嵌入科判：.kp-pagebar。
+  // 皆以實際 sticky 高度為準，不猜折行；無貼附列時為 0。
+  function syncKpToolsHeight() {
+    var tools = document.querySelector('.kp-tools');
+    var crumb = document.querySelector('.kp-breadcrumb');
+    var pagebar = document.querySelector('.kp-pagebar');
+    if (tools) {
+      var th = tools.getBoundingClientRect().height;
+      root.style.setProperty('--kp-tools-h', Math.ceil(th + 6) + 'px');
+    }
+    var barH = 0;
+    if (tools && window.getComputedStyle(tools).position === 'sticky') {
+      barH += tools.getBoundingClientRect().height;
+      if (crumb && window.getComputedStyle(crumb).position === 'sticky')
+        barH += crumb.getBoundingClientRect().height;
+    } else if (pagebar && window.getComputedStyle(pagebar).position === 'sticky') {
+      barH += pagebar.getBoundingClientRect().height;
+    }
+    root.style.setProperty('--kp-bar-h', Math.ceil(barH) + 'px');
+  }
+
   // ── 目前篇名 + 回到頂端 ────────────────────────────────
   var secs = [], nowEl = null;
   function init() {
@@ -287,11 +326,22 @@
     addDownloadCta();
     buildToc();
     updateLayout();
+    syncKpToolsHeight();
     onScroll();
     updateBar();
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(syncKpToolsHeight);
+      var tools = document.querySelector('.kp-tools');
+      var crumb = document.querySelector('.kp-breadcrumb');
+      var pagebar = document.querySelector('.kp-pagebar');
+      if (tools) ro.observe(tools);
+      if (crumb) ro.observe(crumb);
+      if (pagebar) ro.observe(pagebar);
+    }
   }
   // 字型載入後再實測一次，避免首屏用回退字型算出偏差
-  window.addEventListener('load', function () { updateLayout(); });
+  window.addEventListener('load', function () { updateLayout(); syncKpToolsHeight(); });
+  window.addEventListener('resize', syncKpToolsHeight, { passive: true });
 
   var tick = false;
   function onScroll() {

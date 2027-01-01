@@ -36,19 +36,12 @@ import sys
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(B, 'docs')
+sys.path.insert(0, os.path.join(B, '_src'))
+import site_assets as SA  # noqa: E402
 
-# 書名沿用站上目錄頁（docs/index.html）既有的顯示名稱；nav.json 只當後備。
-BOOK_TITLES = {
-    'xingshichao': '四分律刪繁補闕行事鈔',
-    'jieshu': '四分律含注戒本疏行宗記',
-    'yeshu': '四分律刪補隨機羯磨疏',
-    'zhichi': '四分律行事鈔資持記',
-    'nicao': '四分比丘尼鈔',
-    'yichao': '四分律拾毗尼義鈔',
-    'beilan': '南山律在家備覽略編',
-    't1895': '量處輕重儀',
-    'hebian': '四分律行事鈔資持記・句級合編',
-}
+# 書名單一資料源：site_assets.BOOK_TITLES（與 nav.json／下載頁／首頁同源）
+BOOK_TITLES = dict(SA.BOOK_TITLES)
+BOOK_TITLES['hebian'] = '四分律行事鈔資持記・句級合編'
 BOOK_ORDER = ['xingshichao', 'jieshu', 'yeshu', 'zhichi', 'nicao', 'yichao', 'beilan', 't1895', 'hebian']
 
 PAIR_START = re.compile(r'<div class="pair(?:[^"]*)"([^>]*)>')

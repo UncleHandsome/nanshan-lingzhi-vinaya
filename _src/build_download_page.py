@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""產生「下載」頁：把六書白話對照本（單欄／雙欄、DOCX／PDF）整理成表。
+"""產生「下載」頁：把六部白話對照本（單欄／雙欄、DOCX／PDF）整理成表，
+並附《量處輕重儀》線上閱讀入口（該書只進網站，不出 Word／PDF）。
 
 流程：
   1. 掃 白話對照本/標楷_{單欄,雙欄}_{DOCX,PDF}/
@@ -28,16 +29,18 @@ SRC = {
     ('雙欄', 'DOCX'): os.path.join(B, '白話對照本', '標楷_雙欄_DOCX'),
     ('雙欄', 'PDF'): os.path.join(B, '白話對照本', '標楷_雙欄_PDF'),
 }
-# 行事鈔／資持記單本已停止出書，下載頁列四書＋合編＋備覽略編
+# 行事鈔／資持記單本已停止出書，下載頁列四書＋合編＋備覽（六部 Word／PDF）
 BOOK_ORDER = ['戒本疏', '業疏', '尼鈔', '義鈔', '合編', '備覽']
 BOOK_LABEL = {
-    '戒本疏': '四分律含注戒本疏行宗記',
-    '業疏': '四分律刪補隨機羯磨疏',
-    '尼鈔': '四分比丘尼鈔',
-    '義鈔': '四分律拾毘尼義鈔',
+    '戒本疏': SA.BOOK_TITLES['jieshu'],
+    '業疏': SA.BOOK_TITLES['yeshu'],
+    '尼鈔': SA.BOOK_TITLES['nicao'],
+    '義鈔': SA.BOOK_TITLES['yichao'],
     '合編': '四分律行事鈔資持記・句級合編',
-    '備覽': '南山律在家備覽略編',
+    '備覽': SA.BOOK_TITLES['beilan'],
 }
+# 只進網站、無 Word／PDF 資產的書：仍列入「按篇找」，直接連網站篇頁
+WEBSITE_ONLY = ['t1895']
 
 
 def book_of(fn):
@@ -58,7 +61,7 @@ def vol_of(fn):
 
 SLUG2BOOK = {'xingshichao': '行事鈔', 'jieshu': '戒本疏', 'yeshu': '業疏',
              'nicao': '尼鈔', 'yichao': '義鈔', 'zhichi': '資持記', 'hebian': '合編',
-             'beilan': '備覽'}
+             'beilan': '備覽', 't1895': '量處輕重儀'}
 SLUG2VOL = {'quanshu': '全書', 'shang': '卷上', 'zhong': '卷中', 'xia': '卷下', 'shou': '卷首',
             '01': '卷一', '02': '卷二', '03': '卷三', '04': '卷四',
             '05': '卷五', '06': '卷六',
@@ -158,6 +161,7 @@ def pian_find_html(pmap):
         return ''
     slug_of_bk = {v: k for k, v in SLUG2BOOK.items()}
     order = [slug_of_bk[bk] for bk in BOOK_ORDER if slug_of_bk.get(bk) in pmap]
+    order += [s for s in WEBSITE_ONLY if s in pmap]
     tabs = ['<button type="button" class="pf-tab is-on" data-book="all">全部</button>']
     rows = []
     total = 0
@@ -166,24 +170,32 @@ def pian_find_html(pmap):
         if not items:
             continue
         bk = SLUG2BOOK.get(slug, slug)
-        title = BOOK_LABEL.get(bk, bk)
+        short = SA.BOOK_SHORTS.get(slug, bk)  # 與 nav.js 簡稱同源
+        title = BOOK_LABEL.get(bk, SA.BOOK_TITLES.get(slug, bk))
         tabs.append('<button type="button" class="pf-tab" data-book="%s">%s</button>'
-                    % (slug, html.escape(bk)))
+                    % (slug, html.escape(short)))
+        online = slug in WEBSITE_ONLY
         for it in items:
             label = it['label']
             vols = it.get('vols') or []
-            if not vols:
+            if not online and not vols:
                 continue
             total += 1
-            vtags = ''.join('<span class="pf-vol">%s</span>' % html.escape(v)
-                            for v in vols)
-            key = ' '.join([label, ' '.join(vols), bk, title])
+            vtags = ('' if online else
+                     ''.join('<span class="pf-vol">%s</span>' % html.escape(v) for v in vols))
+            if online:
+                vtags = '<span class="pf-vol pf-online">線上</span>'
+                href = slug + '/' + it['stem'] + '.html'
+                key = ' '.join([label, bk, title, '線上'])
+            else:
+                href = '#' + vol_anchor(bk, vols[0])
+                key = ' '.join([label, ' '.join(vols), bk, short, title])
             rows.append(
-                '<a class="pf-row" href="#%s" data-book="%s" data-k="%s">'
+                '<a class="pf-row" href="%s" data-book="%s" data-k="%s">'
                 '<span class="pf-b">%s</span><span class="pf-name">%s</span>'
                 '<span class="pf-dots"></span>%s</a>'
-                % (vol_anchor(bk, vols[0]), slug, html.escape(key, quote=True),
-                   html.escape(bk), html.escape(label), vtags))
+                % (html.escape(href, quote=True), slug, html.escape(key, quote=True),
+                   html.escape(short), html.escape(label), vtags))
     if not rows:
         return ''
     script = """<script>
@@ -231,7 +243,7 @@ def pian_find_html(pmap):
         '<div class="pf-tabs" role="group" aria-label="依書篩選">%s</div></div>'
         % ''.join(tabs),
         '<div class="pf-res" id="pf-res" hidden>'
-        '<div class="pf-res-head">符合 <b id="pf-n">0</b> 篇，點篇名跳到該卷下載列：</div>'
+        '<div class="pf-res-head">符合 <b id="pf-n">0</b> 篇，點篇名前往線上閱讀或跳到該卷下載列：</div>'
         '<div class="pf-rows">%s</div></div>' % ''.join(rows),
         '<p class="pf-empty" id="pf-empty" hidden>找不到符合的篇名，請換個關鍵字。</p>',
         script,
@@ -321,10 +333,10 @@ def main():
     L.append('<p class="dl-note">共 %d 個檔案、%s。全部下載請用右上「全選」或逐卷點選。</p>'
              % (len(os.listdir(DL)) if os.path.isdir(DL) else 0, fmt_size(tot)))
 
-    html = SA.page('下載・六書白話對照本｜南山律典', '\n'.join(L), prefix='',
-                   book_label='下載', book_short='下載',
-                   description='六書白話對照本 Word 與 PDF 下載（單欄／雙欄）。')
-    io.open(os.path.join(DOCS, 'download.html'), 'w', encoding='utf-8', newline='\n').write(html)
+    out_html = SA.page('下載・六書白話對照本｜南山律典', '\n'.join(L), prefix='',
+                       book_label='下載', book_short='下載',
+                       description='六書白話對照本 Word 與 PDF 下載（單欄／雙欄）。')
+    io.open(os.path.join(DOCS, 'download.html'), 'w', encoding='utf-8', newline='\n').write(out_html)
     print('複製 %d 檔，共 %s → docs/download/ 及 download.html' % (copied, fmt_size(tot)))
 
 
@@ -372,12 +384,13 @@ def build_from_manifest(man):
 
     L = ['<div class="dl-title-row"><h1>下載・白話對照本</h1>'
          + zip_chip('全部', ' dl-zip-all') + offline_inline_html(man, zips) + '</div>',
-         '<p class="dl-note">五部白話對照本，標楷體 14pt。單欄適合手機與平板，雙欄適合列印與對讀；'
-         'DOCX 可自行編輯，PDF 為排版完成版。檔案存放於 GitHub Releases。<br>'
-         '版本：<b>%s</b>　定稿 commit <code>%s</code>　產生 %s　'
+         '<p class="dl-note">六部白話對照本，標楷體 14pt。單欄適合手機與平板，雙欄適合列印與對讀；'
+         'DOCX 可自行編輯，PDF 為排版完成版。檔案存放於 GitHub Releases。'
+         '《%s》只進網站，不提供 Word／PDF：<a href="t1895/index.html">線上閱讀</a>。<br>'
+         '發行標籤：<b>%s</b>　定稿 commit <code>%s</code>　清單更新 %s（與發行時間可能不同）　'
          '<a href="%s" target="_blank" rel="noopener">在 GitHub 檢視此版本</a></p>'
-         % (man.get('tag', ''), man.get('commit', ''), man.get('generated', ''),
-            man.get('release_url', '#'))]
+         % (SA.BOOK_TITLES['t1895'], man.get('tag', ''), man.get('commit', ''),
+            man.get('generated', ''), man.get('release_url', '#'))]
 
     # 按篇找：篇名 → 卷下載列錨點（解決「不知道第N篇在哪一卷」）
     L.append(pian_find_html(load_pian_map()))
@@ -437,14 +450,29 @@ def build_from_manifest(man):
         L.append('</div>')
     L.append('</div>')
 
-    docs_files = [f for f in man.get('files', []) if f.get('kind') != 'zip']
+    # 只進網站的書：沒有 Word／PDF 檔，仍以書卡形式給出線上入口，避免誤以為漏書
+    for slug in WEBSITE_ONLY:
+        L.append('<section class="dl-book dl-online-only"><div class="dl-head">'
+                 '<h2>%s</h2><span class="dl-meta">僅網站線上</span></div>'
+                 '<p class="dl-note">此書不入 Word／PDF 與黑白影印版，'
+                 '<a href="%s/index.html">前往線上閱讀 →</a></p></section>'
+                 % (html.escape(SA.BOOK_TITLES.get(slug, slug)), slug))
+
+    # 統計只算 Word／PDF，網站離線版與 ZIP 另行列出（過往誤把 offline 計入 Word／PDF）
+    docs_files = [f for f in man.get('files', []) if f.get('kind') in ('docx', 'pdf')]
     tot = sum(f['size'] for f in docs_files)
-    L.append('<p class="dl-note">共 %d 個 Word／PDF、%s；另有 %d 個 ZIP 打包檔。下載位置為 GitHub Releases 資產。</p>'
-             % (len(docs_files), fmt_size(tot), len(zips)))
-    html = SA.page('下載・白話對照本｜南山律典', '\n'.join(L), prefix='',
-                   book_label='下載', book_short='下載', body_class='page-download',
-                   description='六書與合編本白話對照本 Word 與 PDF 下載（單欄／雙欄、單本／全部打包）。')
-    io.open(os.path.join(DOCS, 'download.html'), 'w', encoding='utf-8', newline='\n').write(html)
+    offline_files = [f for f in man.get('files', []) if f.get('kind') == 'offline']
+    off_note = ('；另有 %d 個網站離線版（%s）'
+                % (len(offline_files), fmt_size(sum(f['size'] for f in offline_files)))
+                if offline_files else '')
+    L.append('<p class="dl-note">共 %d 個 Word／PDF、%s；另有 %d 個 ZIP 打包檔%s。'
+             '下載位置為 GitHub Releases 資產。</p>'
+             % (len(docs_files), fmt_size(tot), len(zips), off_note))
+    out_html = SA.page('下載・白話對照本｜南山律典', '\n'.join(L), prefix='',
+                       book_label='下載', book_short='下載', body_class='page-download',
+                       description='六部白話對照本 Word 與 PDF 下載（單欄／雙欄、單本／全部打包），'
+                                   '以及《量處輕重儀》線上閱讀入口。')
+    io.open(os.path.join(DOCS, 'download.html'), 'w', encoding='utf-8', newline='\n').write(out_html)
     print('由 manifest 產生下載頁：%s，%d 檔' % (man.get('tag'), len(man.get('files', []))))
 
 

@@ -56,8 +56,8 @@ def flatten(nodes, path=''):
     return out
 
 
-def align_root(root, native):
-    tree = flatten(root['c'], root['id'])
+def align_tree_list(tree, native):
+    """對任意 (path, title) 前序清單與 native 排科列做單調加權 DP。"""
     tn = [norm(t) for _, t in tree]
     tc = [core_of(x) for x in tn]
     nn = [norm(r['t']) for r in native]
@@ -66,19 +66,12 @@ def align_root(root, native):
     if not m or not tree:
         return [], 0
 
-    # 依樹前序逐列做單調加權 DP：
-    # 允許父子共用同一個原書合併排科列（jj == j，如「二別明傳授二初敘古本…」），
-    # 但嚴格前進（jj < j）加 +5 分，確保同級獨立排科列（二光師本／三願師本／二結顯同異）
-    # 必定各對其位而不塌陷回前科。
     best_sc = [0] * m
-    best_node = [None] * m  # 儲存鏈節點 (i, j, prev_node)
-    anchors = {}
-    back_by_i = []
+    best_node = [None] * m
     for i in range(len(tree)):
         a, ca = tn[i], tc[i]
         if len(a) < 2:
             continue
-        # 計算前綴最大值 pref[j] = max_{jj<=j} best_sc[jj]
         pref_sc = [0] * m
         pref_nd = [None] * m
         cur_s, cur_n = 0, None
@@ -101,7 +94,6 @@ def align_root(root, native):
                 sc = 45 + len(ca)
             else:
                 continue
-            # 嚴格前進（jj < j）加 +5，優先獨佔各自排科列
             s_strict = (pref_sc[j - 1] + 5) if j > 0 else 5
             n_strict = pref_nd[j - 1] if j > 0 else None
             s_same = best_sc[j]
@@ -115,7 +107,6 @@ def align_root(root, native):
         for j, cand_s, nd in updates:
             best_sc[j] = cand_s
             best_node[j] = nd
-    # 回推最佳鏈
     mx_j = max(range(m), key=lambda jj: best_sc[jj])
     chain = []
     nd = best_node[mx_j]
@@ -137,12 +128,50 @@ def align_root(root, native):
         p, t = tree[i]
         r = native[min(cur, m - 1)]
         res.append({
-            'block': root['id'], 'path': p, 'tree_t': t, 'exact': i in anchors,
+            'block': p.split('/')[0], 'path': p, 'tree_t': t, 'exact': i in anchors,
             '_aid': r['_aid'], 'stem': r['stem'],
             'ord': r['ord'], 'note': r['note'],
             'native_t': r['t'],
         })
     return res, len(chain)
+
+
+def align_root(root, native, exclude_prefixes=()):
+    full = flatten(root['c'], root['id'])
+    if exclude_prefixes:
+        full = [(p, t) for p, t in full
+                if not any(p == ex or p.startswith(ex + '/') for ex in exclude_prefixes)]
+    return align_tree_list(full, native)
+
+
+def get_subtree_node(roots, path):
+    parts = path.split('/')
+    cur = next((r for r in roots if r['id'] == parts[0]), None)
+    for k in parts[1:]:
+        cur = cur['c'][int(k)]
+    return cur
+
+
+def cross_vol_specs(book, native):
+    """X0713/X0727 與 X0714/X0728 分卷邊界不同：
+    將折進卷二總科下的整篇開章／全文子樹，跨卷直接對齊回其真正所在的 X0714/X0728 篇目錨點。"""
+    if book == 'yeshu':
+        p7 = [r for r in native if r['stem'] == 'p007' and '安居法篇第六' not in r['t']]
+        return [('y02/0/1/1/0/3', p7)]
+    if book == 'jieshu':
+        p6 = [r for r in native if r['stem'] == 'p006']
+        p7_all = [r for r in native if r['stem'] == 'p007']
+        cut7 = next((i for i, r in enumerate(p7_all) if '離衣' in r['t']), len(p7_all))
+        p8_all = [r for r in native if r['stem'] == 'p008']
+        cut8 = next((i for i, r in enumerate(p8_all) if '行罵' in r['t']), len(p8_all))
+        p11 = [r for r in native if r['stem'] == 'p011']
+        return [
+            ('j02/0/1/2', p6),
+            ('j02/0/1/3', p7_all[:cut7]),
+            ('j02/0/1/4', p8_all[:cut8]),
+            ('j02/0/1/7', p11),
+        ]
+    return []
 
 
 def write_json(p, obj):
@@ -226,15 +255,32 @@ def main():
     tree = json.load(io.open(os.path.join(B, '定稿', book + '_kepan.json'), encoding='utf-8'))
     align_p = os.path.join(B, '定稿', book + '_kepan_align.json')
     native = json.load(io.open(align_p, encoding='utf-8'))
-    rows = []
+    cv = cross_vol_specs(book, native)
+    ex_prefixes = tuple(p for p, _ in cv)
+    by_path = {}
     tot_a = 0
     for root in tree['roots']:
         sub = [r for r in native if r['block'] == root['id']]
-        rs, na = align_root(root, sub)
-        rows.extend(rs)
+        rs, na = align_root(root, sub, exclude_prefixes=ex_prefixes)
+        for r in rs:
+            by_path[r['path']] = r
         tot_a += na
         print('  %s %s：%d 樹科 → %d 排科列，%d 錨點'
               % (book, root['id'], len(rs), len(sub), na))
+    for sub_path, sub_native in cv:
+        nd = get_subtree_node(tree['roots'], sub_path)
+        sub_tree = [(sub_path, nd['t'])] + flatten(nd['c'], sub_path)
+        rs, na = align_tree_list(sub_tree, sub_native)
+        for r in rs:
+            by_path[r['path']] = r
+        tot_a += na
+        print('  跨卷對齊 %s %s：%d 樹科 → %d 排科列，%d 錨點（%s）'
+              % (book, sub_path, len(rs), len(sub_native), na, nd['t']))
+    # 嚴格依全書樹前序組裝，確保每個節點都在且順序不變
+    rows = []
+    for root in tree['roots']:
+        for p, _t in flatten(root['c'], root['id']):
+            rows.append(by_path[p])
     moved = snap_next_shu_by_xia(book, native, rows)
     if moved:
         write_json(align_p, native)

@@ -261,17 +261,20 @@ def core_phrase(t):
 
 
 def find_core(phrase, text, lo, hi, pstart, pos2pair):
-    """在錨點區間內以科名核心詞完全匹配定位無起字科（含 解／釋 互通）。"""
+    """在錨點區間內以科名核心詞完全匹配定位無起字科（含 解／釋 互通及去尾綴「戒／尼／法」）。"""
     if len(phrase) < 2 or lo >= hi:
         return None
-    pat = re.escape(phrase)
-    variants = [pat]
+    cands_p = [phrase]
     if '解' in phrase:
-        variants.append(pat.replace('解', '釋'))
+        cands_p.append(phrase.replace('解', '釋'))
     if '釋' in phrase:
-        variants.append(pat.replace('釋', '解'))
+        cands_p.append(phrase.replace('釋', '解'))
+    if len(phrase) >= 3 and phrase[-1] in '戒尼法':
+        cands_p.append(phrase[:-1])
     best = None
-    for v in variants:
+    for idx_p, ph in enumerate(cands_p):
+        v = re.escape(ph)
+        base_s = 0 if idx_p == 0 else (-2 if ph == phrase[:-1] else -1)
         for m in re.finditer(v, text[lo:hi]):
             q = lo + m.start()
             pi = pos2pair(q)
@@ -280,7 +283,7 @@ def find_core(phrase, text, lo, hi, pstart, pos2pair):
                 continue
             if text.rfind('「', pstart[pi], q) > text.rfind('」', pstart[pi], q):
                 continue
-            s = 0
+            s = base_s
             if q == pstart[pi]:
                 s += 40
             elif q > 0 and text[q - 1] in '言':

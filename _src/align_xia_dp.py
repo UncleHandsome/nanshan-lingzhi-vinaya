@@ -260,17 +260,21 @@ def core_phrase(t):
 
 
 def find_core(phrase, text, lo, hi, pstart, pos2pair):
-    """在錨點區間內以科名核心詞完全匹配定位無起字科（含 解／釋 互通）。"""
+    """在錨點區間內以科名核心詞完全匹配定位無起字科（含 解／釋 互通及去尾綴「戒／尼／法」）。"""
     if len(phrase) < 2 or lo >= hi:
         return None
-    pat = re.escape(phrase)
-    variants = [pat]
+    cands_p = [phrase]
     if '解' in phrase:
-        variants.append(pat.replace('解', '釋'))
+        cands_p.append(phrase.replace('解', '釋'))
     if '釋' in phrase:
-        variants.append(pat.replace('釋', '解'))
+        cands_p.append(phrase.replace('釋', '解'))
+    # 戒條科名常帶「戒／尼／法」（如「衣纏頸戒」「覆頭戒」），正文常作「衣纏頸者」「覆頭者」
+    if len(phrase) >= 3 and phrase[-1] in '戒尼法':
+        cands_p.append(phrase[:-1])
     best = None
-    for v in variants:
+    for idx_p, ph in enumerate(cands_p):
+        v = re.escape(ph)
+        base_s = 0 if idx_p == 0 else (-2 if ph == phrase[:-1] else -1)
         for m in re.finditer(v, text[lo:hi]):
             q = lo + m.start()
             pi = pos2pair(q)
@@ -279,7 +283,7 @@ def find_core(phrase, text, lo, hi, pstart, pos2pair):
                 continue
             if text.rfind('「', pstart[pi], q) > text.rfind('」', pstart[pi], q):
                 continue
-            s = 0
+            s = base_s
             if q == pstart[pi]:
                 s += 40
             elif q > 0 and text[q - 1] == '言':
@@ -414,9 +418,15 @@ def main():
             lo = pstart[idx[0]] if idx else 0
             hi = pstart[idx[-1] + 1] if (idx and idx[-1] + 1 < len(pstart)) else len(text)
             if rid == 'k01':
-                hi = pstart[idx[4]] if len(idx) > 4 else hi
+                s_idx = next((ii for ii in idx if '校勘義鈔序' in pairs[ii]['o']), idx[0] if idx else 0)
+                e_idx = next((ii for ii in idx if ii > s_idx and '四分律拾毗尼義鈔卷上' in pairs[ii]['o']),
+                             idx[-1] + 1 if idx else len(pairs))
+                lo = pstart[s_idx]
+                hi = pstart[e_idx] if e_idx < len(pstart) else len(text)
             if rid == 'k02':
+                s_idx = next((ii for ii in idx if '四分律拾毗尼義鈔卷上' in pairs[ii]['o']), idx[0] if idx else 0)
                 nxt = [i for i, p in enumerate(pairs) if p['stem'] == 'p003']
+                lo = pstart[s_idx]
                 hi = pstart[nxt[0]] if nxt else hi
             ranges[rid] = (lo, hi)
     else:

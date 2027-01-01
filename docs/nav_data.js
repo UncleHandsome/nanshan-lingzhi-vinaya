@@ -609,6 +609,18 @@ window.__NAV_DATA__={
     "尼鈔科判",
     "kepan"
    ]
+  ],
+  "yeshu": [
+   [
+    "業疏科判",
+    "kepan"
+   ]
+  ],
+  "jieshu": [
+   [
+    "戒疏科判",
+    "kepan"
+   ]
   ]
  }
 };

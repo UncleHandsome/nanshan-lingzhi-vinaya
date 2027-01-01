@@ -56,7 +56,7 @@ def print_done(do_site, release, site_only=False):
         if do_site:
             print('  靜態網站 docs/（含義鈔科判）、打包 ZIP、離線版與下載頁')
         elif site_only:
-            print('  靜態網站 docs/（含義鈔科判逐科嵌入正文與科判總表）；PDF／ZIP 未重出')
+            print('  靜態網站 docs/（含義鈔／尼鈔／業疏／戒疏科判逐科嵌入與總表）；PDF／ZIP 未重出')
         else:
             print('  （docs/ 未動、打包 ZIP 未重打包）')
     except Exception:
@@ -123,7 +123,7 @@ def main():
         run('網站重建（五書）', [PY, '-X', 'utf8', os.path.join(S, 'yf22_rebuild_20261219.py'),
                             'yeshu', 'jieshu', 'nicao', 'yichao', 'beilan'])
         run('合編章節頁（含短段併回）', [PY, '-X', 'utf8', os.path.join(S, 'site_hebian_chapters.py')])
-        for bk in ('yichao', 'nicao'):
+        for bk in ('yichao', 'nicao', 'yeshu', 'jieshu'):
             run('%s 科判逐科對位' % bk,
                 [PY, '-X', 'utf8', os.path.join(S, 'align_kepan.py'), '--book', bk])
             run('%s 科判嵌入正文與總表' % bk,

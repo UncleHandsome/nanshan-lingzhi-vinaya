@@ -35,8 +35,15 @@ BOOKS = {
                            + [('k02/0', 'k02-1'), ('k02/1', 'k02-2-1')]},
     'nicao': {'source': '宋·允堪《四分比丘尼鈔科》（CBETA X0723）',
               'author': '宋·允堪', 'nav_label': '尼鈔科判', 'chapters': 31,
-              'pointers': [('n00/1/1/1/1', 'p003'), ('n00/1/2', 'p031')]},
+              'unit': '科分', 'pointers': [('n00/1/1/1/1', 'p003'), ('n00/1/2', 'p031')]},
+    'yeshu': {'source': '宋·元照《四分律刪補隨機羯磨疏科》（CBETA X0727）',
+              'author': '宋·元照', 'nav_label': '業疏科判', 'chapters': 12,
+              'unit': '卷', 'pointers': []},
+    'jieshu': {'source': '宋·元照《四分律含注戒本疏科》（CBETA X0713）',
+               'author': '宋·元照', 'nav_label': '戒疏科判', 'chapters': 12,
+               'unit': '卷', 'pointers': []},
 }
+BOOKS['yichao'].setdefault('unit', '科分')
 
 
 def read(p):
@@ -224,7 +231,7 @@ def main():
                     for k, v in sorted(d['notes'].items()))
     main_html = (
         '<h1>%s・科判</h1>'
-        '<p class="byline">%s｜%s｜%d 科分／%d 科目</p>'
+        '<p class="byline">%s｜%s｜%d %s／%d 科目</p>'
         '<p class="kp-entry">本頁依 <a href="%s" target="_blank" rel="noopener">CBETA %s《%s》</a>'
         ' 收錄%s所撰科判全文（%s），並已逐科對位嵌入《%s》各篇白話對照正文；'
         '點任一科名或「對應原文白話」即可直達正文中該科名與原文白話對照段。</p>'
@@ -233,7 +240,7 @@ def main():
         '%s'
         '<h2 class="sec" id="kp-notes">CBETA 校注</h2>'
         '<ul class="kp-notes">%s</ul>'
-        % (esc(d['book']), esc(src['byline']), esc(src['canon']), st['blocks'], st['items'],
+        % (esc(d['book']), esc(src['byline']), esc(src['canon']), len(roots), cfg['unit'], st['items'],
            esc(src['url']), esc(src['id']), esc(src['title']),
            esc(cfg['author']), esc(src['alt_title']), esc(d['book']),
            ''.join(toc), ''.join(
@@ -254,7 +261,7 @@ def main():
     # 3) 書目錄 index.html 加科判入口
     entry = ('<p class="kp-entry">科判：%s（%s，%d 科分／%d 科目，%d 科逐科對位嵌入各篇正文）'
              '<a href="kepan.html">查看科判總表 →</a></p>'
-             % (esc(cfg['source']), esc(src['canon']), st['blocks'], st['items'], total_ins))
+             % (esc(cfg['source']), esc(src['canon']), len(roots), st['items'], total_ins))
     i0 = idx.find(MAIN_OPEN)
     i1 = idx.find(MAIN_CLOSE, i0)
     main = idx[i0 + len(MAIN_OPEN):i1]

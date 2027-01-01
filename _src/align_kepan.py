@@ -97,6 +97,43 @@ BOOKS = {
             ('p031', None, None, [('n36', 'n36'), ('n37', 'n37')]),
         ],
     },
+    'yeshu': {
+        'data': '定稿/yeshu_kepan.json',
+        'align': '定稿/yeshu_kepan_align.json',
+        'anchor': 'xia',
+        'chapters': 12,
+        'groups': [
+            (['p001', 'p002'], None, None, [('y01', 'y01')]),
+            (['p003', 'p004'], None, None, [('y02', 'y02')]),
+            (['p005'], None, None, [('y03', 'y03')]),
+            (['p006'], None, None, [('y04', 'y04', 0, 5)]),
+            (['p007'], None, None, [('y04', 'y04', 5, 8)]),
+            (['p008'], None, None, [('y04', 'y04', 8, 16)]),
+            (['p009'], None, None, [('y04', 'y04', 16, 17)]),
+            (['p010'], None, None, [('y04', 'y04', 17, 18)]),
+            (['p011'], None, None, [('y04', 'y04', 18, 21)]),
+            (['p012'], None, None, [('y04', 'y04', 21, 23)]),
+        ],
+    },
+    'jieshu': {
+        'data': '定稿/jieshu_kepan.json',
+        'align': '定稿/jieshu_kepan_align.json',
+        'anchor': 'xia',
+        'chapters': 12,
+        'groups': [
+            (['p001'], None, None, [('j01', 'j01')]),
+            (['p002', 'p003'], None, None, [('j02', 'j02', 0, 9)]),
+            (['p004'], None, None, [('j02', 'j02', 9, 18)]),
+            (['p005'], None, None, [('j03', 'j03', 0, 8)]),
+            (['p006'], None, None, [('j03', 'j03', 8, 9)]),
+            (['p007'], None, None, [('j03', 'j03', 9, 41)]),
+            (['p008'], None, None, [('j04', 'j04', 0, 91)]),
+            (['p009'], None, None, [('j04', 'j04', 91, 92)]),
+            (['p010'], None, None, [('j04', 'j04', 92, 93)]),
+            (['p011'], None, None, [('j04', 'j04', 93, 94)]),
+            (['p012'], None, None, [('j04', 'j04', 94, 97)]),
+        ],
+    },
 }
 
 
@@ -183,15 +220,18 @@ def main():
         return lo
 
     def scope(stem, a0, b0):
-        idx = [i for i, p in enumerate(pairs) if p['stem'] == stem]
+        stems = [stem] if isinstance(stem, str) else stem
+        sset = set(stems)
+        idx = [i for i, p in enumerate(pairs) if p['stem'] in sset]
         lo = pstart[idx[0]] if a0 is None else pstart[idx[a0]]
         end = pstart[idx[-1] + 1] if idx[-1] + 1 < len(pairs) else len(text)
         hi = end if (b0 is None or b0 >= len(idx)) else pstart[idx[b0]]
         return lo, hi
 
-    def align(nodes, lo, hi, out, state, prefix):
+    def align(nodes, lo, hi, out, state, prefix, offset=0):
         for i, n in enumerate(nodes):
-            rec = {'t': n['t'], 'own': None, 'c': [], 'path': '%s/%d' % (prefix, i)}
+            rec = {'t': n['t'], 'own': None, 'c': [],
+                   'path': '%s/%d' % (prefix, offset + i)}
             out.append(rec)
             h = anchor(n['t'], cfg['anchor'])
             if h:
@@ -223,13 +263,15 @@ def main():
     for stem, a0, b0, items in cfg['groups']:
         lo, hi = scope(stem, a0, b0)
         subtrees = []
-        for label, node_path in items:
+        for item in items:
+            label, node_path = item[0], item[1]
+            lo_i, hi_i = (item[2], item[3]) if len(item) >= 4 else (0, None)
             node = get_node(roots, node_path)
-            subtrees.append((label, node['c'], node_path))
+            subtrees.append((label, node['c'][lo_i:hi_i], node_path, lo_i))
         tree = []
         state = [lo]
-        for label, nodes, prefix in subtrees:
-            align(nodes, lo, hi, tree, state, prefix)
+        for label, nodes, prefix, offset in subtrees:
+            align(nodes, lo, hi, tree, state, prefix, offset)
         for r in tree:
             resolve(r, lo)
         flat = flatten(tree)

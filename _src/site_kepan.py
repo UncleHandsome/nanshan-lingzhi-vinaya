@@ -424,17 +424,18 @@ def block_box(root, links, path2aid, cbeta, first_target, open_first, item_unit,
                          open_depth, 0, path2text, is_paren_cue=is_paren_cue)))
 
 
-def inline_html(rec, back_id=None):
+def inline_html(rec, back_id=None, is_paren_cue=False):
     """段內嵌科：插在原文 .o 的精確字元位置，不拆 pair、不增加搜尋索引項。"""
-    p = parse_kp_label(rec['t'])
+    p = parse_kp_label(rec['t'], is_paren_cue=is_paren_cue)
     target = back_id or rec['_aid']
     num = ('<span class="kp-num">%s</span>' % circle(p['num'])) if p['num'] else ''
     cnt = ('<span class="kp-count">%d科</span>' % p['count']) if p['count'] else ''
+    tip = p['orig'] + (('（%s）' % cue_tip_text(p['cue'])) if p['cue'] else '')
     return ('<span class="kp-inline" id="%s" title="%s">%s'
             '<span class="kp-title">%s</span>%s'
             '<button type="button" class="kp-locate" data-aid="%s" data-tn="%s" '
             'title="在側欄科判樹定位" aria-label="定位科判">↗</button></span>'
-            % (rec['_aid'], esc(p['orig']), num, circle(p['title']), cnt, rec['_aid'], target))
+            % (rec['_aid'], esc(tip), num, circle(p['title']), cnt, rec['_aid'], target))
 
 
 OPEN_PUNCT = '《「『〔（〈【'
@@ -525,20 +526,31 @@ def insert_inline(o_html, markers):
 
 CN_NUM = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7,
           '八': 8, '九': 9, '十': 10, '十一': 11, '十二': 12}
-ORD_KP = r'(?:第)?(?:初|[一二三四五六七八九十]|十[一二三四五六七八九])'
+# 必須先匹配「十[一二三四五六七八九]」再匹配單字「十」，避免「十七乞鉢戒」拆成「十＋七乞鉢戒」
+ORD_KP = r'(?:第)?(?:初|十[一二三四五六七八九]|[一二三四五六七八九十])'
 
 
-def parse_kp_label(t):
-    """拆解原書科名為 序號／科名／子科數／起字提示，解決「五九十」等黏連誤讀。"""
+def cue_tip_text(cue):
+    if not cue:
+        return ''
+    return ('起「%s」以下' % cue[:-1]) if cue.endswith('下') else ('正文起首「%s」' % cue.strip('()（）'))
+
+
+def parse_kp_label(t, is_paren_cue=False):
+    """拆解原書科名為 序號／科名／子科數／起字提示（與 node_label_html 同步）。"""
     s = (t or '').strip()
     circ = s.startswith('○') or s.startswith('〇')
-    s2 = s.lstrip('○〇').strip()
+    s2 = s.lstrip('○〇▲').strip()
     num = '○' if circ else ''
-    m = re.match(r'^(' + ORD_KP + r')', s2)
-    if m:
-        v = m.group(1)
-        num += v[1:] if v.startswith('第') else v
-        s2 = s2[m.end():].strip()
+    if s2.startswith('十二不定'):
+        num += '十'
+        s2 = s2[1:].strip()
+    else:
+        m = re.match(r'^(' + ORD_KP + r')', s2)
+        if m and len(s2) > m.end():
+            v = m.group(1)
+            num += v[1:] if v.startswith('第') else v
+            s2 = s2[m.end():].strip()
     s2 = s2.rstrip('○〇').strip()
     ruwen = bool(re.search(r'[（(]如文[）)]', s2))
     s2 = re.sub(r'[（(]如文[）)]', '', s2).strip()
@@ -549,10 +561,16 @@ def parse_kp_label(t):
         count = int(v) if v.isdigit() else CN_NUM.get(v)
         s2 = s2[:cm.start()].strip()
     cue = ''
-    xm = re.match(r'^([一二三四五六七八九十]{1,2})下', s2)
-    if xm:
-        cue = xm.group(1) + '下'
-        s2 = s2[xm.end():].strip()
+    if is_paren_cue:
+        pm = TAIL_PAREN_RE.search(s2)
+        if pm and '如文' not in pm.group(1) and not re.search(r'[一二三四五六七八九十\d]+$', pm.group(1)[1:-1]):
+            cue = pm.group(1)[1:-1].strip()
+            s2 = s2[:pm.start()].strip()
+    elif num and num != '○':
+        xm = XIA_TAG_RE.match(s2)
+        if xm:
+            cue = xm.group(1)
+            s2 = s2[xm.end():].strip()
     if s2.endswith('分分'):
         s2 = s2[:-1]
     return {'num': num, 'title': s2 or t.strip(), 'count': count,
@@ -580,10 +598,10 @@ def norm_kp_match(s):
 
 
 def head_html(rec, short=None, back_id=None, depth=None, full_path='', struct=False,
-              css_lv=None, indent_d=None, elem_id=None):
+              css_lv=None, indent_d=None, elem_id=None, is_paren_cue=False):
     """結構化科判行：序號／科名／N科／側欄定位紐，依深度分級。"""
     raw_lbl = short or rec['t']
-    p = parse_kp_label(raw_lbl)
+    p = parse_kp_label(raw_lbl, is_paren_cue=is_paren_cue)
     lv = max(1, min(css_lv if css_lv is not None else (depth if depth is not None else rec['depth']), 4))
     aid = elem_id or rec['_aid']
     target = back_id or aid
@@ -592,12 +610,12 @@ def head_html(rec, short=None, back_id=None, depth=None, full_path='', struct=Fa
             'X0727 科文／X0728 原書排科' if rec.get('_book') == 'yeshu' else (
                 'X0713 科文／X0714 原書排科' if rec.get('_book') == 'jieshu' else '底本原科判')))
     tip = '%s：%s' % (src, raw_lbl if struct else rec['t'])
-    if p['cue']:
-        tip += '（起「%s」以下）' % p['cue']
+    ctip = cue_tip_text(p['cue'])
+    if ctip:
+        tip += '（%s）' % ctip
     title_attr = (' title="%s"' % esc(tip))
     num_html = ('<span class="kp-num">%s</span>' % circle(p['num'])) if p['num'] else ''
-    cue_html = ('<span class="kp-cue" title="起「%s」以下">起%s</span>'
-                % (esc(p['cue']), esc(p['cue']))) if p['cue'] else ''
+    cue_html = ('<span class="kp-cue">%s</span>' % esc(p['cue'])) if p['cue'] else ''
     cnt_html = ('<span class="kp-count" title="下分 %d 科">%d科</span>'
                 % (p['count'], p['count'])) if p['count'] else ''
     ruwen_html = '<span class="kp-ruwen">如文</span>' if p['ruwen'] else ''
@@ -606,12 +624,12 @@ def head_html(rec, short=None, back_id=None, depth=None, full_path='', struct=Fa
     st_cls = ' kp-struct' if struct else ''
     st_style = (' style="--d:%d"' % max(1, min(indent_d, 8))) if indent_d is not None else ''
     return ('<div class="kp-head lv%d%s" data-depth="%d" id="%s"%s%s%s%s>'
-            '%s<span class="kp-title"%s>%s</span>%s%s%s'
+            '%s<span class="kp-title">%s</span>%s%s%s'
             '<button type="button" class="kp-locate" data-aid="%s" data-tn="%s" '
-            'title="在側欄科判樹定位（按 Alt 開全書總表）" aria-label="定位科判">↗</button>'
+            'title="定位科判（Alt 開總表）" aria-label="定位科判">↗</button>'
             '</div>'
             % (lv, st_cls, lv, aid, cb_attr, path_attr, st_style, title_attr,
-               num_html, title_attr, circle(p['title']), cue_html, cnt_html, ruwen_html,
+               num_html, circle(p['title']), cue_html, cnt_html, ruwen_html,
                aid, target))
 
 
@@ -746,6 +764,8 @@ def page_script():
         var bd=blocks[i].querySelector(':scope > details.kp-sec');
         if(bd&&any) bd.open=true;
       }
+      var bsub=blocks[i].querySelector(':scope > details > .kp-subindex');
+      if(bsub) bsub.style.display=q?'none':'';
     }
     for(var c=0;c<chaps.length;c++){
       var cbs=chaps[c].querySelectorAll('.kp-block');
@@ -862,17 +882,17 @@ def page_script():
 </script>"""
 
 
-def body_tools_html(page_rows, src_id, short_by_aid=None, depth_by_aid=None, drawer_entries=None):
+def body_tools_html(page_rows, src_id, short_by_aid=None, depth_by_aid=None, drawer_entries=None,
+                    is_paren_cue=False):
     """正文頁科判工具列：顯示模式、側欄科判樹抽屜、吸頂科判路徑。"""
     short_by_aid = short_by_aid or {}
     depth_by_aid = depth_by_aid or {}
     items = []
     if drawer_entries is not None:
         for e in drawer_entries:
-            p = parse_kp_label(e['label'])
+            p = parse_kp_label(e['label'], is_paren_cue=is_paren_cue)
             num = ('<span class="kp-num">%s</span>' % circle(p['num'])) if p['num'] else ''
-            cue = ('<span class="kp-cue" title="起「%s」以下">起%s</span>'
-                   % (esc(p['cue']), esc(p['cue']))) if p['cue'] else ''
+            cue = ('<span class="kp-cue">%s</span>' % esc(p['cue'])) if p['cue'] else ''
             cls = ' class="is-struct"' if e.get('struct') else ''
             items.append('<li id="d-%s" data-aid="%s"%s style="--dl:%d"><a href="#%s">%s'
                          '<span class="kp-title">%s</span>%s%s</a></li>'
@@ -883,11 +903,10 @@ def body_tools_html(page_rows, src_id, short_by_aid=None, depth_by_aid=None, dra
         min_d = min((depth_by_aid.get(r['_aid'], r['depth']) for r in page_rows), default=1)
         for r in page_rows:
             lbl = short_by_aid.get(r['_aid']) or leaf_label(r['t'])
-            p = parse_kp_label(lbl)
+            p = parse_kp_label(lbl, is_paren_cue=is_paren_cue)
             d_rel = max(0, min(depth_by_aid.get(r['_aid'], r['depth']) - min_d, 8))
             num = ('<span class="kp-num">%s</span>' % circle(p['num'])) if p['num'] else ''
-            cue = ('<span class="kp-cue" title="起「%s」以下">起%s</span>'
-                   % (esc(p['cue']), esc(p['cue']))) if p['cue'] else ''
+            cue = ('<span class="kp-cue">%s</span>' % esc(p['cue'])) if p['cue'] else ''
             items.append('<li id="d-%s" data-aid="%s" style="--dl:%d"><a href="#%s">%s'
                          '<span class="kp-title">%s</span>%s%s</a></li>'
                          % (r['_aid'], r['_aid'], d_rel, r['_aid'], num, circle(p['title']), cue,
@@ -1288,7 +1307,8 @@ def main():
                             rel_d = max(1, (idx_a - branch_base) + 1)
                             head_parts.append(head_html(
                                 r, at, tid_a, css_lv=min(rel_d, 4), indent_d=rel_d,
-                                full_path=path2crumb.get(ap, ''), struct=True, elem_id=sid))
+                                full_path=path2crumb.get(ap, ''), struct=True, elem_id=sid,
+                                is_paren_cue=(book == 'nicao')))
                             drawer_entries.append({'id': sid, 'label': at, 'dl': rel_d - 1, 'struct': True})
                         rel_d = max(1, (len(cur_anc) - 1 - branch_base) + 1)
                         lbl = tree_node_t.get(cur_p, short_by_aid.get(r['_aid']) or leaf_label(r['t']))
@@ -1302,7 +1322,8 @@ def main():
                             seen_elem_ids.add(r['_aid'])
                             head_parts.append(head_html(
                                 r, lbl, tid_cur, css_lv=min(rel_d, 4), indent_d=rel_d,
-                                full_path=path2crumb.get(cur_p, '')))
+                                full_path=path2crumb.get(cur_p, ''),
+                                is_paren_cue=(book == 'nicao')))
                             drawer_entries.append({'id': r['_aid'], 'label': lbl, 'dl': rel_d - 1, 'struct': False})
                         prev_anc = cur_anc
                     else:
@@ -1316,7 +1337,8 @@ def main():
                             rel_d = max(1, len(prev_anc) - branch_base) if prev_anc else 1
                             head_parts.append(head_html(
                                 r, lbl, aid2tn.get(r['_aid']), css_lv=min(rel_d, 4), indent_d=rel_d,
-                                full_path=crumb_by_aid.get(r['_aid'], '')))
+                                full_path=crumb_by_aid.get(r['_aid'], ''),
+                                is_paren_cue=(book == 'nicao')))
                             drawer_entries.append({'id': r['_aid'], 'label': lbl, 'dl': rel_d - 1, 'struct': False})
                 else:
                     rid = r['block']
@@ -1332,7 +1354,8 @@ def main():
                             seen_elem_ids.add(sid)
                             head_parts.append(head_html(
                                 r, root_title_by_id[rid], rid, css_lv=1, indent_d=1,
-                                full_path=path2crumb.get(rid, ''), struct=True, elem_id=sid))
+                                full_path=path2crumb.get(rid, ''), struct=True, elem_id=sid,
+                                is_paren_cue=(book == 'nicao')))
                             root_banner_before[r['_aid']] = (sid, root_title_by_id[rid])
                     key = (short_by_aid.get(r['_aid']) or r['t'], aid2tn.get(r['_aid']))
                     if key == last_head_key:
@@ -1344,7 +1367,8 @@ def main():
                     head_parts.append(head_html(
                         r, short_by_aid.get(r['_aid']), aid2tn.get(r['_aid']),
                         css_lv=min(rel_d, 4), indent_d=rel_d,
-                        full_path=crumb_by_aid.get(r['_aid'], '')))
+                        full_path=crumb_by_aid.get(r['_aid'], ''),
+                        is_paren_cue=(book == 'nicao')))
             heads = ''.join(head_parts)
             inlines, seen_in = [], {}
             for r in inl_rows:
@@ -1357,7 +1381,8 @@ def main():
             total_ins += len(rs)
             if inlines and mo_o:
                 # 同段全部一次插入：同位置依科判順序合併，避免反覆前插造成逆序
-                markers = [(r['off'], inline_html(r, aid2tn.get(r['_aid'])))
+                markers = [(r['off'], inline_html(r, aid2tn.get(r['_aid']),
+                                                  is_paren_cue=(book == 'nicao')))
                            for r in inlines]
                 o_html = insert_inline(mo_o.group(2), markers)
                 c = c[:mo_o.start(2)] + o_html + c[mo_o.end(2):]
@@ -1401,7 +1426,8 @@ def main():
                 d_rel = min(max(1, (depth_by_aid.get(pr['_aid'], pr['depth']) or 1)), 8)
                 de.append({'id': pr['_aid'], 'label': lbl, 'dl': d_rel, 'struct': False})
             drawer_entries = de
-        main += body_tools_html(page_rows, src['id'], short_by_aid, depth_by_aid, drawer_entries)
+        main += body_tools_html(page_rows, src['id'], short_by_aid, depth_by_aid, drawer_entries,
+                                is_paren_cue=(book == 'nicao'))
         out_html = t[:i0 + len(MAIN_OPEN)] + main + t[i1:]
         out_html = out_html.replace('</body>', body_page_script() + '\n</body>')
         write(p, out_html)

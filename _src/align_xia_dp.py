@@ -515,8 +515,16 @@ def run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--book', required=True, choices=sorted(BOOKS))
+    ap.add_argument('--force', action='store_true', help='忽略人工鎖定檔強制重跑 DP')
     a = ap.parse_args()
     book, cfg = a.book, BOOKS[a.book]
+    lock_path = os.path.join(B, '定稿', book + '_kepan_align.lock')
+    if os.path.exists(lock_path) and not a.force:
+        lock = json.load(io.open(lock_path, encoding='utf-8'))
+        if lock.get('mode') == 'manual' and not lock.get('stems'):
+            print('%s 已存在人工鎖定檔（%s），跳過 DP 對位；需強制重算請加 --force。'
+                  % (book, os.path.relpath(lock_path, B)))
+            return
     d = json.load(io.open(os.path.join(B, cfg['data']), encoding='utf-8'))
     pairs = load_pairs(book, cfg)
     pstart, text = [], ''

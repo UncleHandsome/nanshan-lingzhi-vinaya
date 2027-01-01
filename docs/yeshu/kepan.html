@@ -90,6 +90,8 @@
         var bd=blocks[i].querySelector(':scope > details.kp-sec');
         if(bd&&any) bd.open=true;
       }
+      var bsub=blocks[i].querySelector(':scope > details > .kp-subindex');
+      if(bsub) bsub.style.display=q?'none':'';
     }
     for(var c=0;c<chaps.length;c++){
       var cbs=chaps[c].querySelectorAll('.kp-block');

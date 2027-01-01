@@ -129,10 +129,17 @@ KP_NOTES = {
         ('則序正流通', '底本作「則」，母科作「別」，兩處異文並存。'),
         ('二然下然六和釋', '底本重出「然」字，疑衍，存疑備考。'),
         ('二注釋', '底本作「二注釋」，相鄰同級皆作「二釋注」，體例不一。'),
-        ('刖配', '底本 X0713／X0714 作「刖配」，依體例疑為「列配」之訛，存疑備考。'),
+        ('初敘問', '底本 X0713 作「初敘門」，疏文設問「何以分者？」、記文作「初問」，已校作「初敘問」。'),
+        ('二就下隨釋(八)', '底本 X0713 誤刻「(二)」，其下實統八門（初捨不捨別～八沙彌任運），已校作「(八)」。'),
+        ('二為下別配(四)', '底本 X0713／X0714 作「刖配」，依體例校作「別配」。'),
+        ('初難三義不具', '底本 X0713 作「初難三義下具」，疏文作「三義難具」，已校作「不具」。'),
+        ('二今下用兩意以定', '底本 X0713 作「用而意以定」，疏文作「今用兩意，以定前後」，已校作「兩」。'),
+        ('二餘下無重犯(二)', '底本 X0713 作「二者下」，疏文起首「餘二十六戒」，已校作「二餘下」。'),
+        ('三後師依文有無', '底本 X0713 作「依衣有無」，依「依《律》文好……文中不明僧悔」，已校作「依文」。'),
+        ('二未下隨釋(二)', '底本 X0713 作「二末下」，疏文起首「未受具前」，已校作「二未下」。'),
         ('品位作下', '底本 X0714 誤於「作便有犯」處斷科，「作便有犯」四字實屬上一科「餘七十六，並是止持」末句，存疑備考。'),
         ('三戒單缺又下', '底本 X0714 誤於「又闕第三，捨還非用」首字斷章，前四戒疏文被割入後三戒一段，存疑備考。'),
-        ('二正明名下', '底本 X0713 作「二名下正明」，對應疏文起首無「名」字，疑底本有訛，存疑備考。'),
+        ('二有下正明(二)', '底本 X0713 作「二名下正明」，對應疏文起首「有十二戒」，無「名」字，已校作「二有下正明」。'),
     ],
     'yeshu': [
         ('初明四僧秉法通塞', '底本標「(五)」，其下實有 8 項，子科數不符。'),
@@ -140,10 +147,13 @@ KP_NOTES = {
         ('初間相如可足', '底本作「間」，疑為「問」之訛，存疑備考。'),
         ('初引被所執', '底本作「被」，疑為「彼」之訛，存疑備考。'),
         ('初約法情往分', '底本作「往」，疑為「性」之訛，存疑備考。'),
-        ('二問自衣須否', '底本 X0728 作「衣」，X0727 作「二問自依須否」，疏文亦作「自身他依，復須依不」，疑當作「依」，存疑備考。'),
-        ('初通示兩位', '底本 X0727 標「(三)」，X0728 作「二」，其下實有 2 科，此依 X0728 顯示。'),
-        ('三通喻意', '底本 X0728 作「通喻意」，X0727 作「通論意」；此段會通《五百問》論意而非譬喻，疑當作「論」，存疑備考。'),
-        ('二善五德', '底本 X0727 作「善五德」，疏文作「二、差五德者」、記文作「次差五德」，疑「善」為「差」之形訛，存疑備考。'),
+        ('二稱名', '底本 X0727 作「二稱分」，依疏文「二『我某甲』者」，已校作「二稱名」。'),
+        ('二余下親問', '底本 X0727 作「二人示下親問」，「余」字上下誤拆為「人示」，已校作「二余下親問」。'),
+        ('二問自依須否', '底本 X0728 作「二問自衣須否」，X0727 與疏文「自身他依，復須依不」作「依」，已校作「依」。'),
+        ('初通示兩位(二)', '底本 X0727 誤刻「(三)」，X0728 作「二」，其下實有 2 科，已校作「(二)」。'),
+        ('三通論意', '底本 X0728 作「三通喻意」，X0727 作「通論意」；此段會通《五百問》論意，已校作「論」。'),
+        ('二差五德(二)', '底本 X0727 作「善五德」，疏文作「二、差五德者」、記文作「次差五德」，已校作「差」。'),
+        ('三一人心念法', '底本 X0727 作「三一人正念法」，X0728 與疏文作「心念法」，已校作「心念法」。'),
     ],
     'xingshichao': [
         ('八導俗化方篇第三十四', '底本 X0738 即作「第三十四」，依篇次實為「第二十四」，存疑備考。'),
@@ -180,6 +190,31 @@ KP_NOTES = {
         ('二躡前伸難(二)', '底本標「(二)」，其下實有 3 項，子科數不符。'),
         ('四問下釋疑(二)', '底本標「(二)」，其下實有 3 項，子科數不符。'),
     ],
+}
+
+# 底本 X0713/X0727 與 X0714/X0728 互校後確認的顯示校字／誤刻科數（只改顯示，不改底本原字）。
+# 以「(書, 樹路徑, 原標題)」精確定位，避免同名科判被誤改；校勘依據分別見 KP_NOTES 與疏記正文。
+KP_TITLE_CORRIGES = {
+    ('jieshu', 'j02/0/1/3/1/0/1/1/0', '初敘門'): '初敘問',
+    ('jieshu', 'j02/0/1/3/1/0/1/2/1', '二就下隨釋(二)'): '二就下隨釋(八)',
+    ('jieshu', 'j02/0/1/3/1/0/1/2/1/0/0/1', '二為下刖配(四)'): '二為下別配(四)',
+    ('jieshu', 'j02/0/1/3/1/0/1/2/1/0/1/0', '初難三義下具'): '初難三義不具',
+    ('jieshu', 'j02/0/1/3/1/0/1/2/1/0/1/1', '二今下用而意以定'): '二今下用兩意以定',
+    ('jieshu', 'j02/0/1/3/1/0/1/2/1/3/1/1', '二者下無重犯(二)'): '二餘下無重犯(二)',
+    ('jieshu', 'j02/0/1/3/1/0/1/2/1/4/1/2/1/0/2', '三後師依衣有無'): '三後師依文有無',
+    ('jieshu', 'j02/0/1/3/1/0/1/2/1/7/1', '二末下隨釋(二)'): '二未下隨釋(二)',
+    ('jieshu', 'j02/0/1/4/1/0/1/0/1/1', '二名下正明(二)'): '二有下正明(二)',
+    ('yeshu', 'y04/1/1/1/1/0/1/1/1/1/1/0/1/0/0/1/1', '二稱分'): '二稱名',
+    ('yeshu', 'y04/1/1/1/1/0/1/1/1/1/1/0/1/0/0/1/3/1/1', '二人示下親問'): '二余下親問',
+    ('yeshu', 'y04/2/1/0/1/0/1/1/0/0', '初通示兩位(三)'): '初通示兩位(二)',
+    ('yeshu', 'y04/3/1/1/1/1/1/0/0/0/1/1', '二善五德(二)'): '二差五德(二)',
+    ('yeshu', 'y04/3/1/1/1/1/1/0/2', '三一人正念法'): '三一人心念法',
+}
+# X0713/X0727 標「○」的略指跨段提要行（非本段科名），正文不另印科名行；
+# 其全科判總表連結由 tree_links 退回最近已渲染祖先，避免失效錨點。
+KP_OMIT_TITLES = {
+    '二後隨相釋○', '二行罵戒至九十佛衣等量戒○',
+    '二離衣戒至三十回僧物戒○', '二受日法○',
 }
 
 
@@ -1050,6 +1085,16 @@ def main():
                                encoding='utf-8')) if cfg.get('native') else None)
     src, st = d['source'], d['stats']
     roots = d['roots']
+    # 載入層套用互校確定的顯示校字／誤刻科數（結構與路徑不變，只改 n['t'] 顯示文字）
+    def apply_corriges(ns, path=''):
+        for i, n in enumerate(ns):
+            p = '%s/%d' % (path, i)
+            key = (book, p, n['t'])
+            if key in KP_TITLE_CORRIGES:
+                n['t'] = KP_TITLE_CORRIGES[key]
+            apply_corriges(n['c'], p)
+    for rt in roots:
+        apply_corriges(rt['c'], rt['id'])
     nav = json.load(io.open(os.path.join(DOCS, 'nav.json'), encoding='utf-8'))
 
     # 建立 path → 科名（供 Sticky Breadcrumb、正文 data-path 與校勘註定位）
@@ -1273,6 +1318,7 @@ def main():
         prev_anc, branch_base = [], 0
         seen_elem_ids = set()
         seen_blocks = set()
+        rendered_paths = set()  # 本頁已渲染的樹路徑（含 LCA 結構母科），避免同母科重複展開
         root_banner_before = {}
         drawer_entries = [] if trows else None
         for j, c in enumerate(chunks[1:]):
@@ -1309,6 +1355,8 @@ def main():
                     if cur_ps:
                         rendered_any = False
                         for cur_p in cur_ps:
+                            if tree_node_t.get(cur_p, '') in KP_OMIT_TITLES:
+                                continue  # 略指跨段提要行，非本段科名
                             cur_anc = anc_chain(cur_p)
                             lca = 0
                             while lca < len(prev_anc) and lca < len(cur_anc) and prev_anc[lca] == cur_anc[lca]:
@@ -1321,11 +1369,14 @@ def main():
                             # 先展開所有新開啟的上層結構母科（確保 ○一/初 緣(四)/二本文 等父層完整出現）
                             for idx_a in range(start_idx, len(cur_anc) - 1):
                                 ap = cur_anc[idx_a]
+                                if ap in rendered_paths:
+                                    continue  # 本頁已渲染（含先前以正文科名行出現者），不再重複展開
                                 at = tree_node_t.get(ap, '')
                                 tr_a = tree_trow.get(ap, {})
                                 tid_a = tr_a.get('_tid', ap.replace('/', '-'))
                                 sid = next_elem_id('s-' + tid_a, seen_elem_ids)
                                 seen_elem_ids.add(sid)
+                                rendered_paths.add(ap)
                                 path_eid.setdefault(ap, (stem, sid))
                                 rel_d = max(1, (idx_a - branch_base) + 1)
                                 head_parts.append(head_html(
@@ -1338,6 +1389,7 @@ def main():
                             tid_cur = tree_trow.get(cur_p, {}).get('_tid', aid2tn.get(r['_aid'], r['_aid']))
                             key = (lbl, tid_cur)
                             prev_anc = cur_anc
+                            rendered_paths.add(cur_p)
                             if key == last_head_key:
                                 continue  # 與上一行完全重複的節點不重複渲染
                             last_head_key = key
@@ -1355,23 +1407,15 @@ def main():
                             # 整個錨點的節點都與上一行重複：URL 別名指到上一行，保持錨點有效
                             aid_alias[r['_aid']] = last_head_aid
                     else:
-                        lbl = short_by_aid.get(r['_aid']) or leaf_label(r['t'])
-                        key = (lbl, aid2tn.get(r['_aid']))
-                        if key == last_head_key:
+                        # 單一主幹：X0728/X0714 排科列只作定位錨點，沒有 X0727/X0713 樹節點
+                        # 對應時不另印原生科名（舊版會在此另起一條，與前一錨點的樹科形成重複＋錯位）。
+                        if last_head_aid:
                             aid_alias[r['_aid']] = last_head_aid
-                        else:
-                            last_head_key = key
-                            last_head_aid = r['_aid']
-                            rel_d = max(1, len(prev_anc) - branch_base) if prev_anc else 1
-                            head_parts.append(head_html(
-                                r, lbl, aid2tn.get(r['_aid']), css_lv=min(rel_d, 4), indent_d=rel_d,
-                                full_path=crumb_by_aid.get(r['_aid'], ''),
-                                is_paren_cue=(book == 'nicao')))
-                            drawer_entries.append({'id': r['_aid'], 'label': lbl, 'dl': rel_d - 1, 'struct': False})
                 else:
                     rid = r['block']
                     if rid not in seen_blocks and rid in root_title_by_id:
                         seen_blocks.add(rid)
+                        rendered_paths.add(rid)
                         if r['path'] != rid:
                             sid = 's-' + rid
                             if sid in seen_elem_ids:
@@ -1385,6 +1429,11 @@ def main():
                                 full_path=path2crumb.get(rid, ''), struct=True, elem_id=sid,
                                 is_paren_cue=(book == 'nicao')))
                             root_banner_before[r['_aid']] = (sid, root_title_by_id[rid])
+                    if trows and r['_aid'] not in paths_by_aid:
+                        # 同上：行中排科錨點若無樹節點，只作定位，不另印原生科名
+                        if last_head_aid:
+                            aid_alias[r['_aid']] = last_head_aid
+                        continue
                     key = (short_by_aid.get(r['_aid']) or r['t'], aid2tn.get(r['_aid']))
                     if key == last_head_key:
                         aid_alias[r['_aid']] = last_head_aid
@@ -1486,11 +1535,20 @@ def main():
     # 僅在元素確實渲染在該節點所屬頁時才覆寫；跨頁（對齊偏差遺留）時保留原錨點連結，避免失效目標。
     if trows and path_eid:
         for tr in trows:
+            if not tr.get('_aid'):
+                continue
             pe = path_eid.get(tr['path'])
-            if pe and tr.get('_aid'):
-                estem, eid = pe
-                if estem == tr['stem']:
-                    tree_links[tr['path']] = '%s.html#%s' % (tr['stem'], eid)
+            if pe and pe[0] == tr['stem']:
+                tree_links[tr['path']] = '%s.html#%s' % (tr['stem'], pe[1])
+                continue
+            # 略指存目等未渲染節點：退回最近已渲染祖先（同頁），避免失效錨點
+            ap = tr['path']
+            while '/' in ap:
+                ap = ap.rsplit('/', 1)[0]
+                pa = path_eid.get(ap)
+                if pa and pa[0] == tr['stem']:
+                    tree_links[tr['path']] = '%s.html#%s' % (tr['stem'], pa[1])
+                    break
     use_links = tree_links if trows else links
     use_ids = tree_path2aid if trows else path2aid
     use_cbeta = dict(tree_cbeta if trows else cbeta)

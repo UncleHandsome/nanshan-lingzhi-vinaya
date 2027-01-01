@@ -32,13 +32,15 @@ VARIANTS = str.maketrans({
     '摠': '總', '衆': '眾', '虗': '虛', '爲': '為', '註': '注',
     # 2027-01-01 補：X0714/X0728 排科串與 X0713/X0727 樹名用字差異（歸一到排科本用字）
     '𨳝': '閏', '𣑽': '梵', '煑': '煮', '淫': '婬', '厨': '廚', '藉': '籍',
+    '愽': '博',
 })
 # 序數只認「初／十X／單一字」，絕不貪婪吞併科名開頭的數字（舊版 `[二三四五六七八九十]+`
 # 把「二七戒不同」的「二七」整個當序數剝掉，core 只剩「戒不同」而誤中上一串「五戒不同」）。
 ORD_RE = r'(?:初|十[一二三四五六七八九]|[二三四五六七八九十])'
 # 剝除科首「二元下／三高下／二注X下／二下」起字標記（保留序號以便與原書排科精確對位），
 # 惟須在其後仍有實質科名（至少 1 字）時才剝除，以免誤傷「就下」無後文者。
-XIA_PREFIX_RE = re.compile(r'^(' + ORD_RE + r')(?:注?[一-鿿]下(?=[一-鿿])|下(?=[一-鿿]))')
+# 起字可為 1–3 字（如「二若下」「三然下」「二人示下」），一律連序數剝除，保留序號對位
+XIA_PREFIX_RE = re.compile(r'^(' + ORD_RE + r')(?:注?[一-鿿]{1,3}下(?=[一-鿿])|下(?=[一-鿿]))')
 STRIP_ORD_RE = re.compile(r'^(?:初|十[一二三四五六七八九]|[二三四五六七八九十])(?=[一-鿿]{2})')
 
 
@@ -52,6 +54,36 @@ def norm(s):
 
 def core_of(s_norm):
     return STRIP_ORD_RE.sub('', s_norm)
+
+
+def near(s, t, maxdel=1):
+    """容忍 1 字替換或 1 字增刪（刊刻異文／異體／形近訛字），字數须 ≥2。"""
+    if len(s) < 2 or len(t) < 2 or abs(len(s) - len(t)) > maxdel:
+        return False
+    a, b = (s, t) if len(s) <= len(t) else (t, s)
+    if len(a) == len(b):
+        return sum(1 for x, y in zip(a, b) if x != y) <= 1
+    i = j = skip = 0
+    while i < len(a) and j < len(b):
+        if a[i] == b[j]:
+            i += 1
+            j += 1
+        else:
+            skip += 1
+            j += 1
+            if skip > 1:
+                return False
+    return True
+
+
+def subseq_in(short, long_, maxskip=2):
+    """排科串省略 1–2 字（如「三勸淨」對「三然下勸令懺淨」）：首尾字相同且為子序列。"""
+    if len(short) < 2 or len(short) > len(long_) or len(long_) - len(short) > maxskip:
+        return False
+    if short[0] != long_[0] or short[-1] != long_[-1]:
+        return False
+    it = iter(long_)
+    return all(ch in it for ch in short)
 
 
 def flatten(nodes, path=''):
@@ -94,11 +126,24 @@ def align_tree_list(tree, native):
             if a == b:
                 sc = 150 + len(a)
             elif len(ca) >= 2 and ca == cb:
-                sc = 120 + len(ca)
+                sc = 130 + len(ca)
             elif len(a) >= 3 and a in b:
-                sc = 90 + len(a)
+                sc = 95 + len(a)
             elif len(ca) >= 3 and ca in b:
-                sc = 45 + len(ca)
+                sc = 55 + len(ca)
+            elif len(b) >= 3 and b in a:
+                sc = 80 + len(b)
+            elif len(cb) >= 2 and cb in ca:
+                sc = 48 + len(cb)
+            elif len(a) >= 3 and near(a, b):
+                sc = 112 + len(a)
+            elif len(ca) >= 2 and near(ca, cb):
+                sc = 102 + len(ca)
+            elif len(ca) >= 3 and len(cb) > len(ca) and near(ca, cb[:len(ca)]):
+                # 排科串逕接多層科名：樹科 core 對上 native core 前段（如「善五德」對「差五德二初差緣…」）
+                sc = 92 + len(ca)
+            elif len(cb) >= 2 and subseq_in(cb, ca):
+                sc = 76 + len(cb)
             else:
                 continue
             s_strict = (pref_sc[j - 1] + 5) if j > 0 else 5
@@ -272,6 +317,33 @@ def collapse_rescue(native, rows, min_group=8):
     return fixed, skipped
 
 
+def fix_root_anchor_outliers(native, rows):
+    """卷首合併排科串（如 X0714 p008 首列「二隨釋二初先以義求二二後隨相解九十○…」）
+    把卷末大科名提前嵌在卷首，令卷根首節點（j04/0 ○二後隨相解(九十)）誤對 ord 0，
+    而真正的次節點（初故妄語戒）在 ord 98。若卷根首、次節點同頁但排科序落差 ≥10 列，
+    將首節點改對齊次節點的排科列（兩者同屬該卷首合併串），避免大科提前懸掛卷首。"""
+    jmap = {r['_aid']: k for k, r in enumerate(native)}
+    fixed = 0
+    for root_id in sorted({r['path'].split('/')[0] for r in rows}):
+        i0 = next((i for i, r in enumerate(rows) if r['path'] == root_id + '/0'), None)
+        if i0 is None or i0 + 1 >= len(rows):
+            continue
+        r1, r2 = rows[i0], rows[i0 + 1]
+        if not r2['path'].startswith(root_id + '/0/') or r1['stem'] != r2['stem']:
+            continue
+        j1, j2 = jmap.get(r1['_aid']), jmap.get(r2['_aid'])
+        if j1 is None or j2 is None or j2 - j1 < 10:
+            continue
+        nat = native[j2]
+        old_aid = r1['_aid']
+        r1.update({'_aid': nat['_aid'], 'stem': nat['stem'], 'ord': nat['ord'],
+                   'note': nat['note'], 'native_t': nat['t'], 'exact': False})
+        print('  卷首合併串校正 %s：%s → %s（native %d→%d）'
+              % (r1['tree_t'][:20], old_aid[9:], nat['_aid'][9:], j1, j2))
+        fixed += 1
+    return fixed
+
+
 def snap_next_shu_by_xia(book, native, rows):
     """修正 X0714/X0728 XML 偶見 [科] 落在前一個 <p> 尾端而早 1 段疏文的情況：
     若樹科含明確 X下 起字、當前疏文不含該起字（句首或句讀後皆無），
@@ -349,6 +421,7 @@ def main():
         for p, _t in flatten(root['c'], root['id']):
             rows.append(by_path[p])
     rescued, skipped = collapse_rescue(native, rows)
+    fixed_root = fix_root_anchor_outliers(native, rows)
     moved = snap_next_shu_by_xia(book, native, rows)
     if moved:
         write_json(align_p, native)

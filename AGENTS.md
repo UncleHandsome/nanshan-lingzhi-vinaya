@@ -1,6 +1,6 @@
 # AGENTS.md — 南山律典白話專案：維護者手冊
 
-最後更新：2027-01-01（義鈔 X0746／尼鈔 X0723／業疏 X0727／戒疏 X0713 科判逐科對位嵌入白話對照正文；`build_all.py --site-only`）
+最後更新：2027-01-01（義鈔 X0746／尼鈔 X0723 對位科判；業疏 X0728／戒疏 X0714 底本原書排科直接抽取；`build_all.py --site-only`）
 對象：接手維護的人與 AGENT（不假設你是本專案專家）。
 **第一次接手先看 §0.6 絕對禁區、§1.3 十五分鐘檢查、§2 兩遍流程、§2.2 操作指引；細節查 `_src/審閱翻譯流程手冊_20261220.md`（第二遍）與 `_src/翻譯流程_20261223.md`（第一遍），不要猜。**
 
@@ -393,7 +393,8 @@ python -X utf8 _src/build_download_page.py
 | 多輪圖表／校訂 | 2026-12-28 | 重寫〈結界圖〉／〈戒場大界圖〉文字示意、補《可學九句三品表》／《七滅諍對應四諍九品總表》等、修義理歸屬與圖示引註；`qa_photocopy.py` 期望值與 `coalesce_diagram_items` 同源 | `aa1cd5b` 定稿與產生器修復 |
 | 版面定案 | 2026-12-28 | 影印版雙欄欄名移頁首、左右外框保留；實測 `cantSplit` 後依使用者決定不加回，收斂 26 冊（最多 397 頁） | `aa1cd5b` |
 | 清理與重建 | 2026-12-28 | 工作區大清（7,457＋342 退役檔，備份專案外）、`_src` 由 149 收斂至 48 檔（`check_final_merge` 就地合併、`note_render` 併入 `site_assets`）、全線重建、Release 123 檔同步、三份文件重整 | `d4418f9` 重建、`350dd42` Release 同步、`d36c59c` 文件整理 |
-| 四書科判嵌入 | 2027-01-01 | 收錄 CBETA X0746 義鈔科／X0723 尼鈔科／X0727 業疏科／X0713 戒疏科為 `定稿/<book>_kepan.json`；通用 `align_kepan.py --book` 以「X下」／「(起字)」錨點對位（義鈔 2113／尼鈔 1525／業疏 4627／戒疏 6452 科），`site_kepan.py --book` 逐科插入 `.kp-head` 並產 `kepan.html` 總表（每條連到對應原文白話）；`nav.specials` 驅動側欄與首頁書卡；`validate_site.py` 白名單 `EXTRA_PAGES`；`build_all.py` 加 `--site-only`；資源 v94 | 本版手冊 |
+| 科判頁修正 | 2027-01-01 | 業疏／戒疏改取 X0728／X0714 原書排科 `[科NN]` 錨點（CBETA 穩定 ID `kp-X0714-0710k01` 等，移除自動對位）；四書 `kepan.html` 改乾淨骨架（`site_assets.page(simple=True)`：修 `<title>`、去失效 `卷二.html` 與對照工具列、去 `localStorage` 污染、重複 `title`、千分位、篇目索引、頁內篩選／展開收合／○ 記號／異體字／CBETA 行號／校勘註／列印樣式、正文↔科判雙向回連）；`site_assets.py` 加 `simple`／`head_script` 參數 | 本版手冊 |
+| 四書科判嵌入 | 2027-01-01 | 義鈔 X0746／尼鈔 X0723 由 `align_kepan.py` 以「X下」／「(起字)」錨點對位（2113／1525 科）；**業疏 X0728／戒疏 X0714 底本自帶排科 `[科NN]` 錨點，由 `extract_kepan_cbeta.py` 直接抽取原書科文與精確落點（2663／3695 科），不跑對位演算法**；`site_kepan.py --book` 逐科插入 `.kp-head` 並產 `kepan.html` 總表（每條連到對應原文白話）；`nav.specials` 驅動側欄與首頁書卡；`validate_site.py` 白名單 `EXTRA_PAGES`；`build_all.py` 加 `--site-only`；資源 v94 | 本版手冊 |
 | PDF 優先模式 | 2026-12-29 | `build_all.py` 預設只重出全部 PDF（一般版＋影印版＋合訂），靜態網站改 `--site` 選項、`--release` 隱含 `--site`；`render_canonical_cb.py` 加 `--map-only`；`qa_all_outputs.py` 加 `--no-bundles` 與合訂檢查；合訂本同步至最新影印版 | 本版手冊 |
 
 ---

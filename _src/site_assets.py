@@ -156,7 +156,7 @@ def volnav_html(prev_url=None, next_url=None, prev_label=None,
 
 def topbar_html(prefix='', current_label=None, book_label=None, book_short=None,
                 tools=False, prev_url=None, next_url=None,
-                prev_label=None, next_label=None):
+                prev_label=None, next_label=None, simple=False):
     """全站共用頂部列（單列）：固定骨架
 
     ☰ 目錄｜⌂ 首頁｜書目切換｜南山律典｜分卷導覽｜目前位置｜……｜
@@ -187,7 +187,14 @@ def topbar_html(prefix='', current_label=None, book_label=None, book_short=None,
     # 有分卷導覽時，目前卷已經顯示在分卷區；沒有分卷時（首頁／搜尋／下載等）
     # 顯示目前位置。內文頁的「目前篇名」由 ui.js 接在 crumb 後面。
     if current_label and not vol:
-        crumb.append('<span class="tb-where">' + e(current_label) + '</span>')
+        if simple:
+            crumb.append('<a href="' + prefix + 'index.html">首頁</a>'
+                         '<span class="tb-sep">›</span>'
+                         '<a href="index.html">' + e(book_label or '') + '</a>'
+                         '<span class="tb-sep">›</span>'
+                         '<span class="tb-where">' + e(current_label) + '</span>')
+        else:
+            crumb.append('<span class="tb-where">' + e(current_label) + '</span>')
 
     search = (
         '<form class="tb-searchform" action="' + prefix + 'search.html" method="get" role="search">'
@@ -204,16 +211,21 @@ def topbar_html(prefix='', current_label=None, book_label=None, book_short=None,
         '<button id="navtoggle" class="tb-btn tb-menu" type="button" aria-controls="sidebar" '
         'aria-expanded="true" aria-label="開合目錄" title="開合目錄（[ 或 Alt+M）">'
         '<span class="tb-ico" aria-hidden="true">☰</span><span class="tb-menulabel">目錄</span></button>'
-        '<a class="tb-btn tb-gohome" href="' + prefix + 'index.html" aria-label="回到首頁" title="回到首頁">'
-        '<span class="tb-homeicon" aria-hidden="true">⌂</span><span class="tb-homelabel">首頁</span></a>'
+        + ('' if simple else
+         '<a class="tb-btn tb-gohome" href="' + prefix + 'index.html" aria-label="回到首頁" title="回到首頁">'
+         '<span class="tb-homeicon" aria-hidden="true">⌂</span><span class="tb-homelabel">首頁</span></a>')
         + booksel
-        + brand
+        + ('' if simple else brand)
         + vol
         + '<div class="tb-crumb">' + ''.join(crumb) + '</div>'
         '<div class="tb-right">'
         + search
-        + '<a class="tb-btn tb-dl" href="' + prefix + 'download.html" '
-        'title="下載 Word／PDF 對照本" aria-label="下載 Word 與 PDF">下載</a></div>'
+        + ('<a class="tb-btn tb-dl" href="' + prefix + 'download.html" '
+           'title="下載全站 Word／PDF 白話對照本（不含科判總表）" '
+           'aria-label="下載全站 Word 與 PDF 對照本">下載全書</a>' if simple else
+           '<a class="tb-btn tb-dl" href="' + prefix + 'download.html" '
+           'title="下載 Word／PDF 對照本" aria-label="下載 Word 與 PDF">下載</a>')
+        + '</div>'
         # v93：閱讀工具移出 .tb-right，作為 .topbar 直接子元素（仍維持單行），
         # 不參與壓縮、不橫捲，段別按鈕不再被右側搜尋／下載擠出視野。
         + (tools_html() if tools else '')
@@ -222,30 +234,34 @@ def topbar_html(prefix='', current_label=None, book_label=None, book_short=None,
     return (
         '<a class="skip-link" href="#main">跳至正文</a>'
         + bars
-        + '<button id="edgepeek" class="edgepeek" type="button" aria-controls="sidebar" '
-        'aria-label="顯示目錄" title="顯示目錄：滑鼠移到左緣，或按 [／Alt+M；'
-        '展開後可按側欄「📌 固定」">'
-        '<span class="sr-only">顯示目錄</span></button>'
-        '<div class="navscrim" id="navscrim" hidden></div>'
+        + ('' if simple else
+           '<button id="edgepeek" class="edgepeek" type="button" aria-controls="sidebar" '
+           'aria-label="顯示目錄" title="顯示目錄：滑鼠移到左緣，或按 [／Alt+M；'
+           '展開後可按側欄「📌 固定」">'
+           '<span class="sr-only">顯示目錄</span></button>')
+        + '<div class="navscrim" id="navscrim" hidden></div>'
     )
 
 
 def nav_parts(prefix='', prev_url=None, next_url=None,
               prev_label=None, next_label=None, current_label=None,
-              book_label=None, book_short=None, tools=False):
+              book_label=None, book_short=None, tools=False, simple=False):
     """回傳 (preamble, sidebar)：preamble 是頂部列等，sidebar 在 .wrap 內。
 
     側欄只放書目與卷／篇 TOC；分卷與全書連結不再出現在側欄。
+    `simple=True` 給科判總表頁：整併麵包屑與單一目錄切換鈕，不帶對照閱讀工具。
     """
     head = [topbar_html(prefix, current_label, book_label, book_short, tools,
-                        prev_url, next_url, prev_label, next_label)]
+                        prev_url, next_url, prev_label, next_label, simple=simple)]
     parts = [
         '<nav id="sidebar" aria-label="全書目錄">',
         '<div class="navhead"><p class="brand"><a href="' + prefix + 'index.html">南山律典・白話對照</a></p>'
         '<button id="navpin" class="navpin" type="button" aria-label="固定目錄" '
         'title="固定目錄：不再自動收起">📌 固定</button>'
         '<button id="navclose" class="iconbtn" type="button" aria-label="關閉目錄">×</button>'
-        '<button id="navcollapse" class="navcollapse" type="button" aria-label="收合目錄">⟨</button></div>',
+        + ('' if simple else
+           '<button id="navcollapse" class="navcollapse" type="button" aria-label="收合目錄">⟨</button>')
+        + '</div>',
         '<div id="navtree" data-root="' + prefix + '" '
         'data-nav-version="' + ASSET_VERSION + '">'
         '<noscript><a href="' + prefix + 'index.html">目錄</a></noscript></div>',
@@ -256,17 +272,17 @@ def nav_parts(prefix='', prev_url=None, next_url=None,
 
 def nav_html(prefix='', prev_url=None, next_url=None,
              prev_label=None, next_label=None, current_label=None,
-             book_label=None, book_short=None, tools=False):
+             book_label=None, book_short=None, tools=False, simple=False):
     """相容用法：preamble ＋ sidebar。"""
     return ''.join(nav_parts(prefix, prev_url, next_url, prev_label, next_label,
-                             current_label, book_label, book_short, tools))
+                             current_label, book_label, book_short, tools, simple=simple))
 
 
 def page(title, body, prefix='', prev_url=None, next_url=None,
          prev_label=None, next_label=None, current_label=None,
          extra_scripts=None, extra_head='', pager=False, tools=False,
          index_url=None, description=None, book_label=None, book_short=None,
-         body_class='', style_suffix=''):
+         body_class='', style_suffix='', head_script=True, simple=False):
     """完整 HTML 頁面。
 
     `body` 是 `<main>` 內容；卷末導覽與頁尾一律排在 `</main>` 之後，
@@ -274,7 +290,7 @@ def page(title, body, prefix='', prev_url=None, next_url=None,
     """
     e = html.escape
     nav_head, sidebar = nav_parts(prefix, prev_url, next_url, prev_label, next_label,
-                                  current_label, book_label, book_short, tools)
+                                  current_label, book_label, book_short, tools, simple=simple)
     if pager:
         pager_s = pager_html(prev_url, next_url, prev_label, next_label,
                              index_url or (prefix + 'index.html'))
@@ -299,7 +315,7 @@ def page(title, body, prefix='', prev_url=None, next_url=None,
         '<meta name="citation_author" content="UncleHandsome">'
         '<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">'
         '<link rel="stylesheet" href="' + asset(prefix, 'style.css', style_suffix) + '">'
-        + _HEAD_SCRIPT + tags + extra_head + '</head><body' + bc + '>'
+        + (_HEAD_SCRIPT if head_script else '') + tags + extra_head + '</head><body' + bc + '>'
         + nav_head + '<div class="wrap">' + sidebar + '<div class="content">'
         + '<main id="main" tabindex="-1">' + body + '</main>'
         + pager_s + FOOTER.replace('ROOT', prefix)

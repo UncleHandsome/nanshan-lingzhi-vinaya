@@ -2101,3 +2101,101 @@ body.page-download .dl-photo-links .dl-zip:hover {
   font-size: .78em; font-weight: 600; color: var(--accent2);
 }
 .kp-t { color: var(--fg); }
+
+/* ── 科判總表頁：乾淨骨架、頁內篩選、篇目索引、雙向回連 ── */
+.page-kepan .content { max-width: 76rem; margin-inline: auto; }
+.page-kepan .kp-block { content-visibility: auto; contain-intrinsic-size: auto 28rem; }
+.kp-tools {
+  position: sticky; top: 3.2rem; z-index: 12;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .45rem;
+  padding: .5rem .7rem; margin: .6rem 0 .35rem;
+  border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface-2); box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.kp-tools button {
+  padding: .28rem .6rem; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--surface); color: var(--fg2); font: inherit; font-size: .84em; cursor: pointer;
+}
+.kp-tools button:hover { color: var(--accent); border-color: var(--accent2); }
+.kp-tools button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent2); background: var(--surface-3); }
+.kp-filter { display: inline-flex; align-items: center; gap: .4rem; flex: 1 1 15rem; font-size: .88em; color: var(--fg2); }
+.kp-filter input {
+  flex: 1 1 auto; min-width: 8rem; padding: .3rem .55rem;
+  border: 1px solid var(--line); border-radius: 4px;
+  background: var(--surface); color: var(--fg); font: inherit;
+}
+.kp-count { margin-left: auto; font-size: .84em; color: var(--fg2); font-variant-numeric: tabular-nums; }
+.kp-breadcrumb {
+  position: sticky; top: 0; z-index: 13; padding: .2rem .6rem;
+  font-size: .8em; color: var(--fg2); background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+.kp-guide { margin: .35rem 0 .8rem; font-size: .9em; color: var(--fg2); }
+.kp-guide summary { cursor: pointer; padding: .25rem .4rem; color: var(--accent); }
+.kp-guide-body { padding: .3rem .8rem .5rem; border-left: 2px solid var(--line); }
+.kp-guide-body ul { margin: .3rem 0; padding-left: 1.3rem; }
+.kp-chaps {
+  list-style: none; margin: .4rem 0 1.2rem; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .35rem;
+}
+.kp-chaps li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: .4rem;
+  padding: .3rem .55rem; border: 1px solid var(--line); border-radius: 5px;
+  background: var(--surface); font-size: .9em;
+}
+.kp-chaps a { color: var(--fg); text-decoration: none; }
+.kp-chaps a:hover { color: var(--accent); text-decoration: underline; }
+.kp-cv { font-size: .78em; color: var(--fg2); white-space: nowrap; }
+.kp-view-logical .kp-circle { display: none; }
+.kp-view-cbeta .kp-item[data-cbeta]::after,
+.kp-view-cbeta .kp-head[data-cbeta]::after {
+  content: attr(data-cbeta); margin-left: .5rem; font-size: .72em;
+  font-family: ui-monospace, monospace; color: var(--fg2); opacity: .75;
+}
+.kp-tree ul { margin-left: .7rem; padding-left: .4rem; }
+.kp-tree ul ul { margin-left: .5rem; }
+.kp-tree ul ul ul { margin-left: .35rem; }
+.kp-back { margin-left: auto; flex: 0 0 auto; font-size: .78em; font-weight: 400; color: var(--accent2); text-decoration: none; }
+.kp-back:hover { text-decoration: underline; }
+@media (max-width: 720px) { .kp-tools { top: 0; } .kp-breadcrumb { top: 3.4rem; } }
+
+/* ── 科判總表頁進階：麵包屑、卷科數、異體字、校勘註、列印 ── */
+.page-kepan .tb-crumb a { color: var(--fg2); text-decoration: none; }
+.page-kepan .tb-crumb a:hover { color: var(--accent); text-decoration: underline; }
+.page-kepan .tb-crumb .tb-sep { margin: 0 .3rem; color: var(--fg2); opacity: .6; }
+.page-kepan .tb-crumb .tb-where { color: var(--fg); font-weight: 600; }
+.kp-tm { font-size: .78em; color: var(--fg2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kp-toc li { align-items: center; }
+.kp-var .kp-orig { display: none; }
+.kp-view-origvar .kp-var .kp-orig { display: inline; }
+.kp-view-origvar .kp-var .kp-norm { display: none; }
+.kp-collation { display: none; margin: .6rem 0 1rem; padding: .5rem .85rem;
+  border: 1px solid var(--line); border-left: 3px solid var(--accent2);
+  border-radius: 5px; background: var(--surface-2); }
+.kp-view-collation .kp-collation { display: block; }
+.kp-collation h2.sec { margin: .2rem 0 .4rem; }
+/* 功能性科名極淡視覺區分（釋注／問答／標結） */
+.kp-tree .kp-a { transition: color .12s; }
+.kp-item > .kp-a:first-child,
+.kp-item > details > summary > .kp-a {
+  border-left: 2px solid transparent; padding-left: .3rem;
+}
+.kp-tree .kp-sc { font-variant-numeric: tabular-nums; }
+@media print {
+  .page-kepan .topbar, .page-kepan #sidebar, .page-kepan #edgepeek,
+  .page-kepan .kp-tools, .page-kepan .kp-breadcrumb, .page-kepan .pager,
+  .page-kepan .kp-guide, .page-kepan .kp-ch { display: none !important; }
+  .page-kepan .wrap, .page-kepan .content { display: block; max-width: none; margin: 0; }
+  .page-kepan .kp-block { content-visibility: visible; break-inside: auto; page-break-inside: auto; }
+  .page-kepan .kp-block > details > summary { break-after: avoid; page-break-after: avoid; }
+  .page-kepan .kp-item, .page-kepan .kp-head { break-inside: avoid; page-break-inside: avoid; }
+  .page-kepan a, .page-kepan .kp-a { color: #000 !important; text-decoration: none !important; }
+  .page-kepan .kp-sec > summary { background: none !important; }
+  .page-kepan .kp-block { border: none; }
+}
+.kp-item.kp-role-note > .kp-a,
+.kp-item.kp-role-note > details > summary > .kp-a { border-left-color: var(--accent2); color: var(--fg2); }
+.kp-item.kp-role-qa > .kp-a,
+.kp-item.kp-role-qa > details > summary > .kp-a { color: var(--accent2); }
+.kp-item.kp-role-mark > .kp-a,
+.kp-item.kp-role-mark > details > summary > .kp-a { color: var(--fg2); }

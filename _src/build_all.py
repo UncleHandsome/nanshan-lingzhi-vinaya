@@ -123,9 +123,13 @@ def main():
         run('網站重建（五書）', [PY, '-X', 'utf8', os.path.join(S, 'yf22_rebuild_20261219.py'),
                             'yeshu', 'jieshu', 'nicao', 'yichao', 'beilan'])
         run('合編章節頁（含短段併回）', [PY, '-X', 'utf8', os.path.join(S, 'site_hebian_chapters.py')])
-        for bk in ('yichao', 'nicao', 'yeshu', 'jieshu'):
+        # 義鈔／尼鈔：由獨立科判（X0746／X0723）逐科對位嵌入
+        for bk in ('yichao', 'nicao'):
             run('%s 科判逐科對位' % bk,
                 [PY, '-X', 'utf8', os.path.join(S, 'align_kepan.py'), '--book', bk])
+        # 業疏／戒疏：底本 X0728／X0714 自帶排科錨點，科文與落點已由
+        # extract_kepan_cbeta.py 直接抽取至定稿，不跑對位演算法
+        for bk in ('yichao', 'nicao', 'yeshu', 'jieshu'):
             run('%s 科判嵌入正文與總表' % bk,
                 [PY, '-X', 'utf8', os.path.join(S, 'site_kepan.py'), '--book', bk])
         run('靜態首頁／搜尋／附錄／提示詞', [PY, '-X', 'utf8', os.path.join(S, 'render_static.py')])

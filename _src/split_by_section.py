@@ -296,14 +296,7 @@ def replace_pager(post, pager_html):
 
 
 def article_head(prefix, title, desc):
-    def _title(_m):
-        return ('<title>' + html.escape(title) + '｜南山律典・白話對照</title>')
-
-    def _desc(_m):
-        return ('<meta name="description" content="' + html.escape(desc) + '">')
-
-    s = VOL_TITLE_RE.sub(_title, prefix, count=1)
-    s = DESC_RE.sub(_desc, s, count=1)
+    s = SA.retitle_head(prefix, title + '｜南山律典・白話對照', desc)
     return refresh_assets(s)
 
 

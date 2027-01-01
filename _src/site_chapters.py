@@ -357,10 +357,7 @@ def main():
             nxt = (rows[i + 1]['label'], rows[i + 1]['stem']) if i + 1 < len(rows) else None
             prv = (rows[i - 1]['label'], rows[i - 1]['stem']) if i > 0 else None
             h1 = '%s・%s' % (title, r['label'])
-            pre = TITLE_RE.sub('<title>%s｜%s</title>' % (esc(r['label']), esc(title)),
-                               pre, count=1)
-            pre = DESC_RE.sub('<meta name="description" content="%s">' % esc(h1),
-                              pre, count=1)
+            pre = SA.retitle_head(pre, '%s｜%s' % (r['label'], title), h1)
             main = H1_RE.sub('<h1>%s</h1>' % esc(h1), r['main'], count=1)
             main = H2_RE.sub(lambda m: re.sub(r'id="[^"]*"', 'id="%s"' % r['sid'], m.group(1), count=1) + esc(r['label']) + m.group(3), main, count=1)
             main = PAGER_RE.sub('', main)
@@ -411,9 +408,8 @@ def main():
                 + '<h2 class="sec" id="p-toc">全書篇目</h2>'
                 + '<ul class="voltoc">%s</ul>' % lis
                 + '</main>')
-        pre = TITLE_RE.sub('<title>%s｜全書篇目</title>' % esc(title), r0['pre'], count=1)
-        pre = DESC_RE.sub('<meta name="description" content="%s 全書篇目">'
-                          % esc(title), pre, count=1)
+        pre = SA.retitle_head(r0['pre'], '%s｜全書篇目' % title,
+                              '%s 全書篇目' % title)
         main = PAGER_RE.sub('', main)
         post = PAGER_RE.sub('', r0['post'])
         idx_pager = ('<nav class="pager" aria-label="書導覽">'

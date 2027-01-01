@@ -756,7 +756,12 @@ def extract_blocks(book, row_or_key):
         if not disp and n == 1:
             # 單段 row：段級沒存 display 時，row.display_source 就是這一段的句讀版
             disp = _row_level_display(row)
-        display = disp if (disp and PUNCT.search(disp)) else src
+        # 乾淨的 display_source 即使沒有句讀（如卷題「…卷二下之二」）也不得被
+        # 含殘破括號（「】…【疏」）的 source 蓋回；後者只會把轉檔殘跡印上網頁。
+        clean_disp = disp and not ('【' in disp or '】' in disp)
+        broken_src = ('【' in src or '】' in src)
+        use_disp = bool(disp) and bool(PUNCT.search(disp) or (clean_disp and broken_src))
+        display = disp if use_disp else src
         tr = clean_translation(seg.get('translation') or '')
         if not tr and single_row_fallback:
             tr = clean_translation(row.get('translation') or '')

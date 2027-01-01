@@ -301,6 +301,24 @@ def nav_html(prefix='', prev_url=None, next_url=None,
                              current_label, book_label, book_short, tools, simple=simple))
 
 
+def retitle_head(prefix, title, description):
+    """切卷／切篇頁時同步更新 <title> 與所有 description／og meta，避免
+    og:title／og:description 殘留來源卷頁的卷次（如全部篇頁都寫「卷四」）。"""
+    e = html.escape
+    prefix = re.sub(r'<title>.*?</title>', '<title>%s</title>' % e(title),
+                    prefix, count=1, flags=re.S)
+    prefix = re.sub(r'<meta name="description" content="[^"]*">',
+                    '<meta name="description" content="%s">' % e(description),
+                    prefix, count=1)
+    prefix = re.sub(r'<meta property="og:title" content="[^"]*">',
+                    '<meta property="og:title" content="%s">' % e(title),
+                    prefix, count=1)
+    prefix = re.sub(r'<meta property="og:description" content="[^"]*">',
+                    '<meta property="og:description" content="%s">' % e(description),
+                    prefix, count=1)
+    return prefix
+
+
 def page(title, body, prefix='', prev_url=None, next_url=None,
          prev_label=None, next_label=None, current_label=None,
          extra_scripts=None, extra_head='', pager=False, tools=False,

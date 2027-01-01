@@ -4,22 +4,28 @@
 元照《四分律拾毗尼義鈔科》用「X下」標起字（如「二夫下隨釋」＝從「夫」字起）；
 允堪《四分比丘尼鈔科》在科名後附「(起字)」（如「初顯說處(原夫)」＝從「原夫」起）。
 註：業疏／戒疏底本 X0728／X0714 自帶排科錨點，不使用本腳本，改由
-extract_kepan_cbeta.py 直接抽取原書科文與落點。
-本腳本依各書科判型態取起字錨點，在**所屬篇章的段落範圍內**依序對位，
-採「距離近＋段首／句首加分」；無錨點的結構科（初標章、二隨釋等）由有錨點
-後代／父科繼承，並強制全篇單調不回頭。
+extract_kepan_cbeta.py 直接抽取原書科文與落點，再由 map_kepan_tree.py 對齊嵌套樹。
+
+尼鈔（anchor='paren'）採**全章節單調動態規劃**：
+* 起字正規化：問何 → 問[：:]?何；一問 → 一[、，．.]?問；注次請 → 僅在 〔夾注〕 內找「次請」；
+  二字起字另加一字模糊候選（如 (知是) → 「如是誡已」，底本疑刻誤）。
+* 候選評分：段首／全形縮排／句首加分、高頻詞（僧祇、婆論、義云、此律）降權、
+  夾注加減分；DP 沿途距扣分，避免貪婪游標跳飛造成骨牌式錯位。
+* 無起字結構科（隨篇解、開章、分門、列釋、隨章正釋…）跟隨**第一個有錨點的後代**，
+  不再往前黏到篇題；並輸出 `off`（段內字元偏移），供段內嵌科使用。
 
 用法：
   python -X utf8 _src/align_kepan.py --book yichao
   python -X utf8 _src/align_kepan.py --book nicao
 
-輸出 定稿/<book>_kepan_align.json，每列含 path／_aid／stem／ord／id，
-供 site_kepan.py 逐科插入 .kp-head 並讓 kepan.html 每條連到對應原文白話。
+輸出 定稿/<book>_kepan_align.json，每列含 path／_aid／stem／ord／id／off，
+供 site_kepan.py 逐科插入 .kp-head／.kp-inline 並讓 kepan.html 每條連到對應原文白話。
 """
 import argparse
 import html
 import io
 import json
+import math
 import os
 import re
 
@@ -27,6 +33,13 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(B, 'docs')
 ORD = '[一二三四五六七八九十]+'
 ORD_ONLY = re.compile(r'^[一二三四五六七八九十\d]+$')
+HIGH_FREQ = {'僧祇', '婆論', '義云', '此律', '如文', '知是', '今時', '問云', '問巳', '一汝'}
+# 異體／形近字混淆表：僅對单字做小幅折價替換，不開通用二字模糊（避免濫撞）
+CONFUSABLE = {
+    '已': '巳', '巳': '已', '梨': '黎', '黎': '梨', '祇': '祗', '祗': '祇',
+    '盋': '鉢', '鉢': '盋', '隄': '堤', '堤': '隄', '知': '如', '如': '知',
+    '章': '竟', '竟': '章', '祇': '祗', '耶': '邪', '邪': '耶',
+}
 
 # groups: (stem, 起始段 0-based, 結束段 0-based 不含, [(block_label, 節點路徑)])
 # 節點路徑指向「其 children 要對位」的節點；與 site_kepan.py 的樹遍歷路徑一致。
@@ -106,6 +119,11 @@ def txt(s):
     return html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 
 
+def clean_t(s):
+    """清除 CBETA 校勘記號 [A3] 等，不更動底本原文。"""
+    return re.sub(r'\[[A-Z]\d+\]', '', s or '')
+
+
 def get_node(roots, path):
     """依 'n00/1/1/0' 取節點。"""
     parts = path.split('/')
@@ -121,13 +139,12 @@ def anchor(t, style):
         t = re.sub(r'\([一二三四五六七八九十\d]+\)$', '', t).strip().lstrip('▲○')
         m = re.match(r'^' + ORD + r'(.)下', t)
         return m.group(1) if m else None
-    # paren：取科名中最後一個非「子科數」括號內容
     hints = [x for x in re.findall(r'\(([^()]+)\)', t) if not ORD_ONLY.match(x)]
     return hints[-1] if hints else None
 
 
 def find_anchor(a, cur, hi, pstart, text, pos2pair):
-    """距離近優先，段首／句首加分；多字起字找不到時退回首字／末字。"""
+    """義鈔舊演算法（X下 起字，距離近優先）。"""
     candidates = [a]
     if len(a) > 1:
         candidates += [a[0], a[-1]]
@@ -145,6 +162,183 @@ def find_anchor(a, cur, hi, pstart, text, pos2pair):
         if best is not None:
             return best
     return None
+
+
+def dp_hint_candidates(h, text, lo, hi, pstart, pos2pair):
+    """尼鈔起字候選：正規化標點、夾注、二字模糊比對與詞頻降權。"""
+    note = h.startswith('注')
+    if note:
+        h = h[1:]
+    if h.startswith('問') and len(h) > 1:
+        pat = '問[：:]?\\s*' + re.escape(h[1:])
+    elif re.fullmatch(r'[一二三四五六七八九十]+問', h):
+        pat = re.escape(h[:-1]) + '[、，．.]?\\s*問'
+    else:
+        pat = re.escape(h)
+    exact = [(m, 100, False) for m in re.finditer(pat, text[lo:hi])]
+    ms = list(exact)
+    # 異體／形近字替換（僅單字，低權重），如 (知是) → 「如是」、(問巳) → 「問已」
+    for k, ch in enumerate(h):
+        alt = CONFUSABLE.get(ch)
+        if alt and alt != ch:
+            vh = h[:k] + alt + h[k + 1:]
+            vpat = ('問[：:]?\\s*' + re.escape(vh[1:])) if (vh.startswith('問') and len(vh) > 1) else re.escape(vh)
+            ms += [(m, 58, True) for m in re.finditer(vpat, text[lo:hi])]
+    if not ms:
+        return []
+    freq = max(1, len(exact))
+    out = []
+    for m, base, fuzzy in ms:
+        q = lo + m.start()
+        s = base - 10 * math.log(1 + freq)
+        if h in HIGH_FREQ:
+            s -= 18
+        pi = pos2pair(q)
+        boundary = False
+        if q == pstart[pi]:
+            s += 45; boundary = True
+        if q > 0 and text[q - 1] in '　':
+            s += 35; boundary = True
+        if q > 0 and text[q - 1] in '。；：！？':
+            s += 18; boundary = True
+        if q > 0 and text[q - 1] in '「『〔':
+            s += 20; boundary = True
+        if not boundary and (h in HIGH_FREQ or fuzzy):
+            s -= 25
+        # 夾注判定僅限同一段，避免跨段誤判
+        p_end = pstart[pi + 1] if pi + 1 < len(pstart) else len(text)
+        l = text.rfind('〔', pstart[pi], q)
+        r = text.find('〕', q, p_end)
+        in_note = l >= 0 and r >= 0 and r > l
+        at_note_start = in_note and text[l + 1:q] == ''
+        if note:
+            s += 60 if at_note_start else (20 if in_note else -140)
+        elif in_note:
+            s -= 60  # 去注正文流：一般起字不應落在夾注內
+        out.append((q, s, fuzzy, boundary))
+    return out
+
+
+class NicaoDP:
+    """章節內全序單調 DP：避免貪婪游標跳飛，結構科跟隨第一個有錨點後代。"""
+
+    def __init__(self, text, pstart, pos2pair, lo, hi, overrides=None, pindex=None):
+        self.text, self.pstart, self.pos2pair = text, pstart, pos2pair
+        self.lo, self.hi = lo, hi
+        self.overrides = overrides or {}
+        self.pindex = pindex or {}
+
+    def align(self, nodes, prefix=''):
+        flat = []
+        def walk(ns, path):
+            for i, n in enumerate(ns):
+                p = '%s/%d' % (path, i)
+                flat.append({'path': p, 't': clean_t(n['t']),
+                             'h': anchor(n['t'], 'paren'), 'own': None, 'c': []})
+                walk(n['c'], p)
+        walk(nodes, prefix)
+        # 只把有有效候選的科列入 DP 狀態序列
+        seq = []
+        cand_info = {}
+        for k, n in enumerate(flat):
+            cands = dp_hint_candidates(n['h'], self.text, self.lo, self.hi,
+                                       self.pstart, self.pos2pair) if n['h'] else []
+            if cands:
+                seq.append((k, cands))
+                cand_info[k] = {q: (fuzzy, boundary) for q, _s, fuzzy, boundary in cands}
+        # 狀態 {q 或 None: (score, prev_q)}；None 表示略過該科（重罰）
+        states = {None: (0.0, None)}
+        step_states = [states]
+        for k, cands in seq:
+            nxt = {}
+            best_skip, best_q = max((sp - 140.0, qp) for qp, (sp, _) in states.items())
+            nxt[None] = (best_skip, best_q)
+            for q, s, _fuzzy, _boundary in cands:
+                best, bp = -1e9, None
+                for qp, (sp, _) in states.items():
+                    if qp is None or qp <= q:
+                        v = sp + s - (0.025 * (q - qp) if qp is not None else 0)
+                        if v > best:
+                            best, bp = v, qp
+                if best > nxt.get(q, (-1e9, None))[0]:
+                    nxt[q] = (best, bp)
+            states = nxt
+            step_states.append(states)
+        # 回推 + 低信心標記（模糊／非句首／略過）
+        q = max(states, key=lambda k: states[k][0])
+        pos, warn = {}, {}
+        for j in range(len(seq) - 1, -1, -1):
+            k, cands = seq[j]
+            if q is not None:
+                pos[k] = q
+                fuzzy, boundary = cand_info[k].get(q, (False, False))
+                if fuzzy or not boundary:
+                    warn[k] = 'fuzzy' if fuzzy else 'non-boundary'
+            else:
+                warn[k] = 'unmatched'
+            q = None if q is None else step_states[j + 1][q][1]
+        for k, n in enumerate(flat):
+            n['own'] = pos.get(k)
+            n['pos'] = pos.get(k)
+            n['warn'] = warn.get(k, 'ok' if n['h'] else 'no-hint')
+        # 無起字葉科先驗（牒篇名／開章／分門／總標），不靠子科猜
+        for n in flat:
+            if '牒篇名' in n['t']:
+                n['pos'] = self.lo
+            elif '開章' in n['t'] or '分門' in n['t']:
+                p0, p1 = self.pos2pair(self.lo), self.pos2pair(self.hi - 1)
+                for pi in range(p0, p1 + 1):
+                    e = self.pstart[pi + 1] if pi + 1 < len(self.pstart) else len(self.text)
+                    if '大門' in self.text[self.pstart[pi]:e]:
+                        n['pos'] = self.pstart[pi]
+                        break
+            elif '總標' in n['t']:
+                p0, p1 = self.pos2pair(self.lo), self.pos2pair(self.hi - 1)
+                for pi in range(p0, p1 + 1):
+                    e = self.pstart[pi + 1] if pi + 1 < len(self.pstart) else len(self.text)
+                    if '就中' in self.text[self.pstart[pi]:e]:
+                        n['pos'] = self.pstart[pi]
+                        break
+        # 人工硬錨點 overrides.json（科判 path → {stem, ord, off}）
+        if self.overrides:
+            for n in flat:
+                ov = self.overrides.get(n['path'])
+                if ov:
+                    for pi in range(self.pos2pair(self.lo), self.pos2pair(self.hi - 1) + 1):
+                        p = self.pindex.get(pi)
+                        if p and p['stem'] == ov['stem'] and p['ord'] == ov['ord']:
+                            n['pos'] = self.pstart[pi] + ov.get('off', 0)
+                            n['warn'] = 'override'
+                            break
+        # 由底而上：純父結構科繼承第一個子科位置
+        by_parent = {}
+        for i, n in enumerate(flat):
+            by_parent.setdefault(n['path'].rsplit('/', 1)[0], []).append(i)
+        for i in range(len(flat) - 1, -1, -1):
+            n = flat[i]
+            kids = by_parent.get(n['path'], [])
+            ds = [flat[c]['pos'] for c in kids if flat[c]['pos'] is not None]
+            if ds:
+                n['pos'] = min([n['own']] + ds if n['own'] is not None else ds)
+        # 無起字葉科夾縫規則：落在前後已錨定葉科之間唯一未佔用段落
+        p0, p1 = self.pos2pair(self.lo), self.pos2pair(self.hi - 1)
+        used_pairs = {self.pos2pair(n['pos']) for n in flat if n['pos'] is not None}
+        for i, n in enumerate(flat):
+            if n['pos'] is not None:
+                continue
+            prev_p = max([self.pos2pair(flat[c]['pos']) for c in range(i)
+                          if flat[c]['pos'] is not None] or [p0])
+            next_p = min([self.pos2pair(flat[c]['pos']) for c in range(i + 1, len(flat))
+                          if flat[c]['pos'] is not None] or [p1])
+            gaps = [pi for pi in range(prev_p, next_p + 1) if pi not in used_pairs]
+            n['pos'] = self.pstart[gaps[0]] if len(gaps) == 1 else (
+                self.pstart[next_p] if next_p <= p1 else self.lo)
+        # 強制全章節單調不回頭
+        prev = self.lo
+        for i, n in enumerate(flat):
+            n['pos'] = min(max(n['pos'], prev), self.hi - 1)
+            prev = n['pos']
+        return flat
 
 
 def main():
@@ -167,7 +361,7 @@ def main():
             o = re.search(r'<div class="o[^"]*">(.*?)</div></div><div class="t">', c, re.S)
             s = re.sub(r'^【[^】]+】', '', txt(o.group(1))) if o else ''
             idm = re.search(r'id="([^"]+)"', c[:120])
-            pairs.append({'stem': stem, 'ord': j,
+            pairs.append({'stem': stem, 'ord': j, 'idx': len(pairs),
                           'id': idm.group(1) if idm else '', 'o': s})
     pstart, text = [], ''
     for p in pairs:
@@ -193,9 +387,9 @@ def main():
         hi = end if (b0 is None or b0 >= len(idx)) else pstart[idx[b0]]
         return lo, hi
 
-    def align(nodes, lo, hi, out, state, prefix, offset=0):
+    def align_old(nodes, lo, hi, out, state, prefix, offset=0):
         for i, n in enumerate(nodes):
-            rec = {'t': n['t'], 'own': None, 'c': [],
+            rec = {'t': clean_t(n['t']), 'own': None, 'c': [],
                    'path': '%s/%d' % (prefix, offset + i)}
             out.append(rec)
             h = anchor(n['t'], cfg['anchor'])
@@ -204,10 +398,10 @@ def main():
                 if q is not None:
                     rec['own'] = q
                     state[0] = q + 1 if len(h) == 1 else q
-            align(n['c'], lo, hi, rec['c'], state, rec['path'])
+            align_old(n['c'], lo, hi, rec['c'], state, rec['path'])
 
-    def resolve(rec, parent_pos):
-        cps = [resolve(c, parent_pos) for c in rec['c']]
+    def resolve_old(rec, parent_pos):
+        cps = [resolve_old(c, parent_pos) for c in rec['c']]
         if rec['own'] is not None:
             rec['pos'] = min([rec['own']] + [p for p in cps if p is not None])
         elif cps:
@@ -224,40 +418,73 @@ def main():
             flatten(n['c'], out)
         return out
 
-    results = []
+    ov_path = os.path.join(B, '定稿', a.book + '_kepan_overrides.json')
+    overrides = (json.load(io.open(ov_path, encoding='utf-8'))
+                 if os.path.exists(ov_path) else {})
+    pindex = {p['idx']: p for p in pairs}
+    results, warnings = [], []
     for stem, a0, b0, items in cfg['groups']:
         lo, hi = scope(stem, a0, b0)
-        subtrees = []
-        for item in items:
-            label, node_path = item[0], item[1]
-            lo_i, hi_i = (item[2], item[3]) if len(item) >= 4 else (0, None)
-            node = get_node(roots, node_path)
-            subtrees.append((label, node['c'][lo_i:hi_i], node_path, lo_i))
-        tree = []
-        state = [lo]
-        for label, nodes, prefix, offset in subtrees:
-            align(nodes, lo, hi, tree, state, prefix, offset)
-        for r in tree:
-            resolve(r, lo)
-        flat = flatten(tree)
-        prev = lo
-        for r in flat:
-            r['pos'] = min(max(r['pos'], prev), hi - 1)
-            prev = r['pos']
+        if cfg['anchor'] == 'paren':
+            tree = []
+            for item in items:
+                label, node_path = item[0], item[1]
+                lo_i, hi_i = (item[2], item[3]) if len(item) >= 4 else (0, None)
+                node = get_node(roots, node_path)
+                tree.extend(NicaoDP(text, pstart, pos2pair, lo, hi,
+                                    overrides, pindex)
+                            .align(node['c'][lo_i:hi_i], node_path))
+            flat = tree
+        else:
+            subtrees = []
+            for item in items:
+                label, node_path = item[0], item[1]
+                lo_i, hi_i = (item[2], item[3]) if len(item) >= 4 else (0, None)
+                node = get_node(roots, node_path)
+                subtrees.append((label, node['c'][lo_i:hi_i], node_path, lo_i))
+            tree = []
+            state = [lo]
+            for label, nodes, prefix, offset in subtrees:
+                align_old(nodes, lo, hi, tree, state, prefix, offset)
+            for r in tree:
+                resolve_old(r, lo)
+            flat = flatten(tree)
+            prev = lo
+            for r in flat:
+                r['pos'] = min(max(r['pos'], prev), hi - 1)
+                prev = r['pos']
         for r in flat:
             p = pairs[pos2pair(r['pos'])]
+            off = max(0, r['pos'] - pstart[p['idx']])
+            aid = 'kp-%s-%d' % (a.book, len(results))
             results.append({'block': r['path'].split('/')[0], 'path': r['path'],
-                            '_aid': 'kp-%s-%d' % (a.book, len(results)),
+                            '_aid': aid,
                             't': r['t'], 'depth': r['path'].count('/'),
-                            'stem': p['stem'], 'ord': p['ord'], 'id': p['id'],
-                            'anchored': r['own'] is not None})
+                            'stem': p['stem'], 'ord': p['ord'], 'off': off,
+                            'id': p['id'], 'anchored': r['own'] is not None,
+                            'warn': r.get('warn', '')})
+            if r.get('warn') in ('fuzzy', 'non-boundary', 'unmatched'):
+                warnings.append({'path': r['path'], '_aid': aid, 't': r['t'],
+                                 'stem': p['stem'], 'ord': p['ord'], 'off': off,
+                                 'why': r['warn']})
 
     out = os.path.join(B, cfg['align'])
     io.open(out, 'w', encoding='utf-8', newline='\n').write(
         json.dumps(results, ensure_ascii=False, indent=1) + '\n')
-    print('%s 科判對位：%d 科（有錨點 %d）→ %d 段，寫入 %s'
+    if cfg['anchor'] == 'paren':
+        wpath = os.path.join(B, '定稿', a.book + '_kepan_warnings.json')
+        io.open(wpath, 'w', encoding='utf-8', newline='\n').write(
+            json.dumps(warnings, ensure_ascii=False, indent=1) + '\n')
+        print('低信心警示 %d 科（fuzzy %d／非句首 %d／未配 %d）→ %s'
+              % (len(warnings),
+                 sum(1 for w in warnings if w['why'] == 'fuzzy'),
+                 sum(1 for w in warnings if w['why'] == 'non-boundary'),
+                 sum(1 for w in warnings if w['why'] == 'unmatched'),
+                 os.path.relpath(wpath, B)))
+    print('%s 科判對位：%d 科（有錨點 %d）→ %d 段，段內嵌科 %d，寫入 %s'
           % (a.book, len(results), sum(1 for r in results if r['anchored']),
-             len(pairs), os.path.relpath(out, B)))
+             len(pairs), sum(1 for r in results if r['off'] > 0),
+             os.path.relpath(out, B)))
 
 
 if __name__ == '__main__':

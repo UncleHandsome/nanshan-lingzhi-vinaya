@@ -36,6 +36,7 @@ BOOK_TITLES = {
 }
 MAIN_OPEN = '<main id="main" tabindex="-1">'
 PAGER_RE = re.compile(r'<nav class="pager"[^>]*>.*?</nav>', re.S)
+VOLNAV_RE = re.compile(r'<nav class="tb-volnav"[^>]*>.*?</nav>', re.S)
 H1_RE = re.compile(r'<h1>.*?</h1>', re.S)
 TITLE_RE = re.compile(r'<title>.*?</title>', re.S)
 DESC_RE = re.compile(r'<meta name="description" content="[^"]*">')
@@ -221,11 +222,49 @@ def dedupe_pair_blocks(main, seen):
     return ''.join(out), dropped
 
 
+def fix_volnav(book):
+    """卷頁已退役：篇頁頂部分卷導覽只顯示本篇所屬卷名，不殘留失效的卷頁連結。
+
+    split_by_section.py 會把最後一卷的 tb-volnav 複製到所有篇頁，
+    造成尼鈔 p011–p014 等篇誤顯示「卷下」。此函式依 pian_volume_map.json 校正。
+    """
+    pv = json.load(io.open(os.path.join(DOCS, 'pian_volume_map.json'),
+                           encoding='utf-8')).get(book, [])
+    vol_of = {e['stem']: (e.get('vols') or [''])[0] for e in pv}
+    d = os.path.join(DOCS, book)
+    if not os.path.isdir(d):
+        return 0
+    n = 0
+    for f in sorted(os.listdir(d)):
+        m = re.match(r'^(p\d{3})\.html$', f)
+        if not m:
+            continue
+        vol = vol_of.get(m.group(1))
+        if not vol:
+            continue
+        p = os.path.join(d, f)
+        t = read(p)
+        new = VOLNAV_RE.sub(
+            '<nav class="tb-volnav" aria-label="分卷導覽">'
+            '<span class="tb-volcur" aria-current="page">%s</span></nav>' % esc(vol),
+            t, count=1)
+        if new != t:
+            write(p, new)
+            n += 1
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--book', action='append')
+    ap.add_argument('--fix-volnav', action='store_true',
+                    help='只依 pian_volume_map.json 校正篇頁頂部分卷導覽')
     args = ap.parse_args()
     books = args.book or FLAT_BOOKS
+    if args.fix_volnav:
+        for book in books:
+            print('%s 分卷導覽校正 %d 頁' % (book, fix_volnav(book)))
+        return
 
     nav = json.load(io.open(NAV, encoding='utf-8'))
     bookmap = {b['out']: b for b in nav.get('books', [])}
@@ -380,6 +419,7 @@ def main():
         nb.pop('vols', None)
         nb['title'] = title
         nb['chapters'] = [[r['sid'], r['label'], r['stem']] for r in rows]
+        fix_volnav(book)
         print('%s：%d 章節頁、%d 段（原 %d 篇頁）'
               % (book, len(rows), total_pairs, len(entries)))
 

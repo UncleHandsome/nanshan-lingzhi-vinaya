@@ -64,8 +64,34 @@ def div_end(t, start):
     return len(t)
 
 
+def strip_kp_inline(s):
+    """移除含巢狀 span 的 `.kp-inline` 段內嵌科標記（平衡tag，不可用非貪婪正則）。"""
+    out, i = [], 0
+    while True:
+        j = s.find('<span class="kp-inline"', i)
+        if j < 0:
+            out.append(s[i:])
+            break
+        out.append(s[i:j])
+        depth, k = 0, j
+        while k < len(s):
+            m = re.search(r'<span\b|</span>', s[k:])
+            if not m:
+                break
+            depth += 1 if m.group(0).startswith('<span') else -1
+            k += m.end()
+            if depth == 0:
+                break
+        i = k
+    return ''.join(out)
+
+
 def strip_text(inner):
-    """把 pair 內的 HTML 轉成純文字：<br> 當換行，去標籤、還原實體。"""
+    """把 pair 內的 HTML 轉成純文字：<br> 當換行，去標籤、還原實體。
+
+    段內嵌科 `.kp-inline` 是科判標記，不屬底本原文，須先排除以免污染搜尋索引。
+    """
+    inner = strip_kp_inline(inner)
     s = re.sub(r'<br\s*/?>', '\n', inner)
     s = re.sub(r'<[^>]+>', '', s)
     return html.unescape(s).strip()

@@ -1,0 +1,2063 @@
+[
+ {
+  "path": "n00/0/0",
+  "_aid": "kp-nicao-0",
+  "t": "初標鈔題(四分)",
+  "stem": "p001",
+  "ord": 2,
+  "off": 10,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n00/1/1/1/0/1/1/0/0/1",
+  "_aid": "kp-nicao-24",
+  "t": "二據二論辨(大智)",
+  "stem": "p002",
+  "ord": 5,
+  "off": 35,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n00/1/1/1/0/1/1/0/1/1",
+  "_aid": "kp-nicao-27",
+  "t": "二引兩論(成實)",
+  "stem": "p002",
+  "ord": 8,
+  "off": 38,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n00/1/1/1/0/1/1/1/1/1",
+  "_aid": "kp-nicao-32",
+  "t": "二引異部(十誦)",
+  "stem": "p002",
+  "ord": 14,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n02/1/1/1/1/1/0/1",
+  "_aid": "kp-nicao-86",
+  "t": "二辨界形(見論)",
+  "stem": "p004",
+  "ord": 6,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n03/1/1/0/2",
+  "_aid": "kp-nicao-122",
+  "t": "三翻辨華梵(西傳)",
+  "stem": "p005",
+  "ord": 4,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n03/1/1/0/3",
+  "_aid": "kp-nicao-123",
+  "t": "四作相義通(五分)",
+  "stem": "p005",
+  "ord": 5,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n03/1/1/2/1",
+  "_aid": "kp-nicao-131",
+  "t": "二結簡淨穢(義云)",
+  "stem": "p005",
+  "ord": 8,
+  "off": 143,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n04/1/1/0/0/1",
+  "_aid": "kp-nicao-139",
+  "t": "二本宗自列相(此律)",
+  "stem": "p006",
+  "ord": 5,
+  "off": 24,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n06/1/1/0",
+  "_aid": "kp-nicao-176",
+  "t": "初釋名(第一)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/1/0",
+  "_aid": "kp-nicao-178",
+  "t": "初推功離苦(第二)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/1/1",
+  "_aid": "kp-nicao-179",
+  "t": "二制聽和合(五百)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/1/2",
+  "_aid": "kp-nicao-180",
+  "t": "三立法請師(次請)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/1/3",
+  "_aid": "kp-nicao-181",
+  "t": "四嚴地施座(清淨)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/1/4",
+  "_aid": "kp-nicao-182",
+  "t": "五辭親革俗(欲出)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/1/5",
+  "_aid": "kp-nicao-183",
+  "t": "六說法披剃(入道)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/1/6",
+  "_aid": "kp-nicao-184",
+  "t": "七禮慶悅情(度人)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/2/0",
+  "_aid": "kp-nicao-186",
+  "t": "初集僧和白(第三)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/2/1/0",
+  "_aid": "kp-nicao-188",
+  "t": "初受前方便(五分)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/2/1/1",
+  "_aid": "kp-nicao-189",
+  "t": "二正受說相(我某)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/2/1/2",
+  "_aid": "kp-nicao-190",
+  "t": "三別示餘法(既知)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/3/0",
+  "_aid": "kp-nicao-192",
+  "t": "初受捨衣法(第四)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/3/1",
+  "_aid": "kp-nicao-193",
+  "t": "二受捨鉢法(受鉢)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/4",
+  "_aid": "kp-nicao-194",
+  "t": "五說淨(第五)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/5",
+  "_aid": "kp-nicao-195",
+  "t": "六捨墮(第六)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/6/0",
+  "_aid": "kp-nicao-197",
+  "t": "初示通別二說(第二)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "unmatched"
+ },
+ {
+  "path": "n06/1/1/6/1/0",
+  "_aid": "kp-nicao-199",
+  "t": "初明五德(愛道)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 76,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n06/1/1/6/1/1",
+  "_aid": "kp-nicao-200",
+  "t": "二辨十數(僧祇)",
+  "stem": "p008",
+  "ord": 48,
+  "off": 260,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n06/1/1/9/0/1",
+  "_aid": "kp-nicao-207",
+  "t": "二四人已下對首法(對首)",
+  "stem": "p008",
+  "ord": 53,
+  "off": 10,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n06/1/1/9/1",
+  "_aid": "kp-nicao-208",
+  "t": "二示受誦賞罰(母論)",
+  "stem": "p008",
+  "ord": 55,
+  "off": 23,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n07/1/1/4/0/1",
+  "_aid": "kp-nicao-220",
+  "t": "二十八法(僧祇)",
+  "stem": "p009",
+  "ord": 17,
+  "off": 183,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n09/1/1/1/1/0/1/1",
+  "_aid": "kp-nicao-256",
+  "t": "二問師名義(問何)",
+  "stem": "p011",
+  "ord": 10,
+  "off": 4,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n09/1/1/1/1/0/1/2/0",
+  "_aid": "kp-nicao-258",
+  "t": "初選德攝人(僧祇)",
+  "stem": "p011",
+  "ord": 11,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n09/1/1/1/1/4/1/1/1",
+  "_aid": "kp-nicao-271",
+  "t": "二問遮(問巳)",
+  "stem": "p011",
+  "ord": 53,
+  "off": 0,
+  "why": "fuzzy"
+ },
+ {
+  "path": "n09/1/1/1/1/9/0",
+  "_aid": "kp-nicao-278",
+  "t": "初標結導發上心(第十)",
+  "stem": "p011",
+  "ord": 77,
+  "off": 15,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n09/1/1/1/1/9/1",
+  "_aid": "kp-nicao-279",
+  "t": "二引論證持優劣(智度)",
+  "stem": "p011",
+  "ord": 80,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n09/1/1/1/1/9/4",
+  "_aid": "kp-nicao-282",
+  "t": "五秉法授體記時(知是)",
+  "stem": "p011",
+  "ord": 89,
+  "off": 0,
+  "why": "fuzzy"
+ },
+ {
+  "path": "n09/1/1/3/2",
+  "_aid": "kp-nicao-309",
+  "t": "三義設餘行(義云)",
+  "stem": "p011",
+  "ord": 127,
+  "off": 170,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n09/1/1/4/1",
+  "_aid": "kp-nicao-312",
+  "t": "二婆論通餘人(婆論)",
+  "stem": "p011",
+  "ord": 128,
+  "off": 98,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n12/1/1/5/1",
+  "_aid": "kp-nicao-354",
+  "t": "二問答(問但)",
+  "stem": "p014",
+  "ord": 9,
+  "off": 198,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n14/1/1/4/0/0",
+  "_aid": "kp-nicao-403",
+  "t": "初問客來說儀(第五)",
+  "stem": "p016",
+  "ord": 49,
+  "off": 30,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n14/1/1/5/0/1",
+  "_aid": "kp-nicao-411",
+  "t": "二眾主告示(若眾)",
+  "stem": "p016",
+  "ord": 62,
+  "off": 70,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n16/1/1/0/1",
+  "_aid": "kp-nicao-449",
+  "t": "二私緣通塞(僧祇)",
+  "stem": "p018",
+  "ord": 2,
+  "off": 103,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n16/1/1/5/2",
+  "_aid": "kp-nicao-463",
+  "t": "三示過(僧祇)",
+  "stem": "p018",
+  "ord": 9,
+  "off": 161,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n17/1/1/4/1",
+  "_aid": "kp-nicao-478",
+  "t": "二顯差二所以(五分)",
+  "stem": "p019",
+  "ord": 15,
+  "off": 151,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n18/1/1/4/1",
+  "_aid": "kp-nicao-505",
+  "t": "二他部幾諫二師(僧祇)",
+  "stem": "p020",
+  "ord": 6,
+  "off": 228,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n18/1/1/5/1",
+  "_aid": "kp-nicao-508",
+  "t": "二隨師法(見論)",
+  "stem": "p020",
+  "ord": 7,
+  "off": 246,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n18/1/1/11/1",
+  "_aid": "kp-nicao-522",
+  "t": "二料簡去住(十誦)",
+  "stem": "p020",
+  "ord": 25,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/0/2",
+  "_aid": "kp-nicao-534",
+  "t": "三慢毀招殃(五百)",
+  "stem": "p021",
+  "ord": 8,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/0/3",
+  "_aid": "kp-nicao-535",
+  "t": "四翻辨眾號(地持)",
+  "stem": "p021",
+  "ord": 12,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/1/2/0",
+  "_aid": "kp-nicao-540",
+  "t": "初兩如獲福(敬福)",
+  "stem": "p021",
+  "ord": 23,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/3/1/1",
+  "_aid": "kp-nicao-551",
+  "t": "二引二典修敬(大悲)",
+  "stem": "p021",
+  "ord": 43,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/4/1",
+  "_aid": "kp-nicao-554",
+  "t": "二明上下坐儀(僧祇)",
+  "stem": "p021",
+  "ord": 45,
+  "off": 135,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/5/1/0/0",
+  "_aid": "kp-nicao-559",
+  "t": "初三法品式(智度)",
+  "stem": "p021",
+  "ord": 46,
+  "off": 49,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/5/1/0/1",
+  "_aid": "kp-nicao-560",
+  "t": "二禮繞如非(五分)",
+  "stem": "p021",
+  "ord": 47,
+  "off": 44,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/5/1/1",
+  "_aid": "kp-nicao-561",
+  "t": "二語受離過(僧祇)",
+  "stem": "p021",
+  "ord": 53,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/6/0/1",
+  "_aid": "kp-nicao-565",
+  "t": "二慶喜遭謫(母論)",
+  "stem": "p021",
+  "ord": 59,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/6/0/2",
+  "_aid": "kp-nicao-566",
+  "t": "三推不開意(見論)",
+  "stem": "p021",
+  "ord": 65,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/6/1/1",
+  "_aid": "kp-nicao-569",
+  "t": "二別陳(中含)",
+  "stem": "p021",
+  "ord": 72,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/8/1",
+  "_aid": "kp-nicao-574",
+  "t": "二明醫治(見論)",
+  "stem": "p021",
+  "ord": 83,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/8/2",
+  "_aid": "kp-nicao-575",
+  "t": "三辨餘術(五分)",
+  "stem": "p021",
+  "ord": 86,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n19/1/1/9/1",
+  "_aid": "kp-nicao-579",
+  "t": "二示所呼(僧祇)",
+  "stem": "p021",
+  "ord": 91,
+  "off": 52,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n20/1/0/0/0/1",
+  "_aid": "kp-nicao-586",
+  "t": "二通示戒數(尼總)",
+  "stem": "p022",
+  "ord": 1,
+  "off": 21,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n20/1/0/0/1/1/0/1/0/1/3/1/0",
+  "_aid": "kp-nicao-610",
+  "t": "初二寶唯塞(寶梁)",
+  "stem": "p022",
+  "ord": 8,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n20/1/0/0/1/1/0/1/0/1/3/1/1",
+  "_aid": "kp-nicao-611",
+  "t": "二僧物通塞(五百)",
+  "stem": "p022",
+  "ord": 10,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n20/1/0/0/1/1/0/1/0/1/8/1",
+  "_aid": "kp-nicao-621",
+  "t": "二給病僕法(十誦)",
+  "stem": "p022",
+  "ord": 22,
+  "off": 167,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n20/1/0/0/1/1/0/1/0/1/9/1",
+  "_aid": "kp-nicao-624",
+  "t": "二寄借破損(十誦)",
+  "stem": "p022",
+  "ord": 25,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n20/1/0/0/1/1/0/1/0/1/9/3",
+  "_aid": "kp-nicao-626",
+  "t": "四未抄持出(僧祇)",
+  "stem": "p022",
+  "ord": 28,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n20/1/0/0/1/1/0/1/0/1/9/4",
+  "_aid": "kp-nicao-627",
+  "t": "五自他輸稅(僧祇)",
+  "stem": "p022",
+  "ord": 28,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n20/1/0/0/1/1/0/1/0/1/9/5",
+  "_aid": "kp-nicao-628",
+  "t": "六狂施不得(伽論)",
+  "stem": "p022",
+  "ord": 36,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n20/1/0/0/1/2/1/1/0",
+  "_aid": "kp-nicao-639",
+  "t": "初引文(十誦)",
+  "stem": "p022",
+  "ord": 40,
+  "off": 239,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n20/1/0/0/1/4/1/0/0/0",
+  "_aid": "kp-nicao-651",
+  "t": "初引文辨覆藏(十誦)",
+  "stem": "p022",
+  "ord": 48,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n20/1/0/0/1/4/1/0/1",
+  "_aid": "kp-nicao-653",
+  "t": "二對異眾不成(十誦)",
+  "stem": "p022",
+  "ord": 53,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n21/1/2/1",
+  "_aid": "kp-nicao-674",
+  "t": "二別示第一(十誦)",
+  "stem": "p022",
+  "ord": 59,
+  "off": 52,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n21/1/4/1",
+  "_aid": "kp-nicao-695",
+  "t": "二引文定犯(僧祇)",
+  "stem": "p022",
+  "ord": 74,
+  "off": 54,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n21/1/6/1/0/1",
+  "_aid": "kp-nicao-704",
+  "t": "二引論(婆論)",
+  "stem": "p022",
+  "ord": 85,
+  "off": 40,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n22/1/1/1/0",
+  "_aid": "kp-nicao-722",
+  "t": "初列相通制(寶是)",
+  "stem": "p022",
+  "ord": 87,
+  "off": 26,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n22/1/1/1/1/3",
+  "_aid": "kp-nicao-727",
+  "t": "四奴婢(第四)",
+  "stem": "p022",
+  "ord": 92,
+  "off": 7,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n22/1/3/1/0/0",
+  "_aid": "kp-nicao-739",
+  "t": "初語易成淨(十誦)",
+  "stem": "p022",
+  "ord": 107,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n22/1/3/1/0/1",
+  "_aid": "kp-nicao-740",
+  "t": "二還使如非(十誦)",
+  "stem": "p022",
+  "ord": 107,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n22/1/3/1/1",
+  "_aid": "kp-nicao-741",
+  "t": "二彰損(五百)",
+  "stem": "p022",
+  "ord": 116,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n22/1/4/1/1",
+  "_aid": "kp-nicao-746",
+  "t": "二辨餘物(五分)",
+  "stem": "p022",
+  "ord": 122,
+  "off": 132,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n22/1/8/1",
+  "_aid": "kp-nicao-758",
+  "t": "二一四別示(十誦)",
+  "stem": "p022",
+  "ord": 126,
+  "off": 46,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1",
+  "_aid": "kp-nicao-760",
+  "t": "二別舉隨明(百一)",
+  "stem": "p022",
+  "ord": 127,
+  "off": 18,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/9/1/0/0/1",
+  "_aid": "kp-nicao-794",
+  "t": "二對種分淨(僧祇)",
+  "stem": "p022",
+  "ord": 129,
+  "off": 126,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/9/1/1",
+  "_aid": "kp-nicao-796",
+  "t": "二示開(見論)",
+  "stem": "p022",
+  "ord": 145,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/17/1/0",
+  "_aid": "kp-nicao-821",
+  "t": "初能授是非(見論)",
+  "stem": "p022",
+  "ord": 154,
+  "off": 11,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/40/1/0",
+  "_aid": "kp-nicao-894",
+  "t": "初定犯相(婆論)",
+  "stem": "p022",
+  "ord": 176,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/40/1/1/0",
+  "_aid": "kp-nicao-896",
+  "t": "初示收舉(此律)",
+  "stem": "p022",
+  "ord": 176,
+  "off": 30,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/40/1/1/1",
+  "_aid": "kp-nicao-897",
+  "t": "二明捨遺(僧祇)",
+  "stem": "p022",
+  "ord": 177,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/40/1/1/3",
+  "_aid": "kp-nicao-899",
+  "t": "四彰取受(僧祇)",
+  "stem": "p022",
+  "ord": 181,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/41/1/0/0",
+  "_aid": "kp-nicao-904",
+  "t": "初引文示白法(十誦)",
+  "stem": "p022",
+  "ord": 183,
+  "off": 48,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/43/1/1",
+  "_aid": "kp-nicao-914",
+  "t": "二彰開離過(僧祇)",
+  "stem": "p022",
+  "ord": 185,
+  "off": 159,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/44/1/0",
+  "_aid": "kp-nicao-918",
+  "t": "初簡示(母論)",
+  "stem": "p022",
+  "ord": 186,
+  "off": 28,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/44/1/1",
+  "_aid": "kp-nicao-919",
+  "t": "二雜明(剃髮)",
+  "stem": "p022",
+  "ord": 186,
+  "off": 260,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/52/1",
+  "_aid": "kp-nicao-943",
+  "t": "二文義定制聽(五分)",
+  "stem": "p022",
+  "ord": 194,
+  "off": 56,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/57/1",
+  "_aid": "kp-nicao-958",
+  "t": "二引律通釋(五分)",
+  "stem": "p022",
+  "ord": 198,
+  "off": 40,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/65/1",
+  "_aid": "kp-nicao-982",
+  "t": "二示文義判誡(十誦)",
+  "stem": "p022",
+  "ord": 206,
+  "off": 49,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/67/1",
+  "_aid": "kp-nicao-988",
+  "t": "二約文義消歎(五分)",
+  "stem": "p022",
+  "ord": 208,
+  "off": 59,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/69/1/0",
+  "_aid": "kp-nicao-995",
+  "t": "初正辨制開(十誦)",
+  "stem": "p022",
+  "ord": 210,
+  "off": 34,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/69/1/1",
+  "_aid": "kp-nicao-996",
+  "t": "二義評傷歎(義云)",
+  "stem": "p022",
+  "ord": 210,
+  "off": 113,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/72/1",
+  "_aid": "kp-nicao-1005",
+  "t": "二委示聽否(十誦)",
+  "stem": "p022",
+  "ord": 214,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/73/1",
+  "_aid": "kp-nicao-1008",
+  "t": "二引論通解(婆論)",
+  "stem": "p022",
+  "ord": 217,
+  "off": 46,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/84/1",
+  "_aid": "kp-nicao-1041",
+  "t": "二示緣(具三)",
+  "stem": "p022",
+  "ord": 228,
+  "off": 9,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/86/1",
+  "_aid": "kp-nicao-1047",
+  "t": "二列緣(具三)",
+  "stem": "p022",
+  "ord": 230,
+  "off": 8,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/89/1",
+  "_aid": "kp-nicao-1056",
+  "t": "二列緣(具四)",
+  "stem": "p022",
+  "ord": 233,
+  "off": 5,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/90/1",
+  "_aid": "kp-nicao-1059",
+  "t": "二引律示相指前(五分)",
+  "stem": "p022",
+  "ord": 234,
+  "off": 47,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/92/1",
+  "_aid": "kp-nicao-1065",
+  "t": "二二律定犯(十誦)",
+  "stem": "p022",
+  "ord": 236,
+  "off": 52,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/95/1",
+  "_aid": "kp-nicao-1074",
+  "t": "二示相開得(五分)",
+  "stem": "p022",
+  "ord": 239,
+  "off": 11,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/98/1",
+  "_aid": "kp-nicao-1083",
+  "t": "二引文定犯(十誦)",
+  "stem": "p022",
+  "ord": 242,
+  "off": 36,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n23/1/99/1",
+  "_aid": "kp-nicao-1086",
+  "t": "二制意(制意)",
+  "stem": "p022",
+  "ord": 243,
+  "off": 10,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n28/1/1/0/1",
+  "_aid": "kp-nicao-1096",
+  "t": "二辨廢(若法)",
+  "stem": "p023",
+  "ord": 3,
+  "off": 109,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n28/1/1/1/1",
+  "_aid": "kp-nicao-1099",
+  "t": "二別明知事(寶梁)",
+  "stem": "p023",
+  "ord": 10,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n28/1/1/2/0/0/1",
+  "_aid": "kp-nicao-1105",
+  "t": "二局道治(涅槃)",
+  "stem": "p023",
+  "ord": 16,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n28/1/1/2/0/1/1",
+  "_aid": "kp-nicao-1108",
+  "t": "二知解離過(有知)",
+  "stem": "p023",
+  "ord": 24,
+  "off": 20,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n28/1/1/3/0/1/1/0/0/1",
+  "_aid": "kp-nicao-1125",
+  "t": "二寶梁(寶梁)",
+  "stem": "p023",
+  "ord": 44,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n28/1/1/3/0/1/1/0/0/2",
+  "_aid": "kp-nicao-1126",
+  "t": "三本行(本行)",
+  "stem": "p023",
+  "ord": 46,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n28/1/1/3/0/1/1/0/0/3",
+  "_aid": "kp-nicao-1127",
+  "t": "四佛藏(佛藏)",
+  "stem": "p023",
+  "ord": 47,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n28/1/1/3/0/1/1/0/1",
+  "_aid": "kp-nicao-1128",
+  "t": "二合引律論(五分)",
+  "stem": "p023",
+  "ord": 48,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n28/1/1/3/0/1/1/1/0",
+  "_aid": "kp-nicao-1130",
+  "t": "初鳴稚各集(若大)",
+  "stem": "p023",
+  "ord": 50,
+  "off": 65,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n28/1/1/3/0/1/1/1/1",
+  "_aid": "kp-nicao-1131",
+  "t": "二受食遮偏(僧祇)",
+  "stem": "p023",
+  "ord": 54,
+  "off": 1,
+  "why": "fuzzy"
+ },
+ {
+  "path": "n28/1/1/4/1/1/1",
+  "_aid": "kp-nicao-1139",
+  "t": "二懷非無咎(見論)",
+  "stem": "p023",
+  "ord": 61,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n29/1/1/2/1/0/0",
+  "_aid": "kp-nicao-1156",
+  "t": "初示儀(若欲)",
+  "stem": "p024",
+  "ord": 4,
+  "off": 33,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n29/1/1/2/1/0/2",
+  "_aid": "kp-nicao-1158",
+  "t": "三問和(律師)",
+  "stem": "p024",
+  "ord": 5,
+  "off": 71,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n29/1/1/5/0/2",
+  "_aid": "kp-nicao-1168",
+  "t": "三約人雜辨(十誦)",
+  "stem": "p024",
+  "ord": 20,
+  "off": 15,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n29/1/1/8/1",
+  "_aid": "kp-nicao-1176",
+  "t": "二淨一通成(僧祇)",
+  "stem": "p024",
+  "ord": 34,
+  "off": 8,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n30/1/1/0/0",
+  "_aid": "kp-nicao-1183",
+  "t": "初時藥(第一)",
+  "stem": "p025",
+  "ord": 15,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "n30/1/1/1/0",
+  "_aid": "kp-nicao-1188",
+  "t": "初標分(第二)",
+  "stem": "p025",
+  "ord": 15,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "n30/1/1/2/0",
+  "_aid": "kp-nicao-1191",
+  "t": "初時食(第三)",
+  "stem": "p025",
+  "ord": 15,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "n30/1/1/2/1",
+  "_aid": "kp-nicao-1192",
+  "t": "二非時(二受)",
+  "stem": "p025",
+  "ord": 15,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "n31/1/1/0/0/1/0/0/1",
+  "_aid": "kp-nicao-1211",
+  "t": "二受別請過多(比丘)",
+  "stem": "p026",
+  "ord": 3,
+  "off": 37,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/0/0/1/0/1",
+  "_aid": "kp-nicao-1212",
+  "t": "二簡人(五分)",
+  "stem": "p026",
+  "ord": 7,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/0/0/1/1/0",
+  "_aid": "kp-nicao-1214",
+  "t": "初標示(十誦)",
+  "stem": "p026",
+  "ord": 9,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/0/1",
+  "_aid": "kp-nicao-1220",
+  "t": "二作四相(婆論)",
+  "stem": "p026",
+  "ord": 15,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/1/0/1",
+  "_aid": "kp-nicao-1224",
+  "t": "二受訃雜相(僧祇)",
+  "stem": "p026",
+  "ord": 21,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/1/0/2",
+  "_aid": "kp-nicao-1225",
+  "t": "三佐給請家(僧祇)",
+  "stem": "p026",
+  "ord": 24,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/1/1",
+  "_aid": "kp-nicao-1226",
+  "t": "二示下眾(見論)",
+  "stem": "p026",
+  "ord": 25,
+  "off": 18,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/4/0/0/2",
+  "_aid": "kp-nicao-1240",
+  "t": "三師資表敬(五百)",
+  "stem": "p026",
+  "ord": 36,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/4/0/0/3",
+  "_aid": "kp-nicao-1241",
+  "t": "四戲笑非宜(僧祇)",
+  "stem": "p026",
+  "ord": 38,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/4/0/1",
+  "_aid": "kp-nicao-1242",
+  "t": "二次集外客(五分)",
+  "stem": "p026",
+  "ord": 40,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/4/1",
+  "_aid": "kp-nicao-1243",
+  "t": "二佛陳正軌(長阿)",
+  "stem": "p026",
+  "ord": 42,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/6/1",
+  "_aid": "kp-nicao-1247",
+  "t": "二釋呪(十誦)",
+  "stem": "p026",
+  "ord": 44,
+  "off": 118,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/7/0/1",
+  "_aid": "kp-nicao-1251",
+  "t": "二立觀通別(伽論)",
+  "stem": "p026",
+  "ord": 48,
+  "off": 26,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/7/1",
+  "_aid": "kp-nicao-1252",
+  "t": "二佛食所屬(見論)",
+  "stem": "p026",
+  "ord": 51,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/7/2",
+  "_aid": "kp-nicao-1253",
+  "t": "三歎施幽顯(增一)",
+  "stem": "p026",
+  "ord": 52,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n31/1/1/7/3",
+  "_aid": "kp-nicao-1254",
+  "t": "四存亡獲益(中阿)",
+  "stem": "p026",
+  "ord": 55,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n32/1/1/0/1",
+  "_aid": "kp-nicao-1269",
+  "t": "二禮敬入房法(客受)",
+  "stem": "p027",
+  "ord": 5,
+  "off": 9,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n32/1/1/0/2",
+  "_aid": "kp-nicao-1270",
+  "t": "三制限安付法(僧祇)",
+  "stem": "p027",
+  "ord": 7,
+  "off": 1,
+  "why": "fuzzy"
+ },
+ {
+  "path": "n32/1/1/1/1",
+  "_aid": "kp-nicao-1277",
+  "t": "二策勤三業(母論)",
+  "stem": "p027",
+  "ord": 15,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n33/1/1/0/1/0/1/0",
+  "_aid": "kp-nicao-1288",
+  "t": "初引小乘(阿毗)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/0/1/0/1/1",
+  "_aid": "kp-nicao-1289",
+  "t": "二引大乘(治禪)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/0/1/1/0",
+  "_aid": "kp-nicao-1291",
+  "t": "初懇露乞求(第二)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/0/1/1/1",
+  "_aid": "kp-nicao-1292",
+  "t": "二眾詳與法(上座)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/0/1/2/0",
+  "_aid": "kp-nicao-1294",
+  "t": "初標舉(第三)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/0/1/2/2",
+  "_aid": "kp-nicao-1296",
+  "t": "三結簡(與波)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/0",
+  "_aid": "kp-nicao-1300",
+  "t": "初釋名(第一)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/1/0",
+  "_aid": "kp-nicao-1302",
+  "t": "初先請二師(第二)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/1/1",
+  "_aid": "kp-nicao-1303",
+  "t": "二折露三乞(懺尼)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/1/2",
+  "_aid": "kp-nicao-1304",
+  "t": "三和僧與法(羯磨)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/2/0",
+  "_aid": "kp-nicao-1306",
+  "t": "初誡勅(第三)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/2/1/0",
+  "_aid": "kp-nicao-1308",
+  "t": "初初白(既示)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/2/1/1",
+  "_aid": "kp-nicao-1309",
+  "t": "二已行(若已)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/3/0",
+  "_aid": "kp-nicao-1312",
+  "t": "初標簡(第四)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/3/1/0",
+  "_aid": "kp-nicao-1314",
+  "t": "初執勞安置(至布)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/3/1/1",
+  "_aid": "kp-nicao-1315",
+  "t": "二開白捨行(若大)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/3/1/2",
+  "_aid": "kp-nicao-1316",
+  "t": "三互敬失夜(此律)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/4/0",
+  "_aid": "kp-nicao-1318",
+  "t": "初責謝(第五)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/4/1",
+  "_aid": "kp-nicao-1319",
+  "t": "二乞法(後乞)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/4/2",
+  "_aid": "kp-nicao-1320",
+  "t": "三與法(羯磨)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/1/1/5",
+  "_aid": "kp-nicao-1321",
+  "t": "六誡勗(第六)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/2/1/0/1/0/1/0",
+  "_aid": "kp-nicao-1331",
+  "t": "初結前生後(上來)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/2/1/0/1/0/1/1/0",
+  "_aid": "kp-nicao-1333",
+  "t": "初上品(初篇)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/2/1/0/1/0/1/1/1",
+  "_aid": "kp-nicao-1334",
+  "t": "二中品(若從)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/2/1/0/1/0/1/1/2",
+  "_aid": "kp-nicao-1335",
+  "t": "三下品(第二)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/2/1/0/1/1/0",
+  "_aid": "kp-nicao-1337",
+  "t": "初合明三品(第二)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/2/1/0/1/1/1",
+  "_aid": "kp-nicao-1338",
+  "t": "二通會二文(此律)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/2/1/1/1/0/0",
+  "_aid": "kp-nicao-1343",
+  "t": "初標敘(第一)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/2/1/1/1/1/0",
+  "_aid": "kp-nicao-1346",
+  "t": "初小眾懺(第二)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/2/1/1/1/1/1",
+  "_aid": "kp-nicao-1347",
+  "t": "二一人法(第三)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/2/1/1/1/1/2",
+  "_aid": "kp-nicao-1348",
+  "t": "三敘吉罪(此方)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/0/1",
+  "_aid": "kp-nicao-1357",
+  "t": "二就販賣簡(次販)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/1",
+  "_aid": "kp-nicao-1358",
+  "t": "二捨財(第二)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/2/0",
+  "_aid": "kp-nicao-1360",
+  "t": "初省己應法(第三)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/2/1",
+  "_aid": "kp-nicao-1361",
+  "t": "二說相彰報(然後)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/2/2",
+  "_aid": "kp-nicao-1362",
+  "t": "三定罪約人(如是)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/2/3",
+  "_aid": "kp-nicao-1363",
+  "t": "四別問對罪(問何)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/2/4",
+  "_aid": "kp-nicao-1364",
+  "t": "五斥古雷同(比來)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/2/5/0",
+  "_aid": "kp-nicao-1366",
+  "t": "初請懺主(若欲)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/2/5/1",
+  "_aid": "kp-nicao-1367",
+  "t": "二辨捨罪(次捨)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/2/5/2",
+  "_aid": "kp-nicao-1368",
+  "t": "三示懺訶(次懺)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/2/5/3",
+  "_aid": "kp-nicao-1369",
+  "t": "四明告誡(懺主)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/3",
+  "_aid": "kp-nicao-1370",
+  "t": "四還衣(第四)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/4/0",
+  "_aid": "kp-nicao-1372",
+  "t": "初忘物相染(第五)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/4/1",
+  "_aid": "kp-nicao-1373",
+  "t": "二科簡長販(此謂)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/5",
+  "_aid": "kp-nicao-1374",
+  "t": "六捨寶(第六)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/6/0",
+  "_aid": "kp-nicao-1376",
+  "t": "初二捨是非(第七)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/0/1/6/1",
+  "_aid": "kp-nicao-1377",
+  "t": "二權巧離過(若知)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/1/0",
+  "_aid": "kp-nicao-1379",
+  "t": "初牒名分列(第二)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/1/1/0",
+  "_aid": "kp-nicao-1381",
+  "t": "初請悔陳露(今且)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/3/1/1/1/1",
+  "_aid": "kp-nicao-1382",
+  "t": "二捨罪方法(如是)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/4/0",
+  "_aid": "kp-nicao-1385",
+  "t": "初標請略餘(第五)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/4/1",
+  "_aid": "kp-nicao-1386",
+  "t": "二述悔指誡(大姉)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/5/0",
+  "_aid": "kp-nicao-1388",
+  "t": "初牒章分敘(第六)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/5/1/0/0",
+  "_aid": "kp-nicao-1391",
+  "t": "初從生(如從)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/5/1/0/1",
+  "_aid": "kp-nicao-1392",
+  "t": "二獨頭(若獨)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/5/1/0/2",
+  "_aid": "kp-nicao-1393",
+  "t": "三問答(問答)",
+  "stem": "p028",
+  "ord": 123,
+  "off": 116,
+  "why": "unmatched"
+ },
+ {
+  "path": "n33/1/1/5/1/1/0/0/1",
+  "_aid": "kp-nicao-1398",
+  "t": "二捨罪(次捨)",
+  "stem": "p028",
+  "ord": 125,
+  "off": 4,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n34/1/1/3/1",
+  "_aid": "kp-nicao-1412",
+  "t": "二立院安形(如西)",
+  "stem": "p029",
+  "ord": 11,
+  "off": 150,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n34/1/1/5/2",
+  "_aid": "kp-nicao-1417",
+  "t": "三覆屍(五百)",
+  "stem": "p029",
+  "ord": 14,
+  "off": 49,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n34/1/1/5/3",
+  "_aid": "kp-nicao-1418",
+  "t": "四殯送(見論)",
+  "stem": "p029",
+  "ord": 16,
+  "off": 14,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n34/1/1/5/5",
+  "_aid": "kp-nicao-1420",
+  "t": "六像塔(五百)",
+  "stem": "p029",
+  "ord": 18,
+  "off": 62,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n35/1/1/4/1/1/0",
+  "_aid": "kp-nicao-1439",
+  "t": "初三支義判(而義)",
+  "stem": "p030",
+  "ord": 15,
+  "off": 43,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n35/1/1/4/1/1/1/0/1",
+  "_aid": "kp-nicao-1443",
+  "t": "二囊廚線袋(僧祇)",
+  "stem": "p030",
+  "ord": 21,
+  "off": 1,
+  "why": "fuzzy"
+ },
+ {
+  "path": "n35/1/1/5/1/1/0",
+  "_aid": "kp-nicao-1459",
+  "t": "初亡寶互負(十誦)",
+  "stem": "p030",
+  "ord": 38,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n35/1/1/5/1/1/1",
+  "_aid": "kp-nicao-1460",
+  "t": "二亡別負貸(十誦)",
+  "stem": "p030",
+  "ord": 38,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n35/1/1/5/1/2",
+  "_aid": "kp-nicao-1461",
+  "t": "三判還否(僧祇)",
+  "stem": "p030",
+  "ord": 43,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n35/1/1/6/1/1/1",
+  "_aid": "kp-nicao-1470",
+  "t": "二辨人進否(五分)",
+  "stem": "p030",
+  "ord": 53,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n35/1/1/8/1/0/0/0/2",
+  "_aid": "kp-nicao-1480",
+  "t": "三捨判問答(看病)",
+  "stem": "p030",
+  "ord": 59,
+  "off": 294,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n35/1/1/8/1/0/0/1/1/0",
+  "_aid": "kp-nicao-1488",
+  "t": "初正明與法(五分)",
+  "stem": "p030",
+  "ord": 74,
+  "off": 60,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n35/1/1/8/1/0/1",
+  "_aid": "kp-nicao-1490",
+  "t": "二四人法(母論)",
+  "stem": "p030",
+  "ord": 75,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n36/1/1/0/1",
+  "_aid": "kp-nicao-1502",
+  "t": "二引證(五分)",
+  "stem": "p031",
+  "ord": 3,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n36/1/1/3/1",
+  "_aid": "kp-nicao-1507",
+  "t": "二答緣恊時(十誦)",
+  "stem": "p031",
+  "ord": 14,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n36/1/1/7/1",
+  "_aid": "kp-nicao-1513",
+  "t": "二捨離五慳(成實)",
+  "stem": "p031",
+  "ord": 22,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n36/1/1/7/2",
+  "_aid": "kp-nicao-1514",
+  "t": "三四恩四輩(阿含)",
+  "stem": "p031",
+  "ord": 23,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n36/1/1/7/3",
+  "_aid": "kp-nicao-1515",
+  "t": "四大小洗漱(五分)",
+  "stem": "p031",
+  "ord": 26,
+  "off": 46,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n36/1/1/7/5",
+  "_aid": "kp-nicao-1517",
+  "t": "六對彼檀越(母論)",
+  "stem": "p031",
+  "ord": 28,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n36/1/1/7/6",
+  "_aid": "kp-nicao-1518",
+  "t": "七履用嚴浴(僧祇)",
+  "stem": "p031",
+  "ord": 29,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n36/1/1/7/8",
+  "_aid": "kp-nicao-1520",
+  "t": "九五亂敬式(大五)",
+  "stem": "p031",
+  "ord": 38,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "n36/1/1/7/9",
+  "_aid": "kp-nicao-1521",
+  "t": "十頭陀少欲(見論)",
+  "stem": "p031",
+  "ord": 42,
+  "off": 1,
+  "why": "non-boundary"
+ }
+]

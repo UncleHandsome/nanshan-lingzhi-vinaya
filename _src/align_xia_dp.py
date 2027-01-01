@@ -1,0 +1,415 @@
+# -*- coding: utf-8 -*-
+"""元照系「X下／注X下」科判單調 DP 對位（義鈔 X0746／行事鈔 X0738）。
+
+與允堪系（尼鈔 X0723 尾綴二字起字）不同，元照系科名以「序號(注)?(單字)下」
+標示正文起首字，且有雙向繼承、`○` 前向佔位、`(如文)`、無括號計數等體例。
+
+核心設計（依《科判對位避坑指南》）：
+* 只取 T1804 鈔文流：合編頁 `.pair.c` 的 `.o.chao`，排除 T1805《資持記》記文
+  （`.pair.j` 的 `.o2`）以免「故下／又下／僧祇」等被記文吸走。
+* `X下` 解析：`^序號(注)?(單字)下`，排除「下卷／下文／下明／下品／下列／下釋」；
+  清除 `[A1]` 等 CBETA 校勘碼、`(如文)`、末尾計數（含無括號寫法）。
+* 起字校正對照表（X0746 原典訛字）：比下→此、故下→鼻 等。
+* 雙向繼承：父有起字＋首子無起字 → 下傳至首子；父無起字 → 由下而上承首子位置。
+* 分區塊 DP：依上層大門／戒條切塊，逐塊跑單調 DP，避免一科失誤拖垮整篇。
+* 位置邊界加分（段首／句讀後／引號後／夾注起首）＋異體形近混淆表＋高頻詞降權；
+  不使用寬鬆二字模糊比對。
+* 輸出精確 `off`（段內字元偏移）供段內嵌科；低信心警示＋overrides.json 硬錨點。
+
+用法：
+  python -X utf8 _src/align_xia_dp.py --book yichao
+  python -X utf8 _src/align_xia_dp.py --book xingshichao
+"""
+import argparse
+import html
+import io
+import json
+import math
+import os
+import re
+
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOCS = os.path.join(B, 'docs')
+ORD = '[一二三四五六七八九十]+'
+NUM_END = re.compile(r'(?:\(\s*(?:[一二三四五六七八九十\d]+|如文)\s*\)|(?:\s*[一二三四五六七八九十\d]+)?\s*如文|\s*\(\s*\d+\s*\))$')
+XIA_RE = re.compile(r'^(?:' + ORD + r')(注)?([一-鿿])下')
+BAD_NEXT = set('卷篇門文品明列釋說入生')
+
+CONFUSABLE = {
+    '已': '巳', '巳': '已', '梨': '黎', '黎': '梨', '祇': '祗', '祗': '祇',
+    '盋': '鉢', '鉢': '盋', '隄': '堤', '堤': '隄', '知': '如', '如': '知',
+    '章': '竟', '竟': '章', '比': '此', '此': '比', '故': '鼻', '鼻': '故',
+}
+# 高頻泛詞（起字單字或二字提示），降權避免濫撞
+HIGH_FREQ_CUE = set('若今又云此然故卽即如下彼有問答僧婆祇律')
+# X0746 原典起字訛誤校正（僅套用義鈔）
+CUE_FIX = {'比': '此', '故': '鼻'}
+# X0746 校勘／原典瑕疵（僅供警示與校註，不自動改底本）
+KNOWN_ISSUES = {
+    'yichao': {
+        '比下簡示': 'X0746 原典「比下」疑為「此下」（對應「此言不通者」）',
+        '故下引證': 'X0746 原典「故下」疑為「鼻下」（對應「鼻奈耶云」）',
+        '因問二事': 'X0746 原典作「因問二事」，正文作「因茲更問三事」',
+        '點八敬': 'X0746 原典作「點八敬」，正文作「其八戒者」',
+        '七殺父母': 'X0746 原典「六殺父母」後重出「七殺父母」',
+    },
+}
+
+BOOKS = {
+    'yichao': {
+        'data': '定稿/yichao_kepan.json',
+        'align': '定稿/yichao_kepan_align.json',
+        'dir': 'yichao', 'chapters': 17, 'stream': 'all',
+        'blocks': [('k01', 'p001', 0, 4), ('k02', 'p001', 4, 40)],
+    },
+    'xingshichao': {
+        'data': '定稿/xingshichao_kepan.json',
+        'align': '定稿/xingshichao_kepan_align.json',
+        'dir': 'hebian', 'chapters': 34, 'stream': 'chao',
+        'blocks': [],
+    },
+}
+
+
+def clean_t(s):
+    s = re.sub(r'\[[A-Z]\d+\]', '', s or '')
+    s = re.sub(r'\s*\(\s*如文\s*\)', '', s)
+    s = NUM_END.sub('', s.strip())
+    return s.strip().lstrip('▲○').strip()
+
+
+def parse_xia(t, book='yichao'):
+    """回傳 (cue, note_flag, orig_marker)；非 X下 回 (None, False, '')。"""
+    s = clean_t(t)
+    m = XIA_RE.match(s)
+    if not m:
+        return None, False, ''
+    note, cue = bool(m.group(1)), m.group(2)
+    # 排除「下卷／下文／下明…」等非起字用法
+    if cue in BAD_NEXT and re.match(r'^' + ORD + r'(注)?' + re.escape(cue) + r'下['
+                                    + ''.join(BAD_NEXT) + ']', s):
+        return None, False, ''
+    orig = cue
+    if book == 'yichao' and cue in CUE_FIX:
+        cue = CUE_FIX[cue]
+    return cue, note, orig
+
+
+def strip_text(inner):
+    inner = re.sub(r'<span class="kp-inline"[^>]*>.*?</span>', '', inner, flags=re.S)
+    s = re.sub(r'<br\s*/?>', '\n', inner)
+    return html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
+
+
+def div_end(t, start):
+    depth, i = 0, start
+    for m in re.finditer(r'<div\b|</div>', t[start:]):
+        depth += -1 if m.group(0) == '</div>' else 1
+        if depth == 0:
+            return start + m.end()
+    return len(t)
+
+
+def first_div(block, cls):
+    m = re.search(r'<div class="%s(?:[^"]*)"[^>]*>' % cls, block)
+    if not m:
+        return None
+    end = div_end(block, m.start())
+    return block[m.end():max(m.end(), end - len('</div>'))]
+
+
+def load_pairs(book, cfg):
+    """只取鈔文流（行事鈔排除 .pair.j 記文），回傳 pair 列表。"""
+    pairs = []
+    for i in range(1, cfg['chapters'] + 1):
+        stem = 'p%03d' % i
+        t = io.open(os.path.join(DOCS, cfg['dir'], stem + '.html'), encoding='utf-8').read()
+        i0 = t.find('<main id="main"')
+        i1 = t.find('</main>', i0)
+        for j, c in enumerate(t[i0:i1].split('<div class="pair')[1:]):
+            is_ji = c[:6].startswith(' j"') or c[:9].startswith(' j tie"')
+            if cfg['stream'] == 'chao' and is_ji:
+                continue
+            o = first_div(c, 'o')
+            if o is None:
+                continue
+            s = re.sub(r'^【[^】]+】', '', strip_text(o))
+            idm = re.search(r'id="([^"]+)"', c[:120])
+            pairs.append({'stem': stem, 'ord': j, 'idx': len(pairs),
+                          'id': idm.group(1) if idm else '', 'o': s})
+    return pairs
+
+
+def candidates(cue, note, text, lo, hi, pstart, pos2pair, book):
+    """邊界加權＋混淆表＋詞頻降權的候選句點。"""
+    pat = re.escape(cue)
+    exact = [(m, 100, False) for m in re.finditer(pat, text[lo:hi])]
+    ms = list(exact)
+    alt = CONFUSABLE.get(cue)
+    if alt and alt != cue:
+        ms += [(m, 58, True) for m in re.finditer(re.escape(alt), text[lo:hi])]
+    if not ms:
+        return []
+    freq = max(1, len(exact))
+    out = []
+    for m, base, fuzzy in ms:
+        q = lo + m.start()
+        s = base - 10 * math.log(1 + freq)
+        if cue in HIGH_FREQ_CUE:
+            s -= 20
+        pi = pos2pair(q)
+        boundary = False
+        if q == pstart[pi]:
+            s += 45; boundary = True
+        if q > 0 and text[q - 1] in '　':
+            s += 35; boundary = True
+        if q > 0 and text[q - 1] in '。；：！？':
+            s += 18; boundary = True
+        if q > 0 and text[q - 1] in '「『〔':
+            s += 20; boundary = True
+        if not boundary and (cue in HIGH_FREQ_CUE or fuzzy):
+            s -= 25
+        p_end = pstart[pi + 1] if pi + 1 < len(pstart) else len(text)
+        l = text.rfind('〔', pstart[pi], q)
+        r = text.find('〕', q, p_end)
+        in_note = l >= 0 and r >= 0 and r > l
+        at_note_start = in_note and text[l + 1:q] == ''
+        if note:
+            s += 60 if at_note_start else (20 if in_note else -140)
+        elif in_note:
+            s -= 60
+        out.append((q, s, fuzzy, boundary))
+    return out
+
+
+def build_flat(nodes, prefix, book, inherited=None):
+    """前序展開＋父→首子起字下傳。"""
+    flat = []
+    def walk(ns, path, inherit):
+        for i, n in enumerate(ns):
+            p = '%s/%d' % (path, i)
+            cue, note, orig = parse_xia(n['t'], book)
+            if cue is None and inherit and i == 0:
+                cue, note = inherit
+            rec = {'path': p, 't': clean_t(n['t']), 'cue': cue, 'note': note,
+                   'orig': orig, 'children': len(n['c']), 'own': None, 'pos': None,
+                   'warn': ''}
+            flat.append(rec)
+            nxt = (cue, note) if (cue and not n['c'] or (cue and i == 0)) else None
+            walk(n['c'], p, nxt)
+    walk(nodes, prefix, inherited)
+    return flat
+
+
+def run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex):
+    """單塊單調 DP＋雙向繼承＋無起字葉科夾縫規則。"""
+    seq = []
+    info = {}
+    for k, n in enumerate(flat):
+        if not n['cue']:
+            continue
+        cands = candidates(n['cue'], n['note'], text, lo, hi, pstart, pos2pair, book)
+        if cands:
+            seq.append((k, cands))
+            info[k] = {q: (f, b) for q, _s, f, b in cands}
+        else:
+            n['warn'] = 'unmatched'
+    states = {None: (0.0, None)}
+    step_states = [states]
+    for k, cands in seq:
+        nxt = {}
+        nxt[None] = max(((sp - 140.0, qp) for qp, (sp, _) in states.items()), key=lambda x: x[0])
+        for q, s, _f, _b in cands:
+            best, bp = -1e9, None
+            for qp, (sp, _) in states.items():
+                if qp is None or qp <= q:
+                    v = sp + s - (0.025 * (q - qp) if qp is not None else 0)
+                    if v > best:
+                        best, bp = v, qp
+            if best > nxt.get(q, (-1e9, None))[0]:
+                nxt[q] = (best, bp)
+        states = nxt
+        step_states.append(states)
+    q = max(states, key=lambda k: states[k][0])
+    pos, warn = {}, {}
+    for j in range(len(seq) - 1, -1, -1):
+        k, _cands = seq[j]
+        if q is not None:
+            pos[k] = q
+            f, b = info[k].get(q, (False, False))
+            if f or not b:
+                warn[k] = 'fuzzy' if f else 'non-boundary'
+        else:
+            warn[k] = 'unmatched'
+        q = None if q is None else step_states[j + 1][q][1]
+    for k, n in enumerate(flat):
+        n['own'] = pos.get(k)
+        n['pos'] = pos.get(k)
+        n['warn'] = warn.get(k, 'ok' if n['cue'] else 'no-hint')
+    by_parent = {}
+    for i, n in enumerate(flat):
+        by_parent.setdefault(n['path'].rsplit('/', 1)[0], []).append(i)
+    # 由下而上：純父結構科承第一個子科
+    for i in range(len(flat) - 1, -1, -1):
+        ds = [flat[c]['pos'] for c in by_parent.get(flat[i]['path'], [])
+              if flat[c]['pos'] is not None]
+        if ds:
+            flat[i]['pos'] = min([flat[i]['own']] + ds if flat[i]['own'] is not None else ds)
+    # overrides 硬錨點
+    for n in flat:
+        ov = overrides.get(n['path'])
+        if ov:
+            p0, p1 = pos2pair(lo), pos2pair(hi - 1)
+            for pi in range(p0, p1 + 1):
+                p = pindex.get(pi)
+                if p and p['stem'] == ov['stem'] and p['ord'] == ov['ord']:
+                    n['pos'] = pstart[pi] + ov.get('off', 0)
+                    n['warn'] = 'override'
+                    break
+    # 無起字葉科：夾縫規則
+    p0, p1 = pos2pair(lo), pos2pair(hi - 1)
+    used = {pos2pair(n['pos']) for n in flat if n['pos'] is not None}
+    for i, n in enumerate(flat):
+        if n['pos'] is not None:
+            continue
+        prev_p = max([pos2pair(flat[c]['pos']) for c in range(i)
+                      if flat[c]['pos'] is not None] or [p0])
+        next_p = min([pos2pair(flat[c]['pos']) for c in range(i + 1, len(flat))
+                      if flat[c]['pos'] is not None] or [p1])
+        gaps = [pi for pi in range(prev_p, next_p + 1) if pi not in used]
+        n['pos'] = pstart[gaps[0]] if len(gaps) == 1 else (
+            pstart[next_p] if next_p <= p1 else lo)
+    prev = lo
+    for n in flat:
+        n['pos'] = min(max(n['pos'], prev), hi - 1)
+        prev = n['pos']
+    return flat
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--book', required=True, choices=sorted(BOOKS))
+    a = ap.parse_args()
+    book, cfg = a.book, BOOKS[a.book]
+    d = json.load(io.open(os.path.join(B, cfg['data']), encoding='utf-8'))
+    pairs = load_pairs(book, cfg)
+    pstart, text = [], ''
+    for p in pairs:
+        pstart.append(len(text))
+        text += p['o'] + '\n'
+    pindex = {p['idx']: p for p in pairs}
+    def pos2pair(q):
+        lo, hi = 0, len(pstart) - 1
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if pstart[mid] <= q: lo = mid
+            else: hi = mid - 1
+        return lo
+    ov_path = os.path.join(B, '定稿', book + '_kepan_overrides.json')
+    overrides = json.load(io.open(ov_path, encoding='utf-8')) if os.path.exists(ov_path) else {}
+
+    # 依卷根 ID 對應篇章範圍（義鈔 k01/k02 序＋毗尼大綱，k03–k18 對應 p003–p017）
+    ranges = {}
+    if book == 'yichao':
+        stem_of = {'k01': 'p001', 'k02': 'p001'}
+        for i in range(3, 19):
+            stem_of['k%02d' % i] = 'p%03d' % i
+        for rid, stem in stem_of.items():
+            idx = [i for i, p in enumerate(pairs) if p['stem'] == stem]
+            lo = pstart[idx[0]] if idx else 0
+            hi = pstart[idx[-1] + 1] if (idx and idx[-1] + 1 < len(pstart)) else len(text)
+            if rid == 'k01':
+                hi = pstart[idx[4]] if len(idx) > 4 else hi
+            if rid == 'k02':
+                nxt = [i for i, p in enumerate(pairs) if p['stem'] == 'p003']
+                hi = pstart[nxt[0]] if nxt else hi
+            ranges[rid] = (lo, hi)
+    else:
+        # 行事鈔：依 pian_volume_map.json 34 篇切分，每篇內所有科分根一起跑 DP
+        # （二級切分：篇 → 科分根 → 細科），避免 257 根全局 DP 崩潰。
+        pvm = json.load(io.open(os.path.join(DOCS, 'pian_volume_map.json'),
+                                encoding='utf-8')).get('hebian', [])
+        chap_range = {}
+        for e in pvm:
+            idx = [i for i, p in enumerate(pairs) if p['stem'] == e['stem']]
+            if idx:
+                chap_range[e['stem']] = (pstart[idx[0]],
+                                         pstart[idx[-1] + 1] if idx[-1] + 1 < len(pstart) else len(text))
+        def chap_of(title):
+            title = re.sub(r'^[一二三四五六七八九十]+', '', title)
+            m = re.search(r'([一-鿿]{2,})篇第', title)
+            if not m:
+                return None
+            core = m.group(1)
+            for e in pvm:
+                if core in e['label'] or e['label'].replace('第', '').split('篇')[-1].startswith(core[:2]):
+                    return e['stem']
+            return None
+        # 序文與前兩篇、以及「XX下N篇」總科的根 → 篇章對照
+        early = {'x001': 'p001', 'x012': 'p002', 'x013': 'p002', 'x014': 'p003'}
+        core_map = {}
+        for e in pvm:
+            lab = re.sub(r'^第\d+篇\s*', '', e['label'])
+            core = re.split(r'[（(]', lab)[0].strip()
+            if len(core) >= 2:
+                core_map[core[:2]] = e['stem']
+        stem_i = {e['stem']: i for i, e in enumerate(pvm)}
+        cur = pvm[0]['stem'] if pvm else 'p001'
+        for root in d['roots']:
+            rt = clean_t(root['t'])
+            bare = re.sub(r'^[一二三四五六七八九十]+', '', rt)
+            c = early.get(root['id']) or chap_of(rt)
+            if not c:
+                # 僅在篇名開頭比對（避免「食過受戒」誤撞「受戒篇」）
+                for core, stem in core_map.items():
+                    if bare.startswith(core) or bare.startswith('○' + core):
+                        c = stem
+                        break
+            if c and stem_i.get(c, -1) >= stem_i.get(cur, 0):
+                cur = c
+            ranges[root['id']] = chap_range.get(cur, (0, len(text)))
+    # 依卷根分塊跑單調 DP
+    results, warnings = [], []
+    for root in d['roots']:
+        flat = build_flat(root['c'], root['id'], book)
+        lo, hi = ranges.get(root['id'], (0, len(text)))
+        run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex)
+        for r in flat:
+            p = pairs[pos2pair(r['pos'])]
+            off = max(0, r['pos'] - pstart[p['idx']])
+            aid = 'kp-%s-%d' % (book, len(results))
+            results.append({'block': root['id'], 'path': r['path'], '_aid': aid,
+                            't': r['t'], 'depth': r['path'].count('/'),
+                            'pos': r['pos'], 'stem': p['stem'], 'ord': p['ord'],
+                            'off': off, 'id': p['id'],
+                            'anchored': r['own'] is not None, 'warn': r['warn']})
+            if r['warn'] in ('fuzzy', 'non-boundary', 'unmatched'):
+                warnings.append({'path': r['path'], '_aid': aid, 't': r['t'],
+                                 'stem': p['stem'], 'ord': p['ord'], 'off': off,
+                                 'why': r['warn']})
+    # 全書單調收斂（跨根不回頭）
+    prev = 0
+    for r in results:
+        r['pos'] = min(max(r['pos'], prev), len(text) - 1)
+        prev = r['pos']
+        p = pairs[pos2pair(r['pos'])]
+        r['stem'], r['ord'], r['id'] = p['stem'], p['ord'], p['id']
+        r['off'] = max(0, r['pos'] - pstart[p['idx']])
+        for w in warnings:
+            if w['_aid'] == r['_aid']:
+                w['stem'], w['ord'], w['off'] = r['stem'], r['ord'], r['off']
+    for r in results:
+        r.pop('pos', None)
+    out = os.path.join(B, cfg['align'])
+    io.open(out, 'w', encoding='utf-8', newline='\n').write(
+        json.dumps(results, ensure_ascii=False, indent=1) + '\n')
+    wpath = os.path.join(B, '定稿', book + '_kepan_warnings.json')
+    io.open(wpath, 'w', encoding='utf-8', newline='\n').write(
+        json.dumps(warnings, ensure_ascii=False, indent=1) + '\n')
+    print('%s 科判 DP：%d 科（有錨點 %d）→ %d 鈔文段，段內嵌科 %d，低信心 %d'
+          % (book, len(results), sum(1 for r in results if r['anchored']),
+             len(pairs), sum(1 for r in results if r['off'] > 0), len(warnings)))
+
+
+if __name__ == '__main__':
+    main()

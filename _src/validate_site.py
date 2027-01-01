@@ -208,6 +208,28 @@ def common_page_checks(rel, t, bad, warn):
     return main, t.count(PAIR_OPEN), size
 
 
+def strip_kp_inline(s):
+    """移除含巢狀 span 的 `.kp-inline` 段內嵌科標記（平衡 tag）。"""
+    out, i = [], 0
+    while True:
+        j = s.find('<span class="kp-inline"', i)
+        if j < 0:
+            out.append(s[i:])
+            break
+        out.append(s[i:j])
+        depth, k = 0, j
+        while k < len(s):
+            m = re.search(r'<span\b|</span>', s[k:])
+            if not m:
+                break
+            depth += 1 if m.group(0).startswith('<span') else -1
+            k += m.end()
+            if depth == 0:
+                break
+        i = k
+    return ''.join(out)
+
+
 def check_punct(rel, main, book, bad):
     """回傳無句讀長段數；同時把每一段記進 bad。
 
@@ -216,7 +238,7 @@ def check_punct(rel, main, book, bad):
     n = 0
     sids = structural_ids(book)
     for m in re.finditer(r'<div class="o[^"]*">(.*?)</div>', main, re.S):
-        x = re.sub('<[^>]+>', '', m.group(1))
+        x = re.sub('<[^>]+>', '', strip_kp_inline(m.group(1)))
         if BOX.search(x):
             continue
         pre = main[max(0, m.start() - 400):m.start()]

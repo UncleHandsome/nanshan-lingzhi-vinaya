@@ -1,0 +1,2279 @@
+[
+ {
+  "path": "k01/1/1/1/0/1/2/1",
+  "_aid": "kp-yichao-17",
+  "t": "二鈔下列",
+  "stem": "p001",
+  "ord": 2,
+  "off": 13,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k01/1/1/1/0/1/2/2",
+  "_aid": "kp-yichao-22",
+  "t": "三釋下指略",
+  "stem": "p001",
+  "ord": 3,
+  "off": 5,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k02/1/0/1/2/1/0/1",
+  "_aid": "kp-yichao-96",
+  "t": "二故下引證",
+  "stem": "p002",
+  "ord": 16,
+  "off": 0,
+  "why": "fuzzy"
+ },
+ {
+  "path": "k04/1/0/1/0/1",
+  "_aid": "kp-yichao-369",
+  "t": "二問下釋",
+  "stem": "p004",
+  "ord": 2,
+  "off": 8,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k04/1/0/1/1/1",
+  "_aid": "kp-yichao-376",
+  "t": "二如下釋",
+  "stem": "p004",
+  "ord": 4,
+  "off": 8,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k04/1/0/1/2/1",
+  "_aid": "kp-yichao-395",
+  "t": "二善下釋",
+  "stem": "p004",
+  "ord": 13,
+  "off": 31,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k04/1/0/1/5/1",
+  "_aid": "kp-yichao-413",
+  "t": "二善下合釋",
+  "stem": "p004",
+  "ord": 21,
+  "off": 11,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k04/1/0/1/6/1",
+  "_aid": "kp-yichao-416",
+  "t": "二善下合釋",
+  "stem": "p004",
+  "ord": 21,
+  "off": 11,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k04/1/0/1/7/1",
+  "_aid": "kp-yichao-419",
+  "t": "二伽下釋",
+  "stem": "p004",
+  "ord": 22,
+  "off": 7,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k04/1/0/1/8/1",
+  "_aid": "kp-yichao-422",
+  "t": "二伽下釋",
+  "stem": "p004",
+  "ord": 22,
+  "off": 7,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k04/1/0/1/9/1",
+  "_aid": "kp-yichao-427",
+  "t": "二問下釋",
+  "stem": "p004",
+  "ord": 23,
+  "off": 40,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k04/1/1/1",
+  "_aid": "kp-yichao-439",
+  "t": "二黃下隨釋",
+  "stem": "p004",
+  "ord": 32,
+  "off": 8,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k04/1/4/1",
+  "_aid": "kp-yichao-475",
+  "t": "二黃下釋",
+  "stem": "p004",
+  "ord": 57,
+  "off": 10,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k04/1/6/1/1",
+  "_aid": "kp-yichao-495",
+  "t": "二一下別簡受具",
+  "stem": "p004",
+  "ord": 61,
+  "off": 193,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k05/1/0/1/1/1",
+  "_aid": "kp-yichao-512",
+  "t": "二此下立難",
+  "stem": "p005",
+  "ord": 5,
+  "off": 8,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k06/1/2/1/0/1/1/1/1/1/1",
+  "_aid": "kp-yichao-577",
+  "t": "二一下列釋",
+  "stem": "p006",
+  "ord": 5,
+  "off": 40,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k07/1/0/1/2/2",
+  "_aid": "kp-yichao-645",
+  "t": "三要下結示",
+  "stem": "p007",
+  "ord": 5,
+  "off": 46,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k07/1/2/1/4/1/1/1/1",
+  "_aid": "kp-yichao-698",
+  "t": "二一下障不障解",
+  "stem": "p007",
+  "ord": 36,
+  "off": 305,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k07/1/3/1",
+  "_aid": "kp-yichao-716",
+  "t": "二故下引證",
+  "stem": "p007",
+  "ord": 41,
+  "off": 0,
+  "why": "fuzzy"
+ },
+ {
+  "path": "k07/1/4/1/1/1",
+  "_aid": "kp-yichao-747",
+  "t": "二故下引示",
+  "stem": "p007",
+  "ord": 63,
+  "off": 0,
+  "why": "fuzzy"
+ },
+ {
+  "path": "k08/1/1/1/1",
+  "_aid": "kp-yichao-768",
+  "t": "二就下指二部類知",
+  "stem": "p008",
+  "ord": 3,
+  "off": 131,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k08/1/2/1",
+  "_aid": "kp-yichao-771",
+  "t": "二有下別釋",
+  "stem": "p008",
+  "ord": 4,
+  "off": 7,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k08/1/3/1/0/1/1/1/1/1",
+  "_aid": "kp-yichao-806",
+  "t": "二昔下正明分法",
+  "stem": "p008",
+  "ord": 22,
+  "off": 27,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k08/1/3/1/1/1",
+  "_aid": "kp-yichao-825",
+  "t": "二五下隨釋",
+  "stem": "p008",
+  "ord": 32,
+  "off": 7,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k08/1/3/1/1/1/0/2",
+  "_aid": "kp-yichao-829",
+  "t": "三義下義決",
+  "stem": "p008",
+  "ord": 34,
+  "off": 65,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k08/1/3/1/1/1/1/1",
+  "_aid": "kp-yichao-833",
+  "t": "二義下義決",
+  "stem": "p008",
+  "ord": 36,
+  "off": 59,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k08/1/3/1/1/1/1/3/1",
+  "_aid": "kp-yichao-837",
+  "t": "二義下義決",
+  "stem": "p008",
+  "ord": 38,
+  "off": 50,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k09/1",
+  "_aid": "kp-yichao-839",
+  "t": "二第下隨釋",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/0/1",
+  "_aid": "kp-yichao-842",
+  "t": "二婬下別釋",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/0/1/1",
+  "_aid": "kp-yichao-847",
+  "t": "二三下三業成",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/0/1/1/1",
+  "_aid": "kp-yichao-849",
+  "t": "二麤下細釋",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/0/1/1/1/1/2",
+  "_aid": "kp-yichao-856",
+  "t": "三此下會通",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/0/1/1/1/1/2/1",
+  "_aid": "kp-yichao-858",
+  "t": "二人下引示通互",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/1/1",
+  "_aid": "kp-yichao-864",
+  "t": "二婬下隨釋",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/1/1/1",
+  "_aid": "kp-yichao-866",
+  "t": "二此下自他始終",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/1/1/1/1",
+  "_aid": "kp-yichao-868",
+  "t": "二自下別釋",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/1/1/1/1/0/1",
+  "_aid": "kp-yichao-871",
+  "t": "二婬下別配四戒",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/1/1/1/1/1",
+  "_aid": "kp-yichao-880",
+  "t": "二論下始終",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/2/1",
+  "_aid": "kp-yichao-883",
+  "t": "二此下隨釋",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/2/1/0/1",
+  "_aid": "kp-yichao-886",
+  "t": "二婬下別配四戒",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/2/1/0/1/1/1",
+  "_aid": "kp-yichao-890",
+  "t": "二若下剋心",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/2/1/0/1/1/2",
+  "_aid": "kp-yichao-891",
+  "t": "三若下用犯",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/2/1/0/1/2/1",
+  "_aid": "kp-yichao-894",
+  "t": "二若下尅心",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/2/1/0/1/2/2",
+  "_aid": "kp-yichao-895",
+  "t": "三若下別就人趣",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/2/1/0/1/2/2/1",
+  "_aid": "kp-yichao-897",
+  "t": "二故下引證",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/2/1/0/1/3/1",
+  "_aid": "kp-yichao-901",
+  "t": "二十下引證",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/2/1/1/1",
+  "_aid": "kp-yichao-905",
+  "t": "二婬下配釋",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/2/1/1/1/1/1",
+  "_aid": "kp-yichao-909",
+  "t": "二人下引異解",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/3/1",
+  "_aid": "kp-yichao-915",
+  "t": "二論下隨釋",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/3/1/1",
+  "_aid": "kp-yichao-922",
+  "t": "二又下引教以示",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/3/1/1/1",
+  "_aid": "kp-yichao-928",
+  "t": "二此下首解",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/4/1",
+  "_aid": "kp-yichao-931",
+  "t": "二愛下別釋",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/4/1/1",
+  "_aid": "kp-yichao-933",
+  "t": "二故下示次第",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/4/1/1/1/1",
+  "_aid": "kp-yichao-937",
+  "t": "二若下難全斷不應濫俗",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/4/1/2",
+  "_aid": "kp-yichao-938",
+  "t": "三制下論對治",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/5/1",
+  "_aid": "kp-yichao-941",
+  "t": "二如下隨釋",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/5/1/1",
+  "_aid": "kp-yichao-947",
+  "t": "二首下就義可立",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/5/1/1/1",
+  "_aid": "kp-yichao-949",
+  "t": "二此下記戒",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/5/1/1/1/1",
+  "_aid": "kp-yichao-951",
+  "t": "二若下三性通局",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/5/1/1/1/2",
+  "_aid": "kp-yichao-952",
+  "t": "三若下受時得否",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/6/1",
+  "_aid": "kp-yichao-955",
+  "t": "二背下隨釋",
+  "stem": "p009",
+  "ord": 70,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k09/1/6/1/0/1/2",
+  "_aid": "kp-yichao-967",
+  "t": "三通下指略",
+  "stem": "p009",
+  "ord": 72,
+  "off": 39,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k11/1",
+  "_aid": "kp-yichao-1019",
+  "t": "二第下正釋",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/0/1/1",
+  "_aid": "kp-yichao-1024",
+  "t": "二此下正配三毒",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/1/1/1",
+  "_aid": "kp-yichao-1031",
+  "t": "二意下辨意地",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/2/1",
+  "_aid": "kp-yichao-1034",
+  "t": "二先下釋",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/2/1/0/1",
+  "_aid": "kp-yichao-1037",
+  "t": "二有下別釋",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/2/1/0/1/2",
+  "_aid": "kp-yichao-1040",
+  "t": "三又下自重他輕",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/2/1/1",
+  "_aid": "kp-yichao-1045",
+  "t": "二若下教遣人",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/2/1/2",
+  "_aid": "kp-yichao-1046",
+  "t": "三若下沙彌任運",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/3/1",
+  "_aid": "kp-yichao-1049",
+  "t": "二如下釋",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/3/1/1",
+  "_aid": "kp-yichao-1051",
+  "t": "二二下盜",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/3/1/2",
+  "_aid": "kp-yichao-1052",
+  "t": "三十下殺",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/3/1/3",
+  "_aid": "kp-yichao-1053",
+  "t": "四十下妄",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/4/1",
+  "_aid": "kp-yichao-1056",
+  "t": "二唯下釋",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/4/1/1",
+  "_aid": "kp-yichao-1058",
+  "t": "二二下別示雙持",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/4/1/1/1",
+  "_aid": "kp-yichao-1060",
+  "t": "二此下作持句法",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/4/1/1/1/1",
+  "_aid": "kp-yichao-1062",
+  "t": "二上下列釋",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/5/1",
+  "_aid": "kp-yichao-1068",
+  "t": "二有下釋",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/6/1/2/1/1/1",
+  "_aid": "kp-yichao-1096",
+  "t": "二此下點示文相",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/6/1/2/3/2/1/1",
+  "_aid": "kp-yichao-1120",
+  "t": "二又下次師解",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/6/1/2/3/3/1/1",
+  "_aid": "kp-yichao-1125",
+  "t": "二又下次師解",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/6/1/3/4",
+  "_aid": "kp-yichao-1136",
+  "t": "五云下根義差別",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "unmatched"
+ },
+ {
+  "path": "k11/1/6/1/3/4/1",
+  "_aid": "kp-yichao-1149",
+  "t": "二準下疑根",
+  "stem": "p011",
+  "ord": 1,
+  "off": 22,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k11/1/6/1/4/3",
+  "_aid": "kp-yichao-1173",
+  "t": "四婆下問經戒差異",
+  "stem": "p011",
+  "ord": 20,
+  "off": 24,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k12/1",
+  "_aid": "kp-yichao-1176",
+  "t": "二第下隨釋",
+  "stem": "p012",
+  "ord": 59,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k12/1/0/1",
+  "_aid": "kp-yichao-1179",
+  "t": "二昔下釋",
+  "stem": "p012",
+  "ord": 59,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k12/1/0/1/1",
+  "_aid": "kp-yichao-1181",
+  "t": "二此下立今義",
+  "stem": "p012",
+  "ord": 59,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k12/1/0/1/1/1",
+  "_aid": "kp-yichao-1183",
+  "t": "二以下正立",
+  "stem": "p012",
+  "ord": 59,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k12/1/1/1",
+  "_aid": "kp-yichao-1186",
+  "t": "二有下釋",
+  "stem": "p012",
+  "ord": 59,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k12/1/1/1/2/1",
+  "_aid": "kp-yichao-1193",
+  "t": "二首下立義",
+  "stem": "p012",
+  "ord": 59,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k12/1/1/1/2/2",
+  "_aid": "kp-yichao-1194",
+  "t": "三若下顯非",
+  "stem": "p012",
+  "ord": 59,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k12/1/1/1/2/3",
+  "_aid": "kp-yichao-1195",
+  "t": "四又下引據",
+  "stem": "p012",
+  "ord": 59,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k12/1/1/1/2/4",
+  "_aid": "kp-yichao-1196",
+  "t": "五問下釋疑",
+  "stem": "p012",
+  "ord": 59,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k12/1/2/1",
+  "_aid": "kp-yichao-1204",
+  "t": "二昔下釋",
+  "stem": "p012",
+  "ord": 59,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k12/1/3/1",
+  "_aid": "kp-yichao-1216",
+  "t": "二一下釋",
+  "stem": "p012",
+  "ord": 63,
+  "off": 59,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k13/1/0/1",
+  "_aid": "kp-yichao-1252",
+  "t": "二三下前後",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1",
+  "_aid": "kp-yichao-1255",
+  "t": "二第下隨釋",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1",
+  "_aid": "kp-yichao-1258",
+  "t": "二凡下正釋",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/0/1",
+  "_aid": "kp-yichao-1261",
+  "t": "二坐下別配戒條",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/0/1/1",
+  "_aid": "kp-yichao-1263",
+  "t": "二財下三戒闕第一",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/0/1/2",
+  "_aid": "kp-yichao-1268",
+  "t": "三食下十二戒闕第二",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/0/1/3",
+  "_aid": "kp-yichao-1269",
+  "t": "四財下八戒闕第三",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/0/2",
+  "_aid": "kp-yichao-1270",
+  "t": "三強下料簡諸戒",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/0/2/1",
+  "_aid": "kp-yichao-1272",
+  "t": "二真下料簡",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/0/2/1/1",
+  "_aid": "kp-yichao-1276",
+  "t": "二問下白色三衣",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/0/2/1/2",
+  "_aid": "kp-yichao-1277",
+  "t": "三高下高牀等戒",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/1",
+  "_aid": "kp-yichao-1280",
+  "t": "二又下伸正義",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/1/0/1",
+  "_aid": "kp-yichao-1283",
+  "t": "二又下難奪衣",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/1/0/2",
+  "_aid": "kp-yichao-1284",
+  "t": "三又下難過鉢實淨",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/1/0/3",
+  "_aid": "kp-yichao-1285",
+  "t": "四又下難五敷具",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/1/0/4",
+  "_aid": "kp-yichao-1286",
+  "t": "五又下難浣染等",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/1/0/5",
+  "_aid": "kp-yichao-1287",
+  "t": "六若下難五敷等",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/0/1/1/1",
+  "_aid": "kp-yichao-1288",
+  "t": "二是下結示正義",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/1/1",
+  "_aid": "kp-yichao-1291",
+  "t": "二一下正釋",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/1/1/1",
+  "_aid": "kp-yichao-1293",
+  "t": "二同下同活有無",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/2/1",
+  "_aid": "kp-yichao-1299",
+  "t": "二自下正釋",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/2/1/1",
+  "_aid": "kp-yichao-1301",
+  "t": "二若下別釋教人",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/2/1/1/1",
+  "_aid": "kp-yichao-1303",
+  "t": "二有下十三戒教人為己",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/3/1",
+  "_aid": "kp-yichao-1306",
+  "t": "二四下正釋",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/3/1/1",
+  "_aid": "kp-yichao-1308",
+  "t": "二又下別解浣染",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/4/1",
+  "_aid": "kp-yichao-1311",
+  "t": "二且下別釋",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/4/1/0/1",
+  "_aid": "kp-yichao-1314",
+  "t": "二第下隨釋",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/4/1/0/1/4/1",
+  "_aid": "kp-yichao-1321",
+  "t": "二十下他部",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/4/1/0/1/4/2",
+  "_aid": "kp-yichao-1325",
+  "t": "三若下重犯還法",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/4/1/0/1/4/2/1",
+  "_aid": "kp-yichao-1327",
+  "t": "二若下對五長合捨",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/4/1/0/1/4/2/1/1",
+  "_aid": "kp-yichao-1329",
+  "t": "二若下合長鉢",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/4/1/0/1/4/2/1/2",
+  "_aid": "kp-yichao-1330",
+  "t": "三若下合長藥",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/4/1/1",
+  "_aid": "kp-yichao-1331",
+  "t": "二其下捨財",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/4/1/2",
+  "_aid": "kp-yichao-1332",
+  "t": "三論下捨心",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/4/1/2/1",
+  "_aid": "kp-yichao-1334",
+  "t": "二此下示心斷得否",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/5/1",
+  "_aid": "kp-yichao-1337",
+  "t": "二九下隨釋",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/5/1/1",
+  "_aid": "kp-yichao-1339",
+  "t": "二三下因示問淨",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/6/1",
+  "_aid": "kp-yichao-1342",
+  "t": "二此下正釋",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/6/1/1",
+  "_aid": "kp-yichao-1344",
+  "t": "二十下不同戒",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/7/1",
+  "_aid": "kp-yichao-1356",
+  "t": "二未下正釋",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/7/1/0/1",
+  "_aid": "kp-yichao-1359",
+  "t": "二謂下別列",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/7/1/0/1/1",
+  "_aid": "kp-yichao-1361",
+  "t": "二更下十一戒",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/1/1/7/1/1",
+  "_aid": "kp-yichao-1362",
+  "t": "二自下餘戒無犯",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1",
+  "_aid": "kp-yichao-1365",
+  "t": "二三下隨釋(廿四)",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/0/0/0/0/0/1",
+  "_aid": "kp-yichao-1373",
+  "t": "二若下約義質成",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/0/0/0/0/0/2",
+  "_aid": "kp-yichao-1374",
+  "t": "三若下釋通疑妨",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/0/0/0/0/1",
+  "_aid": "kp-yichao-1375",
+  "t": "二此下結顯",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/0/1",
+  "_aid": "kp-yichao-1378",
+  "t": "二又下喜犯釋",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/0/1/1/0/1",
+  "_aid": "kp-yichao-1383",
+  "t": "二以下準決三衣",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/1",
+  "_aid": "kp-yichao-1387",
+  "t": "二婆下諸緣",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/2",
+  "_aid": "kp-yichao-1390",
+  "t": "三問下德衣",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/3",
+  "_aid": "kp-yichao-1396",
+  "t": "四此下長量",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/4",
+  "_aid": "kp-yichao-1397",
+  "t": "五又下開十日",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/5",
+  "_aid": "kp-yichao-1398",
+  "t": "六問下淨主",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/6",
+  "_aid": "kp-yichao-1399",
+  "t": "七問下著用",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/6/0/1",
+  "_aid": "kp-yichao-1402",
+  "t": "二善下引二異相",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/6/1/1/1",
+  "_aid": "kp-yichao-1407",
+  "t": "二又下內外兩資釋",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/7/1",
+  "_aid": "kp-yichao-1412",
+  "t": "二問下明須捨之意",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/10",
+  "_aid": "kp-yichao-1420",
+  "t": "十一又下制前有無",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/12",
+  "_aid": "kp-yichao-1422",
+  "t": "十三此下淨主命終",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/0/13",
+  "_aid": "kp-yichao-1423",
+  "t": "十四有下重物非淨",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/1",
+  "_aid": "kp-yichao-1426",
+  "t": "二更下離衣戒",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/1/0/1/1/1",
+  "_aid": "kp-yichao-1433",
+  "t": "二問下轉難",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/1/1",
+  "_aid": "kp-yichao-1434",
+  "t": "二善下根轉法失",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/1/3/1/1",
+  "_aid": "kp-yichao-1440",
+  "t": "二十下答時長短",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/2/1",
+  "_aid": "kp-yichao-1443",
+  "t": "二此下引文顯異",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/2/2",
+  "_aid": "kp-yichao-1447",
+  "t": "三義下約義決通",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/4/3",
+  "_aid": "kp-yichao-1462",
+  "t": "四又下明二眾何輕",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/13/1/1",
+  "_aid": "kp-yichao-1490",
+  "t": "二此下貿衣易八物",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/13/1/2",
+  "_aid": "kp-yichao-1491",
+  "t": "三多下淨不淨相易",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/15/3",
+  "_aid": "kp-yichao-1497",
+  "t": "四伽下畜犯差別",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/20/2",
+  "_aid": "kp-yichao-1520",
+  "t": "三故下引諸文示相",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/20/2/1",
+  "_aid": "kp-yichao-1522",
+  "t": "二又下捨法",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/21/1",
+  "_aid": "kp-yichao-1525",
+  "t": "二如下明通前後",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/21/3/1/1",
+  "_aid": "kp-yichao-1533",
+  "t": "二十下因斥古非",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/21/4/1/1",
+  "_aid": "kp-yichao-1538",
+  "t": "二功下德衣攝迦提",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "unmatched"
+ },
+ {
+  "path": "k13/1/2/1/21/4/1/2",
+  "_aid": "kp-yichao-1539",
+  "t": "三迦下迦提不攝十日",
+  "stem": "p013",
+  "ord": 111,
+  "off": 30,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k13/2",
+  "_aid": "kp-yichao-1544",
+  "t": "三捨下結示",
+  "stem": "p013",
+  "ord": 117,
+  "off": 124,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k14/1",
+  "_aid": "kp-yichao-1546",
+  "t": "二第下隨釋",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/0/1/1",
+  "_aid": "kp-yichao-1551",
+  "t": "二有下口犯",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/0/1/2",
+  "_aid": "kp-yichao-1554",
+  "t": "三三下身口犯",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/0/1/2/1",
+  "_aid": "kp-yichao-1556",
+  "t": "二論下別配",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/0/1/2/1/0/1",
+  "_aid": "kp-yichao-1559",
+  "t": "二一下別示",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/0/1/2/1/0/1/2",
+  "_aid": "kp-yichao-1562",
+  "t": "三有下五戒自身作假他口",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/1/1",
+  "_aid": "kp-yichao-1566",
+  "t": "二有下隨釋",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/1/1/0/0/1",
+  "_aid": "kp-yichao-1570",
+  "t": "二有下教人不為己",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/1/1/0/1",
+  "_aid": "kp-yichao-1571",
+  "t": "二比下義決",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/1/1/1",
+  "_aid": "kp-yichao-1572",
+  "t": "二此下因示遮性",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/2/1/0/0/0/1",
+  "_aid": "kp-yichao-1580",
+  "t": "二此下總示四行",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/2/1/0/2",
+  "_aid": "kp-yichao-1588",
+  "t": "三餘下七十六戒止持作犯",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/2/1/1/1/0/1",
+  "_aid": "kp-yichao-1594",
+  "t": "二上下別列",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/2/1/1/1/1/1",
+  "_aid": "kp-yichao-1600",
+  "t": "二有下別列",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/2/1/1/1/1/1/1/1",
+  "_aid": "kp-yichao-1604",
+  "t": "二以下點示",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/3/1/0/1/0/1",
+  "_aid": "kp-yichao-1613",
+  "t": "二有下二十一戒不同犯",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/3/1/0/1/0/1/1",
+  "_aid": "kp-yichao-1615",
+  "t": "二一下別釋",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/3/1/0/1/0/1/1/1",
+  "_aid": "kp-yichao-1617",
+  "t": "二有下輕重",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/4/1",
+  "_aid": "kp-yichao-1623",
+  "t": "二二下隨釋",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/4/1/0/1",
+  "_aid": "kp-yichao-1626",
+  "t": "二何下指同",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/4/1/0/2",
+  "_aid": "kp-yichao-1627",
+  "t": "三雖下簡異",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/4/1/1/1",
+  "_aid": "kp-yichao-1630",
+  "t": "二一下別釋",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/5/1",
+  "_aid": "kp-yichao-1633",
+  "t": "二問下列示(卅三)",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/5/1/12/0/0/1/1",
+  "_aid": "kp-yichao-1700",
+  "t": "二而下唯開二緣",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/5/1/12/1",
+  "_aid": "kp-yichao-1708",
+  "t": "二此下引文示相",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/5/1/13/8",
+  "_aid": "kp-yichao-1734",
+  "t": "九此下法食能所",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/5/1/13/8/1",
+  "_aid": "kp-yichao-1736",
+  "t": "二若下所別",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/5/1/13/8/1/1",
+  "_aid": "kp-yichao-1738",
+  "t": "二一下別釋",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/5/1/13/8/2",
+  "_aid": "kp-yichao-1742",
+  "t": "三問下開緣",
+  "stem": "p014",
+  "ord": 4,
+  "off": 11,
+  "why": "unmatched"
+ },
+ {
+  "path": "k14/1/5/1/25/2/1/1",
+  "_aid": "kp-yichao-1802",
+  "t": "二以下列算法",
+  "stem": "p014",
+  "ord": 5,
+  "off": 6,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k14/1/5/1/25/2/2",
+  "_aid": "kp-yichao-1808",
+  "t": "三故下引諸文證成",
+  "stem": "p014",
+  "ord": 6,
+  "off": 83,
+  "why": "fuzzy"
+ },
+ {
+  "path": "k15/1",
+  "_aid": "kp-yichao-1838",
+  "t": "二第下隨釋",
+  "stem": "p015",
+  "ord": 1,
+  "off": 137,
+  "why": "unmatched"
+ },
+ {
+  "path": "k15/1/0/1/1",
+  "_aid": "kp-yichao-1843",
+  "t": "二就下別釋",
+  "stem": "p015",
+  "ord": 1,
+  "off": 137,
+  "why": "unmatched"
+ },
+ {
+  "path": "k15/1/0/1/1/0/1",
+  "_aid": "kp-yichao-1846",
+  "t": "二就下別示",
+  "stem": "p015",
+  "ord": 1,
+  "off": 137,
+  "why": "unmatched"
+ },
+ {
+  "path": "k15/1/0/1/1/0/1/1",
+  "_aid": "kp-yichao-1848",
+  "t": "二若下眾中",
+  "stem": "p015",
+  "ord": 1,
+  "off": 137,
+  "why": "unmatched"
+ },
+ {
+  "path": "k15/1/0/1/1/1/1",
+  "_aid": "kp-yichao-1851",
+  "t": "二此下別釋",
+  "stem": "p015",
+  "ord": 1,
+  "off": 137,
+  "why": "unmatched"
+ },
+ {
+  "path": "k15/1/0/1/2",
+  "_aid": "kp-yichao-1854",
+  "t": "三而下示罪",
+  "stem": "p015",
+  "ord": 1,
+  "off": 141,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k15/1/1/1",
+  "_aid": "kp-yichao-1857",
+  "t": "二就下隨釋",
+  "stem": "p015",
+  "ord": 1,
+  "off": 166,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k15/1/2/1/0/1",
+  "_aid": "kp-yichao-1863",
+  "t": "二二下別釋",
+  "stem": "p015",
+  "ord": 2,
+  "off": 1,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k15/1/2/1/1",
+  "_aid": "kp-yichao-1866",
+  "t": "二餘下二戒單持犯",
+  "stem": "p015",
+  "ord": 2,
+  "off": 63,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k15/1/3/1",
+  "_aid": "kp-yichao-1869",
+  "t": "二前下隨釋",
+  "stem": "p015",
+  "ord": 2,
+  "off": 89,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k15/1/3/1/1",
+  "_aid": "kp-yichao-1871",
+  "t": "二如下別示第三",
+  "stem": "p015",
+  "ord": 3,
+  "off": 348,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k16/1/0/1",
+  "_aid": "kp-yichao-1878",
+  "t": "二所下隨釋",
+  "stem": "p016",
+  "ord": 32,
+  "off": 4,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k16/1/2/1/1",
+  "_aid": "kp-yichao-1896",
+  "t": "二無下因示任運",
+  "stem": "p016",
+  "ord": 38,
+  "off": 56,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k16/1/3/1",
+  "_aid": "kp-yichao-1901",
+  "t": "二初下別釋初段",
+  "stem": "p016",
+  "ord": 58,
+  "off": 21,
+  "why": "non-boundary"
+ },
+ {
+  "path": "k17/1",
+  "_aid": "kp-yichao-1909",
+  "t": "二第下正釋",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/0/1",
+  "_aid": "kp-yichao-1912",
+  "t": "二夫下隨釋",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/0/1/1",
+  "_aid": "kp-yichao-1914",
+  "t": "二此下別名",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/1/1",
+  "_aid": "kp-yichao-1928",
+  "t": "二且下隨釋",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/1/1/2/4/1/1",
+  "_aid": "kp-yichao-1946",
+  "t": "二若下辨異",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/2/1",
+  "_aid": "kp-yichao-1951",
+  "t": "二總下隨釋",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/2/1/1",
+  "_aid": "kp-yichao-1953",
+  "t": "二毗下別釋四相",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/2/1/1/1",
+  "_aid": "kp-yichao-1955",
+  "t": "二然下體通塞",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/2/1/1/1/1",
+  "_aid": "kp-yichao-1957",
+  "t": "二若下對顯",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/2/1/1/1/3",
+  "_aid": "kp-yichao-1959",
+  "t": "四如下歷位",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/2/1/1/1/3/1",
+  "_aid": "kp-yichao-1961",
+  "t": "二其下對餘五別配",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/3/1",
+  "_aid": "kp-yichao-1968",
+  "t": "二自下隨釋",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/3/1/0/1",
+  "_aid": "kp-yichao-1971",
+  "t": "二其下治人",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/3/1/1/1/1",
+  "_aid": "kp-yichao-1976",
+  "t": "二所下餘四不出所以",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/3/1/1/1/1/1",
+  "_aid": "kp-yichao-1978",
+  "t": "二一下引解",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/3/1/1/1/1/1/0/1",
+  "_aid": "kp-yichao-1981",
+  "t": "二第下有定不定",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/3/1/1/1/1/1/1",
+  "_aid": "kp-yichao-1982",
+  "t": "二又下隱略解",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/3/1/1/1/1/1/1/1",
+  "_aid": "kp-yichao-1984",
+  "t": "二如下別示",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/4/1",
+  "_aid": "kp-yichao-1991",
+  "t": "二二下隨釋",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1",
+  "_aid": "kp-yichao-1999",
+  "t": "二藥下隨釋",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1/1",
+  "_aid": "kp-yichao-2001",
+  "t": "二此下別彰四諍",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1/1/0/0/1/1",
+  "_aid": "kp-yichao-2007",
+  "t": "二如下不當用",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1/1/0/0/1/1/1",
+  "_aid": "kp-yichao-2009",
+  "t": "二其下簡犯諍",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1/1/0/1/1/1",
+  "_aid": "kp-yichao-2014",
+  "t": "二然下別示",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1/1/0/1/1/1/1",
+  "_aid": "kp-yichao-2016",
+  "t": "二若下示行籌法",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1/1/0/1/1/1/1/1",
+  "_aid": "kp-yichao-2018",
+  "t": "二三下三種行籌",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1/1/0/1/1/1/1/1/1",
+  "_aid": "kp-yichao-2020",
+  "t": "二若下覆藏",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1/1/0/1/1/1/1/1/2",
+  "_aid": "kp-yichao-2021",
+  "t": "三若下耳語",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1/1/0/1/1/1/1/2",
+  "_aid": "kp-yichao-2022",
+  "t": "三此下量眾可不",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1/1/1/0/1/1",
+  "_aid": "kp-yichao-2028",
+  "t": "二既下明不當用",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1/1/2/0/1/1",
+  "_aid": "kp-yichao-2039",
+  "t": "二既下不當用",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1/1/2/1/2",
+  "_aid": "kp-yichao-2043",
+  "t": "三亦下明唯用現前",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k17/1/5/1/1/3/2",
+  "_aid": "kp-yichao-2047",
+  "t": "三然下示總相",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "unmatched"
+ },
+ {
+  "path": "k18/1/0/1",
+  "_aid": "kp-yichao-2052",
+  "t": "二夫下隨釋",
+  "stem": "p017",
+  "ord": 30,
+  "off": 0,
+  "why": "non-boundary"
+ }
+]

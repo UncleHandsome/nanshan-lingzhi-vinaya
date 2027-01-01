@@ -123,10 +123,13 @@ def main():
         run('網站重建（五書）', [PY, '-X', 'utf8', os.path.join(S, 'yf22_rebuild_20261219.py'),
                             'yeshu', 'jieshu', 'nicao', 'yichao', 'beilan'])
         run('合編章節頁（含短段併回）', [PY, '-X', 'utf8', os.path.join(S, 'site_hebian_chapters.py')])
-        # 義鈔／尼鈔：由獨立科判（X0746／X0723）逐科對位嵌入
-        for bk in ('yichao', 'nicao'):
-            run('%s 科判逐科對位' % bk,
-                [PY, '-X', 'utf8', os.path.join(S, 'align_kepan.py'), '--book', bk])
+        # 尼鈔（X0723 允堪尾綴起字）：單調 DP 對位
+        run('nicao 科判逐科對位',
+            [PY, '-X', 'utf8', os.path.join(S, 'align_kepan.py'), '--book', 'nicao'])
+        # 義鈔（X0746）／行事鈔（X0738 僅 T1804 鈔文流）：元照 X下 單調 DP 對位
+        for bk in ('yichao', 'xingshichao'):
+            run('%s 科判 X下 單調 DP 對位' % bk,
+                [PY, '-X', 'utf8', os.path.join(S, 'align_xia_dp.py'), '--book', bk])
         # 業疏／戒疏：底本 X0728／X0714 自帶排科錨點，正文落點由
         # extract_kepan_cbeta.py 抽取；科判樹層級取 X0727／X0713 嵌套樹，
         # 兩者由 map_kepan_tree.py 單調對齊（定稿 JSON 均已就緒，不跑對位演算法）

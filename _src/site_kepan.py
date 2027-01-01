@@ -122,8 +122,31 @@ def strip_tag(t, start, end):
             t = t[:i] + t[j + len(end):]
 
 
+def strip_inline(t):
+    """平衡移除含巢狀 span 的 `.kp-inline` 標記。"""
+    out, i = [], 0
+    while True:
+        j = t.find('<span class="kp-inline"', i)
+        if j < 0:
+            out.append(t[i:])
+            break
+        out.append(t[i:j])
+        depth, k = 0, j
+        while k < len(t):
+            m = re.search(r'<span\b|</span>', t[k:])
+            if not m:
+                break
+            depth += 1 if m.group(0).startswith('<span') else -1
+            k += m.end()
+            if depth == 0:
+                break
+        i = k
+    return ''.join(out)
+
+
 def strip_local(t):
-    """移除前次插入的科判行、篇頁說明與舊版收合區塊（冪等）。"""
+    """移除前次插入的科判行、段內嵌科、篇頁說明與舊版收合區塊（冪等）。"""
+    t = strip_inline(t)
     t = strip_tag(t, KP_BOX, '</details>')
     while True:
         i = t.find(KP_HEAD)
@@ -188,6 +211,47 @@ def block_box(root, links, path2aid, cbeta, first_target, open_first, item_unit)
             '<span class="kp-sc">%s %s</span>%s</summary>%s</details></section>'
             % (esc(root['id']), open_attr, esc(root['t']), fmt(n), item_unit, ch_link,
                tree_html(root['c'], links, path2aid, cbeta, root['id'], first_target, 1)))
+
+
+def inline_html(rec, back_id=None):
+    """段內嵌科：插在原文 .o 的精確字元位置，不拆 pair、不增加搜尋索引項。"""
+    back = ('<a class="kp-back" href="kepan.html#%s" title="在科判總表中定位">科判 ↑</a>'
+            % (back_id or rec['_aid']))
+    return ('<span class="kp-inline" id="%s"><span class="kp-tag">科</span>'
+            '<span class="kp-t">%s</span>%s</span>'
+            % (rec['_aid'], circle(rec['t']), back))
+
+
+def insert_inline(o_html, off, marker):
+    """在 .o 純文字第 off 字處插入 marker，不破壞既有標籤。
+
+    兼容兩種原文結構：尼鈔／義鈔 `<div class="seg-prose">…</div>`，
+    以及合編行事鈔 `<div class="o">【鈔文】…</div>`（無 seg-prose，且需扣除標籤前綴）。
+    """
+    i = o_html.find('class="seg-prose"')
+    if i >= 0:
+        j = o_html.find('>', i) + 1
+        k = o_html.find('</div>', j)
+        if k < 0:
+            return o_html
+        inner = o_html[j:k]
+        base = o_html[:j]
+        tail = o_html[k:]
+    else:
+        inner = o_html
+        base, tail = '', ''
+    # 扣掉段首【鈔文／疏文…】標籤（align 端已排除此標籤）
+    mlab = re.match(r'^【[^】]+】', inner)
+    shift = len(mlab.group(0)) if mlab and not inner.startswith('<') else 0
+    cnt = 0
+    for m in re.finditer(r'<[^>]+>|[^<]+', inner):
+        if m.group(0).startswith('<'):
+            continue
+        if cnt + len(m.group(0)) >= off + shift:
+            at = m.start() + (off + shift - cnt)
+            return base + inner[:at] + marker + inner[at:] + tail
+        cnt += len(m.group(0))
+    return base + inner + marker + tail
 
 
 def head_html(rec, short=None, back_id=None):
@@ -404,9 +468,20 @@ def main():
         chunks = main.split('<div class="pair')
         new = [chunks[0]]
         for j, c in enumerate(chunks[1:]):
+            rs = groups.get(j, [])
             heads = ''.join(head_html(r, short_by_aid.get(r['_aid']), aid2tn.get(r['_aid']))
-                            for r in groups.get(j, []))
-            total_ins += len(groups.get(j, []))
+                            for r in rs if not r.get('off'))
+            inlines = [r for r in rs if r.get('off')]
+            total_ins += len(rs)
+            if inlines:
+                # 由後往前插入，避免字元偏移因前面插入而位移
+                mo = re.search(r'(<div class="o[^"]*">)(.*?)(</div><div class="t">)', c, re.S)
+                if mo:
+                    o_html = mo.group(2)
+                    for r in sorted(inlines, key=lambda x: -x['off']):
+                        o_html = insert_inline(o_html, r['off'],
+                                               inline_html(r, aid2tn.get(r['_aid'])))
+                    c = c[:mo.start(2)] + o_html + c[mo.end(2):]
             new.append(heads + '<div class="pair' + c)
         main = ''.join(new)
         k = main.find('<h2 class="sec"')

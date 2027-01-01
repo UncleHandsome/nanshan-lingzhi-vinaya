@@ -2199,3 +2199,12 @@ body.page-download .dl-photo-links .dl-zip:hover {
 .kp-item.kp-role-qa > details > summary > .kp-a { color: var(--accent2); }
 .kp-item.kp-role-mark > .kp-a,
 .kp-item.kp-role-mark > details > summary > .kp-a { color: var(--fg2); }
+/* 段內嵌科（尼鈔 X0723 起字落於段落之中） */
+.kp-inline {
+  display: inline; margin: 0 .25rem; padding: .05rem .35rem;
+  border: 1px solid var(--accent2); border-radius: 3px;
+  background: var(--surface-3); font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: .82em; line-height: 1.4; font-weight: 500;
+}
+.kp-inline .kp-tag { margin-right: .25rem; font-size: .9em; }
+.kp-inline .kp-back { margin-left: .3rem; }

@@ -8001,11 +8001,11 @@
   "t": "初引文以示",
   "depth": 4,
   "stem": "p006",
-  "ord": 19,
-  "off": 0,
-  "id": "u40-2",
-  "anchored": false,
-  "warn": "no-hint"
+  "ord": 18,
+  "off": 9,
+  "id": "u40",
+  "anchored": true,
+  "warn": "override"
  },
  {
   "block": "k06",
@@ -8014,9 +8014,9 @@
   "t": "初明合眾都轉",
   "depth": 5,
   "stem": "p006",
-  "ord": 19,
-  "off": 0,
-  "id": "u40-2",
+  "ord": 18,
+  "off": 9,
+  "id": "u40",
   "anchored": false,
   "warn": "no-hint"
  },
@@ -8030,8 +8030,8 @@
   "ord": 19,
   "off": 0,
   "id": "u40-2",
-  "anchored": false,
-  "warn": "no-hint"
+  "anchored": true,
+  "warn": "override"
  },
  {
   "block": "k06",
@@ -8040,11 +8040,11 @@
   "t": "三明秉法獨轉",
   "depth": 5,
   "stem": "p006",
-  "ord": 19,
+  "ord": 20,
   "off": 0,
-  "id": "u40-2",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u40-3",
+  "anchored": true,
+  "warn": "override"
  },
  {
   "block": "k06",
@@ -8053,11 +8053,11 @@
   "t": "二約義伸問",
   "depth": 4,
   "stem": "p006",
-  "ord": 19,
+  "ord": 21,
   "off": 0,
-  "id": "u40-2",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u40-4",
+  "anchored": true,
+  "warn": "override"
  },
  {
   "block": "k06",
@@ -8066,9 +8066,9 @@
   "t": "初問受結不同",
   "depth": 5,
   "stem": "p006",
-  "ord": 19,
+  "ord": 21,
   "off": 0,
-  "id": "u40-2",
+  "id": "u40-4",
   "anchored": false,
   "warn": "no-hint"
  },
@@ -8079,11 +8079,11 @@
   "t": "二引持說例難",
   "depth": 5,
   "stem": "p006",
-  "ord": 19,
+  "ord": 23,
   "off": 0,
-  "id": "u40-2",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u40-6",
+  "anchored": true,
+  "warn": "override"
  },
  {
   "block": "k06",
@@ -8092,9 +8092,9 @@
   "t": "初問答釋通",
   "depth": 6,
   "stem": "p006",
-  "ord": 19,
+  "ord": 23,
   "off": 0,
-  "id": "u40-2",
+  "id": "u40-6",
   "anchored": false,
   "warn": "no-hint"
  },
@@ -8105,9 +8105,9 @@
   "t": "二例前轉難",
   "depth": 6,
   "stem": "p006",
-  "ord": 19,
+  "ord": 23,
   "off": 0,
-  "id": "u40-2",
+  "id": "u40-6",
   "anchored": false,
   "warn": "no-hint"
  },
@@ -8118,11 +8118,11 @@
   "t": "七衣藥資緣",
   "depth": 2,
   "stem": "p006",
-  "ord": 19,
+  "ord": 24,
   "off": 0,
-  "id": "u40-2",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u41",
+  "anchored": true,
+  "warn": "override"
  },
  {
   "block": "k06",
@@ -8131,9 +8131,9 @@
   "t": "初標",
   "depth": 3,
   "stem": "p006",
-  "ord": 19,
+  "ord": 24,
   "off": 0,
-  "id": "u40-2",
+  "id": "u41",
   "anchored": false,
   "warn": "no-hint"
  },
@@ -8144,9 +8144,9 @@
   "t": "二若下釋",
   "depth": 3,
   "stem": "p006",
-  "ord": 19,
-  "off": 3,
-  "id": "u40-2",
+  "ord": 24,
+  "off": 0,
+  "id": "u41",
   "anchored": true,
   "warn": "ok"
  },
@@ -8157,9 +8157,9 @@
   "t": "初出異解",
   "depth": 4,
   "stem": "p006",
-  "ord": 19,
-  "off": 3,
-  "id": "u40-2",
+  "ord": 24,
+  "off": 0,
+  "id": "u41",
   "anchored": false,
   "warn": "no-hint"
  },

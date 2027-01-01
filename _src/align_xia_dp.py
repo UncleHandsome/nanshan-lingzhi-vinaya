@@ -438,7 +438,7 @@ def main():
             return None
         # 序文與前兩篇、以及「XX下N篇」總科的根 → 篇章對照
         early = {'x001': 'p001', 'x012': 'p002', 'x013': 'p002', 'x014': 'p003',
-                 'x053': 'p013', 'x054': 'p014', 'x055': 'p015',
+                 'x053': 'p014', 'x054': 'p014', 'x055': 'p015',
                  'x210': 'p019', 'x215': 'p020', 'x225': 'p021',
                  'x226': 'p021', 'x238': 'p022'}
         core_map = {}
@@ -531,6 +531,71 @@ def main():
         for w in warnings:
             if w['_aid'] == r['_aid']:
                 w['stem'], w['ord'], w['off'] = r['stem'], r['ord'], r['off']
+    # 無子目葉根（如 x011／x209／x222–x224／x257）：附加穩定 ID（不位移既有 kp-book-N）
+    # 以相鄰有子目根夾出語意區間，優先匹配 X下 起字，否則落於區間起點（停留本卷/本篇尾）。
+    block_span = {}
+    for r in results:
+        b = r['block']
+        if b not in block_span:
+            block_span[b] = [r['pos'], r['pos']]
+        else:
+            block_span[b][1] = r['pos']
+    roots = d['roots']
+    leaf_rows = []
+    prev_leaf_pos = {}
+    for idx_r, root in enumerate(roots):
+        if root['c']:
+            continue
+        rid = root['id']
+        prev_pos = 0
+        for j in range(idx_r - 1, -1, -1):
+            pr = roots[j]['id']
+            if pr in block_span:
+                prev_pos = block_span[pr][1]
+                break
+            if pr in prev_leaf_pos:
+                prev_pos = prev_leaf_pos[pr]
+                break
+        next_pos = len(text)
+        for j in range(idx_r + 1, len(roots)):
+            nr = roots[j]['id']
+            if nr in block_span:
+                next_pos = block_span[nr][0]
+                break
+        lo = prev_pos
+        hi = max(lo + 1, next_pos)
+        cue, note, _orig = parse_xia(root['t'], book)
+        pos = lo
+        anchored = False
+        warn = 'no-hint'
+        if rid in overrides:
+            ov = overrides[rid]
+            for pi, pp in enumerate(pairs):
+                if pp['stem'] == ov['stem'] and pp['ord'] == ov['ord']:
+                    pos = pstart[pi] + ov.get('off', 0)
+                    anchored, warn = True, 'override'
+                    break
+        elif cue:
+            cands = candidates(cue, note, text, lo, hi, pstart, pos2pair, book)
+            if cands:
+                # 區間內取分數最高且最靠前的真正句首／引文起首
+                best = max(cands, key=lambda x: x[1] - 0.008 * (x[0] - lo))
+                pos, anchored, warn = best[0], True, ('fuzzy' if best[2] else 'ok')
+        # 若無起字且恰好橫跨篇界（如欠科、批文），停留於前一篇尾而非跳至下一篇首
+        if not anchored and pairs[pos2pair(lo)]['stem'] != pairs[pos2pair(min(hi - 1, len(text) - 1))]['stem']:
+            pos = lo
+        elif not anchored and idx_r == len(roots) - 1:
+            pos = len(text) - 1
+        pos = min(max(pos, lo), len(text) - 1)
+        prev_leaf_pos[rid] = pos
+        p = pairs[pos2pair(pos)]
+        off = max(0, pos - pstart[p['idx']])
+        aid = 'kp-%s-root-%s' % (book, rid)
+        leaf_rows.append({'block': rid, 'path': rid, '_aid': aid,
+                          't': clean_t(root['t']), 'depth': 0,
+                          'stem': p['stem'], 'ord': p['ord'], 'off': off,
+                          'id': p['id'], 'anchored': anchored, 'warn': warn})
+    results.extend(leaf_rows)
     for r in results:
         r.pop('pos', None)
     out = os.path.join(B, cfg['align'])

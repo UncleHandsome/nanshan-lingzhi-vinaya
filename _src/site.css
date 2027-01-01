@@ -2115,7 +2115,9 @@ body.page-download .dl-photo-links .dl-zip:hover {
   color: var(--accent);
 }
 .kp-title { color: inherit; }
-.kp-cue, .kp-count, .kp-ruwen { font-size: .74em; color: var(--fg2); opacity: .8; }
+.kp-cue { padding: 0 .3rem; border-radius: 3px; font-size: .72em; color: var(--fg2);
+  background: color-mix(in srgb, var(--line) 45%, transparent); opacity: .9; }
+.kp-count, .kp-ruwen { font-size: .74em; color: var(--fg2); opacity: .8; }
 .kp-locate {
   margin-left: auto; flex: 0 0 auto; border: 0; background: none;
   color: var(--accent2); opacity: .45; cursor: pointer; font: inherit; font-size: .86em;
@@ -2149,7 +2151,7 @@ body.page-download .dl-photo-links .dl-zip:hover {
 .kp-drawer-nav button { font: inherit; font-size: .84em; padding: .15rem .5rem;
   border: 1px solid var(--line); border-radius: 3px; background: var(--surface); cursor: pointer; }
 .kp-drawer-list { list-style: none; margin: 0; padding: .4rem 0; overflow: auto; flex: 1; }
-.kp-drawer-list li { padding: .2rem .8rem; font-size: .88em; }
+.kp-drawer-list li { padding: .2rem .8rem .2rem calc(.8rem + var(--dl, 0) * .9rem); font-size: .88em; }
 .kp-drawer-list li a { display: flex; align-items: baseline; gap: .35rem;
   color: var(--fg); text-decoration: none; }
 .kp-drawer-list li.on { background: var(--surface-4); border-left: 3px solid var(--accent2); }

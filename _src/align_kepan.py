@@ -38,7 +38,8 @@ HIGH_FREQ = {'僧祇', '婆論', '義云', '此律', '如文', '知是', '今時
 CONFUSABLE = {
     '已': '巳', '巳': '已', '梨': '黎', '黎': '梨', '祇': '祗', '祗': '祇',
     '盋': '鉢', '鉢': '盋', '隄': '堤', '堤': '隄', '知': '如', '如': '知',
-    '章': '竟', '竟': '章', '祇': '祗', '耶': '邪', '邪': '耶',
+    '章': '竟', '竟': '章', '耶': '邪', '邪': '耶',
+    '寫': '窯', '窯': '寫', '蓋': '葢', '葢': '蓋',
 }
 
 # groups: (stem, 起始段 0-based, 結束段 0-based 不含, [(block_label, 節點路徑)])
@@ -77,9 +78,9 @@ BOOKS = {
         'anchor': 'paren',
         'chapters': 31,
         'groups': [
-            ('p001', 0, 19, [('n00-題目', 'n00/0'),
-                             ('n00-序分', 'n00/1/0'),
-                             ('n00-篇目', 'n00/1/1/0')]),
+            ('p001', 2, 4, [('n00-題目', 'n00/0')]),
+            ('p001', 4, 11, [('n00-序分', 'n00/1/0')]),
+            ('p001', 11, 18, [('n00-篇目', 'n00/1/1', 0, 1)]),
             ('p002', None, None, [('n00-勸學篇', 'n00/1/1/1/0')]),
             ('p003', None, None, [('n01', 'n01')]),
             ('p004', None, None, [('n02', 'n02')]),
@@ -115,8 +116,30 @@ BOOKS = {
 }
 
 
+def strip_kp_inline(inner):
+    """平衡移除含巢狀 span 的 .kp-inline，避免重跑時殘字污染本文與 offset。"""
+    out, i = [], 0
+    while True:
+        j = inner.find('<span class="kp-inline"', i)
+        if j < 0:
+            out.append(inner[i:])
+            break
+        out.append(inner[i:j])
+        depth, k = 0, j
+        while k < len(inner):
+            m = re.search(r'<span\b|</span>', inner[k:])
+            if not m:
+                break
+            depth += 1 if m.group(0).startswith('<span') else -1
+            k += m.end()
+            if depth == 0:
+                break
+        i = k
+    return ''.join(out)
+
+
 def txt(s):
-    return html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
+    return html.unescape(re.sub(r'<[^>]+>', '', strip_kp_inline(s))).strip()
 
 
 def clean_t(s):
@@ -171,6 +194,8 @@ def dp_hint_candidates(h, text, lo, hi, pstart, pos2pair):
         h = h[1:]
     if h.startswith('問') and len(h) > 1:
         pat = '問[：:]?\\s*' + re.escape(h[1:])
+    elif h.startswith('故') and len(h) > 1:
+        pat = '故[《「『]?\\s*' + re.escape(h[1:])
     elif re.fullmatch(r'[一二三四五六七八九十]+問', h):
         pat = re.escape(h[:-1]) + '[、，．.]?\\s*問'
     else:
@@ -282,7 +307,8 @@ class NicaoDP:
             for i, n in enumerate(ns):
                 p = '%s/%d' % (path, i)
                 flat.append({'path': p, 't': clean_t(n['t']),
-                             'h': anchor(n['t'], 'paren'), 'own': None, 'c': []})
+                             'h': anchor(n['t'], 'paren'), 'own': None,
+                             'has_ch': bool(n['c'])})
                 walk(n['c'], p)
         walk(nodes, prefix)
         # 只把有有效候選的科列入 DP 狀態序列
@@ -382,7 +408,7 @@ class NicaoDP:
                           min(upper + 40, self.hi), self.pstart, self.pos2pair)
             if q is not None and lower <= q <= upper + 40:
                 n['pos'] = min(q, upper)
-            elif n['c'] and self.pos2pair(upper) > self.pos2pair(lower):
+            elif n['has_ch'] and self.pos2pair(upper) > self.pos2pair(lower):
                 n['pos'] = self.pstart[self.pos2pair(upper)]
             else:
                 n['pos'] = lower

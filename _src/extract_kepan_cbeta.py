@@ -100,6 +100,8 @@ def load_chapter_pairs(book, stem):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--book', required=True, choices=sorted(BOOKS))
+    ap.add_argument('--overwrite-tree', action='store_true',
+                    help='強制覆寫既有 定稿/<book>_kepan.json（預設拒絕覆寫 X0713/X0727 嵌套樹）')
     a = ap.parse_args()
     book = a.book
     cfg = BOOKS[book]
@@ -154,7 +156,8 @@ def main():
                         found = (pos, n)
                         break
                 if found:
-                    q = found[0] + found[1]
+                    # 必須取匹配起點 found[0]（而非 found[0]+found[1]，否則短疏文整段匹配時會順延至下一段）
+                    q = found[0]
                     cur = q
                 else:
                     q = cur
@@ -181,8 +184,19 @@ def main():
                   'notes': 0, 'roots': 4},
         'notes': {}, 'roots': roots,
     }
-    io.open(os.path.join(B, '定稿', book + '_kepan.json'), 'w', encoding='utf-8',
-            newline='\n').write(json.dumps(data, ensure_ascii=False, indent=1) + '\n')
+    kp_path = os.path.join(B, '定稿', book + '_kepan.json')
+    if os.path.exists(kp_path) and not a.overwrite_tree:
+        old = json.load(io.open(kp_path, encoding='utf-8'))
+        old_id = (old.get('source') or {}).get('id', '')
+        if old_id and old_id != cfg['wid']:
+            print('跳過覆寫 %s（既有來源為 %s 嵌套樹；如需強制覆寫請加 --overwrite-tree）'
+                  % (os.path.relpath(kp_path, B), old_id))
+        else:
+            io.open(kp_path, 'w', encoding='utf-8',
+                    newline='\n').write(json.dumps(data, ensure_ascii=False, indent=1) + '\n')
+    else:
+        io.open(kp_path, 'w', encoding='utf-8',
+                newline='\n').write(json.dumps(data, ensure_ascii=False, indent=1) + '\n')
     io.open(os.path.join(B, '定稿', book + '_kepan_align.json'), 'w', encoding='utf-8',
             newline='\n').write(json.dumps(rows, ensure_ascii=False, indent=1) + '\n')
     print('%s：共 %d 條原書排科，已直接寫入定稿（無對位演算法）' % (book, len(rows)))

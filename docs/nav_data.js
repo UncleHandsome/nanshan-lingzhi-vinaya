@@ -621,6 +621,12 @@ window.__NAV_DATA__={
     "戒疏科判",
     "kepan"
    ]
+  ],
+  "hebian": [
+   [
+    "行事鈔科判",
+    "kepan"
+   ]
   ]
  }
 };

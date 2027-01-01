@@ -79,7 +79,8 @@ STATIC_PAGES = ['index.html', 'search.html', 'appendix.html',
                 'download.html', 'prompt.html']
 # 書目录內的「特別頁」：非 pair 篇頁，由 site_yichao_kepan.py 等產生器重建
 EXTRA_PAGES = {'yichao': {'kepan.html'}, 'nicao': {'kepan.html'},
-               'yeshu': {'kepan.html'}, 'jieshu': {'kepan.html'}}
+               'yeshu': {'kepan.html'}, 'jieshu': {'kepan.html'},
+               'hebian': {'kepan.html'}}
 # 全站總數（2026-11-30 卷首～第03篇記文改 CBETA 段落單位：zhichi pairs -244、
 # 合編 -247；pairs 29443、search 29419）
 # 2026-12-20 A15 根源重建：戒疏篇界改以 TXT_句讀校定 對齊定稿座標；

@@ -49,6 +49,10 @@ BOOKS = {
     'jieshu': {'source': '宋·元照《釋四分律含注戒本疏科》（X0713）＋底本 X0714 原書排科',
                'author': '宋·元照', 'nav_label': '戒疏科判', 'chapters': 12,
                'unit': '卷', 'item_unit': '科目', 'pointers': [], 'native': True},
+    'xingshichao': {'source': '宋·元照《四分律行事鈔科》（CBETA X0738）',
+                    'author': '宋·元照', 'nav_label': '行事鈔科判', 'chapters': 34,
+                    'unit': '科分', 'item_unit': '科目', 'pointers': [],
+                    'dir': 'hebian'},
 }
 
 
@@ -333,7 +337,8 @@ def main():
     a = ap.parse_args()
     book = a.book
     cfg = BOOKS[book]
-    ydir = os.path.join(DOCS, book)
+    ydir = os.path.join(DOCS, cfg.get('dir', book))
+    nav_out = cfg.get('dir', book)
     d = json.load(io.open(os.path.join(B, '定稿', book + '_kepan.json'), encoding='utf-8'))
     rows = json.load(io.open(os.path.join(B, '定稿', book + '_kepan_align.json'), encoding='utf-8'))
     trows = (json.load(io.open(os.path.join(B, '定稿', book + '_kepan_tree_align.json'),
@@ -433,7 +438,7 @@ def main():
         toc.append('<li><a href="#%s">%s</a><span class="kp-tm">%s</span>%s</li>'
                    % (esc(rid), esc(root['t']), meta, ch_link))
     # 篇目快速導覽（依 pian_volume_map.json，讓讀者按篇名而非卷號查找）
-    pvm = json.load(io.open(os.path.join(DOCS, 'pian_volume_map.json'), encoding='utf-8')).get(book, [])
+    pvm = json.load(io.open(os.path.join(DOCS, 'pian_volume_map.json'), encoding='utf-8')).get(nav_out, [])
     chaps = []
     for e in pvm:
         stem = e['stem']
@@ -498,7 +503,7 @@ def main():
            coll_section, notes)
     )
     main_html = head_part + tools_html(bool(collations)) + body_part + page_script()
-    bk = next((x for x in (nav.get('books') or []) if x.get('out') == book), {})
+    bk = next((x for x in (nav.get('books') or []) if x.get('out') == nav_out), {})
     page = SA.page(
         '%s・科判' % d['book'], main_html, prefix='../',
         current_label='科判', book_label=bk.get('title') or d['book'],
@@ -526,7 +531,7 @@ def main():
           idx[:i0 + len(MAIN_OPEN)] + main + idx[i1:])
 
     # 4) nav.json specials（側欄＋首頁書卡共用）
-    nav.setdefault('specials', {})[book] = [[cfg['nav_label'], 'kepan']]
+    nav.setdefault('specials', {})[nav_out] = [[cfg['nav_label'], 'kepan']]
     write(os.path.join(DOCS, 'nav.json'), json.dumps(nav, ensure_ascii=False, indent=1) + '\n')
     print('%s 科判：逐科嵌入 %s 科（%d 篇）、kepan.html 總表、index 入口、nav 側欄'
           % (book, fmt(total_ins), cfg['chapters']))

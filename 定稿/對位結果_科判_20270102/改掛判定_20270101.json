@@ -1,0 +1,832 @@
+[
+ {
+  "no": 1,
+  "key": "565",
+  "tok": "565-1",
+  "ji": "11398",
+  "action": "warn",
+  "target": "565-2",
+  "phrase": null,
+  "note": "全解第2段本文，未涉第1段來意夾注，宜整段移至565-2"
+ },
+ {
+  "no": 2,
+  "key": "GAP24-1",
+  "tok": "GAP24-1-1",
+  "ji": "11412",
+  "action": "warn",
+  "target": null,
+  "phrase": null,
+  "note": "跨段：首句連第1段科題，正文解第2段「毘尼」，末段兼解後續「尸羅、木叉」，須一併核校"
+ },
+ {
+  "no": 3,
+  "key": "GAP24-4",
+  "tok": "GAP24-4-1",
+  "ji": "11414",
+  "action": "warn",
+  "target": "GAP24-4-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至GAP24-4-2"
+ },
+ {
+  "no": 4,
+  "key": "GAP24-11",
+  "tok": "GAP24-11-1",
+  "ji": "11425",
+  "action": "warn",
+  "target": "GAP24-11-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文實全解第2段，宜整段移至GAP24-11-2"
+ },
+ {
+  "no": 5,
+  "key": "GAP26",
+  "tok": "GAP26-5",
+  "ji": "11457",
+  "action": "warn",
+  "target": "GAP26-6",
+  "phrase": null,
+  "note": "第1段僅小標，記文全解第2段，宜整段移至GAP26-6"
+ },
+ {
+  "no": 6,
+  "key": "GAP26",
+  "tok": "GAP26-9",
+  "ji": "11461",
+  "action": "warn",
+  "target": "GAP26-11",
+  "phrase": null,
+  "note": "第1段僅科題，記文實解第2段問句，宜整段移至GAP26-11"
+ },
+ {
+  "no": 7,
+  "key": "578",
+  "tok": "578-1",
+  "ji": "11494",
+  "action": "warn",
+  "target": "578-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文實解第2段第四、五同，宜整段移至578-2"
+ },
+ {
+  "no": 8,
+  "key": "GAP27",
+  "tok": "GAP27-1",
+  "ji": "11498",
+  "action": "warn",
+  "target": null,
+  "phrase": null,
+  "note": "倒序：第1段記文先解第2段「分四」，第2段記文回解第1段敘意，無法單切"
+ },
+ {
+  "no": 9,
+  "key": "583",
+  "tok": "583-3",
+  "ji": "11530",
+  "action": "split",
+  "target": null,
+  "phrase": "在第一種解釋中：",
+  "note": ""
+ },
+ {
+  "no": 10,
+  "key": "584",
+  "tok": "584-1",
+  "ji": "11532",
+  "action": "warn",
+  "target": "584-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文主體解第2段五戒引論，宜整段移至584-2"
+ },
+ {
+  "no": 11,
+  "key": "584",
+  "tok": "584-7",
+  "ji": "11538",
+  "action": "warn",
+  "target": null,
+  "phrase": null,
+  "note": "交織：記文「後二句…不可數」原當指第2段「以此例餘…無量無邊」，白話末句誤將第1段末句併入合譯，不宜硬切"
+ },
+ {
+  "no": 12,
+  "key": "586",
+  "tok": "586-2",
+  "ji": "11547",
+  "action": "split",
+  "target": null,
+  "phrase": "在「互顯相須」",
+  "note": ""
+ },
+ {
+  "no": 13,
+  "key": "GAP28",
+  "tok": "GAP28-1",
+  "ji": "11557",
+  "action": "split",
+  "target": null,
+  "phrase": "在第一套因緣",
+  "note": ""
+ },
+ {
+  "no": 14,
+  "key": "593",
+  "tok": "593-1",
+  "ji": "11568",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 15,
+  "key": "594",
+  "tok": "594-1",
+  "ji": "11569",
+  "action": "split",
+  "target": null,
+  "phrase": "第一科裡，上一句",
+  "note": ""
+ },
+ {
+  "no": 16,
+  "key": "GAP30-15",
+  "tok": "GAP30-15-1",
+  "ji": "11616",
+  "action": "warn",
+  "target": "GAP30-15-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至GAP30-15-2"
+ },
+ {
+  "no": 17,
+  "key": "GAP32",
+  "tok": "GAP32-1",
+  "ji": "11650",
+  "action": "warn",
+  "target": "GAP32-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至GAP32-2"
+ },
+ {
+  "no": 18,
+  "key": "603",
+  "tok": "603-1",
+  "ji": "11663",
+  "action": "warn",
+  "target": "603-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至603-2"
+ },
+ {
+  "no": 19,
+  "key": "604",
+  "tok": "604-3",
+  "ji": "11667",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 20,
+  "key": "604",
+  "tok": "604-6",
+  "ji": "11670",
+  "action": "warn",
+  "target": "604-8",
+  "phrase": null,
+  "note": "第1段僅科題，首句僅標科名，記文實全解第2段，宜整段移至604-8"
+ },
+ {
+  "no": 21,
+  "key": "610",
+  "tok": "610-1",
+  "ji": "11686",
+  "action": "warn",
+  "target": "610-2",
+  "phrase": null,
+  "note": "第1段僅大門科題，記文全解第2段「非人物」，宜整段移至610-2"
+ },
+ {
+  "no": 22,
+  "key": "GAP33",
+  "tok": "GAP33-1",
+  "ji": "11693",
+  "action": "warn",
+  "target": "GAP33-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至GAP33-2"
+ },
+ {
+  "no": 23,
+  "key": "612",
+  "tok": "612-1",
+  "ji": "11699",
+  "action": "warn",
+  "target": "612-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至612-2"
+ },
+ {
+  "no": 24,
+  "key": "613",
+  "tok": "613-1",
+  "ji": "11705",
+  "action": "warn",
+  "target": "613-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段第一句，宜整段移至613-2"
+ },
+ {
+  "no": 25,
+  "key": "GAP34",
+  "tok": "GAP34-1",
+  "ji": "11711",
+  "action": "warn",
+  "target": "GAP34-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至GAP34-2"
+ },
+ {
+  "no": 26,
+  "key": "GAP34",
+  "tok": "GAP34-2",
+  "ji": "11712",
+  "action": "warn",
+  "target": "GAP34-4",
+  "phrase": null,
+  "note": "第1段僅總標科題，記文全解第2段第一句，宜整段移至GAP34-4"
+ },
+ {
+  "no": 27,
+  "key": "GAP35",
+  "tok": "GAP35-2",
+  "ji": "11723",
+  "action": "warn",
+  "target": "GAP35-3",
+  "phrase": null,
+  "note": "全解第2段「初緣人」，未涉第1段五緣總列，宜整段移至GAP35-3"
+ },
+ {
+  "no": 28,
+  "key": "617",
+  "tok": "617-1",
+  "ji": "11740",
+  "action": "split",
+  "target": null,
+  "phrase": "第一戒：（緣起",
+  "note": ""
+ },
+ {
+  "no": 29,
+  "key": "GAP36-2",
+  "tok": "GAP36-2-1",
+  "ji": "11751",
+  "action": "warn",
+  "target": "GAP36-2-2",
+  "phrase": null,
+  "note": "全解第2段「初明人女」，未涉第1段五緣總列，宜整段移至GAP36-2-2"
+ },
+ {
+  "no": 30,
+  "key": "GAP37",
+  "tok": "GAP37-2",
+  "ji": "11779",
+  "action": "warn",
+  "target": "GAP37-3",
+  "phrase": null,
+  "note": "全解第2段釋第六緣，未涉第1段六緣總列，宜整段移至GAP37-3"
+ },
+ {
+  "no": 31,
+  "key": "621",
+  "tok": "621-3",
+  "ji": "11813",
+  "action": "warn",
+  "target": "621-4",
+  "phrase": null,
+  "note": "全解第2段，未涉第1段六緣總列，宜整段移至621-4"
+ },
+ {
+  "no": 32,
+  "key": "GAP39",
+  "tok": "GAP39-11",
+  "ji": "11846",
+  "action": "warn",
+  "target": "GAP39-12",
+  "phrase": null,
+  "note": "全解第2段「律不犯中」，未涉第1段，宜整段移至GAP39-12"
+ },
+ {
+  "no": 32,
+  "key": "GAP39",
+  "tok": "GAP39-11",
+  "ji": "11845",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 33,
+  "key": "631",
+  "tok": "631-3",
+  "ji": "11865",
+  "action": "warn",
+  "target": "631-4",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段第一緣，宜整段移至631-4"
+ },
+ {
+  "no": 34,
+  "key": "GAP40",
+  "tok": "GAP40-10",
+  "ji": "11881",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 35,
+  "key": "637",
+  "tok": "637-1",
+  "ji": "11900",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 36,
+  "key": "641",
+  "tok": "641-1",
+  "ji": "11922",
+  "action": "warn",
+  "target": null,
+  "phrase": null,
+  "note": "交織：記文總論堂、庫、倉三界，無法拆至第2、3段"
+ },
+ {
+  "no": 37,
+  "key": "642",
+  "tok": "642-1",
+  "ji": "11923",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 38,
+  "key": "652",
+  "tok": "652-2",
+  "ji": "11957",
+  "action": "warn",
+  "target": "652-4",
+  "phrase": null,
+  "note": "全解第3段「二非親里」，未涉第1、2段，宜整段移至652-4"
+ },
+ {
+  "no": 39,
+  "key": "652",
+  "tok": "652-5",
+  "ji": "11960",
+  "action": "warn",
+  "target": "652-8",
+  "phrase": null,
+  "note": "第1段僅緣標，記文實全解第2段受寄無犯，宜整段移至652-8"
+ },
+ {
+  "no": 40,
+  "key": "653",
+  "tok": "653-3",
+  "ji": "11967",
+  "action": "warn",
+  "target": "653-5",
+  "phrase": null,
+  "note": "全解第3段「二非親里」，未涉第1、2段，宜整段移至653-5"
+ },
+ {
+  "no": 41,
+  "key": "GAP42",
+  "tok": "GAP42-4",
+  "ji": "11976",
+  "action": "warn",
+  "target": "GAP42-5",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至GAP42-5"
+ },
+ {
+  "no": 42,
+  "key": "GAP42",
+  "tok": "GAP42-7",
+  "ji": "11979",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 43,
+  "key": "658",
+  "tok": "658-3",
+  "ji": "12011",
+  "action": "warn",
+  "target": "658-4",
+  "phrase": null,
+  "note": "實解第2段「如上」，未涉第1段四緣，宜整段移至658-4"
+ },
+ {
+  "no": 44,
+  "key": "661",
+  "tok": "661-6",
+  "ji": "12025",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 45,
+  "key": "662",
+  "tok": "662-2",
+  "ji": "12028",
+  "action": "warn",
+  "target": "662-3",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段第一緣，宜整段移至662-3"
+ },
+ {
+  "no": 46,
+  "key": "662",
+  "tok": "662-3",
+  "ji": "12029",
+  "action": "warn",
+  "target": "662-5",
+  "phrase": null,
+  "note": "全解第2段「三自持」，未涉第1段「二是己物」，宜整段移至662-5"
+ },
+ {
+  "no": 47,
+  "key": "GAP44-5",
+  "tok": "GAP44-5-1",
+  "ji": "12047",
+  "action": "warn",
+  "target": "GAP44-5-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至GAP44-5-2"
+ },
+ {
+  "no": 48,
+  "key": "GAP44-7",
+  "tok": "GAP44-7-1",
+  "ji": "12050",
+  "action": "warn",
+  "target": "GAP44-7-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至GAP44-7-2"
+ },
+ {
+  "no": 49,
+  "key": "GAP44-8",
+  "tok": "GAP44-8-1",
+  "ji": "12055",
+  "action": "warn",
+  "target": "GAP44-8-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至GAP44-8-2"
+ },
+ {
+  "no": 50,
+  "key": "GAP45-1",
+  "tok": "GAP45-1-1",
+  "ji": "12065",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 51,
+  "key": "GAP47",
+  "tok": "GAP47-6",
+  "ji": "12142",
+  "action": "warn",
+  "target": "GAP47-7",
+  "phrase": null,
+  "note": "第1段僅小標，記文全解第2段，宜整段移至GAP47-7"
+ },
+ {
+  "no": 52,
+  "key": "680",
+  "tok": "680-7",
+  "ji": "12195",
+  "action": "warn",
+  "target": "680-8",
+  "phrase": null,
+  "note": "實解第2段「開緣同上」，未涉第1段，宜整段移至680-8"
+ },
+ {
+  "no": 53,
+  "key": "684",
+  "tok": "684-2",
+  "ji": "12212",
+  "action": "warn",
+  "target": "684-3",
+  "phrase": null,
+  "note": "全解第2段，未涉第1段六緣，宜整段移至684-3"
+ },
+ {
+  "no": 54,
+  "key": "704",
+  "tok": "704-2",
+  "ji": "12327",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 55,
+  "key": "GAP51",
+  "tok": "GAP51-1",
+  "ji": "12347",
+  "action": "warn",
+  "target": null,
+  "phrase": null,
+  "note": "交織：合釋第1段「別僧」之標與第2段「即是僧次」之義，不宜單切"
+ },
+ {
+  "no": 56,
+  "key": "714",
+  "tok": "714-1",
+  "ji": "12355",
+  "action": "warn",
+  "target": "714-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至714-2"
+ },
+ {
+  "no": 57,
+  "key": "715",
+  "tok": "715-1",
+  "ji": "12360",
+  "action": "warn",
+  "target": "715-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至715-2"
+ },
+ {
+  "no": 58,
+  "key": "GAP52",
+  "tok": "GAP52-1",
+  "ji": "12364",
+  "action": "warn",
+  "target": "GAP52-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段病緣，宜整段移至GAP52-2"
+ },
+ {
+  "no": 59,
+  "key": "720",
+  "tok": "720-2",
+  "ji": "12388",
+  "action": "warn",
+  "target": "720-3",
+  "phrase": null,
+  "note": "實解第2段「先足食」，未涉第1段，宜整段移至720-3"
+ },
+ {
+  "no": 60,
+  "key": "720",
+  "tok": "720-6",
+  "ji": "12392",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 61,
+  "key": "723",
+  "tok": "723-2",
+  "ji": "12411",
+  "action": "warn",
+  "target": "723-3",
+  "phrase": null,
+  "note": "全解第2段，未涉第1段三緣，宜整段移至723-3"
+ },
+ {
+  "no": 62,
+  "key": "729",
+  "tok": "729-1",
+  "ji": "12425",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 63,
+  "key": "GAP54",
+  "tok": "GAP54-1",
+  "ji": "12432",
+  "action": "warn",
+  "target": "GAP54-2",
+  "phrase": null,
+  "note": "第1段僅科題及分目，記文主體全解第2段，宜整段移至GAP54-2"
+ },
+ {
+  "no": 64,
+  "key": "GAP54",
+  "tok": "GAP54-7",
+  "ji": "12438",
+  "action": "warn",
+  "target": "GAP54-9",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至GAP54-9"
+ },
+ {
+  "no": 65,
+  "key": "GAP55",
+  "tok": "GAP55-1",
+  "ji": "12441",
+  "action": "warn",
+  "target": "GAP55-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至GAP55-2"
+ },
+ {
+  "no": 66,
+  "key": "GAP55",
+  "tok": "GAP55-2",
+  "ji": "12442",
+  "action": "warn",
+  "target": "GAP55-4",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段四句，宜整段移至GAP55-4"
+ },
+ {
+  "no": 67,
+  "key": "GAP55",
+  "tok": "GAP55-4",
+  "ji": "12444",
+  "action": "warn",
+  "target": "GAP55-7",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至GAP55-7"
+ },
+ {
+  "no": 68,
+  "key": "734",
+  "tok": "734-1",
+  "ji": "12451",
+  "action": "warn",
+  "target": "734-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段五觀，宜整段移至734-2"
+ },
+ {
+  "no": 69,
+  "key": "735",
+  "tok": "735-1",
+  "ji": "12454",
+  "action": "warn",
+  "target": "735-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至735-2"
+ },
+ {
+  "no": 70,
+  "key": "736",
+  "tok": "736-1",
+  "ji": "12456",
+  "action": "warn",
+  "target": "736-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段六失，宜整段移至736-2"
+ },
+ {
+  "no": 71,
+  "key": "737",
+  "tok": "737-1",
+  "ji": "12457",
+  "action": "warn",
+  "target": "737-2",
+  "phrase": null,
+  "note": "第1段僅科題，記文全解第2段，宜整段移至737-2"
+ },
+ {
+  "no": 72,
+  "key": "748",
+  "tok": "748-1",
+  "ji": "12501",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 73,
+  "key": "751",
+  "tok": "751-1",
+  "ji": "12516",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 74,
+  "key": "754",
+  "tok": "754-1",
+  "ji": "12525",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 75,
+  "key": "755",
+  "tok": "755-1",
+  "ji": "12530",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 76,
+  "key": "757",
+  "tok": "757-1",
+  "ji": "12540",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 77,
+  "key": "GAP56",
+  "tok": "GAP56-1",
+  "ji": "12543",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 78,
+  "key": "GAP57",
+  "tok": "GAP57-2",
+  "ji": "12555",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 79,
+  "key": "760",
+  "tok": "760-1",
+  "ji": "12566",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 80,
+  "key": "767",
+  "tok": "767-1",
+  "ji": "12593",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 81,
+  "key": "769",
+  "tok": "769-1",
+  "ji": "12600",
+  "action": "keep",
+  "target": null,
+  "phrase": null,
+  "note": ""
+ },
+ {
+  "no": 82,
+  "key": "784",
+  "tok": "784-1",
+  "ji": "12677",
+  "action": "split",
+  "target": null,
+  "phrase": "前面（三十捨墮）",
+  "note": ""
+ }
+]

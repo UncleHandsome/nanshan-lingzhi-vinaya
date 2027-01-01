@@ -1,19 +1,10 @@
 [
  {
-  "path": "x001/0/1/0/1/1/1/2/1/1",
-  "_aid": "kp-xingshichao-42",
-  "t": "二標下列名",
-  "stem": "p001",
-  "ord": 81,
-  "off": 0,
-  "why": "unmatched"
- },
- {
   "path": "x001/0/1/1/2",
   "_aid": "kp-xingshichao-96",
   "t": "三此下總結指廣○",
   "stem": "p001",
-  "ord": 160,
+  "ord": 162,
   "off": 0,
   "why": "unmatched"
  },
@@ -22,7 +13,7 @@
   "_aid": "kp-xingshichao-97",
   "t": "三夫下總示所詮所相○",
   "stem": "p001",
-  "ord": 160,
+  "ord": 162,
   "off": 0,
   "why": "unmatched"
  },
@@ -67,26 +58,8 @@
   "_aid": "kp-xingshichao-977",
   "t": "二又下正明總法",
   "stem": "p007",
-  "ord": 126,
-  "off": 8,
-  "why": "unmatched"
- },
- {
-  "path": "x035/1/1/1",
-  "_aid": "kp-xingshichao-1394",
-  "t": "二應下和僧",
-  "stem": "p009",
-  "ord": 127,
-  "off": 1,
-  "why": "unmatched"
- },
- {
-  "path": "x041/1/0/1/1/2",
-  "_aid": "kp-xingshichao-1539",
-  "t": "三此下問成否",
-  "stem": "p009",
-  "ord": 296,
-  "off": 11,
+  "ord": 138,
+  "off": 2,
   "why": "unmatched"
  },
  {
@@ -94,17 +67,8 @@
   "_aid": "kp-xingshichao-1818",
   "t": "二一下別釋",
   "stem": "p011",
-  "ord": 52,
+  "ord": 57,
   "off": 7,
-  "why": "unmatched"
- },
- {
-  "path": "x044/1/1/1/0/1/2/1/1/0/8/0/2/1/0/3",
-  "_aid": "kp-xingshichao-1880",
-  "t": "四彼下受囑復座",
-  "stem": "p011",
-  "ord": 132,
-  "off": 0,
   "why": "unmatched"
  },
  {
@@ -166,7 +130,7 @@
   "_aid": "kp-xingshichao-5212",
   "t": "二鈔下通結中卷○",
   "stem": "p020",
-  "ord": 61,
+  "ord": 62,
   "off": 2,
   "why": "unmatched"
  },
@@ -175,7 +139,7 @@
   "_aid": "kp-xingshichao-5945",
   "t": "五氍下文綺",
   "stem": "p021",
-  "ord": 518,
+  "ord": 557,
   "off": 0,
   "why": "unmatched"
  },
@@ -184,16 +148,7 @@
   "_aid": "kp-xingshichao-6033",
   "t": "二前下正釋",
   "stem": "p021",
-  "ord": 622,
-  "off": 0,
-  "why": "unmatched"
- },
- {
-  "path": "x236/1/1/0/1/0/1/0/1/1/1/1/0/1",
-  "_aid": "kp-xingshichao-6051",
-  "t": "二文下作羯磨",
-  "stem": "p021",
-  "ord": 637,
+  "ord": 669,
   "off": 0,
   "why": "unmatched"
  },

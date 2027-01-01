@@ -1,6 +1,6 @@
 # AGENTS.md — 南山律典白話專案：維護者手冊
 
-最後更新：2027-01-01（新增第八書 t1895《量處輕重儀》243 列定稿與 22 章節網站；義鈔 X0746／尼鈔 X0723 對位科判；業疏 X0728／戒疏 X0714 底本原書排科直接抽取；`build_all.py --site-only`）
+最後更新：2027-01-02（三鈔科判人工對位收斂：xx2／xx3 套用＋記文拆列＋83 案改掛；apply 一律寫 align lock 根治 DP 覆蓋；歸檔 `定稿/對位結果_科判_20270102/`；基準 29175）
 對象：接手維護的人與 AGENT（不假設你是本專案專家）。
 **第一次接手先看 §0.6 絕對禁區、§1.3 十五分鐘檢查、§2 兩遍流程、§2.2 操作指引；細節查 `_src/審閱翻譯流程手冊_20261220.md`（第二遍）與 `_src/翻譯流程_20261223.md`（第一遍），不要猜。**
 
@@ -398,6 +398,7 @@ python -X utf8 _src/build_download_page.py
 | 科判頁修正 | 2027-01-01 | 業疏／戒疏科判樹取 CBETA X0727／X0713 官方 `<ul>` 嵌套（4627／6452 科），正文落點取底本 X0728／X0714 `[科NN]` 排科錨點（2663／3695 處，CBETA 穩定 ID `kp-X0714-0710k01` 等），由 `map_kepan_tree.py` 卷內單調對齊（1848／2772 錨點）產 `定稿/<book>_kepan_tree_align.json`；正文 `.kp-head` 只顯示單科名、原書全串排科置於 `title`。四書 `kepan.html` 改乾淨骨架（`site_assets.page(simple=True)`：修 `<title>`、去失效 `卷二.html` 與對照工具列、去 `localStorage` 污染、重複 `title`、千分位、篇目索引、頁內篩選／展開收合／○ 記號／異體字／CBETA 行號／校勘註／列印樣式、正文↔科判雙向回連）；`site_assets.py` 加 `simple`／`head_script` 參數 | 本版手冊 |
 | 四書科判嵌入 | 2027-01-01 | 義鈔 X0746／尼鈔 X0723 由 `align_kepan.py` 以「X下」／「(起字)」錨點對位（2113／1525 科）；**業疏 X0728／戒疏 X0714 底本自帶排科 `[科NN]` 錨點，由 `extract_kepan_cbeta.py` 直接抽取原書科文與精確落點（2663／3695 科），不跑對位演算法**；`site_kepan.py --book` 逐科插入 `.kp-head` 並產 `kepan.html` 總表（每條連到對應原文白話）；`nav.specials` 驅動側欄與首頁書卡；`validate_site.py` 白名單 `EXTRA_PAGES`；`build_all.py` 加 `--site-only`；資源 v94 | 本版手冊 |
 | PDF 優先模式 | 2026-12-29 | `build_all.py` 預設只重出全部 PDF（一般版＋影印版＋合訂），靜態網站改 `--site` 選項、`--release` 隱含 `--site`；`render_canonical_cb.py` 加 `--map-only`；`qa_all_outputs.py` 加 `--no-bundles` 與合訂檢查；合訂本同步至最新影印版 | 本版手冊 |
+| 三鈔科判人工對位收斂 | 2027-01-02 | 每篇一檔四欄回覆 xx2／xx3 套用（義鈔 +172／尼鈔 +143／行事鈔 +88）＋資持記記文拆列 6 列（11530/11547/11557/11569/11740/12677 → `-1`/`-2`）＋記文 units 83 案逐案改掛（`apply_ji_unit_remap.py` 冪等重建）；**`apply_kepan_split_match.py` 改為一律寫 `_kepan_align.lock`（subset 也鎖），根治「build 重跑 DP 蓋掉人工對位」**（nicao p022 曾被蓋，靠重放套用逐位元組復原）；`align_kepan.py`／`align_xia_dp.py` 的 overrides 硬錨點加 schema 防護（`post_clamp`-only 條目不再誤當錨點）；歸檔 `定稿/對位結果_科判_20270102/`（align／overrides／lock 快照＋83 案判定＋SHA1SUMS）；`validate_site.py` 基準 28767→29175 | 三書 0 錯、errors 0 |
 
 ---
 

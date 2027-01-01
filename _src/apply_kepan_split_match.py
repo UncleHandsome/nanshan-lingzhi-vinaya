@@ -6,7 +6,7 @@
   2. ID 完整性（與 manifest.json 完全一致，零缺漏／重複／自創）
   3. 段號合法性與 src_sha1 / tr_sha1 雜湊核對
   4. 原文起首片語唯一定位（含 display_source 同步切點，不劈開《》「」英文數字）
-  5. 白話起首片語唯一定位（HEAD / NO_SPLIT / 唯一命中且兩半非空）
+  5. 白話起首片語唯一定位（HEAD / NO_SPLIT / 唯一命中且兩半非空），硬驗收切點落在句首（不得以標點／收尾括號起新段、不得劈在句中）
   6. 同段切刀排序去重；阻擋語序倒退（src_off 增但 tr_off 退）
   7. 全篇單調檢查（排除 overrides.json 的 post_clamp 例外）
   8. 列級不變量：join(segments.source) == row.source, join(translation) == row.translation
@@ -72,6 +72,27 @@ def in_open_quote(text, pos):
         if text.rfind(op, 0, pos) > text.rfind(cl, 0, pos):
             return True
     return False
+
+
+# 句首切點硬驗收（根源防護）：新段不得以標點／收尾括號起頭，切點前必須是句讀邊界。
+# 對應 PROMPT_HEADER：「白話起首片語……必須從句首開始；冒號、分號之後的新句起點也算句首」。
+# 若放寬此驗收，模型給出句中片語（如「；從四月十七日……」或「〕。……」）就會把
+# 白話劈在句中／括號註記裡，產生「最初……前安居」滯留前段、「。〕。」等殘缺。
+BAD_SEG_START = set('；。，、：！？〕）」』》】〉…—')
+# 「，」「、」僅在原文亦於此句讀邊界切科時成立（新段必以漢字／前引號起頭，
+# 由 BAD_SEG_START 把關），避免誤擋正文逗號處的合法科界。
+OK_PREV_CHAR = set('，。！？；：、\n…—」』〕）》〉】')
+
+
+def check_sentence_start(text, pos):
+    """回傳切點不是句首的原因字串；合法則回 None。"""
+    if pos <= 0:
+        return None
+    if text[pos] in BAD_SEG_START:
+        return '新段以標點／收尾括號「%s」起頭' % text[pos]
+    if text[pos - 1] not in OK_PREV_CHAR:
+        return '切點不在句界（前「%s」後「%s」）' % (text[pos - 1], text[pos])
+    return None
 
 
 def find_unique_offset(text, phrase):
@@ -149,6 +170,9 @@ def parse_replies(reply_dir):
                     in_fence = not in_fence
                     continue
                 if not s:
+                    continue
+                if s.startswith('#'):
+                    # 模型回報的「材料問題」備註行（僅供人工覆核，不參與解析）
                     continue
                 m = LINE_RE.match(s)
                 if not m:
@@ -345,7 +369,8 @@ def main():
             errors.append('%s 原文片語定位失敗（%s）：「%s」 @ key=%s seg=%d' % (aid, s_st, rep['src_ph'], rk, si))
             continue
         if in_open_quote(src, s_off):
-            warnings.append('%s 原文切點落在引號／書名號內（off=%d）：「%s」' % (aid, s_off, rep['src_ph']))
+            errors.append('%s 原文切點落在引號／書名號內（off=%d）：「%s」' % (aid, s_off, rep['src_ph']))
+            continue
         if rep['tr_ph'].upper() == 'NO_SPLIT':
             warnings.append('%s 標記 NO_SPLIT，將維持段內嵌科（off=%d）' % (aid, s_off))
             resolved[aid] = {'stem': b['stem'], 'ord': rep['ord'], 'row_key': rk, 'seg_idx': si,
@@ -357,14 +382,28 @@ def main():
             continue
         d_off = map_source_to_display_offset(src, dsp, s_off)
         if d_off is None:
-            errors.append('%s display_source 同步切點失敗（key=%s seg=%d src_off=%d）' % (aid, rk, si, s_off))
-            continue
+            # 底本原註在 source／display_source 間移位（如 key=757 的〔準此…〕），
+            # 漢字序 totals 不同致純計數對位失敗；改以原文起首片語的漢字序列在
+            # display_source 唯一對位，仍須唯一命中，絕不猜測切點。
+            d_off, d_st = find_unique_offset(dsp, han_only(rep['src_ph']))
+            if d_off is None:
+                errors.append('%s display_source 同步切點失敗（key=%s seg=%d src_off=%d，片語對位：%s）'
+                              % (aid, rk, si, s_off, d_st))
+                continue
+            warnings.append('%s 原註在 source／display_source 錯位，改以片語唯一對位 display_source（off=%d）'
+                            % (aid, d_off))
         t_off, t_st = find_unique_offset(tr, rep['tr_ph'])
         if t_off is None:
             errors.append('%s 白話片語定位失敗（%s）：「%s」 @ key=%s seg=%d' % (aid, t_st, rep['tr_ph'], rk, si))
             continue
         if t_off == 0 or t_off >= len(tr):
             errors.append('%s 白話切點會產生空段（tr_off=%d/%d）' % (aid, t_off, len(tr)))
+            continue
+        bad_cut = check_sentence_start(tr, t_off)
+        if bad_cut:
+            errors.append('%s 白話切點非句首（%s，tr_off=%d）：「%s」；上下文「%s｜%s」'
+                          % (aid, bad_cut, t_off, rep['tr_ph'],
+                             tr[max(0, t_off - 12):t_off], tr[t_off:t_off + 12]))
             continue
         if len(han_only(src[:s_off])) < 2 or len(han_only(src[s_off:])) < 2:
             warnings.append('%s 原文切開後某半少於 2 漢字（off=%d）' % (aid, s_off))
@@ -401,6 +440,10 @@ def main():
     for ar in align_rows:
         aid = ar['_aid']
         if aid not in resolved or ar['path'] in post_clamp_paths:
+            continue
+        if '/' not in ar['path']:
+            # root 科（kepan.json 的獨立樹根，align_rows 排在末尾）不屬主樹序列，
+            # 其 ord 由回覆直接給定，不參與主樹單調檢查（否則會被誤判倒退）
             continue
         res = resolved[aid]
         cur = (res['ord'], res['src_off'])
@@ -467,10 +510,14 @@ def main():
                     seg_sub_offset[(rk, old_si, s0)] = new_start + ci
                 if key_prefix == 1:
                     split_maps[(rk, old_si)] = list(range(new_start, new_start + len(cuts) + 1))
-        # 列級不變量核對
-        if ''.join(x['source'] for x in new_segs) != (row.get('source') or ''):
+        # 列級不變量核對：切割前後拼接一致（原寫死對 row['source'] 比對，
+        # 但 nicao 69 列／yichao 2 列／xingshichao 1 列的 segments.source 為無標點
+        # 漢字序列、row.source 帶標點，須以切割前的 segments 拼接為基準）
+        old_src = ''.join(s.get('source', '') for s in segs)
+        old_tr = ''.join(s.get('translation', '') for s in segs)
+        if ''.join(x['source'] for x in new_segs) != old_src:
             sys.exit('ERROR: key=%s 拆段後 source 拼接不一致！' % rk)
-        if ''.join(x['translation'] for x in new_segs) != (row.get('translation') or ''):
+        if ''.join(x['translation'] for x in new_segs) != old_tr:
             sys.exit('ERROR: key=%s 拆段後 translation 拼接不一致！' % rk)
         row['segments'] = new_segs
 
@@ -543,18 +590,24 @@ def main():
         ar['anchored'] = True
 
     atomic_write(align_path, json.dumps(align_rows, ensure_ascii=False, indent=1) + '\n')
-    if mf.get('full_book'):
-        lock_path = os.path.join(B, '定稿', a.book + '_kepan_align.lock')
-        lock_obj = {
-            'book': a.book,
-            'mode': 'manual',
-            'date': datetime.date.today().isoformat(),
-            'total': len(align_rows),
-            'added_segments': total_new_segs,
-            'sha1': sha1(io.open(align_path, encoding='utf-8').read()),
-        }
-        atomic_write(lock_path, json.dumps(lock_obj, ensure_ascii=False, indent=1) + '\n')
-        print('已建立鎖定檔：%s' % os.path.relpath(lock_path, B))
+    # 一律建立人工鎖定檔（不限 full_book）：subset（每篇一檔）套用同樣會把
+    # 回覆驗證過的 stem／ord 以 warn=manual 寫進 align，若不鎖定，下次
+    # build_all --site-only 的 DP 重跑會整檔覆蓋、吃掉全部人工對位
+    # （2027-01-02 nicao p022 即因此被蓋，靠重放套用才復原）。
+    # 需重跑 DP 時刪除本 lock 或對 align 腳本加 --force。
+    lock_path = os.path.join(B, '定稿', a.book + '_kepan_align.lock')
+    lock_obj = {
+        'book': a.book,
+        'mode': 'manual',
+        'date': datetime.date.today().isoformat(),
+        'total': len(align_rows),
+        'added_segments': total_new_segs,
+        'sha1': sha1(io.open(align_path, encoding='utf-8').read()),
+    }
+    if not mf.get('full_book'):
+        lock_obj['scope'] = 'subset:' + ','.join(sorted({b['stem'] for b in mf['batches']}))
+    atomic_write(lock_path, json.dumps(lock_obj, ensure_ascii=False, indent=1) + '\n')
+    print('已建立鎖定檔：%s' % os.path.relpath(lock_path, B))
 
     print('套用完成！備份於 %s；請重建網站（build_all.py --site-only）並更新 validate_site.py 的 EXPECT_PAIRS／EXPECT_SEARCH（+%d）。'
           % (os.path.relpath(bak_dir, B), total_new_segs))

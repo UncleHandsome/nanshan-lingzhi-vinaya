@@ -453,7 +453,7 @@ class NicaoDP:
         if self.overrides:
             for n in flat:
                 ov = self.overrides.get(n['path'])
-                if ov and not ov.get('post_clamp'):
+                if ov and not ov.get('post_clamp') and 'stem' in ov:
                     for pi in range(self.pos2pair(self.lo), self.pos2pair(self.hi - 1) + 1):
                         p = self.pindex.get(pi)
                         if p and p['stem'] == ov['stem'] and p['ord'] == ov['ord']:
@@ -625,7 +625,7 @@ def main():
             if overrides:
                 for r in flat:
                     ov = overrides.get(r['path'])
-                    if ov and ov.get('post_clamp'):
+                    if ov and ov.get('post_clamp') and 'stem' in ov:
                         for pi in range(pos2pair(lo), pos2pair(hi - 1) + 1):
                             p = pindex.get(pi)
                             if p and p['stem'] == ov['stem'] and p['ord'] == ov['ord']:
@@ -656,7 +656,7 @@ def main():
             if overrides:
                 for r in flat:
                     ov = overrides.get(r['path'])
-                    if ov and ov.get('post_clamp'):
+                    if ov and ov.get('post_clamp') and 'stem' in ov:
                         for pi in range(pos2pair(lo), pos2pair(hi - 1) + 1):
                             p = pindex.get(pi)
                             if p and p['stem'] == ov['stem'] and p['ord'] == ov['ord']:

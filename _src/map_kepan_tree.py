@@ -56,34 +56,99 @@ def core_of(s_norm):
     return STRIP_ORD_RE.sub('', s_norm)
 
 
-def near(s, t, maxdel=1):
-    """容忍 1 字替換或 1 字增刪（刊刻異文／異體／形近訛字），字數须 ≥2。"""
-    if len(s) < 2 or len(t) < 2 or abs(len(s) - len(t)) > maxdel:
+def near1(a, b):
+    """僅供逐科 token 解析容納真實刊刻異文（如「初釋捨墮物／初釋捨隨物」）：
+    序數相同、長度 ≥3、僅 1 字替換或 1 字增刪。絕不拿它直接把整個樹科
+    判成 exact（舊版 near() 把「初明內→二明外」「初上品→二中品」等對舉科名
+    誤判 exact，是早掛／晚掛一格的主因）。"""
+    if len(a) < 3 or len(b) < 3 or a[0] != b[0] or abs(len(a) - len(b)) > 1:
         return False
-    a, b = (s, t) if len(s) <= len(t) else (t, s)
-    if len(a) == len(b):
-        return sum(1 for x, y in zip(a, b) if x != y) <= 1
-    i = j = skip = 0
-    while i < len(a) and j < len(b):
-        if a[i] == b[j]:
+    x, y = (a, b) if len(a) <= len(b) else (b, a)
+    if len(x) == len(y):
+        return sum(1 for p, q in zip(x, y) if p != q) == 1
+    i = j = diff = 0
+    while i < len(x) and j < len(y):
+        if x[i] == y[j]:
             i += 1
             j += 1
         else:
-            skip += 1
+            diff += 1
             j += 1
-            if skip > 1:
+            if diff > 1:
                 return False
     return True
 
 
-def subseq_in(short, long_, maxskip=2):
-    """排科串省略 1–2 字（如「三勸淨」對「三然下勸令懺淨」）：首尾字相同且為子序列。"""
-    if len(short) < 2 or len(short) > len(long_) or len(long_) - len(short) > maxskip:
-        return False
-    if short[0] != long_[0] or short[-1] != long_[-1]:
-        return False
-    it = iter(long_)
-    return all(ch in it for ch in short)
+def cn_num(n):
+    if n <= 10:
+        return '十' if n == 10 else '一二三四五六七八九'[n - 1]
+    if n < 20:
+        return '十' + '一二三四五六七八九'[n - 11]
+    return ''
+
+
+def token_anchors(native_rows, tree_nodes):
+    """以 X0713/X0727 樹骨架逐科解析 X0714/X0728 合併排科串。
+
+    排科串格式為「科名＋子科數＋子科名…」的树前序線性展開
+    （例：`二法二初總分` = 二就下法(二)＋初總分，`二隨釋二初釋八難` = 二言下隨釋(二)＋初釋八難）。
+    沿 S（本塊所有排科串漢字流）與樹前序同步貪心前進，只接受**精確科名 token**
+    （或真實 1 字刊刻異文），回傳 {tree_index: native_row_index}。
+    這從成因上取代「整串模糊打分」，杜絕對舉科名互吸與母科前黏。
+    """
+    N, L = len(tree_nodes), len(native_rows)
+    chars, row_of = [], []
+    for ri, r in enumerate(native_rows):
+        for ch in norm(r['t']):
+            chars.append(ch)
+            row_of.append(ri)
+    S = ''.join(chars)
+    if tree_nodes and len(tree_nodes[0]) == 3:
+        sigs = [norm(t) for _, t, _ in tree_nodes]
+        ncs = [nc for _, _, nc in tree_nodes]
+    else:
+        sigs = [norm(t) for _, t in tree_nodes]
+        pcount = defaultdict(int)
+        for p, _ in tree_nodes:
+            pcount[p.rsplit('/', 1)[0]] += 1
+        ncs = [pcount[p] for p, _ in tree_nodes]
+    alts = [[s] + ([STRIP_ORD_RE.sub('', s)] if STRIP_ORD_RE.match(s) else []) for s in sigs]
+    cnts = [cn_num(nc) if nc else '' for nc in ncs]
+    anchors = {}
+    pos = i = 0
+    max_skip = 3
+    while pos < L and i < N:
+        hit = None
+        for k in range(i, min(N, i + max_skip + 1)):
+            for alt in alts[k]:
+                if alt and S.startswith(alt, pos):
+                    p2 = pos + len(alt)
+                    if cnts[k] and S.startswith(cnts[k], p2):
+                        p2 += len(cnts[k])
+                    cand = (k - i, 0 if alt == sigs[k] else 1, p2)
+                    if hit is None or cand < hit[0]:
+                        hit = (cand, k, p2)
+                    break
+            if hit and hit[0][0] == 0 and hit[0][1] == 0:
+                break
+        if hit is None:
+            sig = sigs[i]
+            for ln in range(min(len(sig), 12), 2, -1):
+                seg = S[pos:pos + ln]
+                if near1(sig[:ln], seg):
+                    p2 = pos + ln
+                    if cnts[i] and S.startswith(cnts[i], p2):
+                        p2 += len(cnts[i])
+                    hit = ((0, 2, p2), i, p2)
+                    break
+        if hit:
+            _, k, p2 = hit
+            anchors[k] = row_of[pos]
+            i = k + 1
+            pos = p2
+        else:
+            pos += 1
+    return anchors
 
 
 def flatten(nodes, path=''):
@@ -95,8 +160,23 @@ def flatten(nodes, path=''):
     return out
 
 
-def align_tree_list(tree, native):
-    """對任意 (path, title) 前序清單與 native 排科列做單調加權 DP。"""
+def flatten3(nodes, path=''):
+    """含子科數的樹前序（供 token_anchors 解析排科串中的子科數記號）。"""
+    out = []
+    for i, n in enumerate(nodes):
+        p = '%s/%d' % (path, i)
+        out.append((p, n['t'], len(n['c'])))
+        out.extend(flatten3(n['c'], p))
+    return out
+
+
+def align_tree_list(tree, native, hard=None):
+    """對任意 (path, title) 前序清單與 native 排科列做單調加權 DP。
+
+    只接受**嚴格包含／完全相同**的科名匹配；`hard` 為 token_anchors() 產出的
+    逐科精確錨點（tree_index → native_row_index），直接釘死為 DP 錨點，
+    絕不讓模糊相似度把對舉科名（明內／明外、上品／中品）互相吸走。
+    """
     tn = [norm(t) for _, t in tree]
     tc = [core_of(x) for x in tn]
     nn = [norm(r['t']) for r in native]
@@ -104,6 +184,15 @@ def align_tree_list(tree, native):
     m = len(native)
     if not m or not tree:
         return [], 0
+    # 短泛名（「二隨釋」「初分文」「二牒釋」等）在同一排科串常出現數次，
+    # 若僅凭子串包含極易吸到上一段的同名母科；要求其子女科名亦出現在該串中才准匹配。
+    child_sigs = defaultdict(list)
+    for i, (p, _) in enumerate(tree):
+        child_sigs[p.rsplit('/', 1)[0]].append(tn[i])
+    # 只對「有子女且名極短（≤4字）」的泛名母科啓用子女印證，
+    # 免得排科串省略子科名時誤砍大量合法錨點
+    short_generic = {tree[i][0]: (len(tn[i]) <= 4 and bool(child_sigs[tree[i][0]]))
+                     for i in range(len(tree))}
 
     best_sc = [0] * m
     best_node = [None] * m
@@ -123,27 +212,23 @@ def align_tree_list(tree, native):
             b, cb = nn[j], nc[j]
             if not b:
                 continue
-            if a == b:
+            # 逐科 token 解析已釘死的精確錨點：給最高分，只取嚴格遞增（j 不回頭）
+            if hard and hard.get(i) == j:
+                sc = 5000 + len(a)
+            elif a == b:
                 sc = 150 + len(a)
             elif len(ca) >= 2 and ca == cb:
                 sc = 130 + len(ca)
-            elif len(a) >= 3 and a in b:
+            elif len(a) >= 3 and a in b and (not short_generic[tree[i][0]]
+                                             or any(cs and cs in b for cs in child_sigs[tree[i][0]])):
                 sc = 95 + len(a)
-            elif len(ca) >= 3 and ca in b:
+            elif len(ca) >= 3 and ca in b and (not short_generic[tree[i][0]]
+                                               or any(cs and cs in b for cs in child_sigs[tree[i][0]])):
                 sc = 55 + len(ca)
             elif len(b) >= 3 and b in a:
                 sc = 80 + len(b)
             elif len(cb) >= 2 and cb in ca:
                 sc = 48 + len(cb)
-            elif len(a) >= 3 and near(a, b):
-                sc = 112 + len(a)
-            elif len(ca) >= 2 and near(ca, cb):
-                sc = 102 + len(ca)
-            elif len(ca) >= 3 and len(cb) > len(ca) and near(ca, cb[:len(ca)]):
-                # 排科串逕接多層科名：樹科 core 對上 native core 前段（如「善五德」對「差五德二初差緣…」）
-                sc = 92 + len(ca)
-            elif len(cb) >= 2 and subseq_in(cb, ca):
-                sc = 76 + len(cb)
             else:
                 continue
             s_strict = (pref_sc[j - 1] + 5) if j > 0 else 5
@@ -168,6 +253,17 @@ def align_tree_list(tree, native):
         nd = prev_nd
     chain.sort()
     anchors = {i: j for i, j in chain}
+    # 逐科 token 錨點若因 DP 局部最優而未入 chain，強制補入（僅在嚴格單調位置）
+    if hard:
+        for i, j in sorted(hard.items()):
+            if i in anchors or j >= m:
+                continue
+            lo = max((ii for ii in anchors if ii < i), default=-1)
+            hi = min((ii for ii in anchors if ii > i), default=len(tree))
+            jlo = anchors[lo] if lo >= 0 else -1
+            jhi = anchors[hi] if hi < len(tree) else m
+            if jlo < j < jhi:
+                anchors[i] = j
     res = []
     cur = 0
     for i in range(len(tree)):
@@ -193,7 +289,32 @@ def align_root(root, native, exclude_prefixes=()):
     if exclude_prefixes:
         full = [(p, t) for p, t in full
                 if not any(p == ex or p.startswith(ex + '/') for ex in exclude_prefixes)]
-    return align_tree_list(full, native)
+    return align_tree_list(full, native, token_anchors(native, full))
+
+
+def pull_up_descendants(rows, native):
+    """無直接錨點的科（多為「二X下法(二)」等母科）不再前黏上一段，
+    改挂在「最近已精確錨定的子孫」所在排科列——母科與其首子同起，
+    根治「母科早掛一格」。僅在嚴格單調（j 不回退）時執行。"""
+    aid2j = {r['_aid']: k for k, r in enumerate(native)}
+    anchored = [(i, aid2j[rows[i]['_aid']]) for i, r in enumerate(rows)
+                if r.get('exact') and r['_aid'] in aid2j]
+    moved = 0
+    prev_j = -1
+    for i, r in enumerate(rows):
+        j_cur = aid2j.get(r['_aid'], prev_j)
+        if not r.get('exact'):
+            cand = next((jj for ii, jj in anchored
+                         if ii > i and rows[ii]['path'].startswith(r['path'] + '/')
+                         and jj >= max(prev_j, j_cur)), None)
+            if cand is not None:
+                nat = native[cand]
+                r.update({'_aid': nat['_aid'], 'stem': nat['stem'], 'ord': nat['ord'],
+                          'note': nat['note'], 'native_t': nat['t'], 'exact': False})
+                j_cur = cand
+                moved += 1
+        prev_j = max(prev_j, j_cur)
+    return moved
 
 
 def get_subtree_node(roots, path):
@@ -300,7 +421,7 @@ def collapse_rescue(native, rows, min_group=8):
             sub_native = native[ws:j1]
             if len(sub_native) < 2:
                 return None, 0
-            return align_tree_list(sub, sub_native)
+            return align_tree_list(sub, sub_native, token_anchors(sub_native, sub))
 
         rs, na = rescue_window(w0)
         if rs is None or na <= 1 or not any(r['exact'] for r in rs):
@@ -409,7 +530,7 @@ def main():
     for sub_path, sub_native in cv:
         nd = get_subtree_node(tree['roots'], sub_path)
         sub_tree = [(sub_path, nd['t'])] + flatten(nd['c'], sub_path)
-        rs, na = align_tree_list(sub_tree, sub_native)
+        rs, na = align_tree_list(sub_tree, sub_native, token_anchors(sub_native, sub_tree))
         for r in rs:
             by_path[r['path']] = r
         tot_a += na
@@ -420,6 +541,7 @@ def main():
     for root in tree['roots']:
         for p, _t in flatten(root['c'], root['id']):
             rows.append(by_path[p])
+    pulled = pull_up_descendants(rows, native)
     rescued, skipped = collapse_rescue(native, rows)
     fixed_root = fix_root_anchor_outliers(native, rows)
     moved = snap_next_shu_by_xia(book, native, rows)
@@ -433,8 +555,8 @@ def main():
     for r in rows:
         resid[r['_aid']] += 1
     big = [(a, n) for a, n in resid.items() if n >= 8]
-    print('%s：共 %d 樹科、%d 錨點、塌陷救援 %d 群（跳過 %d）、校準 %d 處、殘餘塌陷群 %d → %s'
-          % (book, len(rows), tot_a, rescued, skipped, moved, len(big), p))
+    print('%s：共 %d 樹科、%d 錨點、母科下pull %d、塌陷救援 %d 群（跳過 %d）、校準 %d 處、殘餘塌陷群 %d → %s'
+          % (book, len(rows), tot_a, pulled, rescued, skipped, moved, len(big), p))
     for a, n in sorted(big, key=lambda kv: -kv[1])[:10]:
         ex = next(r for r in rows if r['_aid'] == a)
         print('  殘餘塌陷 %s：%d 節點（%s %s ord%d）' % (a, n, ex['stem'], ex['note'], ex['ord']))

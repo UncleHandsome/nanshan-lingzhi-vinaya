@@ -449,9 +449,12 @@ def run_dp(flat, text, pstart, pos2pair, lo, hi, book, overrides, pindex):
         n['pos'] = pos.get(k)
         n['warn'] = warn.get(k, 'ok' if n['cue'] else 'no-hint')
     # overrides 硬錨點（先於無起字科區間定位）
+    # overrides.json 條目有兩種 schema：硬錨點 {stem, ord, off?} 與
+    # post_clamp 單調豁免 {post_clamp: true, note}（僅供 apply_kepan_split_match
+    # 排除單調檢查，無 stem／ord）。只把具備 stem 且非 post_clamp 的條目當錨點。
     for n in flat:
         ov = overrides.get(n['path'])
-        if ov:
+        if ov and 'stem' in ov and not ov.get('post_clamp'):
             p0, p1 = pos2pair(lo), pos2pair(hi - 1)
             for pi in range(p0, p1 + 1):
                 p = pindex.get(pi)
@@ -734,7 +737,7 @@ def main():
         pos = lo
         anchored = False
         warn = 'no-hint'
-        if rid in overrides:
+        if rid in overrides and 'stem' in overrides[rid]:
             ov = overrides[rid]
             for pi, pp in enumerate(pairs):
                 if pp['stem'] == ov['stem'] and pp['ord'] == ov['ord']:

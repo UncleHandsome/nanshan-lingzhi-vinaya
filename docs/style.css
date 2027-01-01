@@ -62,6 +62,8 @@ html {
   /* 正文统一標楷體（與 Word/PDF 一致）；原文略大、白話維持 --fs（差 1px 檔） */
   --font-body: "DFKai-SB", "BiauKaiTC", "KaiTi", "STKaiti", "Kaiti SC",
                "Noto Serif CJK TC", "Noto Serif TC", "Songti TC", serif;
+  /* 字級單一來源：預設、手機與列印都只改 --fs，避免後段同名規則覆蓋字體大小 */
+  --fs: 18px;
   --fs-o: calc(var(--fs) * 1.06);
   --fs-t: var(--fs);
 }
@@ -70,7 +72,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);
-  font-size: 18px;
+  font-size: var(--fs);
   line-height: 1.85;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
@@ -132,7 +134,10 @@ img { max-width: 100%; }
   cursor: pointer;
 }
 .tb-bookselect:hover, .tb-bookselect:focus {
-  border-color: var(--accent); background: var(--surface-3); outline: none;
+  border-color: var(--accent); background: var(--surface-3);
+}
+.tb-bookselect:focus-visible {
+  outline: 2px solid var(--focus, var(--accent)); outline-offset: 1px;
 }
 .tb-menu[aria-expanded="false"] { color: var(--accent); border-color: var(--accent2); }
 /* v63：品牌名固定 slot（書目切換之後、分卷導覽之前），不隨分卷寬度跳動 */
@@ -1035,16 +1040,17 @@ main .card .grp a:hover { background: var(--surface-4); border-color: var(--acce
 }
 .empty a { color: var(--accent); }
 
-/* ── 回頂端 ── */
+/* ── 回頂端：與 .ui-tocbtn 統一圓形圖示樣式，上下堆疊 ── */
 #toTop {
-  position: fixed; right: 18px; bottom: 18px; z-index: 50;
-  display: none; padding: 8px 12px;
-  font-size: 13px; border: 1px solid var(--line); border-radius: 999px;
-  background: var(--surface); color: var(--fg2); cursor: pointer;
-  box-shadow: var(--shadow); font-family: var(--font-ui);
+  position: fixed; right: 1.1rem; bottom: 1.1rem; z-index: 60;
+  display: none; width: 2.6rem; height: 2.6rem; padding: 0;
+  font-size: 1rem; line-height: 1;
+  border: 1px solid var(--line); border-radius: 50%;
+  background: var(--surface); color: var(--accent); cursor: pointer;
+  box-shadow: 0 2px 8px rgba(60,45,20,.16); font-family: var(--font-ui);
 }
 #toTop.show { display: block; }
-#toTop:hover { background: var(--surface-3); color: var(--accent); }
+#toTop:hover { border-color: var(--accent2); background: var(--surface-3); }
 
 /* ── 深色 ── */
 @media (prefers-color-scheme: dark) {
@@ -1098,12 +1104,15 @@ main .card .grp a:hover { background: var(--surface-4); border-color: var(--acce
   details.art-plain strong { color: #a9c7a4; }
   img { opacity: .92; }
   td.bad { color: #e08a7a; }
+  /* 淺金底配深字（白字對比僅 2.3:1，不及 WCAG）；與 .pf-tab.is-on 一致 */
+  .tb-dl, .hero-btn.primary, .hero-btn.primary:hover,
+  .homehero .homefind button, .ui-dl-inline, .ui-dl-inline:hover,
+  .navpin:hover { color: var(--bg) !important; }
 }
 
 /* ── 窄屏／抽屜：同一條頂部列＋左側抽屜，不再有底部工具列 ── */
 @media (max-width: 1100px) {
-  :root { --topbar-h: 46px; }
-  body { font-size: 16px; }
+  :root { --topbar-h: 46px; --fs: 16px; }
   .wrap { display: block; }
   nav#sidebar {
     position: fixed; top: var(--chrome-h); left: 0; bottom: 0; z-index: 85;
@@ -1163,8 +1172,25 @@ main .card .grp a:hover { background: var(--surface-4); border-color: var(--acce
 
 /* ── 列印 ── */
 @media print {
+  /* 深色模式下直接列印也一律用淺色＋固定 12pt，不把淺字印在白紙上 */
+  :root {
+    /* 覆寫 ui.js 寫在 html 上的 inline --fs（讀者調過字級也不影響紙本） */
+    --fs: 12pt !important;
+    --fg: #111; --fg2: #333; --bg: #fff; --panel: #fff;
+    --line: #bbb; --accent: #000; --accent2: #000;
+    --surface: #fff; --surface-2: #fff; --surface-3: #f3f3f3; --surface-4: #eee;
+    --quote: #fff; --code: #fff; --src-bg: #fff; --src-border: #999; --src-fg: #333;
+    --chao-bg: #fff; --chao-border: #999; --chao-fg: #222;
+    --ji-bg: #fff; --ji-border: #999; --ji-fg: #222;
+    --shu-bg: #fff; --shu-border: #999; --shu-fg: #222;
+    --zhu-bg: #fff; --zhu-border: #999; --zhu-fg: #222;
+    --lv-bg: #fff; --lv-border: #999; --lv-fg: #222;
+    --jm-bg: #fff; --jm-border: #999; --jm-fg: #222;
+    --xu-bg: #fff; --xu-border: #999; --xu-fg: #222;
+    --mark-bg: #fff; --mark-fg: #000;
+  }
   .topbar, .edgepeek, .toolpanel, .navscrim, nav#sidebar, #toTop, .skip-link, .pager { display: none !important; }
-  body { padding-top: 0; font-size: 12pt; }
+  body { padding-top: 0; font-size: var(--fs); }
   .wrap { display: block; }
   main { max-width: none; padding: 0; }
   .content > .sitefoot { max-width: none; padding: 1.2rem 0 0; }
@@ -1188,11 +1214,7 @@ main .card .grp a:hover { background: var(--surface-4); border-color: var(--acce
 }
 
 /* ── 2026-11-25 閱讀增強 ───────────────────────────────── */
-html { --fs: 18px; }
-body {
-  font-size: var(--fs);
-  font-family: var(--font-body);
-}
+/* 字級預設已移入檔首 html{--fs}，不再於此重設而覆蓋窄屏／列印規則 */
 .tb-fsseg button { min-width: 3.1em; }
 .tb-fsseg [data-fs="reset"] { min-width: 4.2em; font-variant-numeric: tabular-nums; }
 
@@ -1314,12 +1336,7 @@ body {
   .tb-readtools button, .tb-seg button { padding: .16rem .3rem; }
 }
 
-/* 書目切換固定寬度（約三個字；位置永遠在首頁鈕之後） */
-#tb-bookpick {
-  flex: 0 0 auto;
-  width: 5.4em; max-width: 5.4em;
-  text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
-}
+/* 書目切換寬度統一由 .tb-bookselect 定義（6.6em），不再以 ID 覆寫回 5.4em */
 /* 窄螢幕：分卷名壓縮，搜尋與下載仍固定在右緣 */
 @media (max-width: 700px) {
   .tb-vol-name { display: none; }
@@ -1624,10 +1641,12 @@ body.page-home .content > .sitefoot { margin-top: auto; }
     padding: clamp(.12rem, .36vh, .24rem) clamp(.5rem, .8vw, .72rem);
   }
 }
-/* 兩欄皆足夠寬時，書名與「作者·章節」同排不折行（左欄業疏、右欄在家備覽略編） */
+/* 寬螢幕放寬首頁主欄（原 960px 使左欄僅 ~461px，長書名＋作者會撐破卡片）；
+   同時不強制 nowrap，讓極長標題自動換行而非凸出框外 */
 @media (min-width: 1280px) {
-  .home-grid .cardhead { flex-wrap: nowrap; }
-  .home-grid .card h2 { white-space: nowrap; }
+  body.page-home main,
+  body.page-home .content > .sitefoot { max-width: 1180px; }
+  .home-grid .cardhead { flex-wrap: wrap; }
   .home-grid .card .cardmeta { font-size: 11.5px; }
 }
 @media (max-width: 1100px) {
@@ -1679,8 +1698,8 @@ body.page-download .dl-note { margin: .12rem 0 .45rem; font-size: 12.5px; line-h
 .dl-cols { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .5rem .9rem; align-items: start; }
 .dl-col { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
 .dl-book { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: .42rem .62rem .46rem; }
-.dl-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin: 0 0 .32rem; padding-bottom: .28rem; border-bottom: 1px solid var(--line); }
-.dl-head h2 { font-size: 1.02rem; margin: 0; font-weight: 700; color: var(--fg); letter-spacing: .01em; }
+.dl-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .3rem .5rem; margin: 0 0 .32rem; padding-bottom: .28rem; border-bottom: 1px solid var(--line); }
+.dl-head h2 { font-size: 1.02rem; margin: 0; padding-bottom: 0; border-bottom: 0; font-weight: 700; color: var(--fg); letter-spacing: .01em; }
 .dl-meta { font-size: 12px; color: var(--fg2); white-space: nowrap; }
 .dl-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13.5px; line-height: 1.4; }
 .dl-table th { font-size: 12px; font-weight: 600; color: var(--fg2); text-align: center; padding: .16rem .2rem .26rem; border-bottom: 1px solid var(--line); letter-spacing: .02em; }
@@ -1704,7 +1723,8 @@ body.page-download .dl-note { font-size: 13px; line-height: 1.55; }
 .dl-table th { font-size: 13px; padding: .2rem .2rem .28rem; }
 .dl-table td { padding: .16rem .22rem; }
 .dl-table th:first-child, .dl-table td:first-child { width: 4.8em; }
-.dl-table td.dl-cell { padding: .14rem .16rem; white-space: nowrap; text-align: center; }
+.dl-tablewrap { overflow-x: auto; }
+.dl-table td.dl-cell { padding: .14rem .16rem; white-space: normal; text-align: center; }
 .dl-table a.dl {
   display: inline-flex; align-items: baseline; gap: .28rem;
   padding: .1em .45em; margin: 0 .1rem;
@@ -1735,6 +1755,11 @@ body.page-prompt .prompt-box {
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
   padding: 1rem 1.15rem; margin: 0 0 .8rem;
   font-family: inherit; font-size: 14.5px; line-height: 1.8; color: var(--fg);
+}
+/* 句級重編提示詞含 JSON 範例，改用等寬字型保留直引號與縮排 */
+body.page-prompt #p-seg {
+  font-family: "Cascadia Mono", "Consolas", "Courier New", monospace;
+  font-size: 13px; line-height: 1.65;
 }
 
 /* ── 下載頁 v79：打包下載 ZIP ── */
@@ -1792,11 +1817,32 @@ body.page-download .dl-head .dl-zip { flex: 0 0 auto; }
 /* 2026-11-30：首頁卡片章節、側欄章節名稱字級放大 */
 .home-grid .card .grp a { font-size: 13.5px; padding: .14rem .55rem; }
 details.vol li a { font-size: 14px; }
-.navhometree details.navvol > ul.secs a { font-size: 13.5px; }
+.navhometree details.navvol > ul.secs a,
+.navhometree .navbookhome > ul.secs a { font-size: 13.5px; }
+/* chapters 架構下沒有 details.navvol：篇清單直接掛在 .navbookhome > ul.secs，
+   補上與卷→篇相同的導引線、圓角 hover 與 secnum 對齊 */
+.navhometree .navbookhome > ul.secs {
+  list-style: none; margin: .04rem 0 .22rem .8rem;
+  padding: .04rem 0 .12rem .45rem;
+  border-left: 1px solid var(--line);
+}
+.navhometree .navbookhome > ul.secs li { margin: 0; }
+.navhometree .navbookhome > ul.secs a {
+  display: flex; align-items: baseline; gap: .38rem;
+  padding: .13rem .4rem; border-radius: 5px;
+  color: var(--fg2); font-size: 13.5px; line-height: 1.4; text-decoration: none;
+}
+.navhometree .navbookhome > ul.secs a:hover {
+  background: var(--surface-3); color: var(--accent); text-decoration: none;
+}
+.navhometree .navbookhome > ul.secs li.wholevol a {
+  display: block; font-size: 12px;
+}
 @media (min-width: 1101px) {
   .home-grid .card .grp a { font-size: clamp(14px, 2.05vh, 16px); }
   details.vol li a { font-size: 14.5px; }
-  .navhometree details.navvol > ul.secs a { font-size: 14px; }
+  .navhometree details.navvol > ul.secs a,
+  .navhometree .navbookhome > ul.secs a { font-size: 14px; }
 }
 @media (max-width: 900px) {
   .home-grid .card .grp a { font-size: 13px; }
@@ -1837,7 +1883,7 @@ body.page-download .dl-oi .dl-oi-html:hover .dl-s { color: var(--bg); }
 
 .dl-pianfind { margin: .2rem 0 .7rem; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .pf-bar { display: flex; align-items: center; gap: .45rem .65rem; flex-wrap: wrap; }
-.pf-bar h2 { margin: 0; font-size: 13px; white-space: nowrap; color: var(--fg); }
+.pf-bar h2 { margin: 0; padding-bottom: 0; border-bottom: 0; font-size: 13px; white-space: nowrap; color: var(--fg); }
 .pf-q {
   flex: 1 1 12rem; min-width: 9rem; max-width: 22rem; padding: .28rem .55rem;
   border: 1px solid var(--line); border-radius: 7px; background: var(--bg);
@@ -1948,6 +1994,9 @@ body.page-download .dl-photo-links .dl-zip:hover {
   .tb-searchform { display: none !important; }
   .tb-searchbtn { display: inline-flex !important; }
 }
+/* 搜尋頁已有正文主搜尋框，頂欄不再並列第二個輸入框 */
+body.page-search .tb-searchform { display: none !important; }
+body.page-search .tb-searchbtn { display: inline-flex !important; }
 @media (max-width: 1220px) {
   .tb-brand { display: none; }
   .tb-vol-name { display: none; }
@@ -2099,7 +2148,7 @@ body.page-download .dl-photo-links .dl-zip:hover {
 .kp-vol-group { margin: 1.2rem 0 1.6rem; }
 .kp-vol-h {
   display: flex; align-items: baseline; flex-wrap: wrap; gap: .6rem;
-  margin: 0 0 .6rem; padding: .38rem .75rem;
+  margin: 0 0 .6rem; padding: .38rem .75rem; border-bottom: 0;
   border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0;
   background: var(--surface-3); font-size: 16.5px; color: var(--accent);
 }

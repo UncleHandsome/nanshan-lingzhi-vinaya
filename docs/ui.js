@@ -134,9 +134,18 @@
       if (!ev.target.closest || !ev.target.closest('a')) return;
       if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) toggleToc(false);
     });
+    function closeTocOutside(ev) {
+      if (!toc.classList.contains('open')) return;
+      if (toc.contains(ev.target) || tocBtn.contains(ev.target)) return;
+      toggleToc(false);
+    }
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && toc.classList.contains('open')) toggleToc(false);
+      if (ev.key === 'Escape' && toc.classList.contains('open')) {
+        toggleToc(false);
+        tocBtn.focus();
+      }
     });
+    document.addEventListener('click', closeTocOutside);
     document.body.appendChild(tocBtn);
   }
   function escU(s) {
@@ -159,22 +168,25 @@
         if (dir < 0 && /上一/.test(tx)) { a = links[i]; break; }
       }
     }
-    if (a && a.href) location.href = a.href;
+    if (a && a.href) { location.href = a.href; return true; }
+    return false;
   }
   document.addEventListener('keydown', function (ev) {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     var tag = (ev.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || ev.target.isContentEditable) return;
     var k = ev.key;
-    if (k === 'j') { navByKey(1); ev.preventDefault(); }
-    else if (k === 'k') { navByKey(-1); ev.preventDefault(); }
+    // 沒有 .pager 的頁面（首頁／搜尋／附錄等）不吞掉 j/k 按鍵
+    if (k === 'j') { if (navByKey(1)) ev.preventDefault(); }
+    else if (k === 'k') { if (navByKey(-1)) ev.preventDefault(); }
     else if (k === 't' && toc) { toc.classList.toggle('open'); ev.preventDefault(); }
   });
 
 
   // ── 頁面右上角的大下載鈕 ───────────────────────────────
   function addDownloadCta() {
-    if (/download\.html?$/.test(location.pathname)) return;
+    // 下載頁與功能頁（搜尋／附錄／提示詞）頂欄已有下載入口，不再塞重複 CTA
+    if (/(download|search|appendix|prompt)\.html?$/.test(location.pathname)) return;
     // 篇頁已由產生器放上「四顆直接下載鈕」（.pian-dl），不再插入舊的單一按鈕，
     // 避免同一頁出現兩個下載入口（線上與離線共用此 js，一併生效）。
     if (document.querySelector('.pian-dl')) return;

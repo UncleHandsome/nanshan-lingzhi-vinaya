@@ -17,7 +17,8 @@
   var curStem = pageStem();
   var isMobileQuery = window.matchMedia ? window.matchMedia('(max-width: 1100px)') : null;
   var BOOK_KEY = 'dsh-nav-book-v3';
-  var SCROLL_KEY = 'dsh-nav-scroll-v3:' + path;
+  // 以書為單位保存側欄捲動位置：同書各篇切換時延續，不因 path 不同而一直累積 sessionStorage
+  var SCROLL_KEY = 'dsh-nav-scroll-v4:';
   var SIDE_KEY = 'dsh-nav-side-v2';
   var DATA = null;
   // 選書下拉簡稱（單一資料源：nav.json 各書 short 欄位；此表僅供未帶 short 的舊資料退回）
@@ -304,10 +305,17 @@
 
   function restoreScroll() {
     if (!nav) return false;
+    var key = SCROLL_KEY + (bookOfPath() || 'home');
     var top = 0;
-    try { top = parseInt(sessionStorage.getItem(SCROLL_KEY) || '0', 10); } catch (e) {}
+    try {
+      // 清掉舊版以 path 為 key 的殘留項目
+      for (var k in sessionStorage) {
+        if (k.indexOf('dsh-nav-scroll-v3:') === 0) sessionStorage.removeItem(k);
+      }
+      top = parseInt(sessionStorage.getItem(key) || '0', 10);
+    } catch (e) {}
     nav.addEventListener('scroll', function () {
-      try { sessionStorage.setItem(SCROLL_KEY, String(nav.scrollTop)); } catch (e) {}
+      try { sessionStorage.setItem(key, String(nav.scrollTop)); } catch (e) {}
     }, { passive: true });
     if (top > 0) { nav.scrollTop = top; return true; }
     return false;
@@ -667,7 +675,15 @@
 
   function globalKey(e) {
     if (e.key === 'Escape') {
-      if (peeking) { e.preventDefault(); peeking = false; syncNav(); return; }
+      if (peeking) {
+        e.preventDefault();
+        // syncNav() 會對 nav 加 inert／aria-hidden，先把焦點還給可見的觸發元件
+        var hadFocus = !!(nav && nav.contains(document.activeElement));
+        peeking = false;
+        syncNav();
+        if (hadFocus) (edge || toggle).focus();
+        return;
+      }
       if (drawerOpen) { e.preventDefault(); closeDrawer(true); return; }
     }
     // 修飾鍵快捷鍵：焦點在輸入框裡也要生效
@@ -748,7 +764,7 @@
       for (var i = 0; i < oldOpts.length; i++) {
         if (oldOpts[i].value) { ref = oldOpts[i].value; break; }
       }
-      var m = ref.match(/^(.*?)(?:[a-z]+)\/index\.html$/);
+      var m = ref.match(/^(.*?)(?:[a-z0-9]+)\/index\.html$/);
       prefix = m ? m[1] : '';
       // 舊頁：若原本選中的不是「選書…」，取其簡稱做 selected 依據
       for (var j = 0; j < oldOpts.length; j++) {
@@ -762,7 +778,7 @@
     data.books.forEach(function (b) {
       var s = shortName(b) || b.out;
       var sel = short && short === s ? ' selected' : '';
-      opts.push('<option value="' + prefix + b.out + '/index.html"' + sel + '>' + s + '</option>');
+      opts.push('<option value="' + esc(prefix + b.out + '/index.html') + '"' + sel + '>' + esc(s) + '</option>');
     });
     pick.innerHTML = opts.join('');
   }
@@ -1075,7 +1091,8 @@
     top.id = 'toTop';
     top.type = 'button';
     top.setAttribute('aria-label', '回到頁面頂端');
-    top.textContent = '↑ 回頂端';
+    top.title = '回頂端';
+    top.textContent = '↑';
     document.body.appendChild(top);
   }
   top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });

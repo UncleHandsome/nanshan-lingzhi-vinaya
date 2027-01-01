@@ -24,12 +24,25 @@
   var navVersion = navTree ? (navTree.getAttribute('data-nav-version') || '11') : '11';
 
   // 比對／計分用的異體字歸一（不改變顯示文字）：佛典常見異體混用不應漏檢
-  var VAR_MAP = { '毘': '毗', '盋': '鉢', '甎': '磚', '塼': '磚',
-                  '皷': '鼓', '糓': '穀', '踴': '踊', '麫': '麵' };
+  var VAR_GROUPS = [['毗', '毘'], ['鉢', '盋'], ['磚', '甎', '塼'],
+                    ['鼓', '皷'], ['穀', '糓'], ['踊', '踴'], ['麵', '麫']];
+  var VAR_MAP = {};
+  VAR_GROUPS.forEach(function (g) {
+    g.forEach(function (c) { VAR_MAP[c] = g[0]; });
+  });
   function norm(s) {
     return String(s || '').toLocaleLowerCase().replace(/[毘盋甎塼皷糓踴麫]/g, function (c) {
       return VAR_MAP[c] || c;
     });
+  }
+  // 顯示文字高亮時，把已歸一的字展開回所有異體字形
+  function variantPattern(term) {
+    return String(term).split('').map(function (ch) {
+      for (var i = 0; i < VAR_GROUPS.length; i++) {
+        if (VAR_GROUPS[i].indexOf(ch) >= 0) return '[' + VAR_GROUPS[i].join('') + ']';
+      }
+      return escRe(ch);
+    }).join('');
   }
 
   function esc(s) {
@@ -57,7 +70,7 @@
     if (!terms.length) return esc(t);
     // 依詞長降序：搜「戒 戒本」時先標較長詞，避免只標到「戒」
     var sorted = terms.slice().sort(function (a, b) { return b.length - a.length; });
-    var re = new RegExp('(' + sorted.map(escRe).join('|') + ')', 'gi');
+    var re = new RegExp('(' + sorted.map(variantPattern).join('|') + ')', 'gi');
     var out = '', last = 0, m;
     while ((m = re.exec(t)) !== null) {
       out += esc(t.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>';
@@ -70,15 +83,27 @@
   function snippet(text, terms, length) {
     var t = String(text || '');
     if (!terms.length) return esc(t.slice(0, length));
-    var lower = norm(t), pos = -1;
+    if (t.length <= length) return highlight(t, terms);
+    var lower = norm(t), starts = [0];
     terms.forEach(function (term) {
-      var i = lower.indexOf(norm(term));
-      if (i >= 0 && (pos < 0 || i < pos)) pos = i;
+      var needle = norm(term);
+      if (!needle) return;
+      var from = 0, i;
+      while ((i = lower.indexOf(needle, from)) >= 0) {
+        starts.push(Math.max(0, i - 30));
+        from = i + needle.length;
+      }
     });
-    if (pos < 0) pos = 0;
-    var start = Math.max(0, pos - 30);
-    var end = Math.min(t.length, start + length);
-    return (start > 0 ? '…' : '') + highlight(t.slice(start, end), terms) + (end < t.length ? '…' : '');
+    // 選能容納最多關鍵字的視窗；同分時取較早者，避免相隔兩詞時摘要只見第一詞
+    var best = 0, bestScore = -1;
+    starts.forEach(function (s) {
+      s = Math.min(s, t.length - length);
+      var win = lower.slice(s, s + length), sc = 0;
+      terms.forEach(function (term) { if (win.indexOf(norm(term)) >= 0) sc++; });
+      if (sc > bestScore || (sc === bestScore && s < best)) { bestScore = sc; best = s; }
+    });
+    var end = Math.min(t.length, best + length);
+    return (best > 0 ? '…' : '') + highlight(t.slice(best, end), terms) + (end < t.length ? '…' : '');
   }
 
   // 索引條目 v 是篇頁 stem（URL 用），vv 是卷顯示名（比對／顯示用）
@@ -129,6 +154,7 @@
       var s = document.createElement('script');
       s.src = book.file;
       s.async = true;
+      s.setAttribute('data-sidx', book.id);
       s.onload = function () {
         var data = window.SIDX && window.SIDX[book.id];
         if (!data) { reject(new Error('索引格式錯誤：' + book.title)); return; }
@@ -247,7 +273,9 @@
     results.forEach(function (r) {
       (byBook[r.bid] = byBook[r.bid] || []).push(r);
     });
-    var perBook = (bookFilter && bookFilter.value) ? 300 : Math.max(30, Math.floor(300 / Math.max(1, BOOKS.length)));
+    // 依「實際有命中結果的書數」分配配額：全部結果只出自一書時可顯示至 300 筆
+    var perBook = (bookFilter && bookFilter.value) ? 300
+      : Math.max(30, Math.floor(300 / Math.max(1, Object.keys(byBook).length)));
     var shown = 0;
     var frag = document.createDocumentFragment();
     BOOKS.forEach(function (book) {
@@ -298,7 +326,8 @@
   function run(q) {
     q = String(q || '').trim();
     currentQuery = q;
-    currentTerms = q ? q.split(/\s+/).filter(Boolean) : [];
+    // 索引與比對一律走 norm()（小寫＋異體字歸一），查詢詞也必須同源歸一
+    currentTerms = q ? q.split(/\s+/).filter(Boolean).map(norm) : [];
     var seq = ++querySeq;
     setUrl(q);
     if (errorEl) { errorEl.hidden = true; errorEl.innerHTML = ''; }
@@ -406,6 +435,9 @@
       if (!e.target.closest || !e.target.closest('#searchretry')) return;
       loaded = {};
       loading = {};
+      // 移除前幾次重試留下的 <script>，避免索引檔反覆附加與覆寫
+      var oldScripts = document.querySelectorAll('script[data-sidx]');
+      for (var i = 0; i < oldScripts.length; i++) oldScripts[i].remove();
       run(input.value);
     });
   }

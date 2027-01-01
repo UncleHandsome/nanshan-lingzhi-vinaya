@@ -67,8 +67,8 @@ _HEAD_SCRIPT = (
     'if(f>=80&&f<=170){document.documentElement.style.setProperty("--fs",(18*f/100).toFixed(1)+"px");}'
     # 欄寬：手動模式直接給初始值避免閃爍；自動模式先給預設 38:62，載入後由 ui.js 實測微調
     'var cr=localStorage.getItem("dsh-colratio")||"auto";'
-    'if(cr!=="auto"){var lp=parseInt(cr,10);'
-    'if(lp>=30&&lp<=55){h.style.setProperty("--col-l",lp+"fr");h.style.setProperty("--col-r",(100-lp)+"fr");}}'
+    'if(/^(35|38|40|50)$/.test(cr)){var lp=parseInt(cr,10);'
+    'h.style.setProperty("--col-l",lp+"fr");h.style.setProperty("--col-r",(100-lp)+"fr");}'
     'else{h.style.setProperty("--col-l","38fr");h.style.setProperty("--col-r","62fr");}'
     '}catch(e){}</script>'
 )

@@ -99,18 +99,18 @@ def build_index(nav):
             nunit = '%d 卷' % len(vols)
         by = (html.escape(author) + '　·　' if author else '') + nunit
         # 書卡特設連結（如各科判 kepan.html）：由 nav.json specials 單一來源驅動，
-        # 放在「章節（N）」摺疊列右側，不佔書名列
+        # 與 cardmeta 並列在 cardhead（不放進 <summary>，避免按鈕角色內嵌連結）
         specials = ''.join(
             '<a class="card-special" href="%s/%s.html" title="%s">%s ↗</a>'
             % (out, sp[1], html.escape(sp[0]), html.escape(sp[0]))
             for sp in (nav.get('specials') or {}).get(out, []) if len(sp) >= 2)
         by_out[out] = ('<section class="card">'
                        '<div class="cardhead"><h2><a href="%s/index.html">%s</a></h2>'
-                       '<span class="cardmeta">%s</span></div>'
-                       '<details class="homechaps"><summary>章節（%d）%s</summary>'
+                       '<span class="cardmeta">%s</span>%s</div>'
+                       '<details class="homechaps"><summary>章節（%d）</summary>'
                        '<div class="grp">%s</div></details></section>'
-                       % (out, html.escape(title), by,
-                          len(chs) if chs else len(vols), specials, links))
+                       % (out, html.escape(title), by, specials,
+                          len(chs) if chs else len(vols), links))
     left = ''.join(by_out[x] for x in ('hebian', 'jieshu', 'yeshu') if x in by_out)
     right = ''.join(by_out[x] for x in ('nicao', 'yichao', 'beilan', 't1895') if x in by_out)
     parts.append('<div class="home-grid"><div class="home-col">%s</div>'
@@ -129,7 +129,9 @@ def build_search(nav):
             '<p class="byline">站內全文：<code>Ctrl/⌘ K</code>；瀏覽器尋找仍用 '
             '<code>Ctrl/⌘ F</code>。可用 ↑↓ 選擇結果、Enter 開啟。</p>'
             '<p class="hint searchnav">全站：<a href="index.html">目錄</a> · '
-            '<a href="appendix.html">附錄</a></p>'
+            '<a href="appendix.html">附錄</a> · '
+            '<a href="download.html">下載</a> · '
+            '<a href="prompt.html">提示詞</a></p>'
             '<div class="searchbar">'
             '<input id="q" type="search" placeholder="輸入關鍵字，例如：羯磨、波羅夷、安居" '
             'autocomplete="off" autofocus aria-label="全文搜尋">'

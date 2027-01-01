@@ -155,7 +155,19 @@ def filekey(fn):
             layout, kind, fn)
 
 
-def pian_find_html(pmap):
+# 「按篇找」額外檢索詞：常見簡稱、別名與書名異體，與 data-k 一併比對
+EXTRA_K = {
+    'jieshu': '戒疏 戒本疏行宗記',
+    'yeshu': '業疏 羯磨疏 濟緣記',
+    'nicao': '尼鈔 比丘尼鈔',
+    'yichao': '義鈔 拾毗尼義鈔 拾毘尼義鈔',
+    'hebian': '鈔記 行事鈔 資持記 句級合編',
+    'beilan': '備覽略編',
+    't1895': '輕重儀',
+}
+
+
+def pian_find_html(pmap, groups=None):
     """「按篇找」：預設只佔一行（搜尋框＋書籤），有輸入或選書才展開結果，不浪費版面。"""
     if not pmap:
         return ''
@@ -164,6 +176,7 @@ def pian_find_html(pmap):
     order += [s for s in WEBSITE_ONLY if s in pmap]
     tabs = ['<button type="button" class="pf-tab is-on" data-book="all">全部</button>']
     rows = []
+    covered = set()
     total = 0
     for slug in order:
         items = pmap.get(slug) or []
@@ -175,6 +188,7 @@ def pian_find_html(pmap):
         tabs.append('<button type="button" class="pf-tab" data-book="%s">%s</button>'
                     % (slug, html.escape(short)))
         online = slug in WEBSITE_ONLY
+        extra_k = EXTRA_K.get(slug, '')
         for it in items:
             label = it['label']
             vols = it.get('vols') or []
@@ -186,16 +200,38 @@ def pian_find_html(pmap):
             if online:
                 vtags = '<span class="pf-vol pf-online">線上</span>'
                 href = slug + '/' + it['stem'] + '.html'
-                key = ' '.join([label, bk, title, '線上'])
+                key = ' '.join([label, bk, title, short, extra_k, '線上'])
             else:
-                href = '#' + vol_anchor(bk, vols[0])
-                key = ' '.join([label, ' '.join(vols), bk, short, title])
+                anchor = vol_anchor(bk, vols[0])
+                covered.add(anchor)
+                href = '#' + anchor
+                key = ' '.join([label, ' '.join(vols), bk, short, title, extra_k])
             rows.append(
                 '<a class="pf-row" href="%s" data-book="%s" data-k="%s">'
                 '<span class="pf-b">%s</span><span class="pf-name">%s</span>'
                 '<span class="pf-dots"></span>%s</a>'
                 % (html.escape(href, quote=True), slug, html.escape(key, quote=True),
                    html.escape(short), html.escape(label), vtags))
+    #  downloads 表格有、但沒有任何篇映射到的獨立卷（如《戒本疏》卷首）：補卷級檢索項
+    for slug in order:
+        if slug in WEBSITE_ONLY:
+            continue
+        bk = SLUG2BOOK.get(slug, slug)
+        short = SA.BOOK_SHORTS.get(slug, bk)
+        title = BOOK_LABEL.get(bk, SA.BOOK_TITLES.get(slug, bk))
+        extra_k = EXTRA_K.get(slug, '')
+        for vol in sorted((groups or {}).get(bk, {}), key=volkey):
+            anchor = vol_anchor(bk, vol)
+            if anchor in covered:
+                continue
+            covered.add(anchor)
+            key = ' '.join([vol, bk, short, title, extra_k])
+            rows.append(
+                '<a class="pf-row" href="#%s" data-book="%s" data-k="%s">'
+                '<span class="pf-b">%s</span><span class="pf-name">%s（整卷）</span>'
+                '<span class="pf-dots"></span><span class="pf-vol">%s</span></a>'
+                % (html.escape(anchor, quote=True), slug, html.escape(key, quote=True),
+                   html.escape(short), html.escape(vol), html.escape(vol)))
     if not rows:
         return ''
     script = """<script>
@@ -209,14 +245,15 @@ def pian_find_html(pmap):
   var tabs = [].slice.call(sec.querySelectorAll('.pf-tab'));
   var rows = [].slice.call(sec.querySelectorAll('.pf-row'));
   var cur = 'all';
-  function norm(s) { return (s || '').replace(/\\s+/g, '').toLowerCase(); }
+  function norm(s) { return (s || '').replace(/\\s+/g, '').toLowerCase().replace(/毘/g, '毗'); }
   function apply() {
-    var k = norm(q ? q.value : '');
-    var show = !!(k || cur !== 'all');
+    var terms = (q ? q.value : '').trim().split(/\\s+/).filter(Boolean).map(norm);
+    var show = !!(terms.length || cur !== 'all');
     var n = 0;
     rows.forEach(function (r) {
+      var hay = norm(r.getAttribute('data-k'));
       var ok = (cur === 'all' || r.getAttribute('data-book') === cur) &&
-               (!k || norm(r.getAttribute('data-k')).indexOf(k) >= 0);
+               terms.every(function (t) { return hay.indexOf(t) >= 0; });
       r.hidden = !ok;
       if (ok) n++;
     });
@@ -393,7 +430,7 @@ def build_from_manifest(man):
             man.get('generated', ''), man.get('release_url', '#'))]
 
     # 按篇找：篇名 → 卷下載列錨點（解決「不知道第N篇在哪一卷」）
-    L.append(pian_find_html(load_pian_map()))
+    L.append(pian_find_html(load_pian_map(), groups))
 
     # 黑白影印版：每冊 ≤400 頁、封面首頁、雙面裝訂邊
     pc_idx = load_photo_index()
@@ -426,13 +463,13 @@ def build_from_manifest(man):
         zlab = '合編本' if bk == '合編' else ('戒疏' if bk == '戒本疏' else bk)
         L.append('<div class="dl-head"><h2>%s</h2><span class="dl-meta">共 %d 卷</span>%s</div>'
                  % (BOOK_LABEL.get(bk, bk), len(vols), zip_chip(zlab)))
-        L.append('<table class="dl-table"><thead><tr><th>卷</th>'
+        L.append('<div class="dl-tablewrap"><table class="dl-table"><thead><tr><th>卷</th>'
                  '<th>單欄</th><th>雙欄</th></tr></thead><tbody>')
         for vol, m in vols:
             anchor = vol_anchor(bk, vol)
             L.append('<tr id="%s"><td class="dl-vol">%s</td>%s</tr>'
                      % (anchor, vol or '全書', cells(m)))
-        L.append('</tbody></table></section>')
+        L.append('</tbody></table></div></section>')
 
     # 左右兩欄依卡片高度（標題＋表頭＋卷列）平衡：
     # 左欄 合編(12卷)＋戒疏(5卷) ≈ 右欄 業疏(4)＋尼鈔(3)＋義鈔(2)＋備覽(1)，兩欄高度近乎齊平

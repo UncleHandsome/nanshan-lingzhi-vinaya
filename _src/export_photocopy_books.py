@@ -259,31 +259,51 @@ def add_cover_toc(doc, entries, pages):
 
 
 def build_cover_kepan_entries(heads, kp, kp_page, head_page):
-    """封面目錄：篇＋兩層科判，逐層縮排；超過 COVER_CAP 自動降為一層，仍超則只列篇。
+    """封面目錄：篇＋科判逐層縮排。
+
+    層級選擇：先試全量 COVER_TOC_DEPTH 層，超出降 1 層；仍超出時改為
+    「第 1 層科判每篇截斷」（每篇最多 cap 條、餘以「……」收尾），保證任何
+    冊的封面都有科判階層（2027-01-02 根治：原行為超大冊會一路降成只列篇，
+    使用者反映「封面目錄科判怎麼沒有階層」）；篇本身超過 COVER_CAP 才退回
+    只列篇。
 
     回傳 (entries, pages, used_level)：entries=[(文字, level)]，level=0 為篇，
-    level=1..used_level 為科判深度。
+    level=1..used_level 為科判深度；used_level=-1 表示截斷模式（仍為 1 層）。
     """
     idx_by_head = {}
     for ri, (_r, head) in enumerate(kp):
         idx_by_head.setdefault(head, []).append(ri)
-    for level in (COVER_TOC_DEPTH, 1, 0):
+    rows_by_head = {}
+    for hi, h in enumerate(heads):
+        rows_by_head[h] = [(ri, kp_depth(kp[ri][0])) for ri in idx_by_head.get(h, ())]
+    for level in (COVER_TOC_DEPTH, 1):
         entries, pages = [], {}
         for hi, h in enumerate(heads):
             entries.append((h, 0))
             pages[len(entries) - 1] = head_page.get(hi, '')
-            if level == 0:
-                continue
-            for ri in idx_by_head.get(h, ()):
-                r = kp[ri][0]
-                d = kp_depth(r)
+            for ri, d in rows_by_head[h]:
                 if d <= 0 or d > level:
                     continue
-                entries.append((r['t'], d))
+                entries.append((kp[ri][0]['t'], d))
                 pages[len(entries) - 1] = kp_page.get(ri, '')
         if len(entries) <= COVER_CAP:
             return entries, pages, level
-    return entries, pages, 0
+    # 截斷模式：第 1 層科判每篇最多 cap 條（預留每篇 1 行「……」與 1 行篇本身的餘量）
+    cap = max(2, (COVER_CAP - 2 * len(heads)) // max(1, len(heads)))
+    entries, pages = [], {}
+    for hi, h in enumerate(heads):
+        entries.append((h, 0))
+        pages[len(entries) - 1] = head_page.get(hi, '')
+        rows = [(ri, d) for ri, d in rows_by_head[h] if d == 1]
+        for ri, _d in rows[:cap]:
+            entries.append((kp[ri][0]['t'], 1))
+            pages[len(entries) - 1] = kp_page.get(ri, '')
+        if len(rows) > cap:
+            entries.append(('……', 1))
+    if len(entries) <= COVER_CAP:
+        return entries, pages, -1
+    return ([(h, 0) for h in heads],
+            {i: head_page.get(i, '') for i in range(len(heads))}, 0)
 
 
 def inline_kepan_pages(pdf, bunits, by_coord, is_hebian):
@@ -1130,8 +1150,9 @@ def emit_booklet(bunits, title, series, short, prefix, layout, is_hebian, two,
         cover_entries, cover_pages, level = build_cover_kepan_entries(
             heads, kp, kp_page, toc_pages)
         cover_size = 9.5 if level else 14
-        print('    科判 %d 科（內文前目錄 %d 科／%d 層）；封面目錄 %d 列（科判 %d 層）' %
-              (len(kp), len(kp_front), FRONT_TOC_DEPTH, len(cover_entries), level), flush=True)
+        print('    科判 %d 科（內文前目錄 %d 科／%d 層）；封面目錄 %d 列（科判 %s）' %
+              (len(kp), len(kp_front), FRONT_TOC_DEPTH, len(cover_entries),
+               ('%d 層' % level) if level >= 0 else '1 層・每篇截斷'), flush=True)
     cdoc = build_cover_docx(title, series, short, prefix, vol_span, no, gi, total,
                             heads, two, book, cover_pages if cover_pages is not None else toc_pages,
                             cover_entries=cover_entries, cover_size=cover_size)

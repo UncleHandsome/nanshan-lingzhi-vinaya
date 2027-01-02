@@ -1,0 +1,13 @@
+待裁定材料（split 段中起科／unsure 存疑）
+
+來源：定稿/<book>_kepan_tree.json 的 split 與 unsure 欄（零猜測，原樣列出）。
+合計：split 152 筆（義鈔 18／尼鈔 90／行事鈔 44）、unsure 5 筆（義鈔 3／行事鈔 2）；戒疏／業疏 0 筆。
+
+處理兩步：
+1. 依各份材料裁決：需切段者照 before 在定稿「原文＋白話成對切」，上半留原 id、下半給新 id，跑 site_chapters.py 重產 docs/；不需切／不印者回填 omit。
+2. 回覆每列 2 欄「樹路徑<TAB>at 或 omit」，可多篇貼進同一大檔：
+   python -X utf8 scripts/apply_at_reply.py --file <大檔> --apply
+   python -X utf8 scripts/check_kepan_tree.py --book <book>
+   python -X utf8 scripts/apply_kepan_tree.py --book <book>
+
+00_清單.tsv 為全部 157 筆總表；其餘照「書＋篇」拆，每份附相關原文段落與上下文。

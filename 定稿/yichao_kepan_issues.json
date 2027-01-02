@@ -1,0 +1,276 @@
+{
+ "book": "yichao",
+ "stat": {
+  "total": 2149,
+  "with_at": 2115,
+  "split": 16,
+  "omit": 0,
+  "unplaced": 0,
+  "manual_off_zeroed": 15
+ },
+ "issues": [
+  {
+   "kind": "off_requires_split",
+   "path": "k09/1/0/1/1/1",
+   "t": "二麤下細釋(三)",
+   "at": "p009#uGAP13-1-5",
+   "off": 20,
+   "before": "麤分如此。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k12/1/1/1/2/1",
+   "t": "二首下立義",
+   "at": "p011#uGAP15-1-11",
+   "off": 5,
+   "before": "首解：房室私禮，常俗所宜"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k13/1/1/1/0/1",
+   "t": "二凡下正釋(二)",
+   "at": "p012#uGAP17-1-6",
+   "off": 19,
+   "before": "凡須捨三義，一、是屬己之"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k13/1/1/1/0/1/0",
+   "t": "初引古解(三)",
+   "at": "p012#uGAP17-1-6",
+   "off": 19,
+   "before": "凡須捨三義，一、是屬己之"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k13/1/1/1/0/1/0/0",
+   "t": "初總示三義",
+   "at": "p012#uGAP17-1-6",
+   "off": 19,
+   "before": "凡須捨三義，一、是屬己之"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k13/1/1/1/0/1/1/1",
+   "t": "二是下結示正義",
+   "at": "p012#uGAP17-16-2",
+   "off": 32,
+   "before": "是故前解三義難具。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k13/1/1/1/6/1/1/1",
+   "t": "二列示(三)",
+   "at": "p012#u72-3",
+   "off": 11,
+   "before": "、有無不同：過前求雨衣、"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k13/1/1/1/6/1/1/1/0",
+   "t": "初有無不同",
+   "at": "p012#u72-3",
+   "off": 11,
+   "before": "、有無不同：過前求雨衣、"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k13/1/2/1/0/0/0/0/0/0/2",
+   "t": "三若下釋通疑妨",
+   "at": "p012#uGAP19-5",
+   "off": 17,
+   "before": "若販賣財說淨竟，若悔本罪"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k14/1/3/1/0/1",
+   "t": "二六下列釋(二)",
+   "at": "p013#u109-2",
+   "off": 4,
+   "before": "六十九戒僧尼同犯，下尼律"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k14/1/3/1/0/1/0",
+   "t": "初準文(二)",
+   "at": "p013#u109-2",
+   "off": 4,
+   "before": "六十九戒僧尼同犯，下尼律"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k14/1/3/1/0/1/0/0",
+   "t": "初六十九戒同犯",
+   "at": "p013#u109-2",
+   "off": 4,
+   "before": "六十九戒僧尼同犯，下尼律"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k14/1/5/1/26/1",
+   "t": "二伽下會諸文示相",
+   "at": "p013#u156",
+   "off": 97,
+   "before": "伽論云：「夏安居中，擯比"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k17/1/3/1/1/1/1",
+   "t": "二所下餘四不出所以(二)",
+   "at": "p016#u178-6",
+   "off": 56,
+   "before": "所以不出法藥體者："
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k17/1/3/1/1/1/1/0",
+   "t": "初標問",
+   "at": "p016#u178-6",
+   "off": 56,
+   "before": "所以不出法藥體者："
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "k17/1/5/1/1/0/1/1/1/1/1",
+   "t": "二三下三種行籌(三)",
+   "at": "p016#uGAP24-1-13",
+   "off": 5,
+   "before": "三種者："
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/1",
+   "t": "二起戒差別○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/2",
+   "t": "三十三難○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/3",
+   "t": "四不學無知○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/4",
+   "t": "五轉業變根○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/5",
+   "t": "六破僧大意○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/6",
+   "t": "七時非時○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/7",
+   "t": "八四波羅夷○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/8",
+   "t": "九十三僧殘○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/9",
+   "t": "十二不定○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/10",
+   "t": "十一三十捨墮○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/11",
+   "t": "十二九十單提○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/12",
+   "t": "十三提舍尼○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/13",
+   "t": "十四眾學戒○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/14",
+   "t": "十五七滅諍○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  },
+  {
+   "kind": "manual_off_zeroed_in_v2",
+   "path": "k02/1/15",
+   "t": "十六四諍○",
+   "at": "p002#u28",
+   "manual_off": 182,
+   "v2_at": "p002#u28",
+   "note": "人工表 off>0，v2 轉換器因 off 越界確定性歸零；請人工裁定是否切段"
+  }
+ ]
+}

@@ -15749,9 +15749,9 @@
   "t": "三問下後師解",
   "depth": 4,
   "stem": "p011",
-  "ord": 27,
+  "ord": 29,
   "off": 0,
-  "id": "u65-4",
+  "id": "u65-6",
   "anchored": true,
   "warn": "ok"
  },
@@ -17921,7 +17921,7 @@
   "depth": 6,
   "stem": "p012",
   "ord": 89,
-  "off": 13,
+  "off": 0,
   "id": "uGAP19-9",
   "anchored": true,
   "warn": "ok"
@@ -17934,10 +17934,10 @@
   "depth": 7,
   "stem": "p012",
   "ord": 89,
-  "off": 13,
+  "off": 0,
   "id": "uGAP19-9",
-  "anchored": false,
-  "warn": "no-hint"
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18245,11 +18245,11 @@
   "t": "二問衣食不同",
   "depth": 6,
   "stem": "p012",
-  "ord": 107,
+  "ord": 106,
   "off": 0,
-  "id": "u76-2",
+  "id": "u76",
   "anchored": true,
-  "warn": "manual"
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18258,11 +18258,11 @@
   "t": "初問",
   "depth": 7,
   "stem": "p012",
-  "ord": 108,
+  "ord": 106,
   "off": 0,
-  "id": "u76-3",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u76",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18271,11 +18271,11 @@
   "t": "二答",
   "depth": 7,
   "stem": "p012",
-  "ord": 108,
+  "ord": 107,
   "off": 0,
-  "id": "u76-3",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u76-2",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18284,11 +18284,11 @@
   "t": "初畜心輕重釋",
   "depth": 8,
   "stem": "p012",
-  "ord": 108,
+  "ord": 107,
   "off": 0,
-  "id": "u76-3",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u76-2",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18557,11 +18557,11 @@
   "t": "初問所離輕重",
   "depth": 5,
   "stem": "p012",
-  "ord": 124,
+  "ord": 122,
   "off": 0,
-  "id": "u80-7",
+  "id": "u80-5",
   "anchored": true,
-  "warn": "manual"
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18570,11 +18570,11 @@
   "t": "初敘問",
   "depth": 6,
   "stem": "p012",
-  "ord": 125,
+  "ord": 122,
   "off": 0,
-  "id": "u80-8",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u80-5",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18583,11 +18583,11 @@
   "t": "二釋通",
   "depth": 6,
   "stem": "p012",
-  "ord": 125,
+  "ord": 123,
   "off": 0,
-  "id": "u80-8",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u80-6",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18596,11 +18596,11 @@
   "t": "初約要心釋",
   "depth": 7,
   "stem": "p012",
-  "ord": 125,
+  "ord": 123,
   "off": 0,
-  "id": "u80-8",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u80-6",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18609,11 +18609,11 @@
   "t": "二約開制釋",
   "depth": 7,
   "stem": "p012",
-  "ord": 125,
+  "ord": 124,
   "off": 0,
-  "id": "u80-8",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u80-7",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18622,11 +18622,11 @@
   "t": "初正釋",
   "depth": 8,
   "stem": "p012",
-  "ord": 125,
+  "ord": 124,
   "off": 0,
-  "id": "u80-8",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u80-7",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18674,11 +18674,11 @@
   "t": "四所開衣時",
   "depth": 5,
   "stem": "p012",
-  "ord": 129,
+  "ord": 128,
   "off": 0,
-  "id": "u81-3",
+  "id": "u81-2",
   "anchored": true,
-  "warn": "manual"
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18687,11 +18687,11 @@
   "t": "初雙問",
   "depth": 6,
   "stem": "p012",
-  "ord": 130,
+  "ord": 128,
   "off": 0,
-  "id": "u81-4",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u81-2",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18700,11 +18700,11 @@
   "t": "二別答",
   "depth": 6,
   "stem": "p012",
-  "ord": 130,
+  "ord": 129,
   "off": 0,
-  "id": "u81-4",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u81-3",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18713,11 +18713,11 @@
   "t": "初答所離",
   "depth": 7,
   "stem": "p012",
-  "ord": 130,
+  "ord": 129,
   "off": 0,
-  "id": "u81-4",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u81-3",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18960,11 +18960,11 @@
   "t": "五使尼浣衣戒",
   "depth": 4,
   "stem": "p012",
-  "ord": 145,
+  "ord": 143,
   "off": 0,
-  "id": "u85-3",
+  "id": "u85",
   "anchored": true,
-  "warn": "manual"
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18973,11 +18973,11 @@
   "t": "初問三戒合制",
   "depth": 5,
   "stem": "p012",
-  "ord": 146,
+  "ord": 143,
   "off": 0,
-  "id": "u85-4",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u85",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18986,11 +18986,11 @@
   "t": "二問不制重鉢",
   "depth": 5,
   "stem": "p012",
-  "ord": 146,
+  "ord": 144,
   "off": 0,
-  "id": "u85-4",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u85-2",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -18999,11 +18999,11 @@
   "t": "三問新衣非重",
   "depth": 5,
   "stem": "p012",
-  "ord": 146,
+  "ord": 145,
   "off": 0,
-  "id": "u85-4",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u85-3",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -19701,11 +19701,11 @@
   "t": "二十一求雨衣戒",
   "depth": 4,
   "stem": "p012",
-  "ord": 187,
+  "ord": 184,
   "off": 0,
-  "id": "u101-4",
+  "id": "u101",
   "anchored": true,
-  "warn": "manual"
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -19714,11 +19714,11 @@
   "t": "初問含潤不同",
   "depth": 5,
   "stem": "p012",
-  "ord": 188,
+  "ord": 184,
   "off": 0,
-  "id": "u101-5",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u101",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -19727,11 +19727,11 @@
   "t": "初問求用開閏不同",
   "depth": 6,
   "stem": "p012",
-  "ord": 188,
+  "ord": 184,
   "off": 0,
-  "id": "u101-5",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u101",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -19740,11 +19740,11 @@
   "t": "二問德衣不開之意",
   "depth": 6,
   "stem": "p012",
-  "ord": 188,
+  "ord": 185,
   "off": 0,
-  "id": "u101-5",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u101-2",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -19753,11 +19753,11 @@
   "t": "二引首師別解",
   "depth": 5,
   "stem": "p012",
-  "ord": 188,
+  "ord": 186,
   "off": 0,
-  "id": "u101-5",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u101-3",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -19883,11 +19883,11 @@
   "t": "四問與長犯相不同",
   "depth": 5,
   "stem": "p012",
-  "ord": 196,
+  "ord": 195,
   "off": 0,
-  "id": "u102-6",
+  "id": "u102-5",
   "anchored": true,
-  "warn": "manual"
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -19896,11 +19896,11 @@
   "t": "初敘問",
   "depth": 6,
   "stem": "p012",
-  "ord": 197,
+  "ord": 195,
   "off": 0,
-  "id": "u102-7",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u102-5",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -19909,11 +19909,11 @@
   "t": "二答釋",
   "depth": 6,
   "stem": "p012",
-  "ord": 197,
+  "ord": 196,
   "off": 0,
-  "id": "u102-7",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u102-6",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -19922,11 +19922,11 @@
   "t": "初正答前問",
   "depth": 7,
   "stem": "p012",
-  "ord": 197,
+  "ord": 196,
   "off": 0,
-  "id": "u102-7",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u102-6",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k13",
@@ -20949,11 +20949,11 @@
   "t": "初準文",
   "depth": 6,
   "stem": "p013",
-  "ord": 37,
-  "off": 0,
-  "id": "u109-3",
-  "anchored": false,
-  "warn": "no-hint"
+  "ord": 36,
+  "off": 4,
+  "id": "u109-2",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k14",
@@ -20962,11 +20962,11 @@
   "t": "初六十九戒同犯",
   "depth": 7,
   "stem": "p013",
-  "ord": 37,
-  "off": 0,
-  "id": "u109-3",
-  "anchored": false,
-  "warn": "no-hint"
+  "ord": 36,
+  "off": 4,
+  "id": "u109-2",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k14",
@@ -22665,11 +22665,11 @@
   "t": "十九種開緣",
   "depth": 5,
   "stem": "p013",
-  "ord": 134,
+  "ord": 133,
   "off": 0,
-  "id": "u138-2",
+  "id": "u138",
   "anchored": true,
-  "warn": "manual"
+  "warn": "ok"
  },
  {
   "block": "k14",
@@ -22678,11 +22678,11 @@
   "t": "初明九緣",
   "depth": 6,
   "stem": "p013",
-  "ord": 135,
-  "off": 1,
-  "id": "u138-3",
-  "anchored": false,
-  "warn": "no-hint"
+  "ord": 133,
+  "off": 0,
+  "id": "u138",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k14",
@@ -22691,11 +22691,11 @@
   "t": "初敘問",
   "depth": 7,
   "stem": "p013",
-  "ord": 135,
-  "off": 1,
-  "id": "u138-3",
-  "anchored": false,
-  "warn": "no-hint"
+  "ord": 133,
+  "off": 0,
+  "id": "u138",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k14",
@@ -22704,11 +22704,11 @@
   "t": "二答釋",
   "depth": 7,
   "stem": "p013",
-  "ord": 135,
-  "off": 1,
-  "id": "u138-3",
-  "anchored": false,
-  "warn": "no-hint"
+  "ord": 134,
+  "off": 0,
+  "id": "u138-2",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k14",
@@ -22717,11 +22717,11 @@
   "t": "初病時",
   "depth": 8,
   "stem": "p013",
-  "ord": 135,
-  "off": 1,
-  "id": "u138-3",
-  "anchored": false,
-  "warn": "no-hint"
+  "ord": 134,
+  "off": 0,
+  "id": "u138-2",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k14",
@@ -22731,10 +22731,10 @@
   "depth": 8,
   "stem": "p013",
   "ord": 135,
-  "off": 1,
+  "off": 0,
   "id": "u138-3",
-  "anchored": false,
-  "warn": "no-hint"
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k14",
@@ -25798,9 +25798,9 @@
   "t": "二如下別示",
   "depth": 9,
   "stem": "p016",
-  "ord": 52,
+  "ord": 51,
   "off": 0,
-  "id": "u178-11",
+  "id": "u178-10",
   "anchored": true,
   "warn": "ok"
  },
@@ -25811,11 +25811,11 @@
   "t": "初現前",
   "depth": 10,
   "stem": "p016",
-  "ord": 52,
+  "ord": 51,
   "off": 0,
-  "id": "u178-11",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "u178-10",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k17",
@@ -26370,9 +26370,9 @@
   "t": "二既下明不當用",
   "depth": 8,
   "stem": "p016",
-  "ord": 91,
+  "ord": 81,
   "off": 0,
-  "id": "uGAP24-11-6",
+  "id": "uGAP24-1-22",
   "anchored": true,
   "warn": "ok"
  },
@@ -26383,11 +26383,11 @@
   "t": "二問增減",
   "depth": 6,
   "stem": "p016",
-  "ord": 91,
+  "ord": 82,
   "off": 0,
-  "id": "uGAP24-11-6",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "uGAP24-1-23",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k17",
@@ -26396,11 +26396,11 @@
   "t": "初問除不癡罪處",
   "depth": 7,
   "stem": "p016",
-  "ord": 91,
+  "ord": 82,
   "off": 0,
-  "id": "uGAP24-11-6",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "uGAP24-1-23",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k17",
@@ -26409,11 +26409,11 @@
   "t": "二問除憶念罪處",
   "depth": 7,
   "stem": "p016",
-  "ord": 91,
+  "ord": 84,
   "off": 0,
-  "id": "uGAP24-11-6",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "uGAP24-1-25",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k17",
@@ -26422,11 +26422,11 @@
   "t": "三問除憶念不癡",
   "depth": 7,
   "stem": "p016",
-  "ord": 91,
+  "ord": 86,
   "off": 0,
-  "id": "uGAP24-11-6",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "uGAP24-11",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k17",
@@ -26435,11 +26435,11 @@
   "t": "四問艸覆用現前",
   "depth": 7,
   "stem": "p016",
-  "ord": 91,
+  "ord": 87,
   "off": 0,
-  "id": "uGAP24-11-6",
-  "anchored": false,
-  "warn": "no-hint"
+  "id": "uGAP24-11-2",
+  "anchored": true,
+  "warn": "ok"
  },
  {
   "block": "k17",

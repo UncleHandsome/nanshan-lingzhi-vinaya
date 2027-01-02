@@ -35,6 +35,7 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 
 import build_search_index as BSI
@@ -743,6 +744,36 @@ def main():
         for (bid, pg) in sorted(counts.get('page_set', ())):
             if (bid, pg) not in article_pages:
                 bad.append(('IDXPAGE', bid, pg))
+
+    # ── 內嵌 JS 語法守門（2027-01-02：KK 頁 __QA_RE__ 未包 /.../ 令整支 page_script
+    #    語法錯誤、全部展開收合／篩選等工具列全失效，而 HTML 驗證完全查不出來）──
+    node = shutil.which('node') if full else None
+    if node:
+        import subprocess
+        import tempfile
+        js_files = []
+        for root, _dirs, files in os.walk(DOCS):
+            for fn in files:
+                if not fn.endswith('.html'):
+                    continue
+                fp = os.path.join(root, fn)
+                txt = io.open(fp, encoding='utf-8', errors='replace').read()
+                for si, js in enumerate(re.findall(r'<script[^>]*>(.*?)</script>', txt, re.S)):
+                    if len(js.strip()) > 60 and 'src=' not in txt[txt.find('<script'):txt.find('<script') + 80]:
+                        js_files.append((os.path.relpath(fp, DOCS), si, js))
+        # 同一份 JS 常在多頁重複，只檢查唯一內容
+        seen_js = {}
+        for rel, _si, js in js_files:
+            seen_js.setdefault(hash(js), (rel, js))
+        with tempfile.TemporaryDirectory() as td:
+            for rel, js in seen_js.values():
+                tp = os.path.join(td, 'chk.js')
+                io.open(tp, 'w', encoding='utf-8').write(js)
+                r = subprocess.run([node, '--check', tp], capture_output=True, text=True,
+                                   encoding='utf-8', errors='replace')
+                if r.returncode:
+                    msg = (r.stderr or r.stdout).strip().splitlines()
+                    bad.append(('JSSYNTAX', rel, msg[0] if msg else 'unknown'))
 
     if full:
         check_cross_file_consistency(bad)

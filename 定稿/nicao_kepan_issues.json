@@ -1,0 +1,700 @@
+{
+ "book": "nicao",
+ "stat": {
+  "total": 1572,
+  "with_at": 1440,
+  "split": 86,
+  "omit": 8,
+  "unplaced": 0
+ },
+ "issues": [
+  {
+   "kind": "off_requires_split",
+   "path": "n00/1/1/0",
+   "t": "初通列篇目(勸學)",
+   "at": "p001#u8",
+   "off": 5,
+   "before": "勸學篇第一、釋聚篇第二、"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n00/1/1/1/0/1/1/0/0/1",
+   "t": "二據二論辨(大智)",
+   "at": "p002#u17-5",
+   "off": 1,
+   "before": "大智度論》云：「若求大利"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n00/1/1/1/0/1/1/0/1/1",
+   "t": "二引兩論(成實)",
+   "at": "p002#u17-9",
+   "off": 1,
+   "before": "成實論》云：「道品樓觀，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n00/1/1/1/0/1/1/1/1/1",
+   "t": "二引異部(十誦)",
+   "at": "p002#u18-6",
+   "off": 1,
+   "before": "十誦》云：「有諸比丘廢學"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n02/1/1/1/1/1/0/1",
+   "t": "二辨界形(見論)",
+   "at": "p004#u34-2",
+   "off": 1,
+   "before": "見論》云：「界形有五：一"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n03/1/1/0/2",
+   "t": "三翻辨華梵(西傳)",
+   "at": "p005#u73-3",
+   "off": 1,
+   "before": "西傳》云：「時至，應臂吒"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n03/1/1/0/3",
+   "t": "四作相義通(五分)",
+   "at": "p005#u73-4",
+   "off": 1,
+   "before": "五分》：「布薩不時集，妨"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n06/1/1/1/1",
+   "t": "二制聽和合(五百)",
+   "at": "p008#u96-2",
+   "off": 1,
+   "before": "五百問事》云：「父母、王"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n06/1/1/1/6",
+   "t": "七禮慶悅情(度人)",
+   "at": "p008#u104-8",
+   "off": 11,
+   "before": "度人經》云：「為剃髮時，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n06/1/1/2/1/0",
+   "t": "初受前方便(五分)",
+   "at": "p008#u108",
+   "off": 1,
+   "before": "五分》、《十誦》先受五戒"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n06/1/1/6/1/0",
+   "t": "初明五德(愛道)",
+   "at": "p008#u133-2",
+   "off": 1,
+   "before": "愛道尼經》云：「應為沙彌"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n06/1/1/6/1/1",
+   "t": "二辨十數(僧祇)",
+   "at": "p008#u133-3",
+   "off": 1,
+   "before": "僧祇》十數云：「一者、一"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n06/1/1/9/0/1",
+   "t": "二四人已下對首法(對首)",
+   "at": "p008#u138",
+   "off": 10,
+   "before": "對首自恣云。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n06/1/1/9/1",
+   "t": "二示受誦賞罰(母論)",
+   "at": "p008#u140-2",
+   "off": 1,
+   "before": "母論》云：「沙彌等常逐二"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n07/1/1/4/0/1",
+   "t": "二十八法(僧祇)",
+   "at": "p009#u158-2",
+   "off": 1,
+   "before": "僧祇》云：式叉尼應學十八"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n09/1/1/1/1/0/1/0/1",
+   "t": "二闍梨(注次請)",
+   "at": "p011#u175-2",
+   "off": 1,
+   "before": "次請二闍黎：律無正文，《"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n09/1/1/1/1/0/1/1",
+   "t": "二問師名義(問何)",
+   "at": "p011#u179",
+   "off": 4,
+   "before": "問：何故律中喚和尚等為阿"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n09/1/1/1/1/0/1/2/0",
+   "t": "初選德攝人(僧祇)",
+   "at": "p011#u179-2",
+   "off": 1,
+   "before": "僧祇》云：「和尚尼欲授人"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n09/1/1/1/1/9",
+   "t": "十正受(六)",
+   "at": "p011#uGAP06-1",
+   "off": 15,
+   "before": "第十正受戒者，若答無遮難"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n09/1/1/1/1/9/0",
+   "t": "初標結導發上心(第十)",
+   "at": "p011#uGAP06-1",
+   "off": 15,
+   "before": "第十正受戒者，若答無遮難"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n09/1/1/1/1/9/1",
+   "t": "二引論證持優劣(智度)",
+   "at": "p011#uGAP06-1-4",
+   "off": 1,
+   "before": "智度論》云：『下持戒生人"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n13/1/1/0/1",
+   "t": "二別明展轉(二)",
+   "at": "p015#u285",
+   "off": 19,
+   "before": "真實希，故不論；今且明展"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n13/1/1/0/1/0",
+   "t": "初牒名分列(今且)",
+   "at": "p015#u285",
+   "off": 27,
+   "before": "今且明展轉法。於中簡別對"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n16/1/1/0/1",
+   "t": "二私緣通塞(僧祇)",
+   "at": "p018#u380-2",
+   "off": 1,
+   "before": "僧祇》：若為私己求覓衣鉢"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n16/1/1/5/2",
+   "t": "三示過(僧祇)",
+   "at": "p018#u387-3",
+   "off": 1,
+   "before": "僧祇》：有五種人不得安居"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n17/1/1/4/1",
+   "t": "二顯差二所以(五分)",
+   "at": "p019#u403-2",
+   "off": 1,
+   "before": "五分》云：要差二人已上，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n18/1/1/4/1",
+   "t": "二他部幾諫二師(僧祇)",
+   "at": "p020#u429-2",
+   "off": 1,
+   "before": "僧祇》云：和尚、闍梨有非"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n18/1/1/5/1",
+   "t": "二隨師法(見論)",
+   "at": "p020#u430-2",
+   "off": 1,
+   "before": "見論》：弟子從師行，不得"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n18/1/1/11/1",
+   "t": "二料簡去住(十誦)",
+   "at": "p020#u438-5",
+   "off": 1,
+   "before": "十誦》云：和尚有四種法，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/0/2",
+   "t": "三慢毀招殃(五百)",
+   "at": "p021#uGAP09-1-7",
+   "off": 1,
+   "before": "五百問》中：昔在婆羅門相"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/0/3",
+   "t": "四翻辨眾號(地持)",
+   "at": "p021#uGAP09-1-11",
+   "off": 1,
+   "before": "地持論》云：「支提者名塔"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/1/2/0",
+   "t": "初兩如獲福(敬福)",
+   "at": "p021#u442-5",
+   "off": 1,
+   "before": "敬福經》云：「經像主莫論"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/3/1/1",
+   "t": "二引二典修敬(大悲)",
+   "at": "p021#uGAP10-1-13",
+   "off": 1,
+   "before": "大悲經》云：佛過去時見一"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/4/1",
+   "t": "二明上下坐儀(僧祇)",
+   "at": "p021#u444-2",
+   "off": 1,
+   "before": "僧祇》云：無歲比丘得共三"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/5/1/0/0",
+   "t": "初三法品式(智度)",
+   "at": "p021#u445-2",
+   "off": 1,
+   "before": "智度論》云：禮有三法：一"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/5/1/0/1",
+   "t": "二禮繞如非(五分)",
+   "at": "p021#u445-4",
+   "off": 1,
+   "before": "五分》云：若人多，但別禮"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/5/1/1",
+   "t": "二語受離過(僧祇)",
+   "at": "p021#u445-10",
+   "off": 1,
+   "before": "僧祇》：不得如瘂羊不語，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/6/0/1",
+   "t": "二慶喜遭謫(母論)",
+   "at": "p021#uGAP11-1-5",
+   "off": 1,
+   "before": "母論》云：阿難為女人求出"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/6/0/2",
+   "t": "三推不開意(見論)",
+   "at": "p021#uGAP11-1-11",
+   "off": 1,
+   "before": "見論》云：所以不聽女人出"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/6/1/1",
+   "t": "二別陳(中含)",
+   "at": "p021#uGAP11-1-18",
+   "off": 1,
+   "before": "中含經》云：若比丘聽尼問"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/8/1",
+   "t": "二明醫治(見論)",
+   "at": "p021#u447-2",
+   "off": 1,
+   "before": "見論》云：作醫師，得突吉"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/8/2",
+   "t": "三辨餘術(五分)",
+   "at": "p021#u447-5",
+   "off": 1,
+   "before": "五分》云：為知差次會等，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n19/1/1/9/1",
+   "t": "二示所呼(僧祇)",
+   "at": "p021#u448-2",
+   "off": 1,
+   "before": "僧祇》云：比丘不得喚爺孃"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n28/1/1/1/1",
+   "t": "二別明知事(寶梁)",
+   "at": "p023#u584-7",
+   "off": 1,
+   "before": "寶梁經》云：「二種人得為"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n28/1/1/2/0/0/1",
+   "t": "二局道治(涅槃)",
+   "at": "p023#uGAP18-1-5",
+   "off": 1,
+   "before": "涅槃經》云：「若善比丘置"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n28/1/1/3/0/1/1/0/0/1",
+   "t": "二寶梁(寶梁)",
+   "at": "p023#uGAP18-14-14",
+   "off": 1,
+   "before": "寶梁經》云：「佛告迦葉："
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n28/1/1/3/0/1/1/0/0/2",
+   "t": "三本行(本行)",
+   "at": "p023#uGAP18-14-16",
+   "off": 1,
+   "before": "本行集經》云：「一念之惡"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n28/1/1/3/0/1/1/0/0/3",
+   "t": "四佛藏(佛藏)",
+   "at": "p023#uGAP18-14-17",
+   "off": 1,
+   "before": "佛藏經》云：「當一心行道"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n28/1/1/3/0/1/1/0/1",
+   "t": "二合引律論(五分)",
+   "at": "p023#uGAP18-14-18",
+   "off": 1,
+   "before": "五分》云：「十方眾僧自有"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n28/1/1/3/0/1/1/1/1",
+   "t": "二受食遮偏(僧祇)",
+   "at": "p023#uGAP18-14-25",
+   "off": 1,
+   "before": "僧祗》云：「若行食時，滿"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n28/1/1/3/1",
+   "t": "二局請成非(注今時)",
+   "at": "p023#uGAP18-14-28",
+   "off": 1,
+   "before": "今時寺中僧次疏而簡客者，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n28/1/1/4/1/1/1",
+   "t": "二懷非無咎(見論)",
+   "at": "p023#u585-5",
+   "off": 1,
+   "before": "見論》云：「若多聞弟子知"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/0/0/1/0/0/1",
+   "t": "二受別請過多(比丘)",
+   "at": "p026#uGAP20-1-5",
+   "off": 1,
+   "before": "比丘應供經》云：「若我弟"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/0/0/1/0/1",
+   "t": "二簡人(五分)",
+   "at": "p026#uGAP20-1-7",
+   "off": 1,
+   "before": "五分》：但為解脫出家者，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/0/0/1/1/0",
+   "t": "初標示(十誦)",
+   "at": "p026#uGAP20-1-9",
+   "off": 1,
+   "before": "十誦》云：別請有二處：一"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/0/1",
+   "t": "二作四相(婆論)",
+   "at": "p026#uGAP20-1-16",
+   "off": 1,
+   "before": "婆論》云：「若聚落界內無"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/1/0/1",
+   "t": "二受訃雜相(僧祇)",
+   "at": "p026#u616-2",
+   "off": 1,
+   "before": "僧祇》云：「若來請比丘尼"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/1/1",
+   "t": "二示下眾(見論)",
+   "at": "p026#u616-10",
+   "off": 1,
+   "before": "見論》云：「沙彌雖未受具"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/4/0/0/2",
+   "t": "三師資表敬(五百)",
+   "at": "p026#u619-5",
+   "off": 1,
+   "before": "五百問事》云：「若共師並"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/4/0/0/3",
+   "t": "四戲笑非宜(僧祇)",
+   "at": "p026#u619-7",
+   "off": 1,
+   "before": "僧祇》云：「若有可笑事，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/4/0/1",
+   "t": "二次集外客(五分)",
+   "at": "p026#u619-9",
+   "off": 1,
+   "before": "五分》云：「若至請處，外"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/4/1",
+   "t": "二佛陳正軌(長阿)",
+   "at": "p026#u619-11",
+   "off": 1,
+   "before": "長阿含經》云：「世尊計會"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/6/1",
+   "t": "二釋呪(十誦)",
+   "at": "p026#u621-2",
+   "off": 1,
+   "before": "十誦》云：「為諸天聞唄喜"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/7/0/1",
+   "t": "二立觀通別(伽論)",
+   "at": "p026#uGAP21-1-5",
+   "off": 1,
+   "before": "伽論》云：「若得食時，口"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/7/1",
+   "t": "二佛食所屬(見論)",
+   "at": "p026#uGAP21-1-8",
+   "off": 1,
+   "before": "見論》云：「若人施佛食，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/7/2",
+   "t": "三歎施幽顯(增一)",
+   "at": "p026#uGAP21-1-9",
+   "off": 1,
+   "before": "增一》云：「施中上者，不"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n31/1/1/7/3",
+   "t": "四存亡獲益(中阿)",
+   "at": "p026#uGAP21-1-12",
+   "off": 1,
+   "before": "中阿含經》云：「若死人布"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n32/1/1/0/1",
+   "t": "二禮敬入房法(客受)",
+   "at": "p027#u627-4",
+   "off": 9,
+   "before": "客受房、問主人已，應禮佛"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n32/1/1/0/2",
+   "t": "三制限安付法(僧祇)",
+   "at": "p027#u627-6",
+   "off": 1,
+   "before": "僧祗》云：「舊比丘應語客"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n33/1/1/0/1/0/1/1",
+   "t": "二引大乘(治禪)",
+   "at": "p028#uGAP23-1-10",
+   "off": 1,
+   "before": "治禪病經》云：「犯重比丘"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n33/1/1/3/1/0/1/2/5/1",
+   "t": "二辨捨罪(次捨)",
+   "at": "p028#u688",
+   "off": 4,
+   "before": "次捨罪云。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n34/1/1/5/3",
+   "t": "四殯送(見論)",
+   "at": "p029#u722-5",
+   "off": 1,
+   "before": "見論》云：不得送喪，除為"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n34/1/1/5/5",
+   "t": "六像塔(五百)",
+   "at": "p029#u722-8",
+   "off": 1,
+   "before": "五百問事》云：得為亡師立"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n35/1/1/4/1/1/1/0/1",
+   "t": "二囊廚線袋(僧祇)",
+   "at": "p030#u730-3",
+   "off": 1,
+   "before": "僧祗》云：漉水囊、二種腰"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n35/1/1/5/1/1/0",
+   "t": "初亡寶互負(十誦)",
+   "at": "p030#u737-3",
+   "off": 1,
+   "before": "十誦》云：「生時負三寶物"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n35/1/1/5/1/2",
+   "t": "三判還否(僧祇)",
+   "at": "p030#u737-8",
+   "off": 1,
+   "before": "僧祇》云：「若索債者，當"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n35/1/1/6/1/1/1",
+   "t": "二辨人進否(五分)",
+   "at": "p030#uGAP25-1-10",
+   "off": 1,
+   "before": "五分》、《十誦》：比丘病"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n35/1/1/8/1/0/0/1/1/0",
+   "t": "初正明與法(五分)",
+   "at": "p030#u752",
+   "off": 1,
+   "before": "五分》云：「若衣少不徧者"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n35/1/1/8/1/0/1",
+   "t": "二四人法(母論)",
+   "at": "p030#u752-5",
+   "off": 1,
+   "before": "母論》云：「若五人共住，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n36/1/1/0/1",
+   "t": "二引證(五分)",
+   "at": "p031#u768-2",
+   "off": 1,
+   "before": "五分》云：「僧有五種物，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n36/1/1/3/1",
+   "t": "二答緣恊時(十誦)",
+   "at": "p031#u771-8",
+   "off": 1,
+   "before": "十誦》云：「有五種人問，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n36/1/1/7/1",
+   "t": "二捨離五慳(成實)",
+   "at": "p031#uGAP26-1-4",
+   "off": 1,
+   "before": "成實論》云：「出家之人，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n36/1/1/7/2",
+   "t": "三四恩四輩(阿含)",
+   "at": "p031#uGAP26-1-5",
+   "off": 1,
+   "before": "阿含經》云：「四恩者，謂"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n36/1/1/7/5",
+   "t": "六對彼檀越(母論)",
+   "at": "p031#uGAP26-1-11",
+   "off": 1,
+   "before": "母論》云：「詣寺乞人無糧"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n36/1/1/7/8",
+   "t": "九五亂敬式(大五)",
+   "at": "p031#uGAP26-1-22",
+   "off": 1,
+   "before": "大五濁經》云：「佛涅槃後"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "n36/1/1/7/9",
+   "t": "十頭陀少欲(見論)",
+   "at": "p031#uGAP26-19",
+   "off": 1,
+   "before": "見論》云：「頭陁者，抖擻"
+  }
+ ]
+}

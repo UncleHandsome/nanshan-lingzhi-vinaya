@@ -139,8 +139,8 @@ def main():
         # extract_kepan_cbeta.py 抽取；科判樹層級取 X0727／X0713 嵌套樹，
         # 兩者由 map_kepan_tree.py 單調對齊（定稿 JSON 均已就緒，不跑對位演算法）
         for bk in ('yichao', 'nicao', 'yeshu', 'jieshu', 'xingshichao'):
-            run('%s 科判嵌入正文與總表' % bk,
-                [PY, '-X', 'utf8', os.path.join(S, 'site_kepan.py'), '--book', bk])
+            run('%s 科判嵌入正文與總表（極簡樹）' % bk,
+                [PY, '-X', 'utf8', os.path.join(B, 'scripts', 'apply_kepan_tree.py'), '--book', bk])
         # 科判資料層守門：對位單調（以 pair id 重算 ord）、子科數、(第X) 節次、未錨定；
         # 任何新引入的錯都擋 build（既有遺留列列於 LEGACY_* 白名單，見腳本說明）。
         run('科判資料稽核', [PY, '-X', 'utf8', os.path.join(S, 'audit_kepan.py'), '--strict'])

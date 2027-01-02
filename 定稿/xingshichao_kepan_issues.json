@@ -1,0 +1,364 @@
+{
+ "book": "xingshichao",
+ "stat": {
+  "total": 7732,
+  "with_at": 7420,
+  "split": 44,
+  "omit": 11,
+  "unplaced": 0
+ },
+ "issues": [
+  {
+   "kind": "off_requires_split",
+   "path": "x013/0/2/1",
+   "t": "二(下十一篇)別約四緣以明眾行○",
+   "at": "p002#uj-6200",
+   "off": 1,
+   "before": "智論》，破戒文中為五，初"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x013/1",
+   "t": "二中卷四篇明自行○",
+   "at": "p002#uj-6200",
+   "off": 1,
+   "before": "智論》，破戒文中為五，初"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x013/2",
+   "t": "三下卷十四篇明共行○",
+   "at": "p002#uj-6200",
+   "off": 1,
+   "before": "智論》，破戒文中為五，初"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x044/1/1/1/0/1/3",
+   "t": "四略說雜法○",
+   "at": "p011#uc-GAP14-8",
+   "off": 2,
+   "before": "佛之囑累，深有來致，令正"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x044/1/1/1/1",
+   "t": "二別人法○",
+   "at": "p011#uc-GAP14-8",
+   "off": 2,
+   "before": "佛之囑累，深有來致，令正"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x046/1/1/2/1/1",
+   "t": "二律下明今取",
+   "at": "p011#uc-467-6",
+   "off": 41,
+   "before": "律無明斷。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x050/1/0/1/1/0/1",
+   "t": "二前下隨釋(二)",
+   "at": "p013#uc-514",
+   "off": 5,
+   "before": "前明時節，謂有閏月者，依"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x050/1/0/1/1/0/1/0",
+   "t": "初時節差別(二)",
+   "at": "p013#uc-514",
+   "off": 5,
+   "before": "前明時節，謂有閏月者，依"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x050/1/0/1/1/0/1/0/0",
+   "t": "初列示三位(三)",
+   "at": "p013#uc-514",
+   "off": 5,
+   "before": "前明時節，謂有閏月者，依"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x050/1/0/1/1/0/1/0/0/0",
+   "t": "初含閏前後",
+   "at": "p013#uc-514",
+   "off": 5,
+   "before": "前明時節，謂有閏月者，依"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x055/1/3/1",
+   "t": "二戒體○",
+   "at": "p015#uc-GAP25-4",
+   "off": 2,
+   "before": "尼受具初緣，至宋元嘉七年"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x055/1/3/2",
+   "t": "三戒行○",
+   "at": "p015#uc-GAP25-4",
+   "off": 2,
+   "before": "尼受具初緣，至宋元嘉七年"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x055/1/3/3",
+   "t": "四戒相○",
+   "at": "p015#uc-GAP25-4",
+   "off": 2,
+   "before": "尼受具初緣，至宋元嘉七年"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x062/1/1/1/1/1/0/1/1",
+   "t": "二人物○",
+   "at": "p015#uj-11646",
+   "off": 6,
+   "before": "利，如母生子，故名息也。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x062/1/1/1/1/1/0/1/2",
+   "t": "三非畜物○",
+   "at": "p015#uj-11646",
+   "off": 6,
+   "before": "利，如母生子，故名息也。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x062/1/1/1/1/1/1",
+   "t": "二有主想○",
+   "at": "p015#uj-11646",
+   "off": 6,
+   "before": "利，如母生子，故名息也。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x062/1/1/1/1/1/2",
+   "t": "三有盜心○",
+   "at": "p015#uj-11646",
+   "off": 6,
+   "before": "利，如母生子，故名息也。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x062/1/1/1/1/1/3",
+   "t": "四是重物○",
+   "at": "p015#uj-11646",
+   "off": 6,
+   "before": "利，如母生子，故名息也。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x062/1/1/1/1/1/4",
+   "t": "五舉離處○",
+   "at": "p015#uj-11646",
+   "off": 6,
+   "before": "利，如母生子，故名息也。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x062/1/1/1/2",
+   "t": "三然下結非囑累○",
+   "at": "p015#uj-11646",
+   "off": 6,
+   "before": "利，如母生子，故名息也。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x062/1/1/2",
+   "t": "三開不犯○",
+   "at": "p015#uj-11646",
+   "off": 6,
+   "before": "利，如母生子，故名息也。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x073/1/1",
+   "t": "二摩觸戒至十三拒僧諫戒○",
+   "at": "p016#uc-617-9",
+   "off": 1,
+   "before": "十誦》：擔重遠行，騎乘，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x117/1/1",
+   "t": "二行罵戒至(九十)佛衣等量戒○",
+   "at": "p017#uc-GAP48-10",
+   "off": 4,
+   "before": "不犯中，但稱想說故不犯。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x215/1/0/1/1/1/0/1/0/1/1/1/1/1/0/1",
+   "t": "二僧下正與羯磨",
+   "at": "p020#uc-949",
+   "off": 56,
+   "before": "僧索欲問和，答云：「與波"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x215/1/0/1/1/1/0/1/1",
+   "t": "二懺僧殘法○",
+   "at": "p020#uj-9246",
+   "off": 2,
+   "before": "中，初正結。不可，點古非"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x215/1/0/1/1/1/0/1/2",
+   "t": "三懺偷蘭遮法○",
+   "at": "p020#uj-9246",
+   "off": 2,
+   "before": "中，初正結。不可，點古非"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x215/1/0/1/1/1/0/1/3",
+   "t": "四懺波逸提法○",
+   "at": "p020#uj-9246",
+   "off": 2,
+   "before": "中，初正結。不可，點古非"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x215/1/0/1/1/1/0/1/4",
+   "t": "五懺提舍尼罪○",
+   "at": "p020#uj-9246",
+   "off": 2,
+   "before": "中，初正結。不可，點古非"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x215/1/0/1/1/1/0/1/5",
+   "t": "六懺突吉羅罪○",
+   "at": "p020#uj-9246",
+   "off": 2,
+   "before": "中，初正結。不可，點古非"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x215/1/0/1/1/1/1",
+   "t": "二明發露○",
+   "at": "p020#uj-9246",
+   "off": 2,
+   "before": "中，初正結。不可，點古非"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x215/1/0/1/1/1/2",
+   "t": "三重示罪性○",
+   "at": "p020#uj-9246",
+   "off": 2,
+   "before": "中，初正結。不可，點古非"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x215/1/0/1/1/1/3",
+   "t": "四正明儀式○",
+   "at": "p020#uj-9246",
+   "off": 2,
+   "before": "中，初正結。不可，點古非"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x215/1/1",
+   "t": "二鈔下通結中卷○",
+   "at": "p020#uj-9246",
+   "off": 2,
+   "before": "中，初正結。不可，點古非"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x218/1/1/0/1/1/1",
+   "t": "二初下列示(二)",
+   "at": "p020#uc-1015",
+   "off": 10,
+   "before": "初對四人捨法。捨財、還財"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x218/1/1/0/1/1/1/0",
+   "t": "初對四人法",
+   "at": "p020#uc-1015",
+   "off": 10,
+   "before": "初對四人捨法。捨財、還財"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x225/2/0/1/1/1/0/1/0/1/1",
+   "t": "二衣界○",
+   "at": "p021#uj-9464",
+   "off": 5,
+   "before": "重重者，應云：不著祇支，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x225/2/0/1/1/1/0/1/1",
+   "t": "二坐具○",
+   "at": "p021#uj-9464",
+   "off": 5,
+   "before": "重重者，應云：不著祇支，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x225/2/0/1/1/1/0/1/2",
+   "t": "三漉袋○",
+   "at": "p021#uj-9464",
+   "off": 5,
+   "before": "重重者，應云：不著祇支，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x225/2/0/1/1/1/1",
+   "t": "二聽門○",
+   "at": "p021#uj-9464",
+   "off": 5,
+   "before": "重重者，應云：不著祇支，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x225/2/1",
+   "t": "二(四藥)受淨篇(至)諸部別行篇○",
+   "at": "p021#uj-9464",
+   "off": 5,
+   "before": "重重者，應云：不著祇支，"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x232/1/1/3/1/1/1",
+   "t": "二一下釋(四)(如文)",
+   "at": "p021#uc-1094",
+   "off": 5,
+   "before": "一人物俱現，是囑是授。奴"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x242/1/5/1/1",
+   "t": "二口法",
+   "at": "p022#uc-1187-2",
+   "off": 15,
+   "before": "口法亦爾。"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x246/1/1/1/1",
+   "t": "二造像法附○",
+   "at": "p026#uc-GAP85-11",
+   "off": 1,
+   "before": "僧祇》：無歲比丘，得共三"
+  },
+  {
+   "kind": "off_requires_split",
+   "path": "x253/1/1/1/1",
+   "t": "二依位隨解○",
+   "at": "p032#uc-1380-5",
+   "off": 66,
+   "before": "地已上，方得用此無分別智"
+  }
+ ]
+}

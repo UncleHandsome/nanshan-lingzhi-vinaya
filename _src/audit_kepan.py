@@ -19,6 +19,7 @@
 import argparse
 import io
 import json
+import re
 import os
 import sys
 
@@ -52,6 +53,14 @@ LEGACY_UNANCHORED = {
     'kp-yichao-2031', 'kp-yichao-2032', 'kp-yichao-2033',
 }
 
+# X0723 括號「(十六)」為定位起字注（指 X0724 本文「十六枚器者」），非子科數；
+# 「二隨篇別解(三十)」下「二釋聚篇至三十雜篇○」以懸科總括第 2–30 篇，亦非標數訛誤。
+# 二案由剖析器排除子科數警告，底本原字不逕改（校勘註見 site_kepan.KP_NOTES）。
+COUNT_NON_NUMERIC = {
+    ('nicao', 'n22/1/7/1'): '起字注（指本文「十六枚器者」），非子科數',
+    ('nicao', 'n00/1/1/1'): '略括第 2–30 篇，非標數訛誤',
+}
+
 # 既有對位倒退（前科 ord 大於後科，差 1–3 個 pair）：四筆皆為舊對位遺留、非本輪引入，
 # 已列入待人工核文清單；不擋 build，但新出現的倒退一律 fail。
 LEGACY_INVERSIONS = {
@@ -63,9 +72,8 @@ LEGACY_INVERSIONS = {
 
 
 def load(book):
-    d = json.load(io.open(os.path.join(B, '定稿', book + '_kepan.json'), encoding='utf-8'))
-    SK.apply_display_corriges(book, d['roots'])
-    return d
+    # 唯一權威：極簡科判樹 _kepan_tree.json（只有 t / at / c）
+    return json.load(io.open(os.path.join(B, '定稿', book + '_kepan_tree.json'), encoding='utf-8'))
 
 
 def walk_pairs(roots, is_paren_cue):
@@ -78,13 +86,13 @@ def walk_pairs(roots, is_paren_cue):
             out.append((p, n, chain))
             pl = SK.parse_kp_label(n['t'], is_paren_cue=is_paren_cue)
             own = SK.cn_num_val(pl['num'].lstrip('○')) if pl['num'] else None
-            walk(n['c'], p, chain + [(own, own == 1, pl.get('ord_ref'))])
+            walk(n.get('c', ()), p, chain + [(own, own == 1, pl.get('ord_ref'))])
 
     for r in roots:
         pl = SK.parse_kp_label(r['t'], is_paren_cue=is_paren_cue)
         own = SK.cn_num_val(pl['num'].lstrip('○')) if pl['num'] else None
         out.append((r['id'], r, []))
-        walk(r['c'], r['id'], [(own, own == 1, pl.get('ord_ref'))])
+        walk(r.get('c', ()), r['id'], [(own, own == 1, pl.get('ord_ref'))])
     return out
 
 
@@ -93,55 +101,39 @@ def audit_book(book, strict):
     is_paren_cue = (book == 'nicao')
     d = load(book)
     roots = d['roots']
-    path2ord = SK.resolve_tree_ordinals(roots, is_paren_cue=is_paren_cue)
+    path2ord = {}   # 不再依兄弟序推測序號（全面禁止 heuristic）
 
-    # 1) 對位單調（先以 pair id 重算 ord：頁面重切段後舊 ord 會漂移）
-    align_path = os.path.join(B, '定稿', book + '_kepan_align.json')
-    if os.path.exists(align_path):
-        rows = json.load(io.open(align_path, encoding='utf-8'))
-        ydir = os.path.join(B, 'docs', SK.BOOKS[book].get('dir', book))
-        drift, miss = SK.normalize_row_ord(ydir, rows)
-        if drift:
-            infos.append('ord 依 pair id 校正 %d 列（align 檔內 ord 已漂移，build 時會自動校正）' % drift)
-        for aid in miss:
-            errs.append('對位 id 不在頁面 pair 序列：%s' % aid)
-        prev, bad = {}, []
-        for r in rows:
-            if not r.get('anchored'):
-                if r['t'].rstrip().endswith('○'):
-                    continue  # 懸科／科分目錄列：依設計不嵌正文（xingshichao 全數、yichao 卷首清單）
-                if r['_aid'] in LEGACY_UNANCHORED:
-                    warns.append('遺留未錨定（待人工核文）：%s %s' % (r['_aid'], r['t']))
-                    continue
-                errs.append('未錨定對位：%s %s（warn=%s）' % (r['_aid'], r['t'], r.get('warn')))
-            if '/' not in r['path']:
-                continue
-            k = (r['stem'], r['block'])
-            cur = (r['ord'], r.get('off', 0))
-            if k in prev and cur < prev[k][0]:
-                bad.append((prev[k][1], r['_aid'], r['t'], r['stem'], cur, prev[k][0], prev[k][1]))
-            prev[k] = (cur, r['_aid'])
-        for p_aid, aid, t, stem, cur, pcur, _ in bad:
-            if (book, p_aid, aid) in LEGACY_INVERSIONS:
-                warns.append('遺留對位倒退（待人工核文）：%s -> %s' % (p_aid, aid))
-                continue
-            errs.append('對位倒退：%s %s %s ord=%d+%d 倒退到 %s ord=%d+%d'
-                        % (aid, t, stem, cur[0], cur[1], p_aid, pcur[0], pcur[1]))
-        # 段內嵌科（off>0）不得落在「母科枚舉句」：同段若無句末標點界，退回後即為句首
-        for r in rows:
-            if r.get('off', 0) > 0:
-                infos.append('段內嵌科 off>0：%s %s %s ord=%d off=%d id=%s'
-                             % (r['_aid'], r['t'], r['stem'], r['ord'], r['off'], r.get('id')))
+    # 1) 極簡樹 at 真實性（只查 pair 存在，零推測、不查倒跳——倒跳由 check_kepan_tree.py 列人工裁定清單）
+    ydir = os.path.join(B, 'docs', SK.BOOKS[book]['out_dir'])
+    pair_cache = {}
+    def check_at(ns, crumb):
+        for nd in ns:
+            here = '%s › %s' % (crumb, nd['t']) if crumb else nd['t']
+            at = nd.get('at')
+            if at:
+                stem, pid = at.split('#', 1)
+                if stem not in pair_cache:
+                    hp = os.path.join(ydir, stem + '.html')
+                    pair_cache[stem] = (re.findall(r'<div class="pair[^"]*" id="([^"]+)"',
+                                                   io.open(hp, encoding='utf-8').read())
+                                        if os.path.exists(hp) else [])
+                if pid not in pair_cache[stem]:
+                    errs.append('對位 at 不存在：%s %s' % (here, at))
+            check_at(nd.get('c', ()), here)
+    check_at(roots, '')
 
     # 2)(3)(4) 樹層檢查
     seq = walk_pairs(roots, is_paren_cue)
     for p, n, chain in seq:
-        pl = SK.parse_kp_label(n['t'], is_paren_cue=is_paren_cue, expect=path2ord.get(p))
+        pl = SK.parse_kp_label(n['t'], is_paren_cue=is_paren_cue)
         own = SK.cn_num_val(pl['num'].lstrip('○')) if pl['num'] else None
-        # 2) 子科數
-        if pl['count'] is not None and not pl['ruwen'] and len(n['c']) != pl['count']:
+        # 2) 子科數（排除起字注／略括等非標數括號）
+        if (book, p) in COUNT_NON_NUMERIC:
+            infos.append('括號非子科數：%s %s — %s'
+                         % (p, n['t'], COUNT_NON_NUMERIC[(book, p)]))
+        elif pl['count'] is not None and not pl['ruwen'] and len(n.get('c', ())) != pl['count']:
             warns.append('子科數不符：%s %s 底本標 %d 科、實有 %d 科'
-                         % (p, n['t'], pl['count'], len(n['c'])))
+                         % (p, n['t'], pl['count'], len(n.get('c', ()))))
         # 3) (第X) 節次
         if pl['ord_ref']:
             x = SK.cn_num_val(pl['ord_ref'])

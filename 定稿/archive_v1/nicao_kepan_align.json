@@ -4739,7 +4739,7 @@
   "depth": 5,
   "stem": "p015",
   "ord": 2,
-  "off": 19,
+  "off": 27,
   "id": "u285",
   "anchored": true,
   "warn": "manual-nosplit"
@@ -9834,9 +9834,9 @@
   "t": "二二三別示(十六)",
   "depth": 3,
   "stem": "p022",
-  "ord": 154,
+  "ord": 155,
   "off": 0,
-  "id": "u478",
+  "id": "u478-2",
   "anchored": true,
   "warn": "manual"
  },

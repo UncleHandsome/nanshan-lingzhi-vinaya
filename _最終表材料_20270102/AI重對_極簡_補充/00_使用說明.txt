@@ -1,0 +1,23 @@
+AI 重對材料（極簡：純科判樹 t/c ＋ 乾淨原文段落）
+================================================
+
+補充材料（尼鈔／行事鈔起字集中偏移頁，與前一批分開擺放）：
+- 義鈔 yichao_p001–p007.txt：uGAP 區間大量偏移／成組堆疊（起字命中 67.6%），需逐科重填 at。
+- 尼鈔 nicao_p022.txt：p022 集中 64 科起字對不上（全書其餘僅 13）。
+- 行事鈔 xingshichao_p015/p016/p018.txt：三頁集中 392 科起字對不上（全書其餘僅 37）。
+- 戒疏 jieshu_p007.txt：4169/4170 cbeta 行號錯跳，局部核對。
+- 戒疏 jieshu_p012.txt：1375/1376 初標章落點錯指 p001，局部核對。
+
+給 AI 的規則（每份檔首已內建）：
+1. at 只能抄 [pNNN#pair_id] 行首括號內既有字串，禁止編造；母科與第一子科可同 at；順序單調前進、母科不可晚於子科。
+2. 起點在段中不硬填段首，留空 at 並回報 split:{"at":..., "before":...}；不確定回報 unsure。
+3. 不改 t、不增刪節點、不改 c 層級；卷根／懸科／預告科不填 at。
+
+輸出：只列需回填列，2 欄 Tab 分隔「樹路徑<TAB>at」，不加表頭／說明／Markdown。
+多篇回覆可直接貼進同一個大檔案；樹路徑（根 id + /子序0起算）唯一可定位。
+
+回填：
+  python -X utf8 scripts/apply_at_reply.py --file <大檔案>            # dry-run
+  python -X utf8 scripts/apply_at_reply.py --file <大檔案> --apply     # 備份後寫回極簡樹
+  python -X utf8 scripts/check_kepan_tree.py --book <book>            # 檢查 at／單調／父子
+  python -X utf8 scripts/apply_kepan_tree.py --book <book>            # 重建上線

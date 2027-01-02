@@ -1,0 +1,5 @@
+義鈔後段局部重對材料（另包，不與前幾批混放）
+
+範圍：p002（130–144 總目）、p007（745）、p010（11 處擠堆）、p012/p013/p016（14 科無 at）。
+規格同前：純科判樹 t/c ＋ `[pNNN#pair_id]` 原文，只回填 `樹路徑<TAB>at` 或 split/unsure；可多篇彙總一檔。
+回填：python -X utf8 scripts/apply_at_reply.py --file <大檔> --apply

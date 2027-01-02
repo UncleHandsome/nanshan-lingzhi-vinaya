@@ -14,6 +14,7 @@ import re
 import shutil
 import sys
 import time
+from functools import lru_cache
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = os.path.join(B, '_src')
@@ -36,6 +37,7 @@ def nodes_with_paths(roots):
     return out
 
 
+@lru_cache(maxsize=128)
 def pair_ids(d, stem):
     fp = os.path.join(B, 'docs', d, stem + '.html')
     if not os.path.exists(fp):
@@ -49,6 +51,7 @@ def main():
     ap.add_argument('--file', required=True)
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--skip-bad-path', action='store_true', help='明確排除找不到路徑的回覆列（仍列出供人工核對）')
+    ap.add_argument('--skip-bad-at', action='store_true', help='明確排除不合法 at 的回覆列（仍列出供人工核對）')
     a = ap.parse_args()
 
     data = {}
@@ -98,6 +101,8 @@ def main():
                 errs.append('at 格式須為 pNNN#pair_id：%s %r' % (path, at)); continue
             stem, pid = at.split('#', 1)
             if pid not in pair_ids(OUT_DIRS[bk], stem):
+                if a.skip_bad_at:
+                    print('SKIP pair 不存在：%s %s' % (path, at)); continue
                 errs.append('pair 不存在：%s %s' % (path, at)); continue
         changes.append((bk, nd, kind, val))
 

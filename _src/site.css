@@ -2307,7 +2307,7 @@ body.page-search .tb-searchbtn { display: inline-flex !important; }
 }
 .kp-head {
   display: flex; align-items: baseline; flex-wrap: wrap; gap: .45rem;
-  padding-left: calc((var(--d, 1) - 1) * 1.15rem);
+  padding-left: min(calc((var(--d, 1) - 1) * 1.15rem), 14rem);
   line-height: 1.6; font-family: var(--font-ui);
 }
 .kp-head.lv1 { --d: 1; font-size: 1.04em; font-weight: 700; color: var(--accent); }
@@ -2331,14 +2331,14 @@ body.page-search .tb-searchbtn { display: inline-flex !important; }
 .kp-head.lv17, .kp-head.lv18, .kp-head.lv19, .kp-head.lv20,
 .kp-head.lv21, .kp-head.lv22, .kp-head.lv23, .kp-head.lv24 {
   font-size: .76em; font-weight: 400; color: var(--fg2);
-  padding-left: calc(7 * 1.15rem + (var(--d, 9) - 8) * .65rem);
+  padding-left: min(calc(7 * 1.15rem + (var(--d, 9) - 8) * .65rem), 14rem);
 }
 @media (max-width: 640px) {
   .kp-head.lv9, .kp-head.lv10, .kp-head.lv11, .kp-head.lv12,
   .kp-head.lv13, .kp-head.lv14, .kp-head.lv15, .kp-head.lv16,
   .kp-head.lv17, .kp-head.lv18, .kp-head.lv19, .kp-head.lv20,
   .kp-head.lv21, .kp-head.lv22, .kp-head.lv23, .kp-head.lv24 {
-    padding-left: calc(7 * .65rem + (var(--d, 9) - 8) * .4rem);
+    padding-left: min(calc(7 * .65rem + (var(--d, 9) - 8) * .4rem), 8rem);
   }
 }
 .kp-num {
@@ -2433,7 +2433,7 @@ body.page-search .tb-searchbtn { display: inline-flex !important; }
 .kp-drawer-list li.is-struct a { color: var(--fg2); opacity: .85; font-size: .95em; }
 .kp-drawer-list li.on { background: var(--surface-4); border-left: 3px solid var(--accent2); }
 .kp-drawer-list li:hover a { color: var(--accent); }
-@media (max-width: 640px) { .kp-group { padding: .35rem .5rem; } .kp-head { padding-left: calc((var(--d,1)-1)*.65rem); } }
+@media (max-width: 640px) { .kp-group { padding: .35rem .5rem; } .kp-head { padding-left: min(calc((var(--d,1)-1)*.65rem), 8rem); } }
 
 /* ── 科判總表頁：乾淨骨架、頁內篩選、篇目索引、雙向回連 ── */
 .kp-group .kp-count { margin-left: 0; }

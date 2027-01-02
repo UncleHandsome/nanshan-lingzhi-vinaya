@@ -125,16 +125,7 @@ def main():
         # 篇→卷映射必須在 site_chapters／site_hebian_chapters 寫回 nav.json.chapters 之後執行：
         # 放在之前會讀到中斷重建留下的空 chapters，把映射與三鈔科判總表一起清空。
         run('篇→卷映射 JSON', [PY, '-X', 'utf8', os.path.join(S, 'build_pian_volume_map.py')])
-        # 三鈔科判對位：定稿/<book>_kepan_align.json 是人工對位唯一權威，
-        # 只由 apply_kepan_split_match.py 驗收寫回，build 一律直接讀取、
-        # 不跑也不跳過任何 DP（DP 只寫 .dp.json 草稿，見 align_kepan.py／align_xia_dp.py）。
-        for bk in ('nicao', 'yichao', 'xingshichao'):
-            align = os.path.join(B, '定稿', bk + '_kepan_align.json')
-            if not os.path.exists(align):
-                sys.exit('缺少人工科判對位 %s：請先跑 DP 草稿→人工配對→apply_kepan_split_match.py 驗收寫回，'
-                         '不可由 build 自動生成對位。' % os.path.relpath(align, B))
-            print('%s 科判：直接讀取人工對位 %s（不跑 DP）'
-                  % (bk, os.path.relpath(align, B)), flush=True)
+        # 五書科判唯一權威為 定稿/<book>_kepan_tree.json，由 apply_kepan_tree.py 直接讀取。
         # 業疏／戒疏：底本 X0728／X0714 自帶排科錨點，正文落點由
         # extract_kepan_cbeta.py 抽取；科判樹層級取 X0727／X0713 嵌套樹，
         # 兩者由 map_kepan_tree.py 單調對齊（定稿 JSON 均已就緒，不跑對位演算法）

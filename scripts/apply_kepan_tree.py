@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
-"""科判上線（極簡樹最終版）：只讀 定稿/<book>_kepan_tree.json 的 t / at / c，
-每一科一律 <div class="kp-head"> 排在對應段落正前面，零 off／quote／kp-inline／heuristic。
+"""科判上線（純樹版）：唯一輸入 定稿/<book>_kepan_tree.json 的 t / at / c。
 
-輸出：docs/<out_dir>/pNNN.html、kepan.html、index.html、docs/nav.json
-用法：python scripts/apply_kepan_tree.py --book yeshu
+所有輸出（正文 kp-head、側欄抽屜、全科判總表、麵包屑、統計）一律由 c 與祖先鏈
+直接生成：無 dl 堆疊、無序號／起字猜測、無 pointers／override、無單科特例。
+
+用法：python scripts/apply_kepan_tree.py --book <book>
 """
 import argparse
+import collections
 import html
 import io
 import json
@@ -24,14 +26,13 @@ import site_kepan as SK   # noqa: E402  （strip_local 唯一乾淨正文清洗�
 MAIN_OPEN = '<main id="main" tabindex="-1">'
 MAIN_CLOSE = '</main>'
 KP_ENTRY = '<p class="kp-entry">'
-KP_HEAD = '<div class="kp-head'
 
 OUT_DIRS = {
     'yichao': 'yichao', 'nicao': 'nicao', 'yeshu': 'yeshu',
     'jieshu': 'jieshu', 'xingshichao': 'hebian',
 }
-# 僅作缺表時預設；現行設定一律讀極簡樹頂層 metadata／nav_config／display_options
-DEFAULTS = {
+# 書別中繼資料（書名／卷數／重在／頁單位；不含科判規則）
+BOOK_META = {
     'yichao': {'source': '宋·元照《四分律拾毗尼義鈔科》（CBETA X0746）',
                'author': '宋·元照', 'nav_label': '義鈔科判', 'chapters': 17,
                'unit': '科分', 'item_unit': '科目'},
@@ -41,23 +42,24 @@ DEFAULTS = {
     'yeshu': {'source': '宋·元照《四分律刪補隨機羯磨疏科》（X0727）＋底本 X0728 原書排科',
               'author': '宋·元照', 'nav_label': '業疏科判',
               'title': '四分律刪補隨機羯磨疏濟緣記', 'chapters': 12,
-              'unit': '卷', 'item_unit': '科目', 'native': True},
+              'unit': '卷', 'item_unit': '科目'},
     'jieshu': {'source': '宋·元照《釋四分律含注戒本疏科》（X0713）＋底本 X0714 原書排科',
                'author': '宋·元照', 'nav_label': '戒疏科判',
                'title': '四分律含注戒本疏行宗記', 'chapters': 12,
-               'unit': '卷', 'item_unit': '科目', 'native': True},
+               'unit': '卷', 'item_unit': '科目'},
     'xingshichao': {'source': '宋·元照《四分律行事鈔科》（CBETA X0738）',
                     'author': '宋·元照', 'nav_label': '行事鈔科判', 'chapters': 34,
                     'unit': '科分', 'item_unit': '科目', 'page_unit': '分頁'},
 }
-
+# 單一底本異體字對照表：同時供科名 .kp-var 與前端搜尋 normVar
 VARIANTS = {'佗': '他', '祗': '祇', '𣑽': '梵', '它': '他',
             '𢍉': '卑', '䔉': '蒜', '胷': '胸', '盋': '鉢', '弐': '式',
             '\U0002f835': '灰', '虗': '虛', '罸': '罰', '徃': '往', '煑': '煮',
             '羮': '羹', '䑛': '舐', '筭': '算', '輙': '輒', '婬': '淫',
             '緜': '綿', '呪': '咒', '竪': '豎', '歛': '斂',
-            '巳': '己', '覔': '覓', '悞': '誤', '𨳝': '閏'}
-VARIANTS_JS_EXTRA = {'槌': '椎', '牀': '床', '迴': '廻', '汙': '污'}
+            '巳': '己', '覔': '覓', '悞': '誤', '𨳝': '閏',
+            '汙': '污', '徧': '遍', '䖍': '虔', '閙': '鬧',
+            '㭊': '析', '牓': '榜', '准': '準'}
 
 
 def read(p):
@@ -87,11 +89,14 @@ def fmt(n):
     return '{:,}'.format(n)
 
 
-def norm_var_text(s):
-    for orig, norm in VARIANTS.items():
-        if orig in s:
-            s = s.replace(orig, norm)
-    return s
+def parse_at(at):
+    if not at or '#' not in at:
+        return None, None
+    return at.split('#', 1)
+
+
+def count(nodes):
+    return sum(1 + count(n.get('c', ())) for n in nodes)
 
 
 def note_sort_key(item):
@@ -101,319 +106,47 @@ def note_sort_key(item):
     return (prefix, int(m.group(0)) if m else 0, k)
 
 
-def circle(s):
-    out = esc(s).replace('○', '<span class="kp-circle">○</span>')
-    for orig, norm in VARIANTS.items():
-        if orig in out:
-            out = out.replace(orig, '<span class="kp-var" data-orig="%s" data-norm="%s" '
-                              'title="底本作：%s">%s</span>'
-                              % (esc(orig), esc(norm), esc(orig), esc(norm)))
-    return out
-
-
-def count(nodes):
-    return sum(1 + count(n.get('c', ())) for n in nodes)
-
-
-def parse_at(at):
-    if not at or '#' not in at:
-        return None, None
-    return at.split('#', 1)
-
-
-def get_by_path(roots, path):
-    parts = path.split('/')
-    nd = next((r for r in roots if r.get('id') == parts[0]), None)
-    for k in parts[1:]:
-        if nd is None:
-            return None
-        ch = nd.get('c', ())
-        idx = int(k)
-        nd = ch[idx] if 0 <= idx < len(ch) else None
-    return nd
-
-
-CN_DIGITS = '一二三四五六七八九'
-CN_NUM = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10}
-
-
-def cn_num_val(v):
-    if v is None:
-        return None
-    v = str(v).strip()
-    if v.isdigit():
-        return int(v)
-    if v.startswith('第'):
-        v = v[1:]
-    if v == '初':
-        return 1
-    if v == '十':
-        return 10
-    if v.startswith('廿'):
-        return 20 + (CN_DIGITS.index(v[1]) + 1 if len(v) > 1 and v[1] in CN_DIGITS else 0)
-    if v.startswith('卅'):
-        return 30 + (CN_DIGITS.index(v[1]) + 1 if len(v) > 1 and v[1] in CN_DIGITS else 0)
-    if v.startswith('一百') or v.startswith('百'):
-        rest = v[2:] if v.startswith('一百') else v[1:]
-        return 100 + (CN_DIGITS.index(rest[0]) + 1 if rest and rest[0] in CN_DIGITS else 0)
-    if '十' in v:
-        a, b = v.split('十', 1)
-        return ((CN_DIGITS.index(a) + 1) if a else 1) * 10 + ((CN_DIGITS.index(b) + 1) if b else 0)
-    return CN_NUM.get(v)
-
-
-ORD_G2 = r'(?!(?:住|誦|輪|方|戒|聚|僧殘|出界))'
-ORD_G1 = r'(?!(?:住|誦|輪|方|戒|三僧殘|五出界))'
-ORD_CORE = ('初|一百[〇零]?[一二三四五六七八九]?|百[〇零]?[一二三四五六七八九]|'
-            '[二三四五六七八九]十(?:[一二三四五六七八九]' + ORD_G2 + r')?' + ORD_G1 + r'|'
-            '十(?:[一二三四五六七八九]' + ORD_G2 + r')?' + ORD_G1 + r'|'
-            '[一二三四五六七八九]')
-ORD_KP = r'(?:第)?(?:' + ORD_CORE + r')'
-XIA_TAG_RE = re.compile(r'^(注?[一-鿿]下)(?=[一-鿿])(?!品|卷|半偈|文|科)')
-TAIL_CIRC_RE = re.compile(r'([○〇]+)$')
-TAIL_CNT_RE = re.compile(r'(\((?:[一二三四五六七八九十廿卅\d]+|如文)\)|（(?:[一二三四五六七八九十廿卅\d]+|如文)）)+$')
-TAIL_PAREN_RE = re.compile(r'([\(（][^\)）]{1,4}[\)）])$')
-ORD_REF_RE = re.compile(r'[（(]第([一二三四五六七八九十百]+)[）)]')
-PURE_NUM_RE = re.compile(r'^(?:[一二三四五六七八九十廿卅百〇零\d]+|如文)$')
-
-
-def is_count_paren(content):
-    if not PURE_NUM_RE.match(content):
-        return False
-    v = cn_num_val(content)
-    return v is not None and 1 <= v <= 100
-
-
-def split_label(t, is_paren_cue=False):
-    raw = t or ''
-    s = raw.strip()
-    lead = ''
-    while s and s[0] in '○〇▲':
-        lead += s[0]
-        s = s[1:]
-    tail_c = ''
-    m = TAIL_CIRC_RE.search(s)
-    if m:
-        tail_c = m.group(1)
-        s = s[:m.start()]
-    ord_ref = ''
-    m = ORD_REF_RE.search(s)
-    if m:
-        ord_ref = m.group(1)
-        s = (s[:m.start()] + s[m.end():]).strip()
-    ruwen = bool(re.search(r'[（(]如文[）)]', s))
-    s = re.sub(r'[（(]如文[）)]', '', s).strip()
-    count_val, count_raw = None, ''
-    while True:
-        m = TAIL_CNT_RE.search(s)
-        if not m:
-            break
-        nums = re.findall(r'[（(]([^）)]+)[）)]', m.group(0))
-        if not nums or not is_count_paren(nums[-1]):
-            break
-        count_raw = m.group(0) + count_raw
-        count_val = cn_num_val(nums[-1])
-        s = s[:m.start()].strip()
-    cue, cue_tail = '', False
-    if is_paren_cue:
-        m = TAIL_PAREN_RE.search(s)
-        if m and not is_count_paren(m.group(1)[1:-1]):
-            cue, cue_tail = m.group(1)[1:-1].strip(), True
-            s = s[:m.start()].strip()
-    num = ''
-    if s.startswith('十二不定'):
-        num, s = '十', s[1:]
-    else:
-        m = re.match(r'^(' + ORD_KP + r')', s)
-        if m and len(s) > m.end():
-            num = m.group(1)
-            s = s[m.end():]
-    if not is_paren_cue and num and len(num) > 1 and num.endswith('十') and re.match(r'^下[一-鿿]', s):
-        s = num[-1] + s
-        num = num[:-1]
-    if not is_paren_cue and num:
-        m = XIA_TAG_RE.match(s)
-        if m:
-            cue, s = m.group(1), s[m.end():].strip()
-    return {'lead': lead, 'num': num, 'title': s or raw.strip(), 'count': count_val,
-            'count_raw': count_raw, 'cue': cue, 'cue_tail': cue_tail,
-            'ord_ref': ord_ref, 'ruwen': ruwen, 'tail_c': tail_c, 'orig': raw}
-
-
-def cue_tip_text(cue):
-    if not cue:
-        return ''
-    return ('起「%s」以下' % cue[:-1]) if cue.endswith('下') else ('正文起首「%s」' % cue.strip('()（）'))
-
-
-def parse_kp_label(t, is_paren_cue=False):
-    p = split_label(t, is_paren_cue=is_paren_cue)
-    p['num'] = ('○' if ('○' in p['lead'] or '〇' in p['lead']) else '') + p['num']
-    return p
-
-
-def node_label_html(raw_t, is_paren_cue=False, actual_ch=None):
-    p = split_label(raw_t, is_paren_cue=is_paren_cue)
-    parts = []
-    if p['lead'] or p['num']:
-        parts.append('<b class="kn">%s</b>' % circle(p['lead'] + p['num']))
-    if p['cue'] and not p['cue_tail']:
-        parts.append('<em class="kc">%s</em>' % esc(p['cue']))
-    if p['title']:
-        parts.append(circle(p['title']))
-    if p['cue'] and p['cue_tail']:
-        parts.append('<em class="kc">%s</em>' % circle('(%s)' % p['cue']))
-    if p['ord_ref']:
-        parts.append('<span class="kp-ord" title="底本標註：對應正文第%s節">(第%s)</span>'
-                     % (esc(p['ord_ref']), esc(p['ord_ref'])))
-    if p['ruwen']:
-        parts.append('<span class="kp-ruwen">如文</span>')
-    if p['count_raw']:
-        warn = (actual_ch is not None and not p['ruwen'] and actual_ch != p['count'])
-        if warn:
-            parts.append('<i class="kq kp-count-warn" title="底本標 %d 科，其下實有 %d 科">%s</i>'
-                         % (p['count'], actual_ch, esc(p['count_raw'])))
+def label_html(t):
+    """原典科名照原樣渲染：只標 ○ 記號與底本異體字，不解析序號／起字／科數。"""
+    out = []
+    for c in (t or ''):
+        if c in '○〇▲':
+            out.append('<span class="kp-circle">%s</span>' % esc(c))
+        elif c in VARIANTS:
+            norm = VARIANTS[c]
+            out.append('<span class="kp-var" data-orig="%s" data-norm="%s" title="底本作：%s">%s</span>'
+                       % (esc(c), esc(norm), esc(c), esc(norm)))
         else:
-            parts.append('<i class="kq">%s</i>' % esc(p['count_raw']))
-    if p['tail_c']:
-        parts.append(circle(p['tail_c']))
-    return ''.join(parts)
+            out.append(esc(c))
+    return '<span class="kp-title">%s</span>' % ''.join(out)
 
 
-def short_pill(t):
-    s = (t or '').strip().lstrip('○〇▲').rstrip('○〇').strip()
-    s = re.sub(r'[（(](?:[一二三四五六七八九十\d]+|如文)[）)]$', '', s).strip()
-    return re.sub(r'分$', '', s) if len(s) > 4 else s
+def depth_cls(depth):
+    return 'lv%d' % min(depth, 24)
 
 
-def major_vol(vols):
-    v = vols[0] if vols else ''
-    m = re.match(r'^卷([上中下一二三四])', v)
-    if not m:
-        return v or '全書'
-    c = m.group(1)
-    if c in '1234':
-        c = '一二三四'[int(c) - 1]
-    return '卷' + c
+def head_html(nd, elem_id, back_id, depth):
+    cb = nd.get('cbeta') or (nd.get('at').replace('#', ':') if nd.get('at') else '')
+    cb_attr = (' data-cbeta="%s"' % esc(cb)) if cb else ''
+    crumb = esc(nd['_crumb'])
+    crumb_ids = esc(nd['_crumb_ids'])
+    tip = '%s：%s' % (nd['_src_label'], nd['t'])
+    return ('<div class="kp-head %s" data-depth="%d" id="%s"%s style="--d:%d" '
+            'data-crumb="%s" data-crumb-ids="%s" title="%s" role="heading" aria-level="%d">'
+            '%s<button type="button" class="kp-locate" data-aid="%s" data-tn="%s" '
+            'title="定位科判（側欄樹）" aria-label="定位科判">↗</button></div>'
+            % (depth_cls(depth), depth, elem_id, cb_attr, depth, crumb, crumb_ids,
+               esc(tip), min(depth + 2, 6), label_html(nd['t']), elem_id, back_id))
 
 
-STRUCT_TITLE_RE = re.compile(
-    r'^(?:初|二|三|四|五|六|七|八|九|十)*(?:標章|標名|標舉|標示|標列|標分|牒章|結略|結指|結示|結勸|結告|總結|雙結|列標舉)$')
-QA_TITLE_RE = re.compile(
-    r'^(?:初|[二三四五六七八九十]+)*(?:問|答|問答|敘問|答釋|答通|通問|別答|釋疑|釋難|釋妨)'
-    r'|[問答]$|(?:以難|轉難)$')
-QA_EXCL_RE = re.compile(
-    r'(?:不應答|對答|答法|無答|出問|問難|問遮|問和|問師|問僧|問年|問乞|問成|問體|問法|問名|問數)')
-
-
-def head_html(nd, book, elem_id, back_id, css_lv, full_path='', struct=False, is_paren_cue=False):
-    p = parse_kp_label(nd['t'], is_paren_cue=is_paren_cue)
-    lv = max(1, min(css_lv, 24))
-    actual_ch = len(nd.get('c', ()))
-    src = 'X0727 科文（結構母科）' if struct and book == 'yeshu' else (
-        'X0713 科文（結構母科）' if struct and book == 'jieshu' else (
-            'X0727 科文／X0728 原書排科' if book == 'yeshu' else (
-                'X0713 科文／X0714 原書排科' if book == 'jieshu' else '底本原科判')))
-    tip = '%s：%s' % (src, nd['t'])
-    ctip = cue_tip_text(p['cue'])
-    if ctip:
-        tip += '（%s）' % ctip
-    num_html = ('<span class="kp-num">%s</span>' % circle(p['num'])) if p['num'] else ''
-    cue_html = ('<span class="kp-cue">%s</span>' % esc(p['cue'])) if p['cue'] else ''
-    cnt_html = ''
-    if p['count']:
-        if not p['ruwen'] and actual_ch != p['count']:
-            cnt_html = ('<span class="kp-count kp-count-warn" title="底本標 %d 科，其下實有 %d 科">%d科'
-                        '<i aria-hidden="true">?</i></span>' % (p['count'], actual_ch, p['count']))
-        else:
-            cnt_html = '<span class="kp-count" title="下分 %d 科">%d科</span>' % (p['count'], p['count'])
-    ruwen_html = '<span class="kp-ruwen">如文</span>' if p['ruwen'] else ''
-    ord_html = ('<span class="kp-ord" title="底本標註：對應正文第%s節">(第%s)</span>'
-                % (esc(p['ord_ref']), esc(p['ord_ref']))) if p.get('ord_ref') else ''
-    cb_attr = (' data-cbeta="%s"' % esc(nd['cbeta'])) if nd.get('cbeta') and not struct else ''
-    path_attr = (' data-path="%s"' % esc(full_path)) if full_path else ''
-    st_cls = ' kp-struct' if struct else ''
-    tt = (p['title'] or '').strip()
-    role_cls = ''
-    if STRUCT_TITLE_RE.match(tt):
-        role_cls = ' kp-role-mark'
-    elif actual_ch == 0 and QA_TITLE_RE.search(tt) and not QA_EXCL_RE.search(tt):
-        role_cls = ' kp-role-qa'
-    return ('<div class="kp-head lv%d%s%s" data-depth="%d" id="%s"%s%s style="--d:%d" title="%s"'
-            ' role="heading" aria-level="%d">'
-            '%s%s<span class="kp-title">%s</span>%s%s%s'
-            '<button type="button" class="kp-locate" data-aid="%s" data-tn="%s" '
-            'title="定位科判（側欄樹）" aria-label="定位科判">↗</button>'
-            '</div>'
-            % (lv, st_cls, role_cls, lv, elem_id, cb_attr, path_attr, lv, esc(tip),
-               min(lv + 2, 6),
-               num_html, cue_html, circle(p['title']), ord_html, cnt_html, ruwen_html,
-               elem_id, back_id))
-
-
-def tree_html(nodes, links, fallback='', open_depth=3, depth=0, is_paren_cue=False):
-    if not nodes:
-        return ''
-    out = ['<ul class="kp-tree kp-lv%d">' % min(depth, 24)]
-    for n in nodes:
-        ch = n.get('c', ())
-        has_ch = bool(ch)
-        d0 = depth + 1
-        open_attr = ' open' if (d0 < open_depth and has_ch) else ''
-        url = links.get(n['_nid']) or fallback
-        if not url:
-            for anc in reversed(n['_anc']):
-                if anc['_nid'] in links:
-                    url = links[anc['_nid']]
-                    break
-        cb_attr = (' data-cbeta="%s"' % esc(n['cbeta'])) if n.get('cbeta') else (
-            (' data-cbeta="%s"' % esc(n['at'].replace('#', ':'))) if n.get('at') else '')
-        wrap_attr = ' data-wrap="1"' if n.get('wrap') else ''
-        crumb = esc(n['_short'])
-        text = node_label_html(n['t'], is_paren_cue=is_paren_cue, actual_ch=len(ch))
-        if n.get('wrap'):
-            text = '<span class="kp-wrap" title="原典 ○ 折行續前">↳ 續前</span>' + text
-        if has_ch:
-            text = (('<span class="kp-t">%s</span>'
-                     '<a class="kp-a kp-go" href="%s" title="前往正文對應段" aria-label="前往正文">↗</a>' % (text, url))
-                    if url else ('<span class="kp-t">%s</span>' % text))
-            out.append('<li class="kp-item has-ch lv%d" id="%s"%s%s data-crumb="%s">'
-                       '<details data-depth="%d"%s><summary>%s</summary>%s</details></li>'
-                       % (min(d0, 24), n['_nid'], cb_attr, wrap_attr, crumb, d0, open_attr,
-                          text, tree_html(ch, links, fallback, open_depth, d0, is_paren_cue)))
-        else:
-            text = ('<a class="kp-a" href="%s">%s</a>' % (url, text)) if url else ('<span class="kp-t">%s</span>' % text)
-            out.append('<li class="kp-item lv%d" id="%s"%s%s data-crumb="%s">%s</li>'
-                       % (min(d0, 24), n['_nid'], cb_attr, wrap_attr, crumb, text))
-    out.append('</ul>')
-    return ''.join(out)
-
-
-def block_box(root, links, first_target, open_first, item_unit, open_depth=3,
-              is_leaf_ptr=False, is_paren_cue=False, subindex_html=''):
-    ch = root.get('c', ())
-    n = count(ch)
-    ch_link = ('<a class="kp-ch" href="%s">正文 ↗</a>' % first_target) if first_target else ''
-    root_lbl = node_label_html(root['t'], is_paren_cue=is_paren_cue, actual_ch=len(ch))
-    if n == 0:
-        sc = ('欠科' if '欠科' in root['t'] else ('原典無子科（正文略提）' if is_leaf_ptr else '單科'))
-        return ('<section class="kp-block kp-block-leaf" id="%s">'
-                '<div class="kp-sec kp-sec-leaf"><span class="kp-st">%s</span>'
-                '<span class="kp-sc">%s</span>%s</div></section>'
-                % (esc(root['id']), root_lbl, sc, ch_link))
-    return ('<section class="kp-block" id="%s">'
-            '<details class="kp-sec" data-depth="0"%s><summary><span class="kp-st">%s</span>'
-            '<span class="kp-sc">%s %s</span>%s</summary>%s%s</details></section>'
-            % (esc(root['id']), ' open' if open_first else '', root_lbl,
-               fmt(n), item_unit, ch_link, subindex_html,
-               tree_html(ch, links, first_target, open_depth, 0, is_paren_cue)))
-
-
-def tools_html(has_notes=False, has_triangle=False, is_native=False):
-    anchor_note = ('<li><b>[科NN]</b>：CBETA 排科本原書錨點，可點「CBETA 行號」顯示以便學術核對。</li>'
-                   if is_native else
-                   '<li><b>頁檔:段落</b>：對應正文分頁與段落錨點，可點「對照錨點」顯示以便核對。</li>')
-    return (
+def tools_html(drawer='', has_notes=False, has_triangle=False, is_native=False):
+    ico = ('<svg class="kp-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" '
+           'focusable="false"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" '
+           'stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>')
+    anchor_note = ('<li><b>CBETA 行號</b>：可切換顯示原書排科錨點供學術核對。</li>'
+                   if is_native else '<li><b>頁檔:段落</b>：對應正文分頁與段落錨點。</li>')
+    cbeta_lbl = 'CBETA 行號' if is_native else '對照錨點'
+    parts = [
         '<div class="kp-tools" role="group" aria-label="科判頁工具">'
         '<label class="kp-filter"><span>篩選科名</span>'
         '<input id="kp-filter" type="search" placeholder="輸入關鍵字，保留母科路徑…" autocomplete="off"></label>'
@@ -423,9 +156,8 @@ def tools_html(has_notes=False, has_triangle=False, is_native=False):
         '<button type="button" data-kp="collapse">全部收合</button>'
         '<button type="button" data-kp="circle" aria-pressed="false">隱藏 ○ 記號</button>'
         '<button type="button" data-kp="cbeta" aria-pressed="false">%s</button>'
-        % ('CBETA 行號' if is_native else '對照錨點') +
-        '<button type="button" data-kp="variant" aria-pressed="false">底本異體字</button>'
-        + ('<button type="button" data-kp="collation" aria-pressed="false">隱藏校勘註</button>' if has_notes else '') +
+        '<button type="button" data-kp="variant" aria-pressed="false">底本異體字</button>' % cbeta_lbl,
+        '<button type="button" data-kp="collation" aria-pressed="false">隱藏校勘註</button>' if has_notes else '',
         '<button type="button" data-kp="copy">複製本頁連結</button>'
         '<span class="kp-count" id="kp-count" aria-live="polite"></span>'
         '</div>'
@@ -434,39 +166,17 @@ def tools_html(has_notes=False, has_triangle=False, is_native=False):
         '<p>點葉節點科名、母科右側「↗」或「正文 ↗」可直達正文中該科名行與其下方的原文｜白話對照段；'
         '母科標題本身用於展開／收合；正文科名行的「↗」可定位側欄科判樹（Alt+點擊開啟本頁）。</p>'
         '<p class="kp-legend" aria-label="科名標記圖例">'
-        '<b>圖例</b>'
-        '<span><i class="kp-num">二</i> 序號（初、二、三…）</span>'
-        '<span><i class="kp-cue">光下</i> 起字（所牒正文的起首字）</span>'
-        '<span><i class="kp-ord">(第二)</i> 底本標註的節次</span>'
-        '<span><i class="kp-count">3科</i> 底下再分幾科</span>'
-        '<span><i class="kp-count kp-count-warn">2科<i aria-hidden="true">?</i></i> 底本標數與實有科數不符</span>'
-        '<span><i class="kp-ruwen">如文</i> 細目見正文，不另別科</span>'
-        '<span><i class="kp-cue">○</i> 原典折行記號／<i class="kp-cue">↳ 續前</i> 折行接回</span>'
-        '</p>'
-        '<ul><li><b>(二)、(三)</b>：該科底下再分幾科。</li>'
-        '<li><b>某下</b>：以所牒正文起首字標示科文所屬位置。</li>'
-        '<li><b>(如文)</b>：細目見正文，不另別科。</li>'
-        + anchor_note
-        + ('<li><b>▲</b>：原典分卷／大科分界標記。</li>'
-           '<li><b>○十二不定</b>：應讀作「十、二不定」，非「第十二」。</li>' if has_triangle else '') +
-        '</ul></div></details>'
-    )
+        '<b>圖例</b><span><i class="kp-circle">○</i> 原典懸科／折行記號</span>'
+        '<span><i class="kp-var">底本字</i> 底本異體字（可切換原字／規範字）</span>'
+        '</p><ul><li><b>樹狀縮排</b>：依原典科判嵌套層級，由 <code>c</code> 結構直接呈現。</li>',
+        anchor_note,
+        '<li><b>▲</b>：原典分卷／大科分界標記。</li>' if has_triangle else '',
+        '</ul></div></details>',
+    ]
+    return ''.join(parts)
 
 
-def body_tools_html(drawer_entries, is_paren_cue=False):
-    items = []
-    for e in drawer_entries:
-        p = parse_kp_label(e['label'], is_paren_cue=is_paren_cue)
-        num = ('<span class="kp-num">%s</span>' % circle(p['num'])) if p['num'] else ''
-        cue = ('<span class="kp-cue">%s</span>' % esc(p['cue'])) if p['cue'] else ''
-        ordh = ('<span class="kp-ord">(第%s)</span>' % esc(p['ord_ref'])) if p.get('ord_ref') else ''
-        cls = ' class="is-struct"' if e.get('struct') else ''
-        dl = max(0, int(e.get('dl', 0)))
-        items.append('<li id="d-%s" data-aid="%s"%s data-dl="%d" style="--dl:%d"><a href="#%s">%s%s'
-                     '<span class="kp-title">%s</span>%s%s</a></li>'
-                     % (e['id'], e['id'], cls, dl, min(dl, 24), e['id'], num, cue,
-                        circle(p['title']), ordh,
-                        ('<span class="kp-count">%d科</span>' % p['count']) if p['count'] else ''))
+def body_tools_html(drawer=''):
     ico = ('<svg class="kp-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" '
            'focusable="false"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" '
            'stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>')
@@ -491,7 +201,24 @@ def body_tools_html(drawer_entries, is_paren_cue=False):
         '<button type="button" id="kp-next">下一科</button>'
         '<button type="button" id="kp-expand-all" aria-pressed="false">全部展開</button></div>'
         '<ul class="kp-drawer-list">%s</ul></aside>'
-        % (ico, ''.join(items)))
+        % (ico, drawer)
+    )
+
+
+def drawer_items_html(nodes, depth=0):
+    """抽屜樹直接由祖先鏈嵌成的 nodes 渲染，JS 不再堆疊重建。"""
+    out = []
+    for e in nodes:
+        kids = e['children']
+        cls = ' class="%shas-ch"' % ('is-struct ' if e['struct'] else '')
+        sub = ('<ul class="kp-sub" hidden>%s</ul>' % drawer_items_html(kids, depth + 1)) if kids else ''
+        if not kids and e['struct']:
+            cls = ' class="is-struct"'
+        out.append('<li id="d-%s" data-aid="%s"%s data-dl="%d" style="--dl:%d">'
+                   '<a href="#%s">%s</a>%s</li>'
+                   % (e['nid'], e['nid'], cls, depth, min(depth, 24),
+                      e['nid'], label_html(e['label']), sub))
+    return ''.join(out)
 
 
 def page_script():
@@ -501,29 +228,6 @@ def page_script():
   var input=document.getElementById('kp-filter'), cnt=document.getElementById('kp-count');
   var crumb=document.getElementById('kp-breadcrumb');
   var blocks=[].slice.call(box.querySelectorAll('.kp-block'));
-  function selfHeadOf(li){
-    return li.querySelector(':scope > details > summary')||li.querySelector(':scope > a.kp-a');
-  }
-  function titleText(head){
-    var t=head&&head.querySelector('.kp-t'); if(!t) return '';
-    var s='';
-    for(var n=0;n<t.childNodes.length;n++){
-      var c=t.childNodes[n];
-      if(c.nodeType===1&&(c.classList.contains('kc')||c.classList.contains('kq'))) continue;
-      s+=c.textContent||'';
-    }
-    return s.replace(/[○↗]/g,'').trim();
-  }
-  var allItems=box.querySelectorAll('.kp-item');
-  for(var k=0;k<allItems.length;k++){
-    var sh=selfHeadOf(allItems[k]), t=titleText(sh);
-    if(sh&&allItems[k].getAttribute('data-cbeta'))
-      sh.setAttribute('data-cbeta',allItems[k].getAttribute('data-cbeta'));
-    if(/^(?:初|二|三|四|五|六|七|八|九|十)*(?:標章|標名|標舉|標示|標列|標分|牒章|結略|結指|結示|結勸|結告|總結|雙結)$/.test(t))
-      allItems[k].classList.add('kp-role-mark');
-    else if(!allItems[k].classList.contains('has-ch')&&__QA_RE__.test(t)&&!__QA_EXCL__.test(t))
-      allItems[k].classList.add('kp-role-qa');
-  }
   var VARMAP=__VARMAP__;
   function normVar(s){ return (s||'').replace(/[__VARCHARS__]/gu,function(c){return VARMAP[c]||c;}); }
   var HASH_RE=/^#(kp-|tn-|chap-|vol-|vtoc-|n\\d+$|x\\d+$|k\\d+$|y\\d+$|j\\d+$)/;
@@ -646,18 +350,6 @@ def page_script():
     for(var pi=0;pi<ds.length&&pi<printState.length;pi++) ds[pi].open=printState[pi]; printState=null;
   });
   var ticking=false;
-  function renderCrumb(segs){
-    var shown=segs.slice(); if(shown.length>5) shown=shown.slice(shown.length-5);
-    var html=''; if(shown.length<segs.length) html+='<span class="kp-crumb-sep">… › </span>';
-    for(var i=0;i<shown.length;i++){
-      var it=shown[i], t=(it.text||'').replace(/</g,'&lt;');
-      html+=it.id?('<a href="#'+it.id+'">'+t+'</a>'):('<span>'+t+'</span>');
-      if(i<shown.length-1) html+='<span class="kp-crumb-sep"> › </span>';
-    }
-    if(!html) html='<span>科判總覽</span>';
-    if(crumb.innerHTML!==html) crumb.innerHTML=html;
-    crumb.setAttribute('data-aid',segs.length?(segs[segs.length-1].id||''):'');
-  }
   function updateCrumb(){
     var segs=[], bi=-1, barEl=document.querySelector('.topbar');
     var kph=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kp-bar-h'))||0;
@@ -673,26 +365,38 @@ def page_script():
         if(r.bottom>0&&items[j].offsetParent!==null){
           var trail=[], el=items[j];
           while(el&&el!==blocks[bi]){
-            if(el.id||el.getAttribute('data-crumb')) trail.unshift({id:el.id,t:(el.getAttribute('data-crumb')||'').replace(/○/g,'').trim()});
+            if(el.id||el.getAttribute('data-crumb'))
+              trail.unshift({id:el.id||'',text:(el.getAttribute('data-crumb')||'').replace(/○/g,'').trim()});
             el=el.parentElement;
           }
-          segs=trail.length?segs.slice(0,2).concat(trail.map(function(x){return {id:x.id,text:x.t};}))
-                           :segs.slice(0,2).concat([{id:items[j].id,text:items[j].textContent.replace(/[○↗]/g,'').trim()}]);
+          segs=segs.slice(0,2).concat(trail);
         }
       }
     }
     renderCrumb(segs); ticking=false;
   }
+  function renderCrumb(segs){
+    var shown=segs.slice(); if(shown.length>5) shown=shown.slice(shown.length-5);
+    var html=''; if(shown.length<segs.length) html+='<span class="kp-crumb-sep">… › </span>';
+    for(var i=0;i<shown.length;i++){
+      var it=shown[i], t=(it.text||'').replace(/</g,'&lt;');
+      html+=it.id?('<a href="#'+it.id+'">'+t+'</a>'):('<span>'+t+'</span>');
+      if(i<shown.length-1) html+='<span class="kp-crumb-sep"> › </span>';
+    }
+    if(!html) html='<span>科判總覽</span>';
+    if(crumb.innerHTML!==html) crumb.innerHTML=html;
+    crumb.setAttribute('data-aid',segs.length?(segs[segs.length-1].id||''):'');
+  }
   window.addEventListener('scroll',function(){ if(!ticking){ticking=true;requestAnimationFrame(updateCrumb);} },{passive:true});
+  updateCrumb();
 })();
 </script>"""\
-        .replace('__VARMAP__', json.dumps(dict(VARIANTS, **VARIANTS_JS_EXTRA), ensure_ascii=False))\
-        .replace('__VARCHARS__', ''.join(dict(VARIANTS, **VARIANTS_JS_EXTRA).keys()))\
-        .replace('__QA_RE__', '/' + QA_TITLE_RE.pattern + '/')\
-        .replace('__QA_EXCL__', '/' + QA_EXCL_RE.pattern + '/')
+        .replace('__VARMAP__', json.dumps(VARIANTS, ensure_ascii=False))\
+        .replace('__VARCHARS__', ''.join(VARIANTS.keys()))
 
 
 def body_page_script():
+    """側欄抽屜已在 HTML 內依樹嵌好；JS 只做展開、定位、麵包屑，不再堆疊重建。"""
     return """<script>
 (function(){
   var bar=document.getElementById('kp-pagebar'); if(!bar) return;
@@ -712,41 +416,12 @@ def body_page_script():
   try{var m0=localStorage.getItem('kp_mode'); if(m0&&MODES.indexOf(m0)>=0) mode.value=m0;}catch(e){}
   setMode(mode.value); mode.addEventListener('change',applyMode);
   var list=drawer.querySelector('.kp-drawer-list');
-  (function buildTree(){
-    var items=[].slice.call(list.querySelectorAll(':scope > li')); if(!items.length) return;
-    var stack=[];
-    for(var i=0;i<items.length;i++){
-      var li=items[i], dl=parseInt(li.getAttribute('data-dl')||'0',10);
-      while(stack.length&&stack[stack.length-1].dl>=dl) stack.pop();
-      if(stack.length){
-        var par=stack[stack.length-1], sub=par.li.querySelector(':scope > ul.kp-sub');
-        if(!sub){sub=document.createElement('ul');sub.className='kp-sub';sub.hidden=true;par.li.appendChild(sub);}
-        sub.appendChild(li); par.li.classList.add('has-ch');
-      } else list.appendChild(li);
-      stack.push({dl:dl,li:li});
-    }
-    var pars=list.querySelectorAll('li.has-ch');
-    for(var k=0;k<pars.length;k++){
-      var b=document.createElement('button'); b.type='button'; b.className='kp-tw';
-      b.setAttribute('aria-expanded','false'); b.setAttribute('aria-label','展開子科'); b.textContent='▸';
-      pars[k].insertBefore(b,pars[k].firstChild);
-    }
-  })();
-  var ancestorMap={};
-  (function buildAncestors(){
-    var lis=list.querySelectorAll('li[data-aid]');
-    for(var i=0;i<lis.length;i++){
-      var li=lis[i], chain=[], p=li.parentElement;
-      while(p&&p!==list){
-        if(p.tagName==='LI'&&p.getAttribute('data-aid')){
-          var a=p.querySelector(':scope > a'), t=a?a.querySelector('.kp-title'):null;
-          chain.unshift({id:p.getAttribute('data-aid'),label:t?t.textContent.trim():''});
-        }
-        p=p.parentElement;
-      }
-      ancestorMap[li.getAttribute('data-aid')]=chain;
-    }
-  })();
+  var pars=list.querySelectorAll('li.has-ch');
+  for(var k=0;k<pars.length;k++){
+    var b=document.createElement('button'); b.type='button'; b.className='kp-tw';
+    b.setAttribute('aria-expanded','false'); b.setAttribute('aria-label','展開子科'); b.textContent='▸';
+    pars[k].insertBefore(b,pars[k].firstChild);
+  }
   function expandLi(li){
     var p=li;
     while(p&&p!==list){
@@ -806,12 +481,11 @@ def body_page_script():
     openDrawer(aid); jumpTo(aid);
   });
   function headTitle(h){ var t=h.querySelector('.kp-title'); return t?t.textContent.trim():''; }
-  function headNum(h){ var n=h.querySelector('.kp-num'); return n?n.textContent.replace(/[○〇▲\\s]/g,''):''; }
   function renderCrumb(trail){
     var shown=trail.slice(); if(shown.length>4) shown=shown.slice(shown.length-4);
     var html=''; if(shown.length<trail.length) html+='<span class="kp-crumb-sep">… › </span>';
     for(var i=0;i<shown.length;i++){
-      var it=shown[i], label=(i===shown.length-1)?(it.num?it.num+' ':'')+it.label:it.label;
+      var it=shown[i], label=(i===shown.length-1)?it.label:it.label;
       html+=it.id?('<a href="#'+it.id+'" data-aid="'+it.id+'">'+label.replace(/</g,'&lt;')+'</a>'):('<span>'+label.replace(/</g,'&lt;')+'</span>');
       if(i<shown.length-1) html+='<span class="kp-crumb-sep"> › </span>';
     }
@@ -836,17 +510,12 @@ def body_page_script():
       if(heads[i].getBoundingClientRect().top<=y) found=i; else if(found>=0) break;
     }
     if(found<0){ for(var k=0;k<heads.length;k++){ if(heads[k].offsetParent!==null){ found=k; break; } } if(found<0) return; }
-    curIdx=found; var cur=heads[found], chain=ancestorMap[cur.id];
-    var trail=(chain&&chain.length)?chain.slice():[];
-    if(!trail.length){
-      var dp=(cur.getAttribute('data-path')||'').split(' › '), acc=[];
-      for(var s=0;s<dp.length;s++){
-        if(!dp[s]) continue; acc.push(dp[s]); var pref=acc.join(' › '), hid='';
-        for(var h=0;h<heads.length;h++){ if((heads[h].getAttribute('data-path')||'')===pref){hid=heads[h].id;break;} }
-        trail.push({id:hid,label:dp[s],num:''});
-      }
-    }
-    trail.push({id:cur.id,label:headTitle(cur),num:headNum(cur)});
+    curIdx=found; var cur=heads[found];
+    var labels=(cur.getAttribute('data-crumb')||'').split(' › ');
+    var ids=(cur.getAttribute('data-crumb-ids')||'').split(' › ');
+    var trail=[];
+    for(var s=0;s<labels.length;s++){ if(labels[s]) trail.push({id:ids[s]||'',label:labels[s]}); }
+    trail.push({id:cur.id,label:headTitle(cur)});
     renderCrumb(trail); lastAid=cur.id; if(!drawer.hidden) markOn(cur.id);
   }
   var ticking=false;
@@ -877,24 +546,77 @@ def body_page_script():
 </script>"""
 
 
+def major_vol(vols):
+    v = vols[0] if vols else ''
+    m = re.match(r'^卷([上中下一二三四])', v)
+    if not m:
+        return v or '全書'
+    c = m.group(1)
+    if c in '1234':
+        c = '一二三四'[int(c) - 1]
+    return '卷' + c
+
+
+def tree_html(nodes, links, desc_links, fallback, depth=0):
+    if not nodes:
+        return ''
+    out = ['<ul class="kp-tree kp-lv%d">' % min(depth, 24)]
+    for n in nodes:
+        nid = n['_nid']
+        ch = n.get('c', ())
+        d0 = depth + 1
+        url = (links.get(nid) or desc_links.get(nid)
+               or next((links.get(a['_nid']) for a in reversed(n['_anc']) if a['_nid'] in links), None)
+               or fallback or '')
+        cb = n.get('cbeta') or (n.get('at').replace('#', ':') if n.get('at') else '')
+        cb_attr = (' data-cbeta="%s"' % esc(cb)) if cb else ''
+        crumb = esc(n['_short'])
+        text = label_html(n['t'])
+        cls = ('kp-item has-ch %s' % depth_cls(d0)) if ch else ('kp-item %s' % depth_cls(d0))
+        if ch:
+            inner = ('<details data-depth="%d"%s><summary><span class="kp-t">%s</span>%s</summary>%s</details>'
+                     % (d0, ' open' if d0 < 3 else '', text,
+                        ('<a class="kp-a kp-go" href="%s" title="前往正文對應段" aria-label="前往正文">↗</a>' % url) if url else '',
+                        tree_html(ch, links, desc_links, fallback, d0)))
+            out.append('<li class="%s" id="%s"%s data-crumb="%s">%s</li>'
+                       % (cls, nid, cb_attr, crumb, inner))
+        else:
+            link = ('<a class="kp-a" href="%s">%s</a>' % (url, text)) if url else ('<span class="kp-t">%s</span>' % text)
+            out.append('<li class="%s" id="%s"%s data-crumb="%s">%s</li>'
+                       % (cls, nid, cb_attr, crumb, link))
+    out.append('</ul>')
+    return ''.join(out)
+
+
+def block_box(root, links, desc_links, fallback, item_unit, open_first=False):
+    ch = root.get('c', ())
+    n = count(ch)
+    ch_link = ('<a class="kp-ch" href="%s">正文 ↗</a>' % fallback) if fallback else ''
+    root_lbl = label_html(root['t'])
+    if n == 0:
+        return ('<section class="kp-block kp-block-leaf" id="%s">'
+                '<div class="kp-sec kp-sec-leaf"><span class="kp-st">%s</span>'
+                '<span class="kp-sc">單科</span>%s</div></section>'
+                % (esc(root['id']), root_lbl, ch_link))
+    return ('<section class="kp-block" id="%s">'
+            '<details class="kp-sec" data-depth="0"%s><summary><span class="kp-st">%s</span>'
+            '<span class="kp-sc">%s %s</span>%s</summary>%s</details></section>'
+            % (esc(root['id']), ' open' if open_first else '', root_lbl,
+               fmt(n), item_unit, ch_link,
+               tree_html(ch, links, desc_links, fallback, 0)))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--book', required=True, choices=sorted(OUT_DIRS))
     a = ap.parse_args()
     book = a.book
     data = json.load(io.open(os.path.join(B, '定稿', book + '_kepan_tree.json'), encoding='utf-8'))
-    cfg = dict(DEFAULTS[book])
+    cfg = dict(BOOK_META[book])
     for k in ('out_dir', 'title', 'author', 'nav_label', 'unit', 'item_unit',
-              'page_unit', 'chapters', 'display_options', 'nav_config'):
+              'page_unit', 'chapters', 'display_options'):
         if data.get(k) is not None:
             cfg[k] = data[k]
-    nc = cfg.get('nav_config') or {}
-    cfg['pointers'] = [tuple(x) for x in (nc.get('pointers') or DEFAULTS[book].get('pointers') or [])]
-    cfg['block_pointers'] = nc.get('block_pointers') or {}
-    cfg['chap_skip'] = set(nc.get('chap_skip') or [])
-    cfg['chap_first_override'] = nc.get('chap_first_override') or {}
-    if cfg.get('mode') == 'native' or DEFAULTS[book].get('native'):
-        cfg['native'] = True
     out_dir = cfg['out_dir'] = cfg.get('out_dir') or OUT_DIRS[book]
     nav_out = out_dir
     ydir = os.path.join(DOCS, out_dir)
@@ -902,30 +624,42 @@ def main():
     roots = data['roots']
     nav = json.load(io.open(os.path.join(DOCS, 'nav.json'), encoding='utf-8'))
 
-    # 前序走訪：編唯一 ID（總表與正文共用）、收集祖先／麵包屑／分頁排程／校勘註
+    # 通則：尾綴 ○ 且與兄弟共用同一 at 者為懸科／總目，只留總表、不嵌正文
+    omit_ids = set()
+    def mark_omit(nodes):
+        c = collections.Counter(n.get('at') for n in nodes
+                                if n.get('at') and n['t'].rstrip().endswith('○'))
+        for n in nodes:
+            if n.get('at') and n['t'].rstrip().endswith('○') and c[n['at']] >= 2:
+                omit_ids.add(id(n))
+            mark_omit(n.get('c', ()))
+    mark_omit(roots)
+
+    # 前序走訪：唯一 ID、祖先鏈、麵包屑、at 分頁索引
     seq = 0
+    used_ids = set()
     by_page = {}
     collations = []
     stems_by_root = {}
     first_nid_by_root_stem = {}
 
-    def idx_walk(nd, root_id, anc, trail, path):
+    def idx_walk(nd, root_id, anc, labels, ids):
         nonlocal seq
-        nd['_path'] = path
-        is_root = (nd is roots_by_root_id[root_id])
-        if is_root:
-            nid = nd['id']
-        elif nd.get('id'):
+        nd['_root'] = root_id
+        nd['_anc'] = anc
+        nd['_src_label'] = src['title']
+        if nd.get('id') and nd['id'] not in used_ids:
             nid = nd['id']
         else:
             seq += 1
             nid = 'kp-%s-%d' % (book, seq)
-        short_t = norm_var_text(re.sub(r'\([^)]*\)', '', nd['t']).strip('○〇▲ ')[:40])
         nd['_nid'] = nid
-        nd['_root'] = root_id
-        nd['_anc'] = list(anc)
-        nd['_short'] = short_t
-        nd['_crumb'] = ' › '.join((trail + (short_t,))[-4:])
+        used_ids.add(nid)
+        nd['_short'] = re.sub(r'[○〇▲\s]', '', nd['t'])
+        chain_l = labels + (nd['_short'],)
+        chain_i = ids + (nid,)
+        nd['_crumb'] = ' › '.join(chain_l[-4:])
+        nd['_crumb_ids'] = ' › '.join(chain_i[-4:])
         if nd.get('note'):
             collations.append((nid, nd['t'], nd['note']))
         st, pid = parse_at(nd.get('at'))
@@ -933,30 +667,26 @@ def main():
             by_page.setdefault(st, {}).setdefault(pid, []).append(nd)
             stems_by_root.setdefault(root_id, []).append(st)
             first_nid_by_root_stem.setdefault((root_id, st), nid)
-        for ci, ch in enumerate(nd.get('c', ())):
-            idx_walk(ch, root_id, anc + [nd], trail + (short_t,), '%s/%d' % (path, ci))
+        for ch in nd.get('c', ()):
+            idx_walk(ch, root_id, anc + [nd], chain_l, chain_i)
 
-    roots_by_root_id = {rt['id']: rt for rt in roots}
     for rt in roots:
-        idx_walk(rt, rt['id'], [], (), rt['id'])
+        idx_walk(rt, rt['id'], [], (), ())
 
-    def get_by_path_tree(path):
-        parts = path.split('/')
-        nd = next((r for r in roots if r.get('id') == parts[0]), None)
-        for k in parts[1:]:
-            if nd is None:
-                return None
-            ch = nd.get('c', ())
-            idx = int(k)
-            nd = ch[idx] if 0 <= idx < len(ch) else None
-        return nd
-
-    # 1) 逐頁寫入正文：所有有 at 的科一律 kp-head 排在對應 pair 正前
+    # 1) 逐頁寫入正文：依樹的祖先鏈生成 kp-head 與抽屜嵌套
     rendered_dom = {}
     first_anchor = {}
     first_target = {}
     total_ins = 0
-    is_paren_cue = (book == 'nicao')
+
+    def add_drawer(nodes, lookup, nd, struct):
+        nid = nd['_nid']
+        if nid in lookup:
+            return
+        node = {'nid': nid, 'label': nd['t'], 'struct': struct, 'children': []}
+        lookup[nid] = node
+        parent = next((lookup[a['_nid']] for a in reversed(nd['_anc']) if a['_nid'] in lookup), None)
+        (parent['children'] if parent else nodes).append(node)
 
     for stem, pid_map in sorted(by_page.items()):
         p = os.path.join(ydir, stem + '.html')
@@ -969,297 +699,166 @@ def main():
         main = t[i0 + len(MAIN_OPEN):i1]
         chunks = main.split('<div class="pair')
         new = [chunks[0]]
-        seen_pids = set()
         rendered_on_page = set()
         seen_elem_ids = set()
-        drawer_entries = []
-        base_by_root = {}
-        prev_anc = []
+        drawer_roots = []
+        drawer_lookup = {}
 
         for c in chunks[1:]:
             mid = re.search(r'\bid="([^"]+)"', c[:240])
             pid = mid.group(1) if mid else ''
-            if pid:
-                seen_pids.add(pid)
-            ns = pid_map.get(pid, [])
-            if not ns:
-                new.append('<div class="pair' + c)
-                continue
-
+            ns = [n for n in pid_map.get(pid, ()) if id(n) not in omit_ids]
             head_parts = []
             for nd in ns:
                 nid = nd['_nid']
                 if nid in rendered_on_page:
                     continue
-                ancs = nd['_anc']
-                if cfg.get('native'):
-                    cur_anc = ancs[1:] + [nd]
-                    lca = 0
-                    while lca < len(prev_anc) and lca < len(cur_anc) and prev_anc[lca]['_nid'] == cur_anc[lca]['_nid']:
-                        lca += 1
-                    if lca == 0:
-                        k_st = next((k for k, x in enumerate(cur_anc) if parse_at(x.get('at'))[0] == stem), None)
-                        start_idx = k_st if k_st is not None else 0
-                    else:
-                        start_idx = lca
-                    # 純結構層級：本頁每卷根以首科絕對深度為基準，父子深度差 1 即層級差 1
-                    base = base_by_root.setdefault(nd['_root'], len(nd['_anc']))
-                    for idx_a in range(start_idx, len(cur_anc) - 1):
-                        a_nd = cur_anc[idx_a]
-                        anid = a_nd['_nid']
-                        if anid in rendered_on_page:
-                            continue
-                        sid = 's-' + anid
-                        while sid in seen_elem_ids:
-                            sid += '-2'
-                        seen_elem_ids.add(sid)
-                        rendered_on_page.add(anid)
-                        rendered_dom.setdefault(anid, (stem, sid))
-                        first_anchor.setdefault(stem, sid)
-                        rel_d = max(1, len(a_nd['_anc']) - base + 1)
-                        head_parts.append(head_html(a_nd, book, sid, anid, rel_d, a_nd['_crumb'], True, is_paren_cue))
-                        drawer_entries.append({'id': sid, 'label': a_nd['t'], 'dl': rel_d - 1, 'struct': True})
-                    rel_d = max(1, len(nd['_anc']) - base + 1)
-                    prev_anc = cur_anc
-                else:
-                    if ancs:
-                        rt_nd = ancs[0]
-                        if rt_nd['_nid'] not in rendered_on_page:
-                            sid = 's-' + rt_nd['_nid']
-                            seen_elem_ids.add(sid)
-                            rendered_on_page.add(rt_nd['_nid'])
-                            rendered_dom.setdefault(rt_nd['_nid'], (stem, sid))
-                            first_anchor.setdefault(stem, sid)
-                            head_parts.append(head_html(rt_nd, book, sid, rt_nd['_nid'], 1, rt_nd['_crumb'], True, is_paren_cue))
-                            drawer_entries.append({'id': sid, 'label': rt_nd['t'], 'dl': 0, 'struct': True})
-                    rel_d = len(ancs) + 1
-
+                for a_nd in nd['_anc']:
+                    anid = a_nd['_nid']
+                    if anid in rendered_on_page:
+                        continue
+                    sid = 's-' + anid
+                    while sid in seen_elem_ids:
+                        sid += '-2'
+                    seen_elem_ids.add(sid)
+                    rendered_on_page.add(anid)
+                    rendered_dom.setdefault(anid, (stem, sid))
+                    first_anchor.setdefault(stem, sid)
+                    head_parts.append(head_html(a_nd, sid, anid, len(a_nd['_anc']) + 1))
+                    add_drawer(drawer_roots, drawer_lookup, a_nd, True)
+                seen_elem_ids.add(nid)
                 rendered_on_page.add(nid)
                 rendered_dom.setdefault(nid, (stem, nid))
-                seen_elem_ids.add(nid)
                 first_anchor.setdefault(stem, nid)
                 first_target.setdefault(nd['_root'], '%s.html#%s' % (stem, nid))
-                head_parts.append(head_html(nd, book, nid, nid, rel_d, nd['_crumb'], False, is_paren_cue))
-                drawer_entries.append({'id': nid, 'label': nd['t'], 'dl': max(0, rel_d - 1), 'struct': False})
+                head_parts.append(head_html(nd, nid, nid, len(nd['_anc']) + 1))
+                add_drawer(drawer_roots, drawer_lookup, nd, False)
                 total_ins += 1
-
             if head_parts:
                 new.append('<div class="kp-group" role="region" aria-label="科判階層">%s</div>' % ''.join(head_parts))
             new.append('<div class="pair' + c)
 
-        for miss_pid in sorted(set(pid_map) - seen_pids):
-            print('  [warn] %s %s.html 找不到 pair_id=%s（%d 科未嵌入）'
-                  % (book, stem, miss_pid, len(pid_map[miss_pid])), file=sys.stderr)
-
         main = ''.join(new)
         k = main.find('<h2 class="sec"')
         k2 = main.find('</h2>', k) + 5
-        verb = '標示於對應疏文之前' if cfg.get('native') else '逐科對位嵌入正文'
-        note = '%s科名依%s%s；<a href="kepan.html">查看科判總表 →</a></p>' % (KP_ENTRY, esc(cfg['source']), verb)
+        verb = '標示於對應疏文之前' if src.get('native') else '逐科對位嵌入正文'
+        note = '%s科名依%s%s；<a href="kepan.html">查看科判總表 →</a></p>' % (KP_ENTRY, esc(src['byline']), verb)
         main = main[:k2] + note + main[k2:]
-        # 工具列（科判顯示方式／科判樹抽屜／麵包屑）放 <main> 開頭，sticky 才能全頁貼頂，
-        # 帶 #錨點直接跳入中段時也隨時可見、可點（不再因排在 main 末尾而「打不開」）。
-        main = main[:k2 + len(note)] + body_tools_html(drawer_entries, is_paren_cue=is_paren_cue) + main[k2 + len(note):]
+        main = main[:k2 + len(note)] + body_tools_html(drawer_items_html(drawer_roots)) + main[k2 + len(note):]
         out_html = t[:i0 + len(MAIN_OPEN)] + main + t[i1:]
         out_html = out_html.replace('</body>', body_page_script() + '\n</body>')
         write(p, out_html)
 
     # 2) 全科判總表 kepan.html
     links = {nid: '%s.html#%s' % (st, eid) for nid, (st, eid) in rendered_dom.items()}
-    for path, target in cfg['pointers']:
-        nd = get_by_path_tree(path)
-        if not nd:
-            continue
-        if target in first_target:
-            links[nd['_nid']] = first_target[target]
-        elif target in first_anchor:
-            links[nd['_nid']] = '%s.html#%s' % (target, first_anchor[target])
+    desc_links = {}
+    def desc_pass(nd):
+        u = ''
+        for ch in nd.get('c', ()):
+            u = links.get(ch['_nid']) or desc_pass(ch)
+            if u:
+                break
+        desc_links[nd['_nid']] = u
+        return u
+    for rt in roots:
+        desc_pass(rt)
 
     pvm = json.load(io.open(os.path.join(DOCS, 'pian_volume_map.json'), encoding='utf-8')).get(nav_out, [])
-    chap_skip = cfg.get('chap_skip') or set()
-    chap_tree_aid = {}
+    stem_of_root = {}
     for rt in roots:
-        if rt['id'] in chap_skip:
-            continue
-        for st0 in stems_by_root.get(rt['id'], ()):
-            chap_tree_aid.setdefault(st0, first_nid_by_root_stem.get((rt['id'], st0), ''))
-    bptrs = cfg.get('block_pointers') or {}
-    suffix = cfg.get('chap_label_suffix') or {}
+        rid = rt['id']
+        stem_of_root[rid] = (stems_by_root.get(rid) or ([e['stem'] for e in pvm] or ['p001']))[0]
+    roots_by_stem = {}
+    for rt in roots:
+        roots_by_stem.setdefault(stem_of_root[rt['id']], []).append(rt)
 
-    def chap_label_html(e):
-        lab = circle(e['label'])
-        sfx = suffix.get(e['stem'])
-        if sfx:
-            lab += esc(sfx)
-        return lab
+    vol_order, chaps_by_vol = [], {}
+    for e in pvm:
+        mv = major_vol(e.get('vols') or [])
+        if mv not in chaps_by_vol:
+            vol_order.append(mv)
+            chaps_by_vol[mv] = []
+        chaps_by_vol[mv].append(e)
 
-    if cfg.get('native'):
-        chaps_by_vol = {}
-        for e in pvm:
-            chaps_by_vol.setdefault(major_vol(e.get('vols') or []), []).append(e)
-        vol_tabs, vol_cards, tree_blocks = [], [], []
-        vol_n_by_root = {r['id']: '卷' + '一二三四'[int(r['id'][1:]) - 1] for r in roots}
-        for vi, root in enumerate(roots, 1):
-            rid = root['id']
-            vn = vol_n_by_root.get(rid, root['t'])
-            n_sub = count(root.get('c', ()))
-            uniq_at = set()
-            def _u(nd):
-                if nd.get('at'):
-                    uniq_at.add(nd['at'])
-                for ch in nd.get('c', ()):
-                    _u(ch)
-            _u(root)
-            n_anc = len(uniq_at)
-            vol_chaps = chaps_by_vol.get(vn, [])
-            vol_tabs.append('<a href="#%s"><b>%s</b><span>%s 科 · %d 篇</span></a>'
-                            % (esc(rid), esc(vn), fmt(n_sub), len(vol_chaps)))
-            chips, c_cards = [], []
-            for e in vol_chaps:
-                st0 = e['stem']
-                tid = first_nid_by_root_stem.get((rid, st0)) or chap_tree_aid.get(st0, '')
-                tu = ('#%s' % tid) if tid else ('#%s' % rid)
-                baid = first_anchor.get(st0, '')
-                bu = ('%s.html#%s' % (st0, baid)) if baid else (st0 + '.html')
-                lab_h = chap_label_html(e)
-                chips.append('<a href="%s">%s</a>' % (tu, lab_h))
-                c_cards.append('<li><a href="%s">%s</a><span class="kp-tm">%s</span>'
-                               '<a class="kp-ch" href="%s">正文 ↗</a></li>' % (tu, lab_h, esc(st0), bu))
-            vol_cards.append(
-                '<div class="kp-vol-card" id="vtoc-%d">'
-                '<div class="kp-vol-card-h"><a class="kp-vol-title" href="#%s">%s</a>'
-                '<span class="kp-vol-meta">%s %s · %s 排科 · %d 分頁</span>'
-                '<a class="kp-ch" href="#%s">看本卷科樹 ↓</a></div>'
-                '<ul class="kp-toc">%s</ul></div>'
-                % (vi, esc(rid), esc(vn), fmt(n_sub), cfg['item_unit'], fmt(n_anc),
-                   len(vol_chaps), esc(rid), ''.join(c_cards)))
-            sub_h = ('<div class="kp-subindex"><span class="kp-sub-lbl">本卷篇目：</span>%s</div>'
-                     % ''.join(chips)) if chips else ''
-            tree_blocks.append(block_box(root, links, first_target.get(rid, ''),
-                                         rid in ('j01', 'y01'), cfg['item_unit'], 3, False, False, sub_h))
-        toc_section = '<div class="kp-vol-tabs" aria-label="卷別跳轉">%s</div><div class="kp-vol-grid">%s</div>' % (
-            ''.join(vol_tabs), ''.join(vol_cards))
-        blocks = ''.join(tree_blocks)
-    else:
-        stem_of_root = {}
-        for root in roots:
-            rid = root['id']
-            if stems_by_root.get(rid):
-                stem_of_root[rid] = stems_by_root[rid][0]
-            elif rid in bptrs:
-                tnd = get_by_path_tree(bptrs[rid])
-                st0, _ = parse_at(tnd.get('at')) if tnd else (None, None)
-                stem_of_root[rid] = st0 or (pvm[0]['stem'] if pvm else 'p001')
-            else:
-                stem_of_root[rid] = pvm[0]['stem'] if pvm else 'p001'
-        roots_by_stem = {}
-        for root in roots:
-            roots_by_stem.setdefault(stem_of_root[root['id']], []).append(root)
-
-        vol_order, chaps_by_vol = [], {}
-        for e in pvm:
-            mv = major_vol(e.get('vols') or [])
-            if mv not in chaps_by_vol:
-                vol_order.append(mv)
-                chaps_by_vol[mv] = []
-            chaps_by_vol[mv].append(e)
-
-        vol_tabs, vol_tocs, vol_trees = [], [], []
-        pu = cfg.get('page_unit', '篇')
-        for vi, vn in enumerate(vol_order, 1):
-            v_chaps = chaps_by_vol[vn]
-            v_roots = sum(len(roots_by_stem.get(e['stem'], ())) for e in v_chaps)
-            v_items = sum(count(r.get('c', ())) for e in v_chaps for r in roots_by_stem.get(e['stem'], ()))
-            vol_tabs.append('<a href="#vol-%d"><b>%s</b><span>%d %s · %s 科</span></a>'
-                            % (vi, esc(vn), len(v_chaps), pu, fmt(v_items)))
-            toc_lis, chap_htmls = [], []
-            for e in v_chaps:
-                st0 = e['stem']
-                croots = roots_by_stem.get(st0, [])
-                sub_v = '、'.join(e.get('vols') or [])
-                sv_tag = ('<span class="kp-cv">%s</span>' % esc(sub_v)) if (sub_v and sub_v != vn) else ''
-                c_items = sum(count(r.get('c', ())) for r in croots)
-                baid = first_anchor.get(st0, '')
-                bu = ('%s.html#%s' % (st0, baid)) if baid else (st0 + '.html')
-                lab_h = chap_label_html(e)
-                if croots:
-                    target_u = '#chap-%s' % st0
-                    meta = ('%d %s · %s %s' % (len(croots), cfg['unit'], fmt(c_items), cfg['item_unit'])
-                            if len(croots) > 1 else ('%s %s' % (fmt(c_items), cfg['item_unit']) if c_items else '單科'))
-                else:
-                    tid = (cfg.get('chap_first_override') or {}).get(st0) or chap_tree_aid.get(st0, '')
-                    target_u = ('#%s' % tid) if tid else '#kp-tree'
-                    meta = '見卷首科分'
-                toc_lis.append('<li><a href="%s">%s</a><span class="kp-tm">%s%s</span>'
-                               '<a class="kp-ch" href="%s">正文 ↗</a></li>'
-                               % (target_u, lab_h, meta, (' · ' + esc(sub_v) if (sub_v and sub_v != vn) else ''), bu))
-                if not croots:
-                    continue
-                pills = ''
-                if len(croots) >= 3:
-                    pills = ('<div class="kp-subindex"><span class="kp-sub-lbl">本篇 %d %s：</span>%s</div>'
-                             % (len(croots), cfg['unit'],
-                                ''.join('<a href="#%s">%s</a>' % (esc(r['id']), esc(short_pill(r['t']))) for r in croots)))
-                inner_blocks = ''.join(
-                    block_box(r, links, first_target.get(r['id'], ''),
-                              (len(croots) <= 2) or (r['id'] in ('k01', 'k02', 'n00', 'x001')),
-                              cfg['item_unit'], 3, r['id'] in bptrs, is_paren_cue)
-                    for r in croots)
-                c_meta = ('%d %s · %s %s' % (len(croots), cfg['unit'], fmt(c_items), cfg['item_unit'])
-                          if len(croots) > 1 else ('%s %s' % (fmt(c_items), cfg['item_unit'])))
-                chap_htmls.append(
-                    '<details class="kp-chap-group" id="chap-%s"%s>'
-                    '<summary class="kp-chap-sum"><span class="kp-chap-title">%s</span>%s'
-                    '<span class="kp-sc">%s</span><a class="kp-ch" href="%s">正文 ↗</a></summary>'
-                    '<div class="kp-chap-body">%s%s</div></details>'
-                    % (esc(st0), ' open' if st0 == 'p001' else '', lab_h, sv_tag, c_meta, bu, pills, inner_blocks))
-            vol_tocs.append(
-                '<div class="kp-vol-toc" id="vtoc-%d"><div class="kp-vol-card-h">'
-                '<a class="kp-vol-title" href="#vol-%d">%s</a>'
-                '<span class="kp-vol-meta">%d %s · %d %s · %s %s</span>'
-                '<a class="kp-ch" href="#vol-%d">看本卷科樹 ↓</a></div>'
-                '<ul class="kp-toc">%s</ul></div>'
-                % (vi, vi, esc(vn), len(v_chaps), pu, v_roots, cfg['unit'], fmt(v_items), cfg['item_unit'], vi, ''.join(toc_lis)))
-            vol_trees.append(
-                '<section class="kp-vol-group" id="vol-%d"><h3 class="kp-vol-h"><span>%s</span>'
-                '<span class="kp-vol-meta">%d %s · %d %s · %s %s</span>'
-                '<a class="kp-back" href="#kp-toc">↑ 回目錄</a></h3>%s</section>'
-                % (vi, esc(vn), len(v_chaps), pu, v_roots, cfg['unit'], fmt(v_items), cfg['item_unit'], ''.join(chap_htmls)))
-        toc_section = '<div class="kp-vol-tabs" aria-label="卷別跳轉">%s</div>%s' % (''.join(vol_tabs), ''.join(vol_tocs))
-        blocks = ''.join(vol_trees)
+    vol_tabs, vol_tocs, vol_trees = [], [], []
+    for vi, vn in enumerate(vol_order, 1):
+        v_chaps = chaps_by_vol[vn]
+        v_roots = [r for e in v_chaps for r in roots_by_stem.get(e['stem'], ())]
+        v_items = sum(count(r.get('c', ())) for r in v_roots)
+        vol_tabs.append('<a href="#vol-%d"><b>%s</b><span>%d %s · %s 科</span></a>'
+                        % (vi, esc(vn), len(v_chaps), cfg.get('page_unit', '篇'), fmt(v_items)))
+        toc_lis, chap_htmls = [], []
+        for e in v_chaps:
+            st0 = e['stem']
+            croots = roots_by_stem.get(st0, [])
+            baid = first_anchor.get(st0, '')
+            bu = ('%s.html#%s' % (st0, baid)) if baid else (st0 + '.html')
+            lab = esc(e['label'])
+            target_u = '#chap-%s' % st0 if croots else '#kp-tree'
+            toc_lis.append('<li><a href="%s">%s</a><span class="kp-tm">%s 科</span>'
+                           '<a class="kp-ch" href="%s">正文 ↗</a></li>'
+                           % (target_u, lab, fmt(sum(count(r.get('c', ())) for r in croots)), bu))
+            if not croots:
+                continue
+            pills = ''
+            if len(croots) >= 3:
+                pills = ('<div class="kp-subindex"><span class="kp-sub-lbl">本篇 %d %s：</span>%s</div>'
+                         % (len(croots), cfg['unit'],
+                            ''.join('<a href="#%s">%s</a>' % (esc(r['id']), esc(r['t'])) for r in croots)))
+            inner_blocks = ''.join(
+                block_box(r, links, desc_links, first_target.get(r['id'], '%s.html' % st0),
+                          cfg['item_unit'], r['id'] in ('k01', 'k02', 'n00', 'x001'))
+                for r in croots)
+            c_meta = '%d %s · %s %s' % (len(croots), cfg['unit'],
+                                        fmt(sum(count(r.get('c', ())) for r in croots)), cfg['item_unit'])
+            chap_htmls.append(
+                '<details class="kp-chap-group" id="chap-%s"%s>'
+                '<summary class="kp-chap-sum"><span class="kp-chap-title">%s</span>'
+                '<span class="kp-sc">%s</span><a class="kp-ch" href="%s">正文 ↗</a></summary>'
+                '<div class="kp-chap-body">%s%s</div></details>'
+                % (esc(st0), ' open' if st0 == 'p001' else '', lab, c_meta, bu, pills, inner_blocks))
+        vol_tocs.append(
+            '<div class="kp-vol-toc" id="vtoc-%d"><div class="kp-vol-card-h">'
+            '<a class="kp-vol-title" href="#vol-%d">%s</a>'
+            '<span class="kp-vol-meta">%d %s · %d %s · %s 科</span>'
+            '<a class="kp-back" href="#kp-toc">↑ 回目錄</a></div>'
+            '<ul class="kp-toc">%s</ul></div>'
+            % (vi, vi, esc(vn), len(v_chaps), cfg.get('page_unit', '篇'), len(v_roots), cfg['unit'],
+               fmt(v_items), ''.join(toc_lis)))
+        vol_trees.append(
+            '<section class="kp-vol-group" id="vol-%d"><h3 class="kp-vol-h"><span>%s</span>'
+            '<span class="kp-vol-meta">%d %s · %d %s · %s 科</span>'
+            '<a class="kp-back" href="#kp-toc">↑ 回目錄</a></h3>%s</section>'
+            % (vi, esc(vn), len(v_chaps), cfg.get('page_unit', '篇'), len(v_roots), cfg['unit'],
+               fmt(v_items), ''.join(chap_htmls)))
+    toc_section = '<div class="kp-vol-tabs" aria-label="卷別跳轉">%s</div>%s' % (''.join(vol_tabs), ''.join(vol_tocs))
+    blocks = ''.join(vol_trees)
 
     coll_html = ''.join('<li><a href="#%s">%s</a>：%s</li>' % (esc(a), esc(f), esc(m)) for a, f, m in collations)
     notes_dict = data.get('notes') or {}
     notes = ''.join('<li><b>[%s]</b> %s</li>' % (esc(k), esc(re.sub(r'^\[[^\]]+\]\s*', '', v)))
                     for k, v in sorted(notes_dict.items(), key=note_sort_key))
 
-    opts = data.get('display_options') or {}
-    if cfg.get('native'):
-        pair = 'X0728' if book == 'yeshu' else 'X0714'
-        intro = ('本頁科判層級依 <a href="%s" target="_blank" rel="noopener">CBETA %s《%s》</a>'
-                 ' 原書嵌套科判；正文落點取底本 <a href="https://cbetaonline.dila.edu.tw/zh-tw/%s"'
-                 ' target="_blank" rel="noopener">%s</a> 每段疏文前的 [科] 排科錨點，'
-                 '已依「卷 → 篇」整理。點任一科名、「↗」或「正文 ↗」直達正文對應段。'
-                 % (esc(src['url']), esc(src['id']), esc(src['title']), pair, pair))
-    else:
-        intro = ('本頁依 <a href="%s" target="_blank" rel="noopener">CBETA %s《%s》</a>'
-                 ' 收錄%s所撰科判全文（%s），已依「卷 → 篇 → 科分」分類整理並逐科嵌入正文；'
-                 '點篇名展開科樹、點「正文 ↗」直達對應白話對照段。'
-                 % (esc(src['url']), esc(src['id']), esc(src['title']),
-                    esc(cfg['author']), esc(src['alt_title'])))
-
     tree_total = sum(count(r.get('c', ())) for r in roots)
     orig_items = data.get('orig_items') or tree_total
     orig_note = ('（原典 %s 列）' % fmt(orig_items)) if orig_items != tree_total else ''
-    byline_extra = ('｜正文 %s 處排科' % fmt(total_ins)) if cfg.get('native') else ''
-    page_title = cfg.get('title') or book
+    if src.get('native'):
+        intro = ('本頁科判層級依 <a href="%s" target="_blank" rel="noopener">CBETA %s《%s》</a>'
+                 ' 原書嵌套科判；正文落點取底本每段前的排科錨點，點任一科名或「正文 ↗」直達對應段。'
+                 % (esc(src['url']), esc(src['id']), esc(src['title'])))
+    else:
+        intro = ('本頁依 <a href="%s" target="_blank" rel="noopener">CBETA %s《%s》</a>'
+                 ' 收錄%s所撰科判全文（%s），依「卷 → 篇 → 科分」分類整理並逐科嵌入正文。'
+                 % (esc(src['url']), esc(src['id']), esc(src['title']),
+                    esc(cfg['author']), esc(src['alt_title'])))
     head_part = (
         '<div id="kp-main" class="kp-show-circle">'
         '<h1>%s・科判</h1>'
-        '<p class="byline">%s｜%s｜%d %s／%s %s%s%s</p>'
+        '<p class="byline">%s｜%s｜%d %s／%s %s%s｜正文 %s 處排科</p>'
         '<p class="kp-entry">%s</p>'
-        % (esc(page_title), esc(src['byline']), esc(src['canon']), len(roots), cfg['unit'],
-           fmt(tree_total), cfg['item_unit'], orig_note, byline_extra, intro)
+        % (esc(cfg.get('title') or book), esc(src['byline']), esc(src['canon']),
+           len(roots), cfg['unit'], fmt(tree_total), cfg['item_unit'], orig_note,
+           fmt(total_ins), intro)
     )
     coll_section = ('<div class="kp-collation"><h2 class="sec" id="kp-collation">底本疑似訛誤校勘註</h2>'
                     '<ul class="kp-notes">%s</ul></div>' % coll_html) if coll_html else ''
@@ -1268,9 +867,11 @@ def main():
     body_part = ('<h2 class="sec" id="kp-toc">全書科判目錄（依卷・篇分類）</h2>%s'
                  '<h2 class="sec" id="kp-tree">逐篇科判樹</h2>%s%s%s</div>'
                  % (toc_section, blocks, coll_section, notes_section))
-    main_html = (head_part
-                 + tools_html(bool(collations), bool(opts.get('has_triangle_legend')), bool(cfg.get('native')))
+    opts = data.get('display_options') or {}
+    main_html = (head_part + tools_html('', bool(collations), bool(opts.get('has_triangle_legend')),
+                                       bool(src.get('native')))
                  + body_part + page_script())
+    page_title = cfg.get('title') or book
     bk = next((x for x in (nav.get('books') or []) if x.get('out') == nav_out), {})
     page = SA.page(
         '%s・科判' % page_title, main_html, prefix='../',
@@ -1282,10 +883,11 @@ def main():
 
     # 3) index.html 加科判入口
     idx = SK.strip_local(read(os.path.join(ydir, 'index.html')))
-    how = ('%d 處科判標示於各篇正文' % total_ins) if cfg.get('native') else ('%d 科逐科對位嵌入各篇正文' % total_ins)
+    how = '%s 處科判標示於各篇正文' % fmt(total_ins)
     entry = ('<p class="kp-entry">科判：%s（%s，%d %s／%s %s，%s）'
              '<a href="kepan.html">查看科判總表 →</a></p>'
-             % (esc(cfg['source']), esc(src['canon']), len(roots), cfg['unit'], fmt(tree_total), cfg['item_unit'], how))
+             % (esc(cfg['source']), esc(src['canon']), len(roots), cfg['unit'],
+                fmt(tree_total), cfg['item_unit'], how))
     i0 = idx.find(MAIN_OPEN)
     i1 = idx.find(MAIN_CLOSE, i0)
     main = idx[i0 + len(MAIN_OPEN):i1]
@@ -1297,7 +899,7 @@ def main():
     nav.setdefault('specials', {})[nav_out] = [[cfg['nav_label'], 'kepan']]
     write(os.path.join(DOCS, 'nav.json'), json.dumps(nav, ensure_ascii=False, indent=1) + '\n')
     print('%s 科判：嵌入 %s 科（%d %s）、kepan.html 總表、index 入口、nav 側欄'
-          % (book, fmt(total_ins), cfg['chapters'], cfg.get('page_unit', '篇')))
+          % (book, fmt(total_ins), len(pvm), cfg.get('page_unit', '篇')))
 
 
 if __name__ == '__main__':

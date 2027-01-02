@@ -1,6 +1,6 @@
 # AGENTS.md — 南山律典白話專案：維護者手冊
 
-最後更新：2027-01-02（書目中樞 `_src/books.json`＋研讀／排版／搜尋／離線升級，v103；三鈔科判人工對位收斂：`定稿/<book>_kepan_align.json` 為唯一權威，build 直接讀取、不重跑 DP、不用 lock；基準 30076）
+最後更新：2027-01-02（行事鈔 KP 邏輯樹自動還原＋影印版科判目錄 33:67 定案，v106；三鈔科判人工對位收斂：`定稿/<book>_kepan_align.json` 為唯一權威，build 直接讀取、不重跑 DP、不用 lock；離線版不再處理；基準 30076）
 對象：接手維護的人與 AGENT（不假設你是本專案專家）。
 **第一次接手先看 §0.6 絕對禁區、§1.3 十五分鐘檢查、§2 兩遍流程、§2.2 操作指引；細節查 `_src/審閱翻譯流程手冊_20261220.md`（第二遍）與 `_src/翻譯流程_20261223.md`（第一遍），不要猜。**
 
@@ -129,7 +129,7 @@ git status --short
 ```
 
 - 第 1 行應顯示八書列數（4609／2799／2118／4351／808／364／2601／243）並寫「定稿守門通過：8 本、0 錯」。
-- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；2027-01-02 v105 基準：`pages 146 (all html 151) anchors 134 pairs 30076 brbr 0 punct 0 search 30076 searchbad 0 errors 0 warns 14 v105`。
+- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；2027-01-02 v106 基準：`pages 146 (all html 151) anchors 134 pairs 30076 brbr 0 punct 0 search 30076 searchbad 0 errors 0 warns 14 v106`。
 - 第 3 行應以 `errors 0` 結束（五書科判稽核：`anchored`／`unresolved`／`inversion`／`dup` 全數 0 錯；WARN 為既有白名單遺留，見 §5 第 24 條）。
 - 第 4 行是尚未提交的修改清單：**不要 `git add -A` 整包提交**，先看懂再選擇性提交（§4）。
 - 任何一行報錯：先停手，保留完整錯誤訊息，回報交付者，不要自行改資料／改網頁硬湊通過。
@@ -185,7 +185,7 @@ python -X utf8 _src/apply_reply_all.py --reply <回覆檔> --book <book> --apply
 **情況 B：沒有新回覆，只想把現有定稿重新產出 PDF／網站**
 
 1. 只重出全部 PDF（一般版＋影印版，約 19 分鐘）：`python -X utf8 _src/build_all.py`。流程＝守門 → 更新 key→篇映射（map-only，不寫網頁）→ 六書／合編／影印版 Word/PDF → 影印版合訂 → 影印版 QA → 全量 QA；**預設完全不動 `docs/`、不重打包 ZIP**。
-2. 要連靜態網站一起重建（含打包 ZIP、離線版、下載頁，約 21 分鐘）：加 `--site`；要同步 Release 加 `--release`（隱含 `--site`）。只改網站不動定稿時，改用 §3.2 最小流程。
+2. 要連靜態網站一起重建：只改網站時用 `build_all.py --site-only`（不出 PDF／ZIP／離線版）；要連 ZIP／下載頁一起重建用 `--site`（**離線版不再處理**）；要同步 Release 加 `--release`（隱含 `--site`）。
 3. 若在 PDF 步驟失敗，多半是沒裝 LibreOffice：裝好後重跑即可，不是資料壞掉。
 4. 跑完看終端「全量 QA」是否 `ALL OK`；有重建網站時再跑 §1.3 的 `validate_site.py` 確認 errors 0（流程已內建）。
 
@@ -250,6 +250,7 @@ python -X utf8 _src/build_all.py --release  # 完整重建（同 --site）並同
 - 封面走 `EK.version_line()` 印建置時間＋定稿 commit，本冊目錄 `half=True` 左右均分、字級 14pt（尼鈔 15pt）。
 - 合訂本在 `白話對照本/影印版_合訂/`（`export_combined_books.py` 分別讀封面與內文 PDF 組裝），不在 `make_bundles.py` 的 ZIP 來源內。
 - **現況**：單欄 14 冊（戒疏 4、業疏 3、尼鈔 1、義鈔 1、合編 5）＋雙欄 12 冊（戒疏 3、業疏 2、尼鈔 1、義鈔 1、合編 5）＝**26 冊**，內文最厚 **397 頁**（雙欄戒疏第 001 冊，卷首＋第 1 篇不拆），另有 26 份單頁封面（共 52 DOCX＋52 PDF）。冊數會隨譯文長度微調，**以 `影印版_index.json` 為唯一依據**，目錄檔數須與 index 一致。
+- **合編科判目錄定案（2027-01-02）**：`COL_RATIO['hebian'] = (33, 67)`（三欄比 31:69／32:68／33:67 實測，33:67 最省頁）；內文前「本冊科判目錄」`FRONT_TOC_DEPTH = 4` 層，每層縮排 `FRONT_TOC_INDENT = 0.50cm`、頁碼以**固定右緣** `FRONT_TOC_TAB = 8.55cm`（封面 `COVER_TOC_TAB = 8.25cm`）右對齊，不可減 `left_indent`（Word tab stop 自儲存格左緣起算）；內文只嵌最後一層科名＋全形空白直接接原文。`--kepan-test --front-toc-depth 5|6 --test-tag <名>` 只寫 `白話對照本/影印版_測試*`，不碰正式影印版。33:67 下 4／5／6 層五冊合計 1843／1847／1852 頁，單冊最多 376／377／379 頁，皆未越 400。
 
 **分冊與版式規則**
 - `MAX_PAGES = 400`（內文上限，封面另為單頁檔）、`CAP_PAGES = 400`、`TARGET_PAGES = 360`。超 400 頁自動對半切再產，單篇內容超 400 頁報錯中止。
@@ -304,7 +305,7 @@ python -X utf8 _src/build_download_page.py
 ### 3.2 網站閱讀工具列與靜態資源（v93，2026-12-24）
 
 - 靜態資源以 `_src/` 為源：`site.css`→`docs/style.css`、`nav.js`、`search.js`、`ui.js`。`build_all.py --site`／`--site-only` 開頭會自動同步，並在網站鏈重建 `render_static.py`、`build_download_page.py` 以同步 `?v=` 版本；**只改網頁資源、不重出書時**跑 `--site-only` 即可。
-- 資源版本號在 `_src/site_assets.py` 的 `ASSET_VERSION`（現 `'93'`）。升版：改常數 → 同步資源到 `docs/` → 把 `docs/**/*.html` 內 `?v=<舊>` 與 `data-nav-version="<舊>"` 批次換新號 → 跑 `validate_site.py` → 重出離線包並同步 Release。**只改網站時不要重出 Word/PDF**。
+- 資源版本號在 `_src/site_assets.py` 的 `ASSET_VERSION`（現 `'106'`）。升版：改常數 → 跑 `build_all.py --site-only`（自動同步 `_src/site.css` 等資源與 `docs/**/*.html` 的 `?v=`／`data-nav-version`）→ 跑 `validate_site.py`。**只改網站時不要重出 Word/PDF；離線版不再處理（2027-01-02 定案），不重跑 `make_offline_site.py`／`make_single_file_site.py`，`qa_all_outputs.py` 加 `--no-bundles`**；既有離線檔維持原狀不刪除。
 - 頂欄 `.topbar` **必須維持單行**（使用者明確要求）；`.tb-readtools` 直屬 `.topbar`、`flex: 0 0 auto` 不壓縮，段別按鈕組 `.tb-labelseg` 以 `order:-1` 排最前。讓位階梯見 `site.css` 檔末（1420→1320→1220→1120→960→720）。
 - 正文標楷體 `DFKai-SB`；原文 `--fs-o: calc(var(--fs) * 1.06)`（約 19px）、白話 `--fs-t: var(--fs)`（18px），`--fs` 滑桿同步縮放兩者；圖表段保留 `NSimSun` 等寬維持框線對齊。
 - 並排預設 `38:62`；`ui.js` 自動欄寬上限 44%、`minPct` 讀原文 `fontSize`。欄寬百分比選單用 `--accent2`／`--surface-3`，勿改回未定義的 `--border`。
@@ -368,6 +369,7 @@ python -X utf8 _src/build_download_page.py
 22. **中斷 `build_all.py`** → 可能留下毀損的 DOCX（ZIP 不完整、`BadZipFile`），需重出該冊並跑 QA 才可交付。
 23. **`prune_stale` 單輪批次上限 50 檔** → 過時孤兒超過 50 時須再跑一次補清，否則 `make_bundles.py` 會把孤兒打進 ZIP。
 24. **科判 align 的 `ord` 與 `html_id` 都會過期**：`ord` 是「頁面第幾個 pair」的索引，重切段即整體漂移；manifest 的 `html_id` 是產材料當時的段號。**不要信任存檔值**：一律用 `site_kepan.normalize_row_ord()`（由頁面 pair id 重算）與 `reapply_kepan_reply.py::resolve_pair_id()`（以 `src_sha1` 對現行子段／連續子段拼接還原）；新引入的未錨定／單調倒退由 `audit_kepan.py --strict` 擋下，白名單（義鈔 35 筆 `LEGACY_UNANCHORED`、4 對 `LEGACY_INVERSIONS`）是既有遺留、只許減不許增；義鈔卷首尾綴 `○` 的是目錄列，不嵌正文、只以 `kp_outline_alias` 連到同名科分。
+25. **CBETA 排好的「層級」是原書排印樹，不是邏輯科判樹**：X0738 有 257 個科分各自重開／閉合頂層 `<ul>`、同列擠數科、尾綴 `○` 預告↔後文 `○` 展開重出；逐案手標搬移／孤兒只修表象。根治在載入時由科文自動還原：`site_kepan.derive_root_attachments()` 以核心相似度＋科分先後自動接回 9 個 `path==block, depth==0` 單科分塊（第 10 個 `x257 第三批文` 本是卷末批文，保留根橫幅），`split_label()` 的 `fen` 旗標把「篇第…分(N)」的動詞「分」移入子科數徽章，`data-depth`／`lv`／`--d` 統一上限 8；`strip_local()` 須連 `kp-drawer-backdrop` 一起清，重跑才不會 DUPID。前端 `VARMAP` 由 `VARIANTS`＋`VARIANTS_JS_EXTRA` 動態生成，不另手寫一份。
 
 ---
 
@@ -407,6 +409,7 @@ python -X utf8 _src/build_download_page.py
 | 戒疏業疏 KP 與人工判斷收尾 | 2027-01-02 | `_人工判斷材料_三份稽核_20270102/AA.txt` 31 案（A01–B18）核對已全部套用，`apply_aa_reply.py` 加冪等判準；`map_kepan_tree.py::cross_vol_specs` 增列 X0713／X0727 非單調分支（業疏 `y01/1`–`y01/3` 所被事／弘法人／設法所、`y01/0/2` 批記；戒疏 `j01` 略教七佛偈 → p012），並由 `collapse_rescue(..., cross_exceptions)` 僅對合法跨卷子樹放寬窗口，堵塞「卷一 64 科傾倒進第 2 篇」與 150 科塌陷（業疏殘餘塌陷 3→1、錨點 4008→4135；戒疏 7→1、錨點 5690→5777）；`site_kepan.py` 補 18 案 X0727 科名／標數顯示校字與校勘註、`闕` 不再誤併為 `缺`（根治「院有闕缺→缺缺」）、`分分` 殘字、重複「原書排科」註、`.kp-head` 加 `role="heading" aria-level`（lv1/lv2 對應 h3/h4 語意與既有 id 錨點）；離線包與 manifest 同步 | 8 書 0 錯、errors 0、QA ALL OK |
 | 行事鈔 KP 根源修復 | 2027-01-02 | 新增 `_src/fix_xingshichao_kepan.py` 並掛入 `extract_kepan_x0738.py`：X0738 三處多科同列造成的父子誤掛（自恣「三若下僧數具缺」、二衣「二十下釋」四科、「七四藥」二子科）同步修復樹與對位（11 路徑重映射、_aid 不變、冪等）；`site_kepan.py` 不嵌入 116 個尾綴 `○` 預告／懸科（根治 29 處劈開鈔記、跨篇傾倒，正文 7485→7369 科，URL 別名保總表有效）、`ORD_CORE` 否定前行排除「十誦／十住／十輪／十方／十戒／十三僧殘／十五出界／六聚／三下」並保留「第○門」的「第」；13 處 X0738 子科數不符／漏標以 `KP_TITLE_CORRIGES`＋校勘註顯示校正，更正「初遮性往分」誤判並補 18 案底本疑似訛字註、`#kp-notes` 回連；`applyFilter()` 篇名命中展開全篇、`data-cbeta` 按鈕正名「對照錨點」、`.kp-var`／`search.js` 異體字表擴充；資源 v104 | 8 書 0 錯、errors 0、QA ALL OK |
 | 科判解析／對位／閱讀體驗根治（P0–P2） | 2027-01-02 | **P0**：`site_kepan.normalize_row_ord()` 以頁面 pair id 重算 `ord`（三鈔 align 舊 `ord` 漂移 185／2716 列根治，`--fix-ord` 寫回）；`reapply_kepan_reply.py::resolve_pair_id()` 以 `src_sha1`（含連續子段拼接）還原舊 manifest 段號，義鈔 736 筆回覆套回（搬移 447、退回 35、15 筆 `○` 目錄列改錨同名科分）；單調不變量改 pair 級；新增 `audit_kepan.py --strict`（五書稽核，白名單 `LEGACY_UNANCHORED` 35／`LEGACY_INVERSIONS` 4）並掛入 `build_all.py`；**P1**：`.kp-group` flex 單行合併「祖先 › 葉」、lv5–lv8 層級樣式（不靠深縮排）、建置期角色 `kp-role-mark`／`kp-role-qa`、精簡模式只留最深實質科；**P2**：麵包屑逐段可點／超 5 段省略「… ›」／hide 模式提示鈕、抽屜改巢狀可摺疊樹＋scroll-spy＋統一 `jumpTo`＋Esc／背景關閉＋焦點管理、`☰` 改 inline SVG、`kp-total-link`／`kp-copy-link`、`kp_mode` 提前至 `<head>` 消 FOUC、`kp-guide` 圖例、`role`／`aria` 修正；`validate_site.py` `SIZE_FAIL` 2.5→3.0MB（`jieshu/p008.html` 2.51MB）；資源 v105 | 8 書 0 錯、errors 0、稽核 0 錯 |
+| 行事鈔 KP 邏輯樹自動還原＋影印版目錄 | 2027-01-02 | 認清 CBETA 排印樹 ≠ 邏輯樹，改由載入期自動還原：`site_kepan.derive_root_attachments()` 配對「尾綴 ○ 預告 ↔ 展開」自動接回 9 個單科分塊（`x257 第三批文` 為卷末批文不接）；`data-depth`／`lv`／`--d` 全站 1–8 一致；`split_label()` `fen` 旗標把「篇第…分(N)」懸空「分」移入「分2科」徽章；`strip_local()` 補清 `kp-drawer-backdrop` 消 34 筆 DUPID；`#kp-notes` 標未對應單一科文之 `[A8-3]` 並說明 `[A8-1][A6-2][A7-2][A8-2]` 原典未列定義；卷別「13 篇／7 篇」改「分頁」口徑；指南「↳ 續前」註「部分典籍適用」；`VARMAP` 由 `VARIANTS` 動態生成；影印版 `COL_RATIO['hebian']=(33,67)` 定案、內文前 4 層科判目錄縮排＋固定右緣頁碼對齊、內文只嵌末層科名同段接原文、封面超量改「每篇截斷＋……」保留階層；資源 v106 | 8 書 0 錯、errors 0、稽核 0 錯；33:67 下 4／5／6 層 1843／1847／1852 頁，最多 376／377／379 頁 |
 
 ---
 

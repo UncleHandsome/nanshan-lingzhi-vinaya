@@ -92,9 +92,10 @@ PAGE_W_CM, PAGE_H_CM = 21.0, 29.7
 MARGIN_T_CM, MARGIN_B_CM, MARGIN_IN_CM, MARGIN_OUT_CM, HDR_FTR_CM = 0.8, 0.5, 1.5, 0.8, 0.5
 
 # 雙欄「原文欄：白話欄」寬度比（總寬由邊距推導：21.0-1.5-0.8=18.7cm）
-# 2026-12-26 以第001冊逐整數實測最少頁：合編 31:69、戒疏 38:62、業疏 38:62；
-# 尼鈔／義鈔未實測，維持 40:60。
-COL_RATIO = {'yeshu': (38, 62), 'jieshu': (38, 62), 'hebian': (31, 69)}
+# 2026-12-26 以第001冊逐整數實測最少頁：合編原為 31:69；
+# 2027-01-02 科判目錄版三版平行實測（31:69／32:68／33:67），33:67 原文欄較寬、
+# 同段科名＋原文少折行，總頁數最少（1859→1843，單冊最多 379→376），使用者定案採用 33:67。
+COL_RATIO = {'yeshu': (38, 62), 'jieshu': (38, 62), 'hebian': (33, 67)}
 COL_TOTAL_CM = round(PAGE_W_CM - MARGIN_IN_CM - MARGIN_OUT_CM, 2)
 _col_local = threading.local()
 
@@ -164,8 +165,13 @@ def kepan_booklet_rows(bunits, by_coord):
     return out
 
 
-FRONT_TOC_DEPTH = 4   # 內文前「本冊科判目錄」最多列第 4 層
+FRONT_TOC_DEPTH = 4   # 內文前「本冊科判目錄」最多列第 4 層（可由 --front-toc-depth 覆寫）
 COVER_TOC_DEPTH = 2   # 封面目錄最多列第 2 層科判（加篇共 3 階縮排）
+# 縮排與頁碼對齊（2027-01-02）：tab stop 在 Word 中是從儲存格左緣起算的絕對位置，
+# 不可減去 left_indent（會讓深層頁碼往左偏、不齊右緣）。固定右緣定位點即可全層對齊。
+FRONT_TOC_INDENT = 0.50   # 內文前目錄每層縮排 cm（4 層最深 2.0 cm，欄寬 9.0 cm）
+FRONT_TOC_TAB = 8.55      # 內文前目錄右對齊定位點（9.0 − 0.19 內邊距 − 0.26 餘量）
+COVER_TOC_TAB = 8.25      # 封面目錄右對齊定位點（8.7 − 0.19 內邊距 − 0.26 餘量）
 
 
 def kp_depth(r):
@@ -204,8 +210,8 @@ def build_front_kepan_toc(doc, kp, pages):
                 pf.space_after = Pt(0)
                 pf.line_spacing = Pt(10.5)
                 d = kp_depth(r)
-                pf.left_indent = Cm(min(d, FRONT_TOC_DEPTH) * 0.28)
-                pf.tab_stops.add_tab_stop(Cm(8.7 - pf.left_indent.cm),
+                pf.left_indent = Cm(min(max(d, 1), FRONT_TOC_DEPTH) * FRONT_TOC_INDENT)
+                pf.tab_stops.add_tab_stop(Cm(FRONT_TOC_TAB),
                                           WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
                 add_text(p, r['t'], 8.5, d <= 2, INK)
                 gi = ri * PER_COL * 2 + (0 if ci == 0 else mid) + j
@@ -248,9 +254,9 @@ def add_cover_toc(doc, entries, pages):
             pf.space_after = Pt(0)
             pf.line_spacing = Pt(11)
             # level 0＝篇；1、2＝科判層級。用真實縮排＋字級／粗細區分，不用全形空白充數
-            indent = Cm(0 if level == 0 else 0.32 + 0.36 * (level - 1))
+            indent = Cm(0 if level == 0 else 0.50 + 0.45 * (level - 1))
             pf.left_indent = indent
-            pf.tab_stops.add_tab_stop(Cm(8.4 - indent.cm),
+            pf.tab_stops.add_tab_stop(Cm(COVER_TOC_TAB),
                                       WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
             add_text(p, text, 9.5 if level == 0 else (8.5 if level == 1 else 8.2),
                      level <= 1, INK if level <= 1 else GREY)
@@ -1224,7 +1230,7 @@ def collect_vols(book):
 
 
 def main():
-    global TEST_ROOT, KEPAN_TEST, KEPAN_NO_SPLIT, LEFT_RATIO_ADD
+    global TEST_ROOT, KEPAN_TEST, KEPAN_NO_SPLIT, LEFT_RATIO_ADD, FRONT_TOC_DEPTH
     ap = argparse.ArgumentParser()
     ap.add_argument('--book', default='', help='只處理指定 book slug（寫入測試版）')
     ap.add_argument('--vol', default='', help='只處理指定卷（寫入測試版）')
@@ -1236,12 +1242,16 @@ def main():
                     help='行事鈔科判目錄測試（封面科判兩層／內文前雙欄全科判目錄／逐科嵌原文前）')
     ap.add_argument('--no-split', action='store_true', help='超過 400 頁不拆冊（僅警示）')
     ap.add_argument('--left-ratio', type=int, default=0,
-                    help='測試：合編原文欄比例 +N（31:69 → 32:68 → 33:67）')
+                    help='測試：合編原文欄比例 +N（現行基準 33:67，−1 為 32:68、−2 為 31:69）')
     ap.add_argument('--test-tag', default='', help='測試輸出子目錄後綴（避免多組互相覆蓋）')
+    ap.add_argument('--front-toc-depth', type=int, default=0,
+                    help='測試：內文前科判目錄層數（預設 4，可試 5／6 層）')
     a = ap.parse_args()
     KEPAN_TEST = a.kepan_test
     KEPAN_NO_SPLIT = a.no_split
     LEFT_RATIO_ADD = a.left_ratio
+    if a.front_toc_depth > 0:
+        FRONT_TOC_DEPTH = a.front_toc_depth
     test = (bool(a.book or a.vol or a.layout or a.edition or a.kepan_test)
             and not a.official)
     if test:

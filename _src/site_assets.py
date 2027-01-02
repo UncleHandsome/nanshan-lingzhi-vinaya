@@ -17,7 +17,7 @@ import json
 import os
 import re
 
-ASSET_VERSION = '105'
+ASSET_VERSION = '106'
 
 # 全站書目中樞（單一資料源）：_src/books.json。
 # nav.json、nav.js、下載頁、搜尋索引、首頁與 validate_site.py 一律由這裡推導，

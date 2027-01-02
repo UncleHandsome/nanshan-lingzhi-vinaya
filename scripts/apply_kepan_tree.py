@@ -57,10 +57,10 @@ VARIANTS = {'佗': '他', '祗': '祇', '𣑽': '梵', '它': '他',
             '\U0002f835': '灰', '虗': '虛', '罸': '罰', '徃': '往', '煑': '煮',
             '羮': '羹', '䑛': '舐', '筭': '算', '輙': '輒', '婬': '淫',
             '緜': '綿', '呪': '咒', '竪': '豎', '歛': '斂',
-            '巳': '己', '覔': '覓', '悞': '誤', '𨳝': '閏',
+            '巳': '已', '覔': '覓', '悞': '誤', '𨳝': '閏',
             '汙': '污', '徧': '遍', '䖍': '虔', '閙': '鬧',
             '㭊': '析', '牓': '榜', '准': '準', '艸': '草', '蚕': '蠶',
-            '牀': '床', '鉢': '缽', '闘': '鬥', '𩰖': '鬥', '咀': '詛'}
+            '牀': '床', '闘': '鬥', '𩰖': '鬥', '咀': '詛'}
 
 
 def read(p):
@@ -241,7 +241,14 @@ def page_script():
   var crumb=document.getElementById('kp-breadcrumb');
   var blocks=[].slice.call(box.querySelectorAll('.kp-block'));
   var VARMAP=__VARMAP__;
-  function normVar(s){ return (s||'').replace(/[__VARCHARS__]/gu,function(c){return VARMAP[c]||c;}); }
+  function normVar(s){
+    s=(s||'').replace(/[__VARCHARS__]/gu,function(c){return VARMAP[c]||c;});
+    for(var i=0;i<8;i++){
+      var t=s.replace(/[__VARCHARS__]/gu,function(c){return VARMAP[c]||c;});
+      if(t===s) break; s=t;
+    }
+    return s;
+  }
   var HASH_RE=/^#(kp-|tn-|chap-|vol-|vtoc-|n\\d+$|x\\d+$|k\\d+$|y\\d+$|j\\d+$)/;
   var chaps=[].slice.call(box.querySelectorAll('details.kp-chap-group'));
   var vols=[].slice.call(box.querySelectorAll('.kp-vol-group'));
@@ -652,6 +659,7 @@ def main():
     collations = []
     stems_by_root = {}
     first_nid_by_root_stem = {}
+    stem_first_nid = {}
 
     def idx_walk(nd, root_id, anc, labels, ids):
         nonlocal seq
@@ -677,6 +685,7 @@ def main():
             by_page.setdefault(st, {}).setdefault(pid, []).append(nd)
             stems_by_root.setdefault(root_id, []).append(st)
             first_nid_by_root_stem.setdefault((root_id, st), nid)
+            stem_first_nid.setdefault(st, nid)
         for ch in nd.get('c', ()):
             idx_walk(ch, root_id, anc + [nd], chain_l, chain_i)
 
@@ -807,7 +816,7 @@ def main():
             baid = first_anchor.get(st0, '')
             bu = ('%s.html#%s' % (st0, baid)) if baid else (st0 + '.html')
             lab = esc(e['label'])
-            target_u = '#chap-%s' % st0 if croots else '#kp-tree'
+            target_u = ('#%s' % stem_first_nid[st0]) if st0 in stem_first_nid else '#kp-tree'
             toc_lis.append('<li><a href="%s">%s</a><span class="kp-tm">%s 科</span>'
                            '<a class="kp-ch" href="%s">正文 ↗</a></li>'
                            % (target_u, lab, fmt(stem_count.get(st0, 0)), bu))

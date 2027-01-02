@@ -95,7 +95,8 @@ def gen_split():
                       '- 切點起首原字：%s' % info.get('before', '') if kind == 'split' else '- unsure 原因：%s' % info.get('reason', '')]
             if row is not None:
                 seg = (row.get('segments') or [])[si]
-                lines += ['', '【原文（本 segment 全文）】', seg.get('source', ''), '',
+                lines += ['', '【句讀原文（本 segment 全文）】', seg.get('display_source') or seg.get('source', ''), '',
+                          '【底本原字（本 segment 全文）】', seg.get('source', ''), '',
                           '【白話（本 segment 全文）】', seg.get('translation', '') or '（空白）', '']
             else:
                 lines += ['', '⚠ 找不到對應定稿 segment', '']
@@ -178,7 +179,8 @@ def gen_crossvol():
             lines += ['- 對應起點 at：%s' % (at or '（無）')]
             if row is not None:
                 seg = (row.get('segments') or [])[si]
-                lines += ['', '【原文（本 segment 全文）】', seg.get('source', ''), '',
+                lines += ['', '【句讀原文（本 segment 全文）】', seg.get('display_source') or seg.get('source', ''), '',
+                          '【底本原字（本 segment 全文）】', seg.get('source', ''), '',
                           '【白話（本 segment 全文）】', seg.get('translation', '') or '（空白）', '']
             else:
                 lines += ['', '⚠ 找不到對應定稿 segment', '']

@@ -96,6 +96,8 @@ def main():
             kind, val = 'unsure', at[len('unsure:'):].strip().strip('"')
             if not val:
                 errs.append('unsure 空白：%s' % path); continue
+        elif at == 'omit':
+            kind, val = 'omit', ''
         elif at:
             if '#' not in at:
                 errs.append('at 格式須為 pNNN#pair_id：%s %r' % (path, at)); continue

@@ -108,18 +108,20 @@ def gen_crossvol():
     out = []
     for book, out_dir in (('yeshu', 'yeshu'), ('jieshu', 'jieshu')):
         tree = load(os.path.join(DING, book + '_kepan_tree.json'))
+        idx = pair_index(book)
         roots = tree['roots']
         vol_of_root = {r['id']: '卷' + CN[int(r['id'][1:]) - 1]
                        for r in roots if re.match(r'^[yj]\d+$', r['id'])}
         stem_vol = {e['stem']: major_vol(e.get('vols'))
                     for e in pvm.get(out_dir, []) if major_vol(e.get('vols'))}
-        lines = ['# %s 跨卷子樹判讀材料' % book, '',
-                 '列出卷根下 at 全落於另一卷的子樹。含「尾 ○ 懸科存根」者可能忠實反映原典嵌套，',
-                 '不必移動；請逐案裁定「移至〈卷〉」或「保留（原典懸科）」。', '',
+        lines = ['# %s 跨卷子樹判讀材料（只列最大子樹，附原文／白話）' % book, '',
+                 '每案附起點在定稿的原文與白話全文、子樹科名樣例、分頁分佈。',
+                 '含「尾 ○ 懸科存根」者可能忠實反映原典嵌套，不必移動。',
+                 '請逐案裁定「移至〈卷根〉」或「保留（原典懸科）」。', '',
                  '裁定格式（一案一行，Tab 分隔）：',
                  '  案號<TAB>移至 y03 / y04 / …',
                  '  案號<TAB>保留（理由）', '']
-        ci = 0
+        cands = []
         for root in roots:
             rv = vol_of_root.get(root['id'])
             if not rv:
@@ -127,27 +129,59 @@ def gen_crossvol():
             for parent, nd in walk(root, root['id']):
                 if parent is None:
                     continue
-                stems = set()
-                cnt = [0]
+                stems, names, first_at = set(), [], ''
                 def sub(x):
-                    cnt[0] += 1
+                    nonlocal first_at
+                    names.append(x['t'])
                     at = x.get('at') or ''
                     if '#' in at:
                         st = at.split('#', 1)[0]
                         if st in stem_vol:
                             stems.add(st)
+                        if not first_at:
+                            first_at = at
                     for ch in x.get('c', ()):
                         sub(ch)
                 sub(nd)
                 vols = {stem_vol[st] for st in stems}
                 if len(vols) == 1 and next(iter(vols)) != rv:
-                    ci += 1
-                    cid = '%s-CV%03d' % (book.upper(), ci)
-                    tv = next(iter(vols))
-                    lines += ['## %s　%s' % (cid, nd['t']), '',
-                              '- 現屬卷根：%s（%s）' % (root['id'], rv),
-                              '- at 所屬卷：%s（分頁：%s）' % (tv, '、'.join(sorted(stems))),
-                              '- 子樹科數：%d；尾綴 ○：%s' % (cnt[0], '是' if nd['t'].rstrip().endswith('○') else '否'), '']
+                    cands.append({'root': root, 'nd': nd, 'rv': rv, 'tv': next(iter(vols)),
+                                  'stems': stems, 'names': names, 'first_at': first_at})
+        # 只保留最大跨卷子樹（其祖先已同屬跨卷者不另列）
+        desc_of = {}
+        for c in cands:
+            ids = set()
+            def collect(x):
+                ids.add(id(x))
+                for ch in x.get('c', ()):
+                    collect(ch)
+            collect(c['nd'])
+            desc_of[id(c)] = ids
+        maximal = [c for c in cands
+                   if not any(c['nd'] is not o['nd'] and id(c['nd']) in desc_of[id(o)]
+                              for o in cands)]
+        ci = 0
+        for c in maximal:
+            ci += 1
+            nd, tv = c['nd'], c['tv']
+            cid = '%s-CV%03d' % (book.upper(), ci)
+            names = c['names']
+            sample = names[:5] + (['…（共 %d 科）' % len(names)] + names[-3:] if len(names) > 8 else names[5:])
+            lines += ['## %s　%s' % (cid, nd['t']), '',
+                      '- 現屬卷根：%s（%s）' % (c['root']['id'], c['rv']),
+                      '- at 所屬卷：%s（分頁：%s）' % (tv, '、'.join(sorted(c['stems']))),
+                      '- 子樹科數：%d；尾綴 ○：%s' % (len(names), '是' if nd['t'].rstrip().endswith('○') else '否'),
+                      '- 子樹科名樣例：%s' % '｜'.join(sample)]
+            at = c['first_at']
+            pid = at.split('#', 1)[1] if '#' in at else ''
+            row, si = idx.get(pid, (None, None))
+            lines += ['- 對應起點 at：%s' % (at or '（無）')]
+            if row is not None:
+                seg = (row.get('segments') or [])[si]
+                lines += ['', '【原文（本 segment 全文）】', seg.get('source', ''), '',
+                          '【白話（本 segment 全文）】', seg.get('translation', '') or '（空白）', '']
+            else:
+                lines += ['', '⚠ 找不到對應定稿 segment', '']
         out.append((book + '_crossvol', lines))
     return out
 

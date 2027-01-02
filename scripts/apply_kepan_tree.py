@@ -1057,7 +1057,9 @@ def main():
         verb = '標示於對應疏文之前' if cfg.get('native') else '逐科對位嵌入正文'
         note = '%s科名依%s%s；<a href="kepan.html">查看科判總表 →</a></p>' % (KP_ENTRY, esc(cfg['source']), verb)
         main = main[:k2] + note + main[k2:]
-        main += body_tools_html(drawer_entries, is_paren_cue=is_paren_cue)
+        # 工具列（科判顯示方式／科判樹抽屜／麵包屑）放 <main> 開頭，sticky 才能全頁貼頂，
+        # 帶 #錨點直接跳入中段時也隨時可見、可點（不再因排在 main 末尾而「打不開」）。
+        main = main[:k2 + len(note)] + body_tools_html(drawer_entries, is_paren_cue=is_paren_cue) + main[k2 + len(note):]
         out_html = t[:i0 + len(MAIN_OPEN)] + main + t[i1:]
         out_html = out_html.replace('</body>', body_page_script() + '\n</body>')
         write(p, out_html)

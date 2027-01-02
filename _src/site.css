@@ -2370,14 +2370,14 @@ body.page-search .tb-searchbtn { display: inline-flex !important; }
 .kp-group > .kp-head + .kp-head::before {
   content: '›'; color: var(--fg2); opacity: .5; font-size: .9em; margin-right: .05rem;
 }
-.kp-group > .kp-head:not(:last-child) { font-size: .84em; font-weight: 500; opacity: .86; }
+.kp-group > .kp-head:not(:last-child) { font-size: .92em; font-weight: 500; opacity: .95; }
 .kp-group > .kp-head:not(:last-child) .kp-count,
 .kp-group > .kp-head:not(:last-child) .kp-ruwen { display: none; }
 .kp-group > .kp-head.lv2 { border-top: 0; margin-top: 0; padding-top: 0; }
-/* 科判顯示模式：精簡（只留最深實質科）／完整／隱藏 */
-.kp-mode-simple .kp-group .kp-head:not(:last-child),
+/* 科判顯示模式：精簡（極簡樹全為 kp-head，只隱結構過渡／問答／祖先橫幅，保留全部實質科名）／完整／隱藏 */
 .kp-mode-simple .kp-group .kp-head.kp-role-mark,
-.kp-mode-simple .kp-group .kp-head.kp-role-qa { display: none; }
+.kp-mode-simple .kp-group .kp-head.kp-role-qa,
+.kp-mode-simple .kp-group .kp-head.kp-struct { display: none; }
 .kp-mode-simple .kp-group > .kp-head::before { display: none; }
 .kp-mode-hide .kp-group, .kp-mode-hide .kp-inline { display: none; }
 .kp-head[id], .kp-inline[id] { scroll-margin-top: calc(var(--kp-bar-h, 0px) + 2px); }

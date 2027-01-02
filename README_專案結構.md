@@ -45,7 +45,7 @@
 
 ## 目前狀態（2027-01-02）
 
-- 全站驗收：`pages 146 (all html 151)`、`anchors 134`、`pairs 30076`、`search 30076`、`errors 0`、`warns 14`（SIZE 警告）、資源 v106；定稿守門八書 0 錯；`audit_kepan.py --strict` 五書 `errors 0`。
+- 全站驗收：`pages 146 (all html 151)`、`anchors 134`、`pairs 30076`、`search 30076`、`errors 0`、`warns 14`（SIZE 警告）、資源 v107；定稿守門八書 0 錯；`audit_kepan.py --strict` 五書 `errors 0`。
 - 五書科判：`定稿/<book>_kepan.json`（義鈔 X0746／尼鈔 X0723／業疏 X0727／戒疏 X0713／行事鈔 X0738 的 CBETA 嵌套科判樹）＋`定稿/<book>_kepan_align.json`（義鈔／尼鈔／行事鈔錨點對位；業疏 2663、戒疏 3695 由底本 X0728／X0714 的 `[科NN]` 錨點直接抽取正文落點）＋業疏／戒疏 `定稿/<book>_kepan_tree_align.json`（科判樹與排科落點的卷內單調對齊）。`docs/<book>/kepan.html`（行事鈔在 `docs/hebian/kepan.html`）為真實嵌套樹狀總表；各篇對照正文逐科插入 `.kp-head`（同組祖先與葉合併單行、lv5–lv8 逐級降字級、精簡／隱藏模式），首頁書卡與側欄均有科判入口。align 的 `ord` 於載入時一律由頁面 pair id 重算，寫回用 `site_kepan.py --fix-ord`。
 - 影印版：26 冊（單欄 14＋雙欄 12），內文最多 397 頁；`qa_photocopy.py` ALL OK。
 - 最新 Release：`books-20261220-67cda1b`（manifest 123 檔）；main 最新 commit 以 `git log` 為準。

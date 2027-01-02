@@ -1,6 +1,6 @@
 # AGENTS.md — 南山律典白話專案：維護者手冊
 
-最後更新：2027-01-02（行事鈔 KP 邏輯樹自動還原＋影印版科判目錄 33:67 定案，v106；三鈔科判人工對位收斂：`定稿/<book>_kepan_align.json` 為唯一權威，build 直接讀取、不重跑 DP、不用 lock；離線版不再處理；基準 30076）
+最後更新：2027-01-02（四書科判前端／校注／樹結構根治，v107；三鈔科判人工對位收斂：`定稿/<book>_kepan_align.json` 為唯一權威，build 直接讀取、不重跑 DP、不用 lock；離線版不再處理；基準 30076）
 對象：接手維護的人與 AGENT（不假設你是本專案專家）。
 **第一次接手先看 §0.6 絕對禁區、§1.3 十五分鐘檢查、§2 兩遍流程、§2.2 操作指引；細節查 `_src/審閱翻譯流程手冊_20261220.md`（第二遍）與 `_src/翻譯流程_20261223.md`（第一遍），不要猜。**
 
@@ -78,7 +78,7 @@ validate_site.py errors 0
 | 路徑 | 作用 | 版控 |
 |:--|:--|:--:|
 | `定稿/*.jsonl` | 八書定稿，唯一資料來源 | 追蹤 |
-| `_src/` | 現行管線（63 支 py，全部在執行鏈上）＋2 份流程手冊＋5 份 REPORT／規劃紀錄＋4 個網站靜態資源＋`appendix_body.html`＋`books.json`、`hb_align.json`，共 77 檔；分組清單見 `README_專案結構.md` | 追蹤 |
+| `_src/` | 現行管線（67 支 py，全部在執行鏈上）＋2 份流程手冊＋5 份 REPORT／規劃紀錄＋4 個網站靜態資源＋`appendix_body.html`＋`books.json`、`hb_align.json`，共 81 檔；分組清單見 `README_專案結構.md` | 追蹤 |
 | `docs/` | 網站輸出（產生器產出，禁手改） | 追蹤 |
 | `白話對照本/` | Word／PDF 成品（一般版 4 目錄＋黑白影印版 4 目錄＋`影印版_合訂/`） | 追蹤 |
 | `TXT/` | CBETA 原始純文字（5 個大檔＋`資持記/` 17 檔，查證用） | 忽略* |
@@ -129,7 +129,7 @@ git status --short
 ```
 
 - 第 1 行應顯示八書列數（4609／2799／2118／4351／808／364／2601／243）並寫「定稿守門通過：8 本、0 錯」。
-- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；2027-01-02 v106 基準：`pages 146 (all html 151) anchors 134 pairs 30076 brbr 0 punct 0 search 30076 searchbad 0 errors 0 warns 14 v106`。
+- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；2027-01-02 v107 基準：`pages 146 (all html 151) anchors 134 pairs 30076 brbr 0 punct 0 search 30076 searchbad 0 errors 0 warns 14 v107`。
 - 第 3 行應以 `errors 0` 結束（五書科判稽核：`anchored`／`unresolved`／`inversion`／`dup` 全數 0 錯；WARN 為既有白名單遺留，見 §5 第 24 條）。
 - 第 4 行是尚未提交的修改清單：**不要 `git add -A` 整包提交**，先看懂再選擇性提交（§4）。
 - 任何一行報錯：先停手，保留完整錯誤訊息，回報交付者，不要自行改資料／改網頁硬湊通過。
@@ -410,6 +410,8 @@ python -X utf8 _src/build_download_page.py
 | 行事鈔 KP 根源修復 | 2027-01-02 | 新增 `_src/fix_xingshichao_kepan.py` 並掛入 `extract_kepan_x0738.py`：X0738 三處多科同列造成的父子誤掛（自恣「三若下僧數具缺」、二衣「二十下釋」四科、「七四藥」二子科）同步修復樹與對位（11 路徑重映射、_aid 不變、冪等）；`site_kepan.py` 不嵌入 116 個尾綴 `○` 預告／懸科（根治 29 處劈開鈔記、跨篇傾倒，正文 7485→7369 科，URL 別名保總表有效）、`ORD_CORE` 否定前行排除「十誦／十住／十輪／十方／十戒／十三僧殘／十五出界／六聚／三下」並保留「第○門」的「第」；13 處 X0738 子科數不符／漏標以 `KP_TITLE_CORRIGES`＋校勘註顯示校正，更正「初遮性往分」誤判並補 18 案底本疑似訛字註、`#kp-notes` 回連；`applyFilter()` 篇名命中展開全篇、`data-cbeta` 按鈕正名「對照錨點」、`.kp-var`／`search.js` 異體字表擴充；資源 v104 | 8 書 0 錯、errors 0、QA ALL OK |
 | 科判解析／對位／閱讀體驗根治（P0–P2） | 2027-01-02 | **P0**：`site_kepan.normalize_row_ord()` 以頁面 pair id 重算 `ord`（三鈔 align 舊 `ord` 漂移 185／2716 列根治，`--fix-ord` 寫回）；`reapply_kepan_reply.py::resolve_pair_id()` 以 `src_sha1`（含連續子段拼接）還原舊 manifest 段號，義鈔 736 筆回覆套回（搬移 447、退回 35、15 筆 `○` 目錄列改錨同名科分）；單調不變量改 pair 級；新增 `audit_kepan.py --strict`（五書稽核，白名單 `LEGACY_UNANCHORED` 35／`LEGACY_INVERSIONS` 4）並掛入 `build_all.py`；**P1**：`.kp-group` flex 單行合併「祖先 › 葉」、lv5–lv8 層級樣式（不靠深縮排）、建置期角色 `kp-role-mark`／`kp-role-qa`、精簡模式只留最深實質科；**P2**：麵包屑逐段可點／超 5 段省略「… ›」／hide 模式提示鈕、抽屜改巢狀可摺疊樹＋scroll-spy＋統一 `jumpTo`＋Esc／背景關閉＋焦點管理、`☰` 改 inline SVG、`kp-total-link`／`kp-copy-link`、`kp_mode` 提前至 `<head>` 消 FOUC、`kp-guide` 圖例、`role`／`aria` 修正；`validate_site.py` `SIZE_FAIL` 2.5→3.0MB（`jieshu/p008.html` 2.51MB）；資源 v105 | 8 書 0 錯、errors 0、稽核 0 錯 |
 | 行事鈔 KP 邏輯樹自動還原＋影印版目錄 | 2027-01-02 | 認清 CBETA 排印樹 ≠ 邏輯樹，改由載入期自動還原：`site_kepan.derive_root_attachments()` 配對「尾綴 ○ 預告 ↔ 展開」自動接回 9 個單科分塊（`x257 第三批文` 為卷末批文不接）；`data-depth`／`lv`／`--d` 全站 1–8 一致；`split_label()` `fen` 旗標把「篇第…分(N)」懸空「分」移入「分2科」徽章；`strip_local()` 補清 `kp-drawer-backdrop` 消 34 筆 DUPID；`#kp-notes` 標未對應單一科文之 `[A8-3]` 並說明 `[A8-1][A6-2][A7-2][A8-2]` 原典未列定義；卷別「13 篇／7 篇」改「分頁」口徑；指南「↳ 續前」註「部分典籍適用」；`VARMAP` 由 `VARIANTS` 動態生成；影印版 `COL_RATIO['hebian']=(33,67)` 定案、內文前 4 層科判目錄縮排＋固定右緣頁碼對齊、內文只嵌末層科名同段接原文、封面超量改「每篇截斷＋……」保留階層；資源 v106 | 8 書 0 錯、errors 0、稽核 0 錯；33:67 下 4／5／6 層 1843／1847／1852 頁，最多 376／377／379 頁 |
+
+| 四書科判前端／校注／樹結構根治 | 2027-01-02 | 五書共通：`data-dl` 改輸出真實邏輯深度（`--dl` 僅視覺上限 8）、新增 `buildAncestors()` 由抽屜樹重建麵包屑、`updateCrumb()` 不再猜 `.kp-group`、`QA_TITLE_RE` 補「以難／轉難」且只標葉科、`collapseAll()` 死碼清除、`\u2f835` 修為 `\U0002f835` 並以 `/gu` 動態生成 VARMAP 根除 `⾃5` 壞鍵；新增 `attach_kepan_notes.py` 由 CBETA HTML 抽 32 條校注錨點（jieshu 7／yeshu 10／nicao 11／yichao 4 全數定位回連）與 `fix_kepan_tree_structure.py`（戒疏三處層級錯掛＋空節點 tn-3273，同步重算 kepan.json／tree_align／notes）、`fix_kepan_align_points.py`（戒疏結章門跨篇、尼鈔 kp-nicao-26 地持錯劃）；`_jieshu_vol()` 修 X39/X40 冊界、`chap_tree_by_root` 修 vtoc-4 第10篇卷別誤連；補錄 X0713／X0727 底本疑似訛誤校勘註 26 條；v107 三大守門 0 錯 | 本版手冊 |
 
 ---
 

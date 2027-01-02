@@ -2405,6 +2405,7 @@ body.page-search .tb-searchbtn { display: inline-flex !important; }
 /* 抽屜改巢狀樹（JS 依 data-dl 重建）：子層以縮排＋細虛線呈現，母科可摺疊 */
 .kp-drawer-list li.has-ch { padding-left: .15rem; }
 .kp-drawer-list li.has-ch > a { display: inline-flex; vertical-align: middle; }
+.kp-drawer-list ul.kp-sub ul.kp-sub ul.kp-sub ul.kp-sub ul.kp-sub ul.kp-sub { padding-left: .45rem; }
 .kp-drawer-list ul.kp-sub { list-style: none; margin: .1rem 0 0; padding-left: .9rem;
   border-left: 1px dotted var(--line); }
 .kp-drawer-list ul.kp-sub[hidden] { display: none; }

@@ -11,6 +11,8 @@
   var statusEl = document.getElementById('searchstatus');
   var errorEl = document.getElementById('searcherror');
   var bookFilter = document.getElementById('bookfilter');
+  var fieldFilter = document.getElementById('fieldfilter');
+  var labelFilter = document.getElementById('labelfilter');
   var navTree = document.getElementById('navtree');
   var BOOKS = window.SEARCH_BOOKS || [];
   var loaded = {};
@@ -23,23 +25,45 @@
   var timer = null;
   var navVersion = navTree ? (navTree.getAttribute('data-nav-version') || '11') : '11';
 
-  // 比對／計分用的異體字歸一（不改變顯示文字）：佛典常見異體混用不應漏檢
+  // 比對／計分用的異體字與簡繁歸一（不改變顯示文字）：佛典常見異體混用不應漏檢
   var VAR_GROUPS = [['毗', '毘'], ['鉢', '盋'], ['磚', '甎', '塼'],
-                    ['鼓', '皷'], ['穀', '糓'], ['踊', '踴'], ['麵', '麫']];
+                    ['鼓', '皷'], ['穀', '糓'], ['踊', '踴'], ['麵', '麫'],
+                    ['灰', '\u2f835'], ['虛', '虗'], ['罰', '罸'], ['往', '徃'],
+                    ['煮', '煑'], ['羹', '羮'], ['舐', '䑛'], ['算', '筭'],
+                    ['輒', '輙'], ['淫', '婬'], ['綿', '緜'], ['咒', '呪'],
+                    ['豎', '竪'], ['斂', '歛']];
+  // 常用簡→繁對照：讀者可能以簡體輸入，索引全文為繁體（每組兩字，空格分隔）
+  var SIMP_STR = '钞鈔 记記 业業 义義 览覽 备備 编編 轻輕 处處 仪儀 坛壇 经經 论論 术術 ' +
+    '问問 隐隱 显顯 释釋 萨薩 护護 归歸 摄攝 杂雜 众眾 说說 语語 请請 诵誦 课課 ' +
+    '莲蓮 华華 严嚴 净淨 宝寶 钟鐘 斋齋 禅禪 滤濾 荡蕩 扫掃 执執 断斷 续續 纠糾 ' +
+    '结結 缚縛 脱脫 离離 难難 师師 贤賢 圣聖 弥彌 礼禮 忏懺 愿願 过過 报報 应應 ' +
+    '缘緣 注註 译譯 证證 据據 参參 录錄 汇匯 辑輯 页頁 节節 条條 项項 类類 别別 ' +
+    '号號 码碼 标標 题題 对對 与與 无無 为為 来來 个個 这這 们們';
+  var SIMP_GROUPS = [];
   var VAR_MAP = {};
   VAR_GROUPS.forEach(function (g) {
     g.forEach(function (c) { VAR_MAP[c] = g[0]; });
   });
+  SIMP_STR.trim().split(/\s+/).forEach(function (pair) {
+    if (pair.length !== 2 || pair.charAt(0) === pair.charAt(1)) return;
+    var sc = pair.charAt(0), tc = pair.charAt(1);
+    SIMP_GROUPS.push([tc, sc]);
+    VAR_MAP[sc] = tc;
+  });
+  var ALL_GROUPS = VAR_GROUPS.concat(SIMP_GROUPS);
+  var NORM_RE = new RegExp('[' + Object.keys(VAR_MAP).join('') + ']', 'g');
+  var PUNCT_RE = /[\s，。、；：！？「」『』（）()【】〔〕〈〉《》·．.,;:!?\-—…'"“”‘’]/g;
+  var LABEL_NAMES = {s: '疏文', j: '記文', c: '鈔文', lv: '律文',
+                     z: '註文', x: '序文', jm: '羯磨文'};
   function norm(s) {
-    return String(s || '').toLocaleLowerCase().replace(/[毘盋甎塼皷糓踴麫]/g, function (c) {
-      return VAR_MAP[c] || c;
-    });
+    return String(s || '').toLocaleLowerCase().replace(PUNCT_RE, '')
+      .replace(NORM_RE, function (c) { return VAR_MAP[c] || c; });
   }
-  // 顯示文字高亮時，把已歸一的字展開回所有異體字形
+  // 顯示文字高亮時，把已歸一的字展開回所有異體／簡繁字形
   function variantPattern(term) {
     return String(term).split('').map(function (ch) {
-      for (var i = 0; i < VAR_GROUPS.length; i++) {
-        if (VAR_GROUPS[i].indexOf(ch) >= 0) return '[' + VAR_GROUPS[i].join('') + ']';
+      for (var i = 0; i < ALL_GROUPS.length; i++) {
+        if (ALL_GROUPS[i].indexOf(ch) >= 0) return '[' + ALL_GROUPS[i].join('') + ']';
       }
       return escRe(ch);
     }).join('');
@@ -111,8 +135,20 @@
     return entry.vv || entry.v;
   }
 
+  // 索引載入時就把歸一字串算好並快取，避免每次按鍵都重算三萬多筆
+  function fields(entry) {
+    if (entry._hay === undefined) {
+      entry._no = norm(entry.o);
+      entry._nt = norm(entry.t);
+      entry._nv = norm(entryVol(entry));
+      entry._hay = entry._no + '\n' + entry._nt + '\n' + entry._nv;
+      entry._c = entry.c || '';
+    }
+    return entry;
+  }
+
   function score(entry, terms, phrase) {
-    var o = norm(entry.o), t = norm(entry.t), v = norm(entryVol(entry));
+    var e = fields(entry), o = e._no, t = e._nt, v = e._nv;
     var s = 0;
     if (o.indexOf(phrase) === 0) s += 12;
     if (o.indexOf(phrase) >= 0) s += 7;
@@ -128,7 +164,10 @@
   }
 
   function matches(entry, terms) {
-    var hay = norm(entry.o) + '\n' + norm(entry.t) + '\n' + norm(entryVol(entry));
+    var e = fields(entry);
+    if (labelFilter && labelFilter.value && e._c !== labelFilter.value) return false;
+    var field = fieldFilter ? fieldFilter.value : '';
+    var hay = field === 'o' ? e._no : (field === 't' ? e._nt : e._hay);
     for (var i = 0; i < terms.length; i++) {
       if (hay.indexOf(terms[i]) < 0) return false;
     }
@@ -158,6 +197,7 @@
       s.onload = function () {
         var data = window.SIDX && window.SIDX[book.id];
         if (!data) { reject(new Error('索引格式錯誤：' + book.title)); return; }
+        (data.entries || []).forEach(fields);
         loaded[book.id] = data;
         resolve(data);
       };
@@ -257,8 +297,13 @@
     quickEl.hidden = false;
   }
 
-  function renderResults(results, q, terms, elapsed, failed) {
+  var lastRender = null;
+  var RESULT_STEP = 100;
+
+  function renderResults(results, q, terms, elapsed, failed, limit) {
     if (!hitsEl) return;
+    var cap = limit || RESULT_STEP;
+    lastRender = {results: results, q: q, terms: terms, cap: cap, elapsed: elapsed, failed: failed || 0};
     if (!results.length) {
       hitsEl.innerHTML = '<div class="empty">查無「' + esc(q) + '」。可試：' +
         '<a href="?q=羯磨">羯磨</a>、<a href="?q=波羅夷">波羅夷</a>、' +
@@ -270,12 +315,15 @@
     var total = results.length;
     results.sort(function (a, b) { return b.sc - a.sc || a.order - b.order; });
     var byBook = {};
+    var byPage = {};
     results.forEach(function (r) {
       (byBook[r.bid] = byBook[r.bid] || []).push(r);
+      var pg = r.bid + '|' + r.v;
+      (byPage[pg] = byPage[pg] || []).push(r);
     });
-    // 依「實際有命中結果的書數」分配配額：全部結果只出自一書時可顯示至 300 筆
-    var perBook = (bookFilter && bookFilter.value) ? 300
-      : Math.max(30, Math.floor(300 / Math.max(1, Object.keys(byBook).length)));
+    // 每書先分最多 cap 筆；未達 total 時以「顯示更多結果」明確補上，不再靜默截斷
+    var perBook = (bookFilter && bookFilter.value) ? cap
+      : Math.max(20, Math.floor(cap / Math.max(1, Object.keys(byBook).length)));
     var shown = 0;
     var frag = document.createDocumentFragment();
     BOOKS.forEach(function (book) {
@@ -285,7 +333,7 @@
       h.className = 'hitbook';
       h.textContent = book.title + '（' + arr.length + '）';
       frag.appendChild(h);
-      arr.slice(0, perBook).forEach(function (x) {
+      arr.slice(0, perBook).forEach(function (x, idx) {
         var a = document.createElement('a');
         a.className = 'hit';
         a.href = hitHref(x, q);
@@ -296,16 +344,27 @@
           if (norm(x.t).indexOf(terms[ti]) >= 0) fT = true;
           if (norm(x.vv || x.v).indexOf(terms[ti]) >= 0) fV = true;
         }
-        var fields = [];
-        if (fO) fields.push('原文命中');
-        if (fT) fields.push('白話命中');
-        if (fV && !fO && !fT) fields.push('篇卷名命中');
-        var field = fields.join('／');
-        a.innerHTML = '<div class="meta">' + esc(x.vv || x.v) +
+        var found = [];
+        if (fO) found.push('原文命中');
+        if (fT) found.push('白話命中');
+        if (fV && !fO && !fT) found.push('篇卷名命中');
+        var field = found.join('／');
+        var label = x.c && LABEL_NAMES[x.c]
+          ? '<span class="hitbadge">' + LABEL_NAMES[x.c] + '</span>' : '';
+        // 同篇命中跳轉：指向同一書同一篇頁的下一筆命中錨點
+        var pgList = byPage[x.bid + '|' + x.v] || [];
+        var pos = pgList.indexOf(x);
+        var next = pos >= 0 ? pgList[pos + 1] : null;
+        var same = '';
+        if (next) {
+          same = '<span class="samepage">同篇另有 ' + (pgList.length - 1) + ' 筆命中 · ' +
+            '<a href="' + esc(hitHref(next, q)) + '">下一筆 ↓</a></span>';
+        }
+        a.innerHTML = '<div class="meta">' + label + esc(x.vv || x.v) +
           (x.s ? '　·　' + esc(x.s) : '') +
           (x.n ? '　·　本篇第 ' + esc(x.n) + ' 段' : '') +
           (field ? '　·　' + field : '') +
-          '　<span>跳到該段 →</span></div>' +
+          '　<span>跳到該段 →</span>' + same + '</div>' +
           '<div class="o">' + snippet(x.o, terms, 110) + '</div>' +
           '<div class="t">' + snippet(x.t, terms, 110) + '</div>';
         frag.appendChild(a);
@@ -314,9 +373,17 @@
     });
     hitsEl.innerHTML = '';
     hitsEl.appendChild(frag);
+    if (shown < total) {
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'hitmore';
+      more.setAttribute('data-more', '');
+      more.textContent = '顯示更多結果（尚有 ' + (total - shown) + ' 筆）';
+      hitsEl.appendChild(more);
+    }
     activeIndex = -1;
-    var cap = shown < total ? '（顯示 ' + shown + ' 筆）' : '';
-    if (countEl) countEl.textContent = '找到 ' + total + ' 筆' + cap + '　·　' + elapsed + ' ms';
+    var capTxt = shown < total ? '（已顯示 ' + shown + ' 筆）' : '';
+    if (countEl) countEl.textContent = '找到 ' + total + ' 筆' + capTxt + '　·　' + elapsed + ' ms';
     if (statusEl) statusEl.textContent = '找到 ' + total + ' 筆結果';
     // 部分索引失敗也要給重試鈕，不能只靜默標在筆數旁
     if (failed > 0 && errorEl) {
@@ -443,6 +510,14 @@
       }
     });
     if (bookFilter) bookFilter.addEventListener('change', function () { run(input.value); });
+    if (fieldFilter) fieldFilter.addEventListener('change', function () { run(input.value); });
+    if (labelFilter) labelFilter.addEventListener('change', function () { run(input.value); });
+    if (hitsEl) hitsEl.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('[data-more]') || !lastRender) return;
+      lastRender.cap += RESULT_STEP;
+      renderResults(lastRender.results, lastRender.q, lastRender.terms,
+                    lastRender.elapsed, lastRender.failed, lastRender.cap);
+    });
     if (errorEl) errorEl.addEventListener('click', function (e) {
       if (!e.target.closest || !e.target.closest('#searchretry')) return;
       loaded = {};

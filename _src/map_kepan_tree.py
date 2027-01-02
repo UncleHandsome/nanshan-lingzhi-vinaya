@@ -326,11 +326,22 @@ def get_subtree_node(roots, path):
 
 
 def cross_vol_specs(book, native):
-    """X0713/X0727 與 X0714/X0728 分卷邊界不同：
-    將折進卷二總科下的整篇開章／全文子樹，跨卷直接對齊回其真正所在的 X0714/X0728 篇目錨點。"""
+    """X0713/X0727 與 X0714/X0728 分卷／分支順序不同：
+    將折進卷二總科下的整篇開章／全文子樹，跨卷直接對齊回其真正所在的 X0714/X0728 篇目錨點；
+    並將 X0727 樹中排在主幹之後、X0728 排科卻置於卷首前段的並列子樹獨立對齊，
+    避免單一單調 DP 把 150 餘科全壓到卷末最後一個錨點（或少數科誤傾倒進下一篇）。"""
     if book == 'yeshu':
         p7 = [r for r in native if r['stem'] == 'p007' and '安居法篇第六' not in r['t']]
-        return [('y02/0/1/1/0/3', p7)]
+        y01 = [r for r in native if r['block'] == 'y01']
+        i0 = next((i for i, r in enumerate(y01) if '○二明所被事' in r['t']), None)
+        i1 = next((i for i, r in enumerate(y01) if '○二對法相攝分齊' in r['t']), len(y01))
+        early = y01[i0:i1] if i0 is not None else []
+        p12 = [r for r in native if r['stem'] == 'p012' and '○三批記' in r['t']]
+        return [
+            ('y02/0/1/1/0/3', p7),
+            ('y01/0/2', p12),
+            ('y01/1', early), ('y01/2', early), ('y01/3', early),
+        ]
     if book == 'jieshu':
         p6 = [r for r in native if r['stem'] == 'p006']
         p7_all = [r for r in native if r['stem'] == 'p007']
@@ -338,11 +349,17 @@ def cross_vol_specs(book, native):
         p8_all = [r for r in native if r['stem'] == 'p008']
         cut8 = next((i for i, r in enumerate(p8_all) if '行罵' in r['t']), len(p8_all))
         p11 = [r for r in native if r['stem'] == 'p011']
+        p12 = [r for r in native if r['stem'] == 'p012']
+        i12 = next((i for i, r in enumerate(p12) if '二隨文解釋三初序分' in r['t']), 0)
+        j12 = next((i for i, r in enumerate(p12) if r['t'].startswith('三流通')), len(p12))
         return [
             ('j02/0/1/2', p6),
             ('j02/0/1/3', p7_all[:cut7]),
             ('j02/0/1/4', p8_all[:cut8]),
             ('j02/0/1/7', p11),
+            # X0713 把「略教二就下隨文解釋（七佛說戒偈）」排在卷一流通分內，
+            # X0714 將同一子樹排在卷末 p012；獨立對齊以防整批壓在 p003/p001 錨點
+            ('j01/0/1/1/1/1/1/1/1/1/1/1/1/1/1/1', p12[i12:j12 + 1]),
         ]
     return []
 
@@ -378,63 +395,93 @@ def load_shu_pairs(book, stem):
     return out
 
 
-def collapse_rescue(native, rows, min_group=8):
-    """塌陷群救援：同一排科錨點被 ≥min_group 個連續樹節點共用（多為 X0713/X0727 與
-    X0714/X0728 分卷邊界不同、整棵子樹在所屬卷內找不到排科）時，取該樹前序連續區段
-    在全書 native（自群錨點起、至區段後第一節點錨點止）重跑單調對齊，寫回 rows。"""
+def collapse_rescue(native, rows, min_group=8, cross_exceptions=()):
+    """塌陷群救援：同一排科錨點被 ≥min_group 個樹節點共用時，在**所屬 block 的
+    native 排科列**內重跑單調對齊，寫回 rows。
+
+    根因修正（2027-01-02）：
+    * 原先窗口直接用全書 native 切片，y01（卷一）塌陷群會被救援到 y02 排科列
+      （kp-X0728-0148k03／p003 等），造成「卷一 64 科判傾倒進第 2 篇」。
+    * 窗口嚴格限同 block；只有落在 cross_vol_specs 合法跨卷子樹內的塌陷群，
+      或錨點已在本 block 最末（剩餘 <3 排科列）時，才放寬到全書窗口。
+    * 非連續群按連續 run 分段救援，不再整群跳過。
+    """
     by_aid = defaultdict(list)
     for i, r in enumerate(rows):
         by_aid[r['_aid']].append(i)
+    block_native = defaultdict(list)
+    for k, r in enumerate(native):
+        block_native[r['block']].append((k, r))
+    gmap = {r['_aid']: k for k, r in enumerate(native)}
     fixed = skipped = 0
-    # 依樹前序處理各群：stem 守門需讀「群前一行」的最新 stem，先處理前面的群才可靠
     for aid, idxs in sorted(by_aid.items(), key=lambda kv: kv[1][0]):
         if len(idxs) < min_group:
             continue
-        i0, i1 = min(idxs), max(idxs)
-        if i1 - i0 + 1 != len(idxs):
-            print('  塌陷群 %s 非連續（%d 節點散布），跳過自動救援' % (aid, len(idxs)))
-            skipped += 1
-            continue
-        j0 = next((k for k, r in enumerate(native) if r['_aid'] == aid), None)
-        if j0 is None:
-            continue
-        if i1 + 1 < len(rows):
-            nxt_aid = rows[i1 + 1]['_aid']
-            j1 = next((k for k, r in enumerate(native) if r['_aid'] == nxt_aid), len(native))
-            j1 = max(j1, j0 + 2)
-        else:
-            j1 = len(native)
-        sub = [(rows[k]['path'], rows[k]['tree_t']) for k in range(i0, i1 + 1)]
-        # 跨卷子樹的真正排科多在下一卷（如 X0713 卷二末子樹對 X0714 卷三 p005），
-        # 窗口按子樹規模放大，不受區段後第一錨點限制。
-        j1 = min(len(native), max(j1, j0 + max(60, 3 * len(sub))))
-        # 窗口起點收緊到「群前一行樹節點」的排科列：樹前序與排科順序單調一致，
-        # 群內節點的真正排科不可能早於前一行。直接用塌陷錨點 j0 起窗會把更早的
-        # 同名排科串放進候選，+5 單調獎勵讓邊界重複匹配勝出（戒疏「二注下牒釋」
-        # 曾因此誤回 p004、修正後又誤對同頁較早的「二牒釋二初戒緣」）。
-        jmap = {r['_aid']: k for k, r in enumerate(native)}
-        prev_aid = rows[i0 - 1]['_aid'] if i0 > 0 else None
-        j_prev = jmap.get(prev_aid)
-        w0 = j_prev if (j_prev is not None and j_prev < j1) else j0
-
-        def rescue_window(ws):
-            sub_native = native[ws:j1]
+        runs = []
+        for i in idxs:
+            if runs and i == runs[-1][-1] + 1:
+                runs[-1].append(i)
+            else:
+                runs.append([i])
+        for run in runs:
+            i0, i1 = run[0], run[-1]
+            blk = rows[i0]['path'].split('/')[0]
+            bn = block_native.get(blk)
+            if not bn or len(bn) < 2:
+                skipped += 1
+                continue
+            local = {r['_aid']: k for k, (_gk, r) in enumerate(bn)}
+            j0 = local.get(aid)
+            if j0 is None:
+                skipped += 1
+                continue
+            sub = [(rows[k]['path'], rows[k]['tree_t']) for k in run]
+            prev_aid = rows[i0 - 1]['_aid'] if i0 > 0 else None
+            nxt_aid = rows[i1 + 1]['_aid'] if i1 + 1 < len(rows) else None
+            in_exception = any(
+                rows[k]['path'] == ex or rows[k]['path'].startswith(ex + '/')
+                or ex.startswith(rows[k]['path'] + '/')
+                for k in run for ex in cross_exceptions)
+            if len(bn) - j0 >= 3 and not in_exception:
+                # 本卷尚有排科列：窗口嚴格限同 block，絕不跨卷傾倒
+                j1 = min(len(bn), j0 + max(60, 3 * len(sub)))
+                jn = local.get(nxt_aid)
+                if jn is not None:
+                    j1 = max(j1, min(len(bn), jn + 1))
+                j_prev = local.get(prev_aid)
+                w0 = j_prev if (j_prev is not None and j_prev < j1) else j0
+                sub_native = [r for _gk, r in bn[w0:j1]]
+                tag = '%s:block %d..%d' % (blk, w0, j1)
+            else:
+                # 錨點已在本 block 最末：合法跨卷子樹，窗口放到全書 native
+                g0 = gmap.get(aid)
+                if g0 is None:
+                    skipped += 1
+                    continue
+                j1 = min(len(native), g0 + max(60, 3 * len(sub)))
+                gn = gmap.get(nxt_aid)
+                if gn is not None:
+                    j1 = max(j1, min(len(native), gn + 1))
+                g_prev = gmap.get(prev_aid)
+                w0 = g_prev if (g_prev is not None and g_prev < j1) else g0
+                sub_native = native[w0:j1]
+                tag = 'cross %d..%d' % (w0, j1)
             if len(sub_native) < 2:
-                return None, 0
-            return align_tree_list(sub, sub_native, token_anchors(sub_native, sub))
-
-        rs, na = rescue_window(w0)
-        if rs is None or na <= 1 or not any(r['exact'] for r in rs):
-            print('  塌陷群 %s（%d 節點）救援失敗：僅 %d 錨點，保留原位' % (aid, len(idxs), na))
-            skipped += 1
-            continue
-        for k, r2 in zip(range(i0, i1 + 1), rs):
-            rows[k].update({'_aid': r2['_aid'], 'stem': r2['stem'], 'ord': r2['ord'],
-                            'note': r2['note'], 'native_t': r2['native_t'],
-                            'exact': r2['exact']})
-        fixed += 1
-        print('  塌陷救援 %s：%d 節點 → %d 錨點（native %d..%d，窗起 %d）'
-              % (aid, len(idxs), na, w0, j1, j0))
+                skipped += 1
+                continue
+            rs, na = align_tree_list(sub, sub_native, token_anchors(sub_native, sub))
+            if na <= 1 or not any(r['exact'] for r in rs):
+                print('  塌陷群 %s（%s，%d 節點）救援失敗：僅 %d 錨點，保留原位'
+                      % (aid, blk, len(run), na))
+                skipped += 1
+                continue
+            for k, r2 in zip(run, rs):
+                rows[k].update({'_aid': r2['_aid'], 'stem': r2['stem'], 'ord': r2['ord'],
+                                'note': r2['note'], 'native_t': r2['native_t'],
+                                'exact': r2['exact']})
+            fixed += 1
+            print('  塌陷救援 %s（%s）：%d 節點 → %d 錨點（%s）'
+                  % (aid, blk, len(run), na, tag))
     return fixed, skipped
 
 
@@ -542,7 +589,7 @@ def main():
         for p, _t in flatten(root['c'], root['id']):
             rows.append(by_path[p])
     pulled = pull_up_descendants(rows, native)
-    rescued, skipped = collapse_rescue(native, rows)
+    rescued, skipped = collapse_rescue(native, rows, cross_exceptions=ex_prefixes)
     fixed_root = fix_root_anchor_outliers(native, rows)
     moved = snap_next_shu_by_xia(book, native, rows)
     if moved:

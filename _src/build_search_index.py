@@ -33,6 +33,7 @@ import json
 import os
 import re
 import sys
+import time
 
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(B, 'docs')
@@ -40,12 +41,13 @@ sys.path.insert(0, os.path.join(B, '_src'))
 import site_assets as SA  # noqa: E402
 
 # 書名單一資料源：site_assets.BOOK_TITLES（與 nav.json／下載頁／首頁同源）
-BOOK_TITLES = dict(SA.BOOK_TITLES)
-BOOK_TITLES['hebian'] = '四分律行事鈔資持記・句級合編'
+BOOK_TITLES = dict(SA.BOOK_SEARCH_TITLES)
 BOOK_ORDER = ['xingshichao', 'jieshu', 'yeshu', 'zhichi', 'nicao', 'yichao', 'beilan', 't1895', 'hebian']
 
 PAIR_START = re.compile(r'<div class="pair(?:[^"]*)"([^>]*)>')
 HEAD_RE = re.compile(r'<h2 class="sec"[^>]*>(.*?)</h2>', re.S)
+# 段別 class（與 AGENTS.md §0.3 一致），供搜尋結果顯示徽章與段別篩選
+LABEL_CLASSES = ('s', 'j', 'c', 'lv', 'z', 'x', 'jm')
 
 
 def div_end(t, start):
@@ -117,13 +119,16 @@ def pairs_of_page(t):
         end = div_end(t, start)
         block = t[start:end]
         pid = re.search(r'\bid="([^"]*)"', attrs)
+        cm = re.search(r'\bclass="([^"]*)"', m.group(0))
+        labels = [x for x in (cm.group(1).split() if cm else []) if x in LABEL_CLASSES]
         o = first_div(block, 'o')
         tr = first_div(block, 't')
         out.append(dict(ordinal=i,
                         id=(pid.group(1) if pid else ''),
                         o=strip_text(o) if o is not None else '',
                         t=strip_text(tr) if tr is not None else '',
-                        s=(heads[hi][1] if hi >= 0 else '卷首')))
+                        s=(heads[hi][1] if hi >= 0 else '卷首'),
+                        c=(labels[0] if labels else '')))
     return out
 
 
@@ -172,13 +177,24 @@ def book_volumes(site=SITE):
             if not out:
                 continue
             pages = []
+            seen = set()
             for ch in b.get('chapters') or []:
                 if not (isinstance(ch, (list, tuple)) and len(ch) == 3 and ch[2]):
                     continue
+                if ch[2] in seen:
+                    continue
                 if os.path.exists(os.path.join(site, out, ch[2] + '.html')):
                     pages.append((ch[2], ''))
-            for vol in b.get('vols', []):
-                pages.extend(_nav_pages(vol, site, out))
+                    seen.add(ch[2])
+            # chapters（篇頁）已是全文唯一索引單位；合編另留 12 個卷頁（同內容另一種切法），
+            # 不可再併入，否則整部合編會被重複索引一次。
+            if not pages:
+                for vol in b.get('vols', []):
+                    for stem, vv in _nav_pages(vol, site, out):
+                        if stem in seen:
+                            continue
+                        pages.append((stem, vv))
+                        seen.add(stem)
             if pages:
                 books.append((out, BOOK_TITLES.get(out) or b.get('title') or out, pages))
     if books:
@@ -216,7 +232,8 @@ def build_book(site, book, pages):
                 anchor = 'pair-%d' % pr['ordinal']
                 n_ord += 1
             entries.append(dict(v=v, vv=vol_label, o=pr['o'], t=pr['t'], i=anchor,
-                                n=pr['ordinal'] + 1, s=pr.get('s') or ''))
+                                n=pr['ordinal'] + 1, s=pr.get('s') or '',
+                                c=pr.get('c') or ''))
     return dict(title=None, entries=entries), dict(
         book=book, pages=n_pages, pairs=n_pairs, entries=len(entries), id_anchor=n_id,
         ord_anchor=n_ord, skipped=n_skip)
@@ -224,9 +241,20 @@ def build_book(site, book, pages):
 
 def write_json_js(path, prefix, payload):
     tmp = path + '.tmp'
-    io.open(tmp, 'w', encoding='utf-8', newline='\n').write(
-        prefix + json.dumps(payload, ensure_ascii=False) + ';')
-    os.replace(tmp, path)
+    text = prefix + json.dumps(payload, ensure_ascii=False) + ';'
+    io.open(tmp, 'w', encoding='utf-8', newline='\n').write(text)
+    # OneDrive／防毒可能短暫鎖定目標檔，重試數次後退回直接寫入，避免整包重建中斷
+    for attempt in range(5):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            time.sleep(0.2 * (attempt + 1))
+    io.open(path, 'w', encoding='utf-8', newline='\n').write(text)
+    try:
+        os.remove(tmp)
+    except OSError:
+        pass
 
 
 def build(site=SITE, only=None, quiet=False):

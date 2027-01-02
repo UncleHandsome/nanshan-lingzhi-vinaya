@@ -391,6 +391,10 @@ def main():
                     'chapter': n['chapter'], 'tree': n['c']} for n in all_nodes],
         'roots': all_nodes,
     }
+    # X0738 原書多科同列造成 <ul> 還原的 3 處父子誤掛，依 fix_xingshichao_kepan.py 同步修復
+    import fix_xingshichao_kepan as FX
+    data, results, nfix = FX.repair_tree(data, results)
+    print('樹狀階層修復：%d 路徑重映射' % nfix)
     io.open(os.path.join(DING, 'xingshichao_kepan.json'), 'w', encoding='utf-8',
             newline='\n').write(json.dumps(data, ensure_ascii=False, indent=1) + '\n')
     io.open(os.path.join(DING, 'xingshichao_kepan_align.json'), 'w', encoding='utf-8',

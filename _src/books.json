@@ -1,0 +1,60 @@
+{
+  "order": ["hebian", "jieshu", "yeshu", "nicao", "yichao", "beilan", "t1895"],
+  "books": {
+    "xingshichao": {
+      "title": "四分律刪繁補闕行事鈔",
+      "short": "行事鈔",
+      "author": "唐·道宣律師　撰",
+      "web_only": false
+    },
+    "zhichi": {
+      "title": "四分律行事鈔資持記",
+      "short": "資持記",
+      "author": "宋·元照律師　記",
+      "web_only": false
+    },
+    "hebian": {
+      "title": "四分律行事鈔資持記",
+      "short": "鈔記",
+      "author": "唐·道宣律師　鈔／宋·元照律師　記",
+      "search_title": "四分律行事鈔資持記・句級合編",
+      "web_only": false
+    },
+    "jieshu": {
+      "title": "四分律含注戒本疏行宗記",
+      "short": "戒疏",
+      "author": "唐·道宣律師　疏／宋·元照律師　記",
+      "web_only": false
+    },
+    "yeshu": {
+      "title": "四分律刪補隨機羯磨疏濟緣記",
+      "short": "業疏",
+      "author": "唐·道宣律師　疏／宋·元照律師　記",
+      "web_only": false
+    },
+    "nicao": {
+      "title": "四分比丘尼鈔",
+      "short": "尼鈔",
+      "author": "唐·道宣律師　述",
+      "web_only": false
+    },
+    "yichao": {
+      "title": "四分律拾毗尼義鈔",
+      "short": "義鈔",
+      "author": "唐·道宣律師　撰",
+      "web_only": false
+    },
+    "beilan": {
+      "title": "南山律在家備覽略編",
+      "short": "備覽略編",
+      "author": "民國·弘一律師　撰",
+      "web_only": false
+    },
+    "t1895": {
+      "title": "量處輕重儀",
+      "short": "輕重儀",
+      "author": "唐·道宣律師　緝敘",
+      "web_only": true
+    }
+  }
+}

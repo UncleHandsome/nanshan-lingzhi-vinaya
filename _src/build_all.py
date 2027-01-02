@@ -141,6 +141,9 @@ def main():
         for bk in ('yichao', 'nicao', 'yeshu', 'jieshu', 'xingshichao'):
             run('%s 科判嵌入正文與總表' % bk,
                 [PY, '-X', 'utf8', os.path.join(S, 'site_kepan.py'), '--book', bk])
+        # 科判資料層守門：對位單調（以 pair id 重算 ord）、子科數、(第X) 節次、未錨定；
+        # 任何新引入的錯都擋 build（既有遺留列列於 LEGACY_* 白名單，見腳本說明）。
+        run('科判資料稽核', [PY, '-X', 'utf8', os.path.join(S, 'audit_kepan.py'), '--strict'])
         run('靜態首頁／搜尋／附錄／提示詞', [PY, '-X', 'utf8', os.path.join(S, 'render_static.py')])
         run('下載頁（資源版本同步）', [PY, '-X', 'utf8', os.path.join(S, 'build_download_page.py')])
         run('全站搜尋索引', [PY, '-X', 'utf8', os.path.join(S, 'build_search_index.py')])

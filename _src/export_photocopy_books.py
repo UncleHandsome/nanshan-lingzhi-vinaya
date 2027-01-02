@@ -164,8 +164,16 @@ def kepan_booklet_rows(bunits, by_coord):
     return out
 
 
+FRONT_TOC_DEPTH = 4   # 內文前「本冊科判目錄」最多列第 4 層
+COVER_TOC_DEPTH = 2   # 封面目錄最多列第 2 層科判（加篇共 3 階縮排）
+
+
+def kp_depth(r):
+    return int(r.get('depth') or 0)
+
+
 def build_front_kepan_toc(doc, kp, pages):
-    """內文前「本冊科判目錄」：雙欄、逐科、附頁碼（kp=[(row, 篇名)]）。"""
+    """內文前「本冊科判目錄」：雙欄、最多四層、逐層縮排、附頁碼（kp=[(row, 篇名)]）。"""
     p = doc.add_paragraph(style='Heading 1')
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(6)
@@ -195,9 +203,11 @@ def build_front_kepan_toc(doc, kp, pages):
                 pf.space_before = Pt(0)
                 pf.space_after = Pt(0)
                 pf.line_spacing = Pt(10.5)
-                pf.left_indent = Cm(min(int(r.get('depth') or 0), 6) * 0.22)
-                pf.tab_stops.add_tab_stop(Cm(8.7), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
-                add_text(p, r['t'], 8.5, int(r.get('depth') or 0) <= 2, INK)
+                d = kp_depth(r)
+                pf.left_indent = Cm(min(d, FRONT_TOC_DEPTH) * 0.28)
+                pf.tab_stops.add_tab_stop(Cm(8.7 - pf.left_indent.cm),
+                                          WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+                add_text(p, r['t'], 8.5, d <= 2, INK)
                 gi = ri * PER_COL * 2 + (0 if ci == 0 else mid) + j
                 pg = pages.get(gi)
                 add_text(p, '\t' + str(pg if pg is not None else ''), 8.5, False, GREY)
@@ -207,7 +217,7 @@ COVER_CAP = 96     # 封面一頁（11pt 固定行距雙欄，每欄 48 列）�
 
 
 def add_cover_toc(doc, entries, pages):
-    """測試模式封面目錄：固定行距、單頁不溢出，支援篇＋科判兩層。"""
+    """測試模式封面目錄：固定行距、單頁不溢出，依 level 逐層縮排顯出階層。"""
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(6)
@@ -237,52 +247,88 @@ def add_cover_toc(doc, entries, pages):
             pf.space_before = Pt(0)
             pf.space_after = Pt(0)
             pf.line_spacing = Pt(11)
-            pf.left_indent = Cm(0 if level == 1 else 0.3)
-            pf.tab_stops.add_tab_stop(Cm(8.4), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
-            add_text(p, text, 9.5 if level == 1 else 8.5, level == 1,
-                     INK if level == 1 else GREY)
+            # level 0＝篇；1、2＝科判層級。用真實縮排＋字級／粗細區分，不用全形空白充數
+            indent = Cm(0 if level == 0 else 0.32 + 0.36 * (level - 1))
+            pf.left_indent = indent
+            pf.tab_stops.add_tab_stop(Cm(8.4 - indent.cm),
+                                      WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+            add_text(p, text, 9.5 if level == 0 else (8.5 if level == 1 else 8.2),
+                     level <= 1, INK if level <= 1 else GREY)
             pg = (pages or {}).get(i, '')
             add_text(p, '\t' + str(pg), 8.5, False, GREY)
 
 
 def build_cover_kepan_entries(heads, kp, kp_page, head_page):
-    """封面目錄：篇＋兩層科判；超過 COVER_CAP 自動降為一層，仍超則只列篇。
+    """封面目錄：篇＋兩層科判，逐層縮排；超過 COVER_CAP 自動降為一層，仍超則只列篇。
 
-    回傳 (entries, pages, used_level)：entries=[(文字, level)]。
+    回傳 (entries, pages, used_level)：entries=[(文字, level)]，level=0 為篇，
+    level=1..used_level 為科判深度。
     """
     idx_by_head = {}
     for ri, (_r, head) in enumerate(kp):
         idx_by_head.setdefault(head, []).append(ri)
-    for level in (2, 1, 0):
+    for level in (COVER_TOC_DEPTH, 1, 0):
         entries, pages = [], {}
         for hi, h in enumerate(heads):
-            entries.append((h, 1))
+            entries.append((h, 0))
             pages[len(entries) - 1] = head_page.get(hi, '')
             if level == 0:
                 continue
             for ri in idx_by_head.get(h, ()):
                 r = kp[ri][0]
-                if int(r.get('depth') or 0) > level:
+                d = kp_depth(r)
+                if d <= 0 or d > level:
                     continue
-                entries.append(('　' * min(int(r.get('depth') or 0), 3) + r['t'], 2))
+                entries.append((r['t'], d))
                 pages[len(entries) - 1] = kp_page.get(ri, '')
         if len(entries) <= COVER_CAP:
             return entries, pages, level
     return entries, pages, 0
 
 
-def add_kepan_line(par, text, depth):
-    """科判行：用小字加粗＋階層縮排，並套 Heading 3 供 PDF 書籤／頁碼回填。"""
-    from docx.enum.text import WD_ALIGN_PARAGRAPH as _WA
-    par.style = 'Heading 3'
-    par.alignment = _WA.LEFT
-    pf = par.paragraph_format
-    pf.space_before = Pt(1)
-    pf.space_after = Pt(0)
-    pf.line_spacing = 1.0
-    pf.keep_with_next = True
-    pf.left_indent = Cm(min(int(depth or 0), 4) * 0.18)
-    add_text(par, text, 9, True, INK)
+def inline_kepan_pages(pdf, bunits, by_coord, is_hebian):
+    """內文科判已與原文同段，無 Heading 3 書籤；以原文起首 12 漢字在 PDF 文字層
+    定位各「最後一層科判」所在頁，回傳 {path: 頁碼} 供目錄回填。"""
+    import subprocess
+    # 必須用 -raw：-layout 會把左右欄逐行交錯，左欄原文被右欄白話截斷而無法定位
+    txt = subprocess.run(['pdftotext', '-raw', pdf, '-'], capture_output=True,
+                         text=True, encoding='utf-8', errors='replace').stdout
+    # 兩邊一律只取漢字：snip 已是 12 漢字，PDF 文字層保留標點／書名號／原註括號，
+    # 若只去空白會導致「原文：…」與「snip」永遠對不上（實測命中 34/1455）。
+    pages = [''.join(c for c in p if '\u4e00' <= c <= '\u9fff') for p in txt.split('\f')]
+    snips = {}
+    for _vol, _pian, it in bunits:
+        if len(it) <= 5 or it[5] is None:
+            continue
+        for _lab, src, _tr, _note in iter_segments([it], is_hebian):
+            h = ''.join(c for c in src if '\u4e00' <= c <= '\u9fff')
+            if len(h) >= 8:
+                snips[it[5]] = h[:12]
+                break
+    out = {}
+    for coord, snip in snips.items():
+        rows = by_coord.get(coord) or []
+        if not rows:
+            continue
+        leaf = rows[-1]
+        for pi, ptxt in enumerate(pages, 1):
+            if snip in ptxt:
+                out[leaf['path']] = pi
+                break
+    return out
+
+
+def map_kp_toc_pages(kp, leaf_page):
+    """四層目錄每條取子科首次出現頁（依 path 前綴），無命中則留空。"""
+    paths = sorted((p, pg) for p, pg in leaf_page.items())
+    res = {}
+    for i, (r, _h) in enumerate(kp):
+        path = r['path']
+        for p, pg in paths:
+            if p == path or p.startswith(path + '/'):
+                res[i] = pg
+                break
+    return res
 
 
 def edition_dirs(prefix, two):
@@ -552,9 +598,9 @@ def iter_segments(items, is_hebian):
 
 def add_single(doc, items, is_hebian, kepan_by_coord=None):
     for it in items:
-        if KEPAN_TEST and kepan_by_coord is not None and len(it) > 5:
-            for r in kepan_by_coord.get(it[5], ()):
-                add_kepan_line(doc.add_paragraph(), r['t'], r.get('depth'))
+        kp_rows = (kepan_by_coord.get(it[5]) or ()) if (
+            KEPAN_TEST and kepan_by_coord is not None and len(it) > 5) else ()
+        inline = kp_rows[-1] if kp_rows else None
         for lab, src, tr, note in iter_segments([it], is_hebian):
             lines = [x for x in src.split('\n') if x.strip()]
             diag = EK.is_diagram(src, tr)
@@ -565,6 +611,8 @@ def add_single(doc, items, is_hebian, kepan_by_coord=None):
                 p.paragraph_format.space_before = Pt(0)
                 p.paragraph_format.space_after = Pt(0)
                 p.paragraph_format.line_spacing = Pt(dsz + 2) if diag else Pt(LINE_PT)
+                if i == 0 and inline is not None:
+                    add_text(p, inline['t'] + '　', 9, True, INK)
                 if i == 0 and lab:
                     add_text(p, '【%s】' % lab, LABEL_PT, True, INK)
                 add_text(p, line, dsz, False, INK, font=EK.DIAG_FONT if diag else None)
@@ -622,11 +670,8 @@ def add_two_col(doc, items, is_hebian, kepan_by_coord=None):
         # 一般版（export_kaiti_books／export_hebian_books）不受影響，仍保留 no_row_split。
         left, right = row.cells[0], row.cells[1]
         left.width = Cm(LW); right.width = Cm(RW)
-        first_p = True
-        for kr in kepan_rows:
-            p = left.paragraphs[0] if first_p and not left.paragraphs[0].text else left.add_paragraph()
-            first_p = False
-            add_kepan_line(p, kr['t'], kr.get('depth'))
+        # 只取最後一層科判，與原文同一段、後面直接接原文，不另起一行
+        inline = kepan_rows[-1] if kepan_rows else None
         for i, line in enumerate([x for x in src.split('\n') if x.strip()]):
             p = left.paragraphs[0] if i == 0 and len(left.paragraphs) == 1 \
                 and not left.paragraphs[0].text else left.add_paragraph()
@@ -634,6 +679,8 @@ def add_two_col(doc, items, is_hebian, kepan_by_coord=None):
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = Pt(LINE_PT)
+            if i == 0 and inline is not None:
+                add_text(p, inline['t'] + '　', 9, True, INK)
             if i == 0 and lab:
                 add_text(p, '【%s】' % lab, LABEL_PT, True, INK)
             add_text(p, line, BODY_PT, False, INK)
@@ -1069,18 +1116,22 @@ def emit_booklet(bunits, title, series, short, prefix, layout, is_hebian, two,
     # 內文第 1 頁即印刷第 1 頁（無封面／空白分節），目錄印刷頁碼 = PDF 頁碼
     toc_pages = EK._map_pages(outline, [(h, 2) for h in heads], offset=0)
     if kp is not None:
-        kp_page = EK._map_pages(outline, [(r['t'], 3) for r, _h in kp], offset=0)
-        # 第 2 次產內文：把真實頁碼填進「本冊科判目錄」（頁數不變，僅數字）
+        leaf_page = inline_kepan_pages(pdf, bunits, by_coord, is_hebian)
+        kp_page = map_kp_toc_pages(kp, leaf_page)
+        front_idx = [i for i, (r, _h) in enumerate(kp) if kp_depth(r) <= FRONT_TOC_DEPTH]
+        kp_front = [kp[i] for i in front_idx]
+        kp_front_pages = {j: kp_page.get(i) for j, i in enumerate(front_idx)}
+        # 第 2 次產內文：把真實頁碼填進「本冊科判目錄」（四層；頁數不變，僅數字）
         doc = build_body_docx(title, series, short, heads, groups, is_hebian, two,
-                              kepan_by_coord=by_coord, kp=kp, kp_pages=kp_page)
+                              kepan_by_coord=by_coord, kp=kp_front, kp_pages=kp_front_pages)
         doc.save(docx)
         if not convert_pdf(docx, pdf):
             raise RuntimeError('PDF 轉換失敗（回填頁碼）：' + docx)
         cover_entries, cover_pages, level = build_cover_kepan_entries(
             heads, kp, kp_page, toc_pages)
         cover_size = 9.5 if level else 14
-        print('    科判 %d 科；封面目錄 %d 列（科判 %d 層）' %
-              (len(kp), len(cover_entries), level), flush=True)
+        print('    科判 %d 科（內文前目錄 %d 科／%d 層）；封面目錄 %d 列（科判 %d 層）' %
+              (len(kp), len(kp_front), FRONT_TOC_DEPTH, len(cover_entries), level), flush=True)
     cdoc = build_cover_docx(title, series, short, prefix, vol_span, no, gi, total,
                             heads, two, book, cover_pages if cover_pages is not None else toc_pages,
                             cover_entries=cover_entries, cover_size=cover_size)

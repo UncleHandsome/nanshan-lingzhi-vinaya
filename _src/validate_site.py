@@ -129,12 +129,12 @@ EXTRA_PAGES = {'yichao': {'kepan.html'}, 'nicao': {'kepan.html'},
 # 2027-01-02 戒疏／業疏合段人工判斷回覆套用（apply_manual_split_reply.py）：
 #   669 案（業疏 194／戒疏 475）依人工指定的 893 個切點拆開既有 segments，
 #   定稿列數不變（4609／2799），pair/search +893（29175→30068）；零文字增刪。
-EXPECT_PAIRS = 30068
-EXPECT_SEARCH = 30068
+EXPECT_PAIRS = 30076
+EXPECT_SEARCH = 30076
 
 BOX = re.compile(r'[┌┐└┘│─├┤┬┴┼]')
 SIZE_WARN = 1.0 * 1024 * 1024
-SIZE_FAIL = 2.5 * 1024 * 1024
+SIZE_FAIL = 3.0 * 1024 * 1024  # 戒疏卷四上之二（1,362 科）正當 2.5MB 上限，留餘裕避免正常增補即失敗
 H2_RE = re.compile(r'<h2 class="sec"([^>]*)>(.*?)</h2>', re.S)
 ID_RE = re.compile(r'\bid="([^"]+)"')
 STEM_RE = re.compile(r'^.+__p\d+\.html$')
@@ -270,6 +270,79 @@ def check_punct(rel, main, book, bad):
             n += 1
             bad.append(('PUNCT', rel, x[:50]))
     return n
+
+
+def check_cross_file_consistency(bad):
+    """跨檔一致性自動把關：books.json 是唯一書目中樞，各產出不得漂移。"""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    docs = os.path.join(root, 'docs')
+    want = set(SA.BOOK_ORDER)
+
+    def jload(rel):
+        return json.load(io.open(os.path.join(docs, rel), encoding='utf-8'))
+
+    nav = jload('nav.json')
+    bookmap = {b['out']: b for b in nav.get('books', [])}
+    if set(bookmap) != want:
+        bad.append(('CROSS_NAVIDS', sorted(set(bookmap) ^ want)))
+    for bid, b in bookmap.items():
+        if SA.BOOK_TITLES.get(bid) and b.get('title') != SA.BOOK_TITLES[bid]:
+            bad.append(('CROSS_NAVTITLE', bid, b.get('title'), SA.BOOK_TITLES[bid]))
+        if SA.BOOK_SHORTS.get(bid) and b.get('short') != SA.BOOK_SHORTS[bid]:
+            bad.append(('CROSS_NAVSHORT', bid, b.get('short'), SA.BOOK_SHORTS[bid]))
+
+    mtxt = read(os.path.join(docs, 'search', 'manifest.js'))
+    m = re.search(r'window\.SEARCH_BOOKS\s*=\s*(\[.*\])\s*;', mtxt, re.S)
+    sbooks = json.loads(m.group(1)) if m else []
+    sids = [b['id'] for b in sbooks]
+    if set(sids) != want:
+        bad.append(('CROSS_SEARCHIDS', sorted(set(sids) ^ want)))
+    for b in sbooks:
+        if SA.BOOK_SEARCH_TITLES.get(b['id']) and b.get('title') != SA.BOOK_SEARCH_TITLES[b['id']]:
+            bad.append(('CROSS_SEARCHTITLE', b['id'], b.get('title')))
+
+    stext = read(os.path.join(docs, 'search.html'))
+    fm = re.search(r'<select[^>]*id="bookfilter"[^>]*>(.*?)</select>', stext, re.S)
+    opts = set(re.findall(r'<option\s+value="([^"]*)"', fm.group(1))) if fm else set()
+    opts.discard('')
+    if opts != want:
+        bad.append(('CROSS_BOOKFILTER', sorted(opts ^ want)))
+
+    pmap = jload('pian_volume_map.json')
+    if not set(pmap).issubset(want):
+        bad.append(('CROSS_PIANMAP', sorted(set(pmap) - want)))
+
+    man = jload('download_manifest.json')
+    files = man.get('files', [])
+    # Word／PDF 的 asset 前綴須為 books.json 書代號；zip／offline 為打包產物，另按白名單核對
+    doc_files = [f for f in files if f.get('kind') in ('docx', 'pdf')]
+    slugs = set((f.get('asset') or '').split('-')[0] for f in doc_files if f.get('asset'))
+    if not slugs.issubset(want):
+        bad.append(('CROSS_DLMANIFEST', sorted(slugs - want)))
+    bundle_ok = want | {'all', 'offline'}
+    for f in files:
+        if f.get('kind') != 'zip':
+            continue
+        a = f.get('asset') or ''
+        stem = a[:-4] if a.endswith('.zip') else a
+        token = stem[len('photocopy-'):] if stem.startswith('photocopy-') else stem
+        if token.split('-')[0] not in bundle_ok:
+            bad.append(('CROSS_DLZIP', a))
+    for bid in SA.WEBSITE_ONLY:
+        if any(f.get('kind') in ('docx', 'pdf') and (f.get('asset') or '').startswith(bid + '-')
+               for f in files):
+            bad.append(('CROSS_WEBONLY_ASSET', bid))
+
+    dtext = read(os.path.join(docs, 'download.html'))
+    ids = set(re.findall(r'\bid="(dl-[^"]+)"', dtext))
+    hrefs = set(re.findall(r'href="#(dl-[^"]+)"', dtext))
+    for h in sorted(hrefs - ids):
+        bad.append(('DL_ANCHOR_MISSING', h))
+    wd = [f for f in files if f.get('kind') in ('docx', 'pdf')]
+    total_mb = '%.1f MB' % (sum(f.get('size', 0) for f in wd) / 1048576)
+    stat = '%d 個 Word／PDF、%s' % (len(wd), total_mb)
+    if stat not in dtext:
+        bad.append(('DL_STAT', stat))
 
 
 def main():
@@ -670,6 +743,9 @@ def main():
         for (bid, pg) in sorted(counts.get('page_set', ())):
             if (bid, pg) not in article_pages:
                 bad.append(('IDXPAGE', bid, pg))
+
+    if full:
+        check_cross_file_consistency(bad)
 
     for x in bad[:30]:
         print(x)

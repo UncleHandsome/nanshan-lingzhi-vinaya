@@ -31,16 +31,13 @@ SRC = {
 }
 # 行事鈔／資持記單本已停止出書，下載頁列四書＋合編＋備覽（六部 Word／PDF）
 BOOK_ORDER = ['戒本疏', '業疏', '尼鈔', '義鈔', '合編', '備覽']
-BOOK_LABEL = {
-    '戒本疏': SA.BOOK_TITLES['jieshu'],
-    '業疏': SA.BOOK_TITLES['yeshu'],
-    '尼鈔': SA.BOOK_TITLES['nicao'],
-    '義鈔': SA.BOOK_TITLES['yichao'],
-    '合編': '四分律行事鈔資持記・句級合編',
-    '備覽': SA.BOOK_TITLES['beilan'],
-}
-# 只進網站、無 Word／PDF 資產的書：仍列入「按篇找」，直接連網站篇頁
-WEBSITE_ONLY = ['t1895']
+SLUG2BOOK = {'xingshichao': '行事鈔', 'jieshu': '戒本疏', 'yeshu': '業疏',
+             'nicao': '尼鈔', 'yichao': '義鈔', 'zhichi': '資持記', 'hebian': '合編',
+             'beilan': '備覽', 't1895': '量處輕重儀'}
+BOOK_LABEL = {SLUG2BOOK[k]: SA.BOOK_TITLES[k] for k in SA.BOOK_ORDER if k in SLUG2BOOK}
+BOOK_LABEL['合編'] = SA.BOOK_SEARCH_TITLES['hebian']
+# 只進網站、無 Word／PDF 資產的書：由 books.json 的 web_only 單一來源驅動
+WEBSITE_ONLY = SA.WEBSITE_ONLY
 
 
 def book_of(fn):
@@ -59,9 +56,6 @@ def vol_of(fn):
     return m.group(1) if m else ''
 
 
-SLUG2BOOK = {'xingshichao': '行事鈔', 'jieshu': '戒本疏', 'yeshu': '業疏',
-             'nicao': '尼鈔', 'yichao': '義鈔', 'zhichi': '資持記', 'hebian': '合編',
-             'beilan': '備覽', 't1895': '量處輕重儀'}
 SLUG2VOL = {'quanshu': '全書', 'shang': '卷上', 'zhong': '卷中', 'xia': '卷下', 'shou': '卷首',
             '01': '卷一', '02': '卷二', '03': '卷三', '04': '卷四',
             '05': '卷五', '06': '卷六',

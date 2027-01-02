@@ -23,17 +23,10 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(B, 'docs')
 SRC = os.path.join(B, '_src')
 
-BOOKS = [
-    ('hebian', SA.BOOK_TITLES['hebian'], '唐·道宣律師　鈔／宋·元照律師　記'),
-    ('jieshu', SA.BOOK_TITLES['jieshu'], '唐·道宣律師　疏／宋·元照律師　記'),
-    ('yeshu', SA.BOOK_TITLES['yeshu'], '唐·道宣律師　疏／宋·元照律師　記'),
-    ('nicao', SA.BOOK_TITLES['nicao'], '唐·道宣律師　述'),
-    ('yichao', SA.BOOK_TITLES['yichao'], '唐·道宣律師　撰'),
-    ('beilan', SA.BOOK_TITLES['beilan'], '民國·弘一律師　撰'),
-    ('t1895', SA.BOOK_TITLES['t1895'], '唐·道宣律師　緝敘'),
-]
-TITLES = {b[0]: b[1] for b in BOOKS}
-AUTHORS = {b[0]: b[2] for b in BOOKS}
+# 書名／作者／順序一律取自 books.json（經 site_assets 載入）
+BOOKS = [(k, SA.BOOK_TITLES[k], SA.BOOK_AUTHORS[k]) for k in SA.BOOK_ORDER if k in SA.BOOKS]
+TITLES = SA.BOOK_TITLES
+AUTHORS = SA.BOOK_AUTHORS
 
 
 def rd(p):
@@ -80,6 +73,7 @@ def build_index(nav):
         '<code>Ctrl/⌘ F</code></span>',
         '</div>',
         '</section>',
+        '<div class="ui-resume" id="ui-resume" hidden></div>',
     ]
     by_out = {}
     for b in nav.get('books', []):
@@ -136,7 +130,22 @@ def build_search(nav):
             '<input id="q" type="search" placeholder="輸入關鍵字，例如：羯磨、波羅夷、安居" '
             'autocomplete="off" autofocus aria-label="全文搜尋">'
             '<select id="bookfilter" aria-label="限定書籍"><option value="">全部書籍</option>'
-            + opts + '</select></div>'
+            + opts + '</select>'
+            '<select id="fieldfilter" aria-label="限定欄位">'
+            '<option value="">原文與白話</option>'
+            '<option value="o">只搜原文</option>'
+            '<option value="t">只搜白話</option>'
+            '</select>'
+            '<select id="labelfilter" aria-label="限定段別">'
+            '<option value="">全部段別</option>'
+            '<option value="s">疏文</option>'
+            '<option value="j">記文</option>'
+            '<option value="c">鈔文</option>'
+            '<option value="lv">律文</option>'
+            '<option value="z">註文</option>'
+            '<option value="x">序文</option>'
+            '<option value="jm">羯磨文</option>'
+            '</select></div>'
             '<p class="byline" id="count"></p>'
             '<p id="searchstatus" class="sr-only" role="status" aria-live="polite"></p>'
             '<div id="searcherror" role="alert" hidden></div>'

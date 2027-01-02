@@ -758,9 +758,13 @@ def extract_blocks(book, row_or_key):
             disp = _row_level_display(row)
         # 乾淨的 display_source 即使沒有句讀（如卷題「…卷二下之二」）也不得被
         # 含殘破括號（「】…【疏」）的 source 蓋回；後者只會把轉檔殘跡印上網頁。
+        # 另：人工校訂後的 display_source 若與無標點 source 不同（如補卷次「〔中〕」、
+        # 拆出卷上尾題），或新增段沒有 source，必須優先採用，否則校訂會被原文蓋掉。
         clean_disp = disp and not ('【' in disp or '】' in disp)
         broken_src = ('【' in src or '】' in src)
-        use_disp = bool(disp) and bool(PUNCT.search(disp) or (clean_disp and broken_src))
+        use_disp = bool(disp) and (
+            not src or bool(PUNCT.search(disp) or (clean_disp and broken_src))
+            or (not PUNCT.search(src) and disp != src))
         display = disp if use_disp else src
         tr = clean_translation(seg.get('translation') or '')
         if not tr and single_row_fallback:

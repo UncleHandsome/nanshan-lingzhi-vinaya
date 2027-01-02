@@ -46,38 +46,64 @@ html,body{margin:0;padding:0}
 
 /* ── 與線上版相同的閱讀工具（單一 HTML 離線版）──────────── */
 #sf-navtoggle,#sf-bookpick,#sf-tools button,#sf-tools a{
-  padding:4px 8px;border:1px solid #b9b09a;border-radius:6px;background:#fff;color:#234;
+  padding:4px 8px;border:1px solid var(--line,#b9b09a);border-radius:6px;background:var(--surface,#fff);color:var(--fg,#234);
   font:12.5px/1.2 "Microsoft YaHei","PingFang SC",sans-serif;text-decoration:none;cursor:pointer;
   white-space:nowrap;
 }
-#sf-navtoggle:hover,#sf-bookpick:hover,#sf-tools button:hover,#sf-tools a:hover{background:#efe9da;border-color:#8a7c5c}
+#sf-navtoggle:hover,#sf-bookpick:hover,#sf-tools button:hover,#sf-tools a:hover{background:var(--surface-3,#efe9da);border-color:var(--accent2,#8a7c5c)}
 #sf-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none}
 #sf-tools::-webkit-scrollbar{display:none}
 #sf-tools .sf-seg{display:inline-flex;align-items:center;gap:0;overflow:hidden;border-radius:6px}
-#sf-tools .sf-seg button{border-radius:0;border-right:1px solid #d8d0bd}
-#sf-tools .sf-seg button:last-child{border-right:1px solid #b9b09a}
-#sf-tools button[aria-pressed="true"],#sf-tools a[aria-pressed="true"]{background:#234;color:#fff;border-color:#234;font-weight:700}
+#sf-tools .sf-seg button{border-radius:0;border-right:1px solid var(--line,#d8d0bd)}
+#sf-tools .sf-seg button:last-child{border-right:1px solid var(--line,#b9b09a)}
+#sf-tools button[aria-pressed="true"],#sf-tools a[aria-pressed="true"]{background:var(--accent,#234);color:#fff;border-color:var(--accent,#234);font-weight:700}
 #sf-tools button[aria-pressed="false"]{opacity:.5}
 #sf-tools button:disabled{opacity:.4;cursor:not-allowed}
 #sf-tools .sf-labelseg button{font-size:12px;padding:4px 6px}
 #sf-hitswrap{position:relative;flex:1;min-width:220px;max-width:520px}
-#sf-progress{position:fixed;left:0;top:0;height:3px;background:#c06a2b;z-index:80;width:0}
+#sf-progress{position:fixed;left:0;top:0;height:3px;background:var(--accent,#c06a2b);z-index:80;width:0}
 #sf-layout.sf-noside #sf-side{display:none}
 html.twocol #sf-main{max-width:none;padding-left:1.4rem;padding-right:1.4rem}
 html.twocol #sf-main .pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);gap:.2rem 1.6rem;align-items:start;max-width:none}
 html.twocol #sf-main .pair>.o,html.twocol #sf-main .pair>.o2,html.twocol #sf-main .pair>.t{min-width:0;overflow-wrap:anywhere}
-html.twocol #sf-main .pair>.o,html.twocol #sf-main .pair>.o2{grid-column:1}
-html.twocol #sf-main .pair>.t{grid-column:2;grid-row:auto;margin-top:0}
+html.twocol #sf-main .pair>.o,html.twocol #sf-main .pair>.o2{grid-column:1;text-align:left}
+html.twocol #sf-main .pair>.t{grid-column:2;grid-row:auto;margin-top:0;text-align:justify;text-justify:inter-character}
 html.twocol #sf-main .pair .note{grid-column:2;max-width:none;margin-top:.15rem}
 html.twocol #sf-main .pair.ko{display:block}
 html.twocol #sf-main .pair.j.tie{padding-left:0!important;border-left:0!important}
 html.twocol #sf-main .pair.j.tie::before{left:-.55em}
-#sf-toast{position:fixed;right:18px;bottom:18px;z-index:90;background:#234;color:#fff;padding:8px 14px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none}
+#sf-toast{position:fixed;right:18px;bottom:18px;z-index:90;background:var(--accent,#234);color:#fff;padding:8px 14px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none}
 #sf-toast.show{opacity:1}
 @media(max-width:1100px){#sf-tools{order:9;flex-basis:100%}}
+
+/* 與線上版三主題同源：離線單檔外框跟隨 data-theme／dark-theme */
+#sf-top{background:var(--panel,#234);color:var(--fg,#fff);border-bottom:1px solid var(--line,#ccc)}
+#sf-top .sf-title{color:var(--fg,#fff)}
+#sf-side{background:var(--panel,#f7f5ef);border-right:1px solid var(--line,#ccc)}
+#sf-side .sf-book{color:var(--fg,#234)}
+#sf-side .sf-book.on{background:var(--accent,#234);color:#fff}
+#sf-side a.sf-ch{color:var(--fg,#333)}
+#sf-side a.sf-ch:hover{background:var(--surface-2,#e8e2d2)}
+#sf-side a.sf-ch.on{background:var(--surface-3,#d8cfae);color:var(--fg,#222)}
+#sf-hits{background:var(--surface,#fff);color:var(--fg,#222);border-color:var(--line,#999)}
+#sf-hits a{color:var(--fg,#234);border-bottom-color:var(--line,#eee)}
+#sf-hits a:hover{background:var(--surface-3,#f0ead8)}
+.sf-card{background:var(--surface,#fff);border-color:var(--line,#ccc)}
+.sf-card a{color:var(--accent,#234)}
+#sf-labelstatus{margin:.5rem 1.4rem 0;padding:.45rem .7rem;border:1px solid var(--line);border-left:3px solid var(--accent2);border-radius:6px;background:var(--surface-2);color:var(--fg2);font:12.5px/1.5 var(--font-ui);display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+#sf-labelstatus[hidden]{display:none}
+#sf-labelstatus button{padding:.15rem .55rem;border:1px solid var(--accent2);border-radius:5px;background:var(--surface);color:var(--accent);font:inherit;font-size:12px;cursor:pointer}
+.sf-fab{position:fixed;right:14px;z-index:85;width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);font-size:1rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#sf-themeToggle{bottom:60px}#sf-helpToggle{bottom:100px}
+#sf-help{position:fixed;right:14px;bottom:142px;z-index:90;width:min(20rem,calc(100vw - 2rem));padding:.75rem 1rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);box-shadow:0 4px 18px rgba(0,0,0,.2);font:12.5px/1.7 var(--font-ui)}
+#sf-help[hidden]{display:none}
+#sf-help h2{margin:0 0 .4rem;font-size:14px;border:0;padding:0;color:var(--fg)}
+#sf-help dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem .6rem;margin:0}
+#sf-help dt{color:var(--accent);font-family:ui-monospace,monospace}
+#sf-help dd{margin:0;color:var(--fg2)}
 """
 
-PREF_JS = """<script>try{var h=document.documentElement;var o=localStorage.getItem("dsh-show-o"),t=localStorage.getItem("dsh-show-t");if(o===null&&t===null){var m=localStorage.getItem("dsh-read-mode")||"";if(m==="o"){o="1";t="0";}else if(m==="t"){o="0";t="1";}}if(o==="0")h.classList.add("hide-o");if(t==="0")h.classList.add("hide-t");var tw=localStorage.getItem("dsh-twocol");if(tw!=="0" && (!window.matchMedia || window.matchMedia("(min-width: 1200px)").matches))h.classList.add("twocol");var f=parseInt(localStorage.getItem("dsh-fs")||"100",10);if(f>=80&&f<=170){document.documentElement.style.setProperty("--fs",(18*f/100).toFixed(1)+"px");}var l=JSON.parse(localStorage.getItem("dsh-hide-labels-v1")||"{}")||{};["j","z","lv","x","s","c","jm"].forEach(function(k){if(l[k])h.classList.add("hide-"+k);});}catch(e){}</script>"""
+PREF_JS = """<script>try{var h=document.documentElement;var o=localStorage.getItem("dsh-show-o"),t=localStorage.getItem("dsh-show-t");if(o===null&&t===null){var m=localStorage.getItem("dsh-read-mode")||"";if(m==="o"){o="1";t="0";}else if(m==="t"){o="0";t="1";}}if(o==="0"&&t==="0"){o="1";t="1";}if(o==="0")h.classList.add("hide-o");if(t==="0")h.classList.add("hide-t");var tw=localStorage.getItem("dsh-twocol");if(tw!=="0" && (!window.matchMedia || window.matchMedia("(min-width: 1200px)").matches))h.classList.add("twocol");var f=parseInt(localStorage.getItem("dsh-fs")||"100",10);if(f>=80&&f<=170){document.documentElement.style.setProperty("--fs",(18*f/100).toFixed(1)+"px");}var th=localStorage.getItem("dsh-theme");if(th==="light"||th==="sepia"||th==="dark")h.setAttribute("data-theme",th);else th="";var dk=th==="dark"||(!th&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(dk)h.classList.add("dark-theme");var l=JSON.parse(localStorage.getItem("dsh-hide-labels-v1")||"{}")||{};["j","z","lv","x","s","c","jm"].forEach(function(k){if(l[k])h.classList.add("hide-"+k);});}catch(e){}</script>"""
 
 VIEWER_JS = r"""
 (function(){
@@ -95,7 +121,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function getFS(){var v=parseInt(ls('dsh-fs')||'',10);return (v>=80&&v<=170)?v:100;}
 function applyFS(pct){document.documentElement.style.setProperty('--fs',(18*pct/100).toFixed(1)+'px');ls('dsh-fs',String(pct));syncReadButtons();}
 function showState(){var h=document.documentElement;return {o:!h.classList.contains('hide-o'),t:!h.classList.contains('hide-t')};}
-function setShow(sideName,on){var h=document.documentElement;h.classList.toggle(sideName==='o'?'hide-o':'hide-t',!on);ls(sideName==='o'?'dsh-show-o':'dsh-show-t',on?'1':'0');syncReadButtons();}
+function setShow(sideName,on){var h=document.documentElement,st=showState(),other=sideName==='o'?'t':'o';if(!on&&!st[other]){h.classList.toggle(other==='o'?'hide-o':'hide-t',false);ls(other==='o'?'dsh-show-o':'dsh-show-t','1');on=true;}h.classList.toggle(sideName==='o'?'hide-o':'hide-t',!on);ls(sideName==='o'?'dsh-show-o':'dsh-show-t',on?'1':'0');syncReadButtons();}
 function setTwocol(on){document.documentElement.classList.toggle('twocol',!!on);ls('dsh-twocol',on?'1':'0');syncReadButtons();}
 function syncReadButtons(){
   var st=showState(),h=document.documentElement;
@@ -121,15 +147,26 @@ function syncReadButtons(){
     });
   }
 }
+var LABEL_NAMES={j:'記文',z:'註文',lv:'律文',x:'序文',s:'疏文',c:'鈔文',jm:'羯磨'};
+var lbStatus=document.getElementById('sf-labelstatus');
+function syncLabelStatus(){
+  if(!lbStatus)return;
+  var hid=Object.keys(LABEL_NAMES).filter(function(c){return document.documentElement.classList.contains('hide-'+c);});
+  if(!hid.length){lbStatus.hidden=true;return;}
+  lbStatus.innerHTML='<span>已隱藏：'+hid.map(function(c){return LABEL_NAMES[c];}).join('、')+'</span><button type="button" data-sfall>一鍵全部顯示</button>';
+  lbStatus.hidden=false;
+}
 function updateLabelButtons(){
-  if(!tools)return;
-  tools.querySelectorAll('button[data-hide-label]').forEach(function(b){
-    var c=b.getAttribute('data-hide-label');
-    b.hidden=!main.querySelector('.pair.'+c);
-  });
-  var seg=tools.querySelector('.sf-labelseg');
-  if(seg)seg.hidden=!tools.querySelector('button[data-hide-label]:not([hidden])');
-  syncReadButtons();
+  if(tools){
+    tools.querySelectorAll('button[data-hide-label]').forEach(function(b){
+      var c=b.getAttribute('data-hide-label');
+      b.hidden=!main.querySelector('.pair.'+c);
+    });
+    var seg=tools.querySelector('.sf-labelseg');
+    if(seg)seg.hidden=!tools.querySelector('button[data-hide-label]:not([hidden])');
+    syncReadButtons();
+  }
+  syncLabelStatus();
 }
 function toast(msg){if(!toastEl)return;toastEl.textContent=msg||'已複製本段連結';toastEl.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){toastEl.classList.remove('show');},1600);}
 function copyText(s){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){toast('已複製本段連結');},function(){fallbackCopy(s);});}else fallbackCopy(s);}
@@ -283,7 +320,7 @@ if(tools){
       document.documentElement.classList.toggle('hide-'+c,hidden);
       hideState[c]=hidden;ls('dsh-hide-labels-v1',JSON.stringify(hideState));
       b.title=(hidden?'顯示':'隱藏')+b.textContent.trim();
-      syncReadButtons();
+      syncReadButtons();syncLabelStatus();
     }else if(b.hasAttribute('data-copy-anchor')){
       copyText(currentCopyUrl());
     }
@@ -304,6 +341,31 @@ if(sel){
     if(b&&b.chapters.length)location.hash='#/'+b.out+'/'+b.chapters[0][2];
   });
 }
+// 三主題與快捷鍵說明（與線上版共用 dsh-theme 設定鍵）
+var THEMES=['light','sepia','dark'],THEME_ICON={light:'☀',sepia:'📜',dark:'☾'},THEME_NAME={light:'明亮',sepia:'宣紙護眼',dark:'深色'};
+function effectiveTheme(){var m=ls('dsh-theme');return THEMES.indexOf(m)>=0?m:(document.documentElement.classList.contains('dark-theme')?'dark':'light');}
+function applyTheme(th,save){
+  var h=document.documentElement;
+  if(THEMES.indexOf(th)>=0){h.setAttribute('data-theme',th);h.classList.toggle('dark-theme',th==='dark');if(save)ls('dsh-theme',th);}
+  else{h.removeAttribute('data-theme');h.classList.toggle('dark-theme',!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches));if(save)ls('dsh-theme','');}
+  var b=document.getElementById('sf-themeToggle'),cur=effectiveTheme();
+  if(b){b.textContent=THEME_ICON[cur]||'☀';b.title='配色主題：'+THEME_NAME[cur]+'（點擊切換）';}
+}
+var themeBtn=document.getElementById('sf-themeToggle');
+applyTheme(ls('dsh-theme'),false);
+if(themeBtn)themeBtn.addEventListener('click',function(){
+  var next=THEMES[(THEMES.indexOf(effectiveTheme())+1)%THEMES.length];
+  applyTheme(next,true);toast('已切換：'+THEME_NAME[next]);
+});
+var helpBox=document.getElementById('sf-help'),helpBtn=document.getElementById('sf-helpToggle');
+function toggleHelp(force){if(!helpBox)return;var open=typeof force==='boolean'?force:helpBox.hidden;helpBox.hidden=!open;if(helpBtn)helpBtn.setAttribute('aria-expanded',open?'true':'false');}
+if(helpBtn)helpBtn.addEventListener('click',function(){toggleHelp();});
+if(lbStatus)lbStatus.addEventListener('click',function(ev){
+  if(!ev.target.closest||!ev.target.closest('[data-sfall]'))return;
+  hideState={};ls('dsh-hide-labels-v1','{}');
+  Object.keys(LABEL_NAMES).forEach(function(c){document.documentElement.classList.remove('hide-'+c);});
+  syncReadButtons();syncLabelStatus();
+});
 window.addEventListener('resize',syncReadButtons);
 var progress=document.getElementById('sf-progress');
 function updateProgress(){
@@ -326,6 +388,8 @@ document.addEventListener('keydown',function(ev){
     }
     ev.preventDefault();
   }else if(ev.key==='t'&&navtoggle){navtoggle.click();ev.preventDefault();}
+  else if(ev.key==='?'){toggleHelp();ev.preventDefault();}
+  else if(ev.key==='Escape'){toggleHelp(false);hideHits();}
 });
 document.addEventListener('click',function(ev){ if(!hits.contains(ev.target)&&ev.target!==q&&!(tools&&tools.contains(ev.target))) hideHits(); });
 window.addEventListener('hashchange',render);
@@ -415,6 +479,7 @@ def main():
     html = (
         '<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<meta name="color-scheme" content="light dark">\n'
         '<title>南山律典｜離線版</title>\n'
         + PREF_JS + '\n'
         '<style>\n' + css + '\n</style>\n<style>\n' + VIEWER_CSS + '\n</style>\n'
@@ -446,8 +511,17 @@ def main():
         '<button type="button" data-copy-anchor title="複製目前段落的網址">複製</button>'
         '<a href="#/download" title="下載 Word／PDF">下載</a>'
         '</div></header>\n'
+        '<div id="sf-labelstatus" hidden></div>\n'
         '<div id="sf-layout"><aside id="sf-side"></aside><main id="sf-main"></main></div>\n'
         '<div id="sf-toast"></div>\n'
+        '<button id="sf-themeToggle" class="sf-fab" type="button" aria-label="切換配色主題"></button>\n'
+        '<button id="sf-helpToggle" class="sf-fab" type="button" title="快捷鍵說明（?）" aria-label="快捷鍵說明">?</button>\n'
+        '<div id="sf-help" hidden><h2>快捷鍵與閱讀工具</h2><dl>' +
+        '<dt>t</dt><dd>開合左側全書目錄</dd>' +
+        '<dt>j / k</dt><dd>下一篇／上一篇</dd>' +
+        '<dt>?</dt><dd>開合本說明</dd>' +
+        '<dt>Esc</dt><dd>關閉浮層與搜尋結果</dd>' +
+        '</dl></div>\n'
         '<script>window.__NAV__=' + nav_json + ';</script>\n'
         '<script>window.__PAGES__=' + pages_json + ';</script>\n'
         + ''.join('<script>\n' + s + '\n</script>\n' for s in sidx_js) +

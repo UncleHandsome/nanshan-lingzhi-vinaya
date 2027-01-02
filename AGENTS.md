@@ -1,6 +1,6 @@
 # AGENTS.md — 南山律典白話專案：維護者手冊
 
-最後更新：2027-01-02（三鈔科判人工對位收斂：xx2／xx3 套用＋記文拆列＋83 案改掛；`定稿/<book>_kepan_align.json` 為唯一權威，build 直接讀取、不重跑 DP、不用 lock；歸檔 `定稿/對位結果_科判_20270102/`；基準 29175）
+最後更新：2027-01-02（書目中樞 `_src/books.json`＋研讀／排版／搜尋／離線升級，v103；三鈔科判人工對位收斂：`定稿/<book>_kepan_align.json` 為唯一權威，build 直接讀取、不重跑 DP、不用 lock；基準 30076）
 對象：接手維護的人與 AGENT（不假設你是本專案專家）。
 **第一次接手先看 §0.6 絕對禁區、§1.3 十五分鐘檢查、§2 兩遍流程、§2.2 操作指引；細節查 `_src/審閱翻譯流程手冊_20261220.md`（第二遍）與 `_src/翻譯流程_20261223.md`（第一遍），不要猜。**
 
@@ -78,7 +78,7 @@ validate_site.py errors 0
 | 路徑 | 作用 | 版控 |
 |:--|:--|:--:|
 | `定稿/*.jsonl` | 八書定稿，唯一資料來源 | 追蹤 |
-| `_src/` | 現行管線（43 支 py，全部在執行鏈上）＋2 份流程手冊＋4 個網站靜態資源＋`hb_align.json`，共 50 檔；分組清單見 `README_專案結構.md` | 追蹤 |
+| `_src/` | 現行管線（63 支 py，全部在執行鏈上）＋2 份流程手冊＋5 份 REPORT／規劃紀錄＋4 個網站靜態資源＋`appendix_body.html`＋`books.json`、`hb_align.json`，共 77 檔；分組清單見 `README_專案結構.md` | 追蹤 |
 | `docs/` | 網站輸出（產生器產出，禁手改） | 追蹤 |
 | `白話對照本/` | Word／PDF 成品（一般版 4 目錄＋黑白影印版 4 目錄＋`影印版_合訂/`） | 追蹤 |
 | `TXT/` | CBETA 原始純文字（5 個大檔＋`資持記/` 17 檔，查證用） | 忽略* |
@@ -98,7 +98,7 @@ validate_site.py errors 0
 | 戒疏 | `定稿/jieshu.jsonl` | 4,609 | 有（`TXT_句讀校定/jieshu.txt`） |
 | 業疏 | `定稿/yeshu.jsonl` | 2,799 | 有 |
 | 行事鈔 | `定稿/xingshichao.jsonl` | 2,118 | 有 |
-| 資持記 | `定稿/zhichi.jsonl` | 4,345 | **無可靠底本，不同步** |
+| 資持記 | `定稿/zhichi.jsonl` | 4,351 | **無可靠底本，不同步** |
 | 尼鈔 | `定稿/nicao.jsonl` | 808 | 有 |
 | 義鈔 | `定稿/yichao.jsonl` | 364 | 有 |
 | 備覽 | `定稿/beilan.jsonl` | 2,601 | 有（`TXT_句讀校定/beilan.txt`；代號 `BL0001`…、`vol=全書`） |
@@ -124,12 +124,14 @@ validate_site.py errors 0
 ```powershell
 python -X utf8 _src/canonical_guard.py
 python -X utf8 _src/validate_site.py
+python -X utf8 _src/audit_kepan.py --strict
 git status --short
 ```
 
-- 第 1 行應顯示八書列數（4609／2799／2118／4345／808／364／2601／243）並寫「定稿守門通過：8 本、0 錯」。
-- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；2027-01-01 t1895 上線後基準：`pages 146 (all html 151) anchors 134 pairs 27988 brbr 0 punct 0 search 27988 searchbad 0 errors 0 warns 13 v98`。
-- 第 3 行是尚未提交的修改清單：**不要 `git add -A` 整包提交**，先看懂再選擇性提交（§4）。
+- 第 1 行應顯示八書列數（4609／2799／2118／4351／808／364／2601／243）並寫「定稿守門通過：8 本、0 錯」。
+- 第 2 行應以 `errors 0` 結束（SIZE 警告可忽略）；2027-01-02 v105 基準：`pages 146 (all html 151) anchors 134 pairs 30076 brbr 0 punct 0 search 30076 searchbad 0 errors 0 warns 14 v105`。
+- 第 3 行應以 `errors 0` 結束（五書科判稽核：`anchored`／`unresolved`／`inversion`／`dup` 全數 0 錯；WARN 為既有白名單遺留，見 §5 第 24 條）。
+- 第 4 行是尚未提交的修改清單：**不要 `git add -A` 整包提交**，先看懂再選擇性提交（§4）。
 - 任何一行報錯：先停手，保留完整錯誤訊息，回報交付者，不要自行改資料／改網頁硬湊通過。
 
 **環境需求**：網站／守門腳本只用 Python 3 標準函式庫；Word/PDF 產出、QA 與 Word 回流（`docx_to_reply.py`）需 `python-docx`（`pip install -r requirements.txt`）。本機預設 Python 3.13 缺 `python-docx`，Word／PDF／影印版 QA 請用 Python 3.14：`C:\Users\lionc\AppData\Local\Programs\Python\Python314\python.exe`，或設環境變數 `PY314` 指向該解譯器供 `build_all.py` 使用。PDF 轉檔需本機裝 LibreOffice；發 GitHub Release（`build_all.py --release`）才需要 `GH_TOKEN` 環境變數，一般維護不用。專案在 OneDrive 時，檔案可能是雲端佔位符，執行前可對資料夾右鍵選「永遠保留在本裝置上」。
@@ -166,6 +168,7 @@ python -X utf8 _src/apply_reply_all.py --reply <回覆檔> --book <book> --apply
 ```
 
 - 一律用 `apply_reply_all.py`（串接 `apply_gepian_reply.py` → `sync_dinggao_raw.py` → `trim_gepian_txt.py` → 重建 → `validate_site.py`），**不要手寫一次性 apply 腳本**。完整規則見審閱手冊第 2 節。
+- 科判回覆（xx2／xx3 四欄回覆）一律用 `reapply_kepan_reply.py` 套回 `定稿/<book>_kepan_align.json`：段號以 `src_sha1` 對現行子段還原（舊 manifest 的 `html_id` 會因重切段位移），`ord` 載入時一律由頁面 pair id 重算（`site_kepan.normalize_row_ord`），不信任存檔的舊 `ord`；寫回前先 `--apply` 檢查單調不變量（pair 級，新增倒退即退回）。要單獨校正 align 的 `ord` 用 `python -X utf8 _src/site_kepan.py --book <book> --fix-ord`（會先備份）。套完必跑 `audit_kepan.py --strict`（已掛進 `build_all.py`，建置期把關）。
 - **底本同步方向固定「定稿 source → 底本」**，只改定稿 `raw_*` 不改底本內容之外的東西；資持記不同步。同日重跑同步備份已存在會中止，先改名保留舊備份再跑（手冊 §2.5）。
 - `--book` 對照（八書統一口徑）：`xingshichao`、`zhichi`、`jieshu`、`yeshu`、`nicao`、`yichao`、`beilan`、`t1895`；**額外** `hebian`＝行事鈔＋資持記（合編為預設，單書務必明寫）。
 - 每批把回覆檔與批次紀錄放自建的批次資料夾（用完依 §9 清掉，不再於 `_src/` 累積 `REPORT_*.md`）。
@@ -364,6 +367,7 @@ python -X utf8 _src/build_download_page.py
 21. **`qa_photocopy.py` 雙欄期望值未經 `EK.coalesce_diagram_items`** → 誤報段落數不足（曾 8861／8869）；期望值須與渲染器同源變換，單欄不變。
 22. **中斷 `build_all.py`** → 可能留下毀損的 DOCX（ZIP 不完整、`BadZipFile`），需重出該冊並跑 QA 才可交付。
 23. **`prune_stale` 單輪批次上限 50 檔** → 過時孤兒超過 50 時須再跑一次補清，否則 `make_bundles.py` 會把孤兒打進 ZIP。
+24. **科判 align 的 `ord` 與 `html_id` 都會過期**：`ord` 是「頁面第幾個 pair」的索引，重切段即整體漂移；manifest 的 `html_id` 是產材料當時的段號。**不要信任存檔值**：一律用 `site_kepan.normalize_row_ord()`（由頁面 pair id 重算）與 `reapply_kepan_reply.py::resolve_pair_id()`（以 `src_sha1` 對現行子段／連續子段拼接還原）；新引入的未錨定／單調倒退由 `audit_kepan.py --strict` 擋下，白名單（義鈔 35 筆 `LEGACY_UNANCHORED`、4 對 `LEGACY_INVERSIONS`）是既有遺留、只許減不許增；義鈔卷首尾綴 `○` 的是目錄列，不嵌正文、只以 `kp_outline_alias` 連到同名科分。
 
 ---
 
@@ -399,6 +403,10 @@ python -X utf8 _src/build_download_page.py
 | 四書科判嵌入 | 2027-01-01 | 義鈔 X0746／尼鈔 X0723 由 `align_kepan.py` 以「X下」／「(起字)」錨點對位（2113／1525 科）；**業疏 X0728／戒疏 X0714 底本自帶排科 `[科NN]` 錨點，由 `extract_kepan_cbeta.py` 直接抽取原書科文與精確落點（2663／3695 科），不跑對位演算法**；`site_kepan.py --book` 逐科插入 `.kp-head` 並產 `kepan.html` 總表（每條連到對應原文白話）；`nav.specials` 驅動側欄與首頁書卡；`validate_site.py` 白名單 `EXTRA_PAGES`；`build_all.py` 加 `--site-only`；資源 v94 | 本版手冊 |
 | PDF 優先模式 | 2026-12-29 | `build_all.py` 預設只重出全部 PDF（一般版＋影印版＋合訂），靜態網站改 `--site` 選項、`--release` 隱含 `--site`；`render_canonical_cb.py` 加 `--map-only`；`qa_all_outputs.py` 加 `--no-bundles` 與合訂檢查；合訂本同步至最新影印版 | 本版手冊 |
 | 三鈔科判人工對位收斂 | 2027-01-02 | 每篇一檔四欄回覆 xx2／xx3 套用（義鈔 +172／尼鈔 +143／行事鈔 +88）＋資持記記文拆列 6 列（11530/11547/11557/11569/11740/12677 → `-1`/`-2`）＋記文 units 83 案逐案改掛（`apply_ji_unit_remap.py` 冪等重建）；**根源修正寫入路徑分離：`定稿/<book>_kepan_align.json` 只由 `apply_kepan_split_match.py` 寫回，DP 改寫 `定稿/<book>_kepan_align.dp.json` 草稿，`build_all.py` 完全不跑 DP、只讀人工對位，無 lock／無跳過開關，`canonical_guard.py::align_source_guard()` 守此不變量**（nicao p022 曾被 DP 覆蓋，靠重放套用逐位元組復原；lock 補丁已全數移除）；`align_kepan.py`／`align_xia_dp.py` 的 overrides 硬錨點加 schema 防護（`post_clamp`-only 條目不再誤當錨點）；歸檔 `定稿/對位結果_科判_20270102/`（align／overrides 快照＋83 案判定＋SHA1SUMS）；`validate_site.py` 基準 28767→29175 | 三書 0 錯、errors 0 |
+| 研讀／排版／搜尋／離線升級 | 2027-01-02 | 書目中樞 `_src/books.json`（`site_assets.py` 共讀，`validate_site.py::check_cross_file_consistency()` 跨檔核對 nav／搜尋／篩選／下載頁，ZIP／offline 打包不以書代號誤判）；研讀：繼續閱讀／書籤、段別隱藏提示與一鍵全部顯示、原文／白話不可同時關、明亮／宣紙／深色三主題、段落編號與引用格式、`?` 快捷鍵說明；排版：繁體楷書補 `Kaiti TC`／`TW-Kai`、`text-justify: inter-character; line-break: strict`、雙欄窄欄原文左對齊（`.pair` 不套 `content-visibility`，避免干擾 `jumpToHash()`／`computeAutoLeftPct()`）；搜尋：`_hay` 快取、簡繁／異體／標點歸一、欄位與段別篩選、顯示更多、段別徽章、同篇下一筆（`pgList.indexOf(x)` 修正 `idx` 誤用）；離線單檔補主題／防空白／段別提示／`?` 說明；資源 v103、離線包重建、manifest 兩輪同步 | 8 書 0 錯、errors 0、QA ALL OK |
+| 戒疏業疏 KP 與人工判斷收尾 | 2027-01-02 | `_人工判斷材料_三份稽核_20270102/AA.txt` 31 案（A01–B18）核對已全部套用，`apply_aa_reply.py` 加冪等判準；`map_kepan_tree.py::cross_vol_specs` 增列 X0713／X0727 非單調分支（業疏 `y01/1`–`y01/3` 所被事／弘法人／設法所、`y01/0/2` 批記；戒疏 `j01` 略教七佛偈 → p012），並由 `collapse_rescue(..., cross_exceptions)` 僅對合法跨卷子樹放寬窗口，堵塞「卷一 64 科傾倒進第 2 篇」與 150 科塌陷（業疏殘餘塌陷 3→1、錨點 4008→4135；戒疏 7→1、錨點 5690→5777）；`site_kepan.py` 補 18 案 X0727 科名／標數顯示校字與校勘註、`闕` 不再誤併為 `缺`（根治「院有闕缺→缺缺」）、`分分` 殘字、重複「原書排科」註、`.kp-head` 加 `role="heading" aria-level`（lv1/lv2 對應 h3/h4 語意與既有 id 錨點）；離線包與 manifest 同步 | 8 書 0 錯、errors 0、QA ALL OK |
+| 行事鈔 KP 根源修復 | 2027-01-02 | 新增 `_src/fix_xingshichao_kepan.py` 並掛入 `extract_kepan_x0738.py`：X0738 三處多科同列造成的父子誤掛（自恣「三若下僧數具缺」、二衣「二十下釋」四科、「七四藥」二子科）同步修復樹與對位（11 路徑重映射、_aid 不變、冪等）；`site_kepan.py` 不嵌入 116 個尾綴 `○` 預告／懸科（根治 29 處劈開鈔記、跨篇傾倒，正文 7485→7369 科，URL 別名保總表有效）、`ORD_CORE` 否定前行排除「十誦／十住／十輪／十方／十戒／十三僧殘／十五出界／六聚／三下」並保留「第○門」的「第」；13 處 X0738 子科數不符／漏標以 `KP_TITLE_CORRIGES`＋校勘註顯示校正，更正「初遮性往分」誤判並補 18 案底本疑似訛字註、`#kp-notes` 回連；`applyFilter()` 篇名命中展開全篇、`data-cbeta` 按鈕正名「對照錨點」、`.kp-var`／`search.js` 異體字表擴充；資源 v104 | 8 書 0 錯、errors 0、QA ALL OK |
+| 科判解析／對位／閱讀體驗根治（P0–P2） | 2027-01-02 | **P0**：`site_kepan.normalize_row_ord()` 以頁面 pair id 重算 `ord`（三鈔 align 舊 `ord` 漂移 185／2716 列根治，`--fix-ord` 寫回）；`reapply_kepan_reply.py::resolve_pair_id()` 以 `src_sha1`（含連續子段拼接）還原舊 manifest 段號，義鈔 736 筆回覆套回（搬移 447、退回 35、15 筆 `○` 目錄列改錨同名科分）；單調不變量改 pair 級；新增 `audit_kepan.py --strict`（五書稽核，白名單 `LEGACY_UNANCHORED` 35／`LEGACY_INVERSIONS` 4）並掛入 `build_all.py`；**P1**：`.kp-group` flex 單行合併「祖先 › 葉」、lv5–lv8 層級樣式（不靠深縮排）、建置期角色 `kp-role-mark`／`kp-role-qa`、精簡模式只留最深實質科；**P2**：麵包屑逐段可點／超 5 段省略「… ›」／hide 模式提示鈕、抽屜改巢狀可摺疊樹＋scroll-spy＋統一 `jumpTo`＋Esc／背景關閉＋焦點管理、`☰` 改 inline SVG、`kp-total-link`／`kp-copy-link`、`kp_mode` 提前至 `<head>` 消 FOUC、`kp-guide` 圖例、`role`／`aria` 修正；`validate_site.py` `SIZE_FAIL` 2.5→3.0MB（`jieshu/p008.html` 2.51MB）；資源 v105 | 8 書 0 錯、errors 0、稽核 0 錯 |
 
 ---
 

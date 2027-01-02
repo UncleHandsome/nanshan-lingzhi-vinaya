@@ -12,36 +12,27 @@
 * 桌面側欄預設展開；窄螢幕自動變抽屜，抽屜頂端對齊實際頂部列高度。
 """
 import html
+import io
+import json
+import os
 import re
 
-ASSET_VERSION = '101'
+ASSET_VERSION = '105'
 
-# 全站書名／簡稱單一資料源：nav.json、nav.js、下載頁、搜尋索引、首頁皆讀此處
-BOOK_SHORTS = {
-    'hebian': '鈔記', 'jieshu': '戒疏', 'yeshu': '業疏',
-    'nicao': '尼鈔', 'yichao': '義鈔', 'beilan': '備覽略編', 't1895': '輕重儀',
-}
-BOOK_TITLES = {
-    'xingshichao': '四分律刪繁補闕行事鈔',
-    'jieshu': '四分律含注戒本疏行宗記',
-    'yeshu': '四分律刪補隨機羯磨疏濟緣記',
-    'zhichi': '四分律行事鈔資持記',
-    'nicao': '四分比丘尼鈔',
-    'yichao': '四分律拾毗尼義鈔',
-    'hebian': '四分律行事鈔資持記',
-    'beilan': '南山律在家備覽略編',
-    't1895': '量處輕重儀',
-}
-
-BOOK_OPTIONS = [
-    (BOOK_SHORTS['hebian'], 'hebian/index.html'),
-    (BOOK_SHORTS['jieshu'], 'jieshu/index.html'),
-    (BOOK_SHORTS['yeshu'], 'yeshu/index.html'),
-    (BOOK_SHORTS['nicao'], 'nicao/index.html'),
-    (BOOK_SHORTS['yichao'], 'yichao/index.html'),
-    (BOOK_SHORTS['beilan'], 'beilan/index.html'),
-    (BOOK_SHORTS['t1895'], 't1895/index.html'),
-]
+# 全站書目中樞（單一資料源）：_src/books.json。
+# nav.json、nav.js、下載頁、搜尋索引、首頁與 validate_site.py 一律由這裡推導，
+# 不再於各產生器分別寫死書名／簡稱／作者／線上限定。
+_HERE = os.path.dirname(os.path.abspath(__file__))
+with io.open(os.path.join(_HERE, 'books.json'), encoding='utf-8') as _f:
+    _BOOKS_DATA = json.load(_f)
+BOOKS = _BOOKS_DATA['books']
+BOOK_ORDER = list(_BOOKS_DATA['order'])
+BOOK_TITLES = {k: v['title'] for k, v in BOOKS.items()}
+BOOK_SHORTS = {k: v['short'] for k, v in BOOKS.items()}
+BOOK_AUTHORS = {k: v.get('author', '') for k, v in BOOKS.items()}
+BOOK_SEARCH_TITLES = {k: v.get('search_title', v['title']) for k, v in BOOKS.items()}
+BOOK_OPTIONS = [(BOOK_SHORTS[k], k + '/index.html') for k in BOOK_ORDER if k in BOOKS]
+WEBSITE_ONLY = [k for k in BOOK_ORDER if BOOKS.get(k, {}).get('web_only')]
 
 FOOTER = (
     '<footer class="sitefoot">'
@@ -59,6 +50,8 @@ _HEAD_SCRIPT = (
     'var o=localStorage.getItem("dsh-show-o"),t=localStorage.getItem("dsh-show-t");'
     'if(o===null&&t===null){var m=localStorage.getItem("dsh-read-mode")||"";'
     'if(m==="o"){o="1";t="0";}else if(m==="t"){o="0";t="1";}}'
+    # 原文／白話不可同時關閉，否則頁面會呈現空白
+    'if(o==="0"&&t==="0"){o="1";t="1";}'
     'if(o==="0")h.classList.add("hide-o");'
     'if(t==="0")h.classList.add("hide-t");'
     'var tw=localStorage.getItem("dsh-twocol");'
@@ -70,6 +63,15 @@ _HEAD_SCRIPT = (
     'if(/^(35|38|40|50)$/.test(cr)){var lp=parseInt(cr,10);'
     'h.style.setProperty("--col-l",lp+"fr");h.style.setProperty("--col-r",(100-lp)+"fr");}'
     'else{h.style.setProperty("--col-l","38fr");h.style.setProperty("--col-r","62fr");}'
+    # 手動主題＋自動深色：在 CSS 載入前先標好，避免白閃；dark-theme 為深色樣式唯一開關
+    'var th=localStorage.getItem("dsh-theme");'
+    'if(th==="light"||th==="sepia"||th==="dark")h.setAttribute("data-theme",th);'
+    'else th="";'
+    'var dk=th==="dark"||(!th&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);'
+    'if(dk)h.classList.add("dark-theme");'
+    # 科判顯示模式（full/simple/hide）：在 <head> 就先標到 <html>，避免正文載入後才切換造成閃動
+    'var km=localStorage.getItem("kp_mode");'
+    'if(km==="simple"||km==="hide")h.classList.add("kp-mode-"+km);'
     '}catch(e){}</script>'
 )
 
@@ -124,6 +126,8 @@ def tools_html():
         '</span>'
         '<button type="button" data-twocol-toggle aria-pressed="false" title="原文與白話左右並排，需寬螢幕">並排</button>'
         '<button type="button" data-copy-anchor title="複製目前段落的網址">複製</button>'
+        '<button type="button" data-segtools class="tb-segtools" aria-haspopup="true" '
+        'aria-expanded="false" aria-controls="segtoolmenu" title="段落工具：引用格式、書籤、段號、快捷鍵">⋯</button>'
         '<span class="tb-seg tb-fsseg" role="group" aria-label="字級">'
         '<button type="button" data-fs="dec" title="縮小字級">A－</button>'
         '<button type="button" data-fs="reset" title="重設字級">100%</button>'
@@ -350,6 +354,7 @@ def page(title, body, prefix='', prev_url=None, next_url=None,
         '<!doctype html><html lang="zh-Hant">'
         '<head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="color-scheme" content="light dark">'
         '<title>' + e(title) + '｜南山律典・白話對照</title>'
         + desc +
         '<meta property="og:type" content="website">'

@@ -845,6 +845,14 @@
 
   function setShow(side, on) {
     var h = document.documentElement;
+    var st = showState();
+    var other = side === 'o' ? 't' : 'o';
+    // 不允許原文／白話同時關閉：關掉最後一邊時自動顯示另一邊
+    if (!on && !st[other]) {
+      h.classList.toggle(other === 'o' ? 'hide-o' : 'hide-t', false);
+      writeStr(other === 'o' ? SHOW_O_KEY : SHOW_T_KEY, '1');
+      on = true;
+    }
     h.classList.toggle(side === 'o' ? 'hide-o' : 'hide-t', !on);
     writeStr(side === 'o' ? SHOW_O_KEY : SHOW_T_KEY, on ? '1' : '0');
     // 版面高度變了，重算節位置與所在篇
@@ -961,6 +969,45 @@
     });
     var wrap = document.querySelector('.tb-labelseg');
     if (wrap && !btns.some(function (b) { return !b.hidden; })) wrap.hidden = true;
+
+    // 段別順序與中文名（與 tools_html 的 data-hide-label 同源）
+    var names = {j: '記文', z: '註文', lv: '律文', x: '序文', s: '疏文', c: '鈔文', jm: '羯磨'};
+    var main = document.querySelector('main');
+    if (!main) return;
+    var status = document.createElement('div');
+    status.className = 'ui-labelstatus';
+    status.id = 'labelstatus';
+    status.hidden = true;
+    main.parentNode.insertBefore(status, main);
+    function syncStatus() {
+      var hidden = Object.keys(names).filter(function (cls) {
+        return document.documentElement.classList.contains('hide-' + cls);
+      });
+      if (!hidden.length) { status.hidden = true; return; }
+      status.innerHTML = '<span>已隱藏：' + hidden.map(function (c) { return names[c]; }).join('、') +
+        '</span><button type="button" data-showall>一鍵全部顯示</button>';
+      status.hidden = false;
+    }
+    status.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('[data-showall]')) return;
+      saved = {};
+      writeStr(KEY, '{}');
+      btns.forEach(function (btn) {
+        var cls = btn.getAttribute('data-hide-label');
+        if (btn.hidden) return;
+        document.documentElement.classList.remove('hide-' + cls);
+        btn.setAttribute('aria-pressed', 'true');
+        btn.title = '隱藏' + btn.textContent.trim();
+      });
+      syncStatus();
+      collectHeads();
+      syncCurrentByScroll();
+      fireRelayout();
+    });
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', syncStatus);
+    });
+    syncStatus();
   }
 
   var bookPick = document.getElementById('tb-bookpick');
@@ -1099,5 +1146,317 @@
   window.addEventListener('scroll', function () {
     top.classList.toggle('show', window.scrollY > 600);
   }, { passive: true });
+
+  // ── 研讀體驗升級：段落工具、引用、書籤／繼續閱讀、三主題、快捷鍵 ──
+  var NUMS_KEY = 'dsh-show-nums';
+  var THEME_KEY = 'dsh-theme';
+  var BM_KEY = 'dsh-bookmarks';
+  var CONT_KEY = 'dsh-continue';
+  var THEMES = ['light', 'sepia', 'dark'];
+  var THEME_ICON = {light: '☀', sepia: '📜', dark: '☾'};
+  var THEME_NAME = {light: '明亮', sepia: '宣紙護眼', dark: '深色'};
+
+  function toastMsg(msg) {
+    var t = document.querySelector('.ui-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.className = 'ui-toast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastMsg._t);
+    toastMsg._t = setTimeout(function () { t.classList.remove('show'); }, 1600);
+  }
+
+  function readJSON(key, fallback) {
+    try { return JSON.parse(readStr(key)) || fallback; }
+    catch (e) { return fallback; }
+  }
+
+  function numberPairs() {
+    var pairs = document.querySelectorAll('main .pair');
+    for (var i = 0; i < pairs.length; i++) {
+      var p = pairs[i];
+      p.setAttribute('data-segnum', String(i + 1));
+      var first = p.firstElementChild;
+      if (first && first.classList.contains('seg-num')) {
+        first.textContent = String(i + 1);
+      } else {
+        var s = document.createElement('span');
+        s.className = 'seg-num';
+        s.setAttribute('aria-hidden', 'true');
+        s.textContent = String(i + 1);
+        p.insertBefore(s, first);
+      }
+    }
+  }
+
+  function segInfo() {
+    var list = document.querySelectorAll('main .pair');
+    var el = topVisibleAnchor();
+    if (!el || !el.classList || !el.classList.contains('pair')) el = list[0] || null;
+    var idx = el ? Array.prototype.indexOf.call(list, el) : -1;
+    var num = idx >= 0 ? String(idx + 1) : '';
+    var id = el && el.id ? el.id : (idx >= 0 ? 'pair-' + idx : '');
+    var bk = bookByOut(bookOfPath());
+    var chapEl = document.querySelector('.tb-now');
+    var chap = chapEl && chapEl.textContent ? chapEl.textContent.trim()
+      : ((document.querySelector('main h1') || {}).textContent || '');
+    var o = el ? el.querySelector('.o, .o2') : null;
+    var preview = o ? (o.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 36) : '';
+    var max = Math.max(1, (document.documentElement.scrollHeight - window.innerHeight));
+    return {
+      el: el, num: num, id: id, book: bk ? bk.title : '',
+      chap: String(chap).replace(/\s+/g, ' ').trim(), preview: preview,
+      pct: Math.max(0, Math.min(100, Math.round(window.scrollY / max * 100))),
+      url: location.href.split('#')[0] + (id ? '#' + id : '')
+    };
+  }
+
+  function citationText(info) {
+    var head = (info.book ? '《' + info.book + '》' : '南山律典・白話對照')
+      + (info.chap ? '・' + info.chap : '')
+      + (info.num ? '，第 ' + info.num + ' 段' : '');
+    return head + (info.preview ? '\n「' + info.preview + '…」' : '') + '\n' + info.url;
+  }
+
+  function getBookmarks() {
+    var arr = readJSON(BM_KEY, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+  function setBookmarks(arr) { writeStr(BM_KEY, JSON.stringify(arr.slice(0, 60))); }
+
+  function toggleBookmark() {
+    var info = segInfo();
+    var arr = getBookmarks();
+    var at = -1;
+    for (var i = 0; i < arr.length; i++) { if (arr[i].url === info.url) { at = i; break; } }
+    if (at >= 0) {
+      arr.splice(at, 1);
+      setBookmarks(arr);
+      toastMsg('已移除書籤');
+    } else {
+      arr.unshift({url: info.url, book: info.book, chap: info.chap,
+                   num: info.num, preview: info.preview, ts: Date.now()});
+      setBookmarks(arr);
+      toastMsg('已加入書籤：第 ' + (info.num || '?') + ' 段');
+    }
+    renderResume();
+  }
+
+  // 繼續閱讀：以書為單位記憶最後可見段落；只在本機 localStorage，不上传
+  function saveContinue() {
+    var b = bookOfPath();
+    if (!b || !document.querySelector('main .pair')) return;
+    var info = segInfo();
+    var all = readJSON(CONT_KEY, {});
+    if (!all || typeof all !== 'object') all = {};
+    all[b] = {url: info.url, book: info.book, chap: info.chap,
+              num: info.num, preview: info.preview, pct: info.pct, ts: Date.now()};
+    var keys = Object.keys(all).sort(function (x, y) { return (all[y].ts || 0) - (all[x].ts || 0); });
+    var trimmed = {};
+    keys.slice(0, 12).forEach(function (k) { trimmed[k] = all[k]; });
+    writeStr(CONT_KEY, JSON.stringify(trimmed));
+  }
+  var contTimer = 0;
+  window.addEventListener('scroll', function () {
+    clearTimeout(contTimer);
+    contTimer = setTimeout(saveContinue, 900);
+  }, { passive: true });
+  window.addEventListener('pagehide', saveContinue);
+
+  function escHTML(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderResume() {
+    var box = document.getElementById('ui-resume');
+    if (!box) return;
+    var cont = readJSON(CONT_KEY, {});
+    var recent = Object.keys(cont || {}).map(function (k) { return cont[k]; })
+      .filter(function (x) { return x && x.url; })
+      .sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 3);
+    var bms = getBookmarks();
+    if (!recent.length && !bms.length) { box.hidden = true; return; }
+    var html = '<div class="ui-resume-h"><strong>繼續閱讀</strong>' +
+      '<span class="ui-resume-sub">進度只存於本機瀏覽器</span></div>';
+    recent.forEach(function (x) {
+      var label = (x.book ? '《' + x.book + '》' : '') +
+        (x.chap ? '・' + x.chap : '') + (x.num ? '，第 ' + x.num + ' 段' : '');
+      html += '<div class="ui-resume-row"><a href="' + escHTML(x.url) + '">' +
+        escHTML(label || '回到上次位置') + '</a>' +
+        '<span class="ui-resume-meta">' + (x.pct ? '約 ' + x.pct + '%' : '') +
+        (x.preview ? '　「' + escHTML(x.preview) + '…」' : '') + '</span></div>';
+    });
+    if (bms.length) {
+      html += '<details><summary>我的書籤（' + bms.length + '）</summary>';
+      bms.forEach(function (x, i) {
+        var label = (x.book ? '《' + x.book + '》' : '') +
+          (x.chap ? '・' + x.chap : '') + (x.num ? '，第 ' + x.num + ' 段' : '');
+        html += '<div class="ui-resume-row"><a href="' + escHTML(x.url) + '">' +
+          escHTML(label || '書籤') + '</a>' +
+          '<span class="ui-resume-meta">' + escHTML(x.preview || '') + '</span>' +
+          '<button type="button" class="ui-bm-del" data-bmdel="' + i + '" aria-label="移除此書籤">移除</button></div>';
+      });
+      html += '</details>';
+    }
+    box.innerHTML = html;
+    box.hidden = false;
+  }
+  var resume = document.getElementById('ui-resume');
+  if (resume) {
+    resume.addEventListener('click', function (e) {
+      var del = e.target.closest ? e.target.closest('[data-bmdel]') : null;
+      if (!del) return;
+      var arr = getBookmarks();
+      var i = parseInt(del.getAttribute('data-bmdel'), 10);
+      if (i >= 0 && i < arr.length) { arr.splice(i, 1); setBookmarks(arr); renderResume(); toastMsg('已移除書籤'); }
+    });
+    renderResume();
+  }
+
+  // 三主題：明亮／宣紙護眼／深色；dark-theme class 為深色樣式唯一開關
+  function effectiveTheme() {
+    var manual = readStr(THEME_KEY);
+    if (THEMES.indexOf(manual) >= 0) return manual;
+    return document.documentElement.classList.contains('dark-theme') ? 'dark' : 'light';
+  }
+  function applyTheme(th, save) {
+    var h = document.documentElement;
+    if (THEMES.indexOf(th) >= 0) {
+      h.setAttribute('data-theme', th);
+      h.classList.toggle('dark-theme', th === 'dark');
+      if (save) writeStr(THEME_KEY, th);
+    } else {
+      h.removeAttribute('data-theme');
+      h.classList.toggle('dark-theme', !!(window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches));
+      if (save) writeStr(THEME_KEY, '');
+    }
+    var btn = document.getElementById('themeToggle');
+    var cur = effectiveTheme();
+    if (btn) {
+      btn.textContent = THEME_ICON[cur] || '☀';
+      btn.title = '配色主題：' + THEME_NAME[cur] + '（點擊切換）';
+      btn.setAttribute('aria-label', btn.title);
+    }
+  }
+  var themeBtn = document.createElement('button');
+  themeBtn.id = 'themeToggle';
+  themeBtn.type = 'button';
+  themeBtn.className = 'ui-fab';
+  document.body.appendChild(themeBtn);
+  applyTheme(readStr(THEME_KEY), false);
+  themeBtn.addEventListener('click', function () {
+    var cur = effectiveTheme();
+    var next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+    applyTheme(next, true);
+    toastMsg('已切換：' + THEME_NAME[next]);
+  });
+  if (window.matchMedia) {
+    var dmq = window.matchMedia('(prefers-color-scheme: dark)');
+    var onScheme = function () { if (!readStr(THEME_KEY)) applyTheme('', false); };
+    if (dmq.addEventListener) dmq.addEventListener('change', onScheme);
+    else if (dmq.addListener) dmq.addListener(onScheme);
+  }
+
+  // 快捷鍵說明（? 或右下 ? 鈕）
+  var helpBox = document.createElement('div');
+  helpBox.className = 'ui-help';
+  helpBox.id = 'ui-help';
+  helpBox.hidden = true;
+  helpBox.innerHTML = '<h2>快捷鍵與閱讀工具</h2><dl>' +
+    '<dt>[ / Alt+M</dt><dd>開合左側全書目錄</dd>' +
+    '<dt>/ / Ctrl·⌘ K</dt><dd>全文搜尋</dd>' +
+    '<dt>j / k</dt><dd>下一篇／上一篇</dd>' +
+    '<dt>t</dt><dd>開合篇內目錄</dd>' +
+    '<dt>?</dt><dd>開合本說明</dd>' +
+    '<dt>Esc</dt><dd>關閉浮層與目錄</dd>' +
+    '</dl><p class="ui-help-foot">頂列「⋯」可複製引用格式、加入書籤、顯示段落編號；' +
+    '右下圓鈕可切換明亮／宣紙／深色主題。閱讀進度與書籤只存本機。</p>';
+  document.body.appendChild(helpBox);
+  var helpBtn = document.createElement('button');
+  helpBtn.id = 'helpToggle';
+  helpBtn.type = 'button';
+  helpBtn.className = 'ui-fab';
+  helpBtn.textContent = '?';
+  helpBtn.title = '快捷鍵說明（?）';
+  helpBtn.setAttribute('aria-label', '快捷鍵說明');
+  document.body.appendChild(helpBtn);
+  function toggleHelp(force) {
+    var open = typeof force === 'boolean' ? force : helpBox.hidden;
+    helpBox.hidden = !open;
+    helpBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  helpBtn.addEventListener('click', function () { toggleHelp(); });
+
+  // 段落工具選單（⋯）：引用格式、書籤、段落編號、快捷鍵
+  var segMenu = document.createElement('div');
+  segMenu.className = 'segtoolmenu';
+  segMenu.id = 'segtoolmenu';
+  segMenu.hidden = true;
+  segMenu.innerHTML =
+    '<button type="button" data-act="cite">複製引用格式</button>' +
+    '<button type="button" data-act="bookmark">加入／移除本段書籤</button>' +
+    '<button type="button" data-act="nums">顯示／隱藏段落編號</button>' +
+    '<button type="button" data-act="help">快捷鍵說明</button>';
+  document.body.appendChild(segMenu);
+  var segBtn = document.querySelector('[data-segtools]');
+  function toggleSegMenu(force) {
+    var open = typeof force === 'boolean' ? force : segMenu.hidden;
+    segMenu.hidden = !open;
+    segMenu.classList.toggle('open', open);
+    if (segBtn) segBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (segBtn) segBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    toggleHelp(false);
+    toggleSegMenu();
+  });
+  segMenu.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    toggleSegMenu(false);
+    if (act === 'cite') {
+      copyText(citationText(segInfo())).then(function () {
+        toastMsg('已複製引用格式');
+      }).catch(function () { toastMsg('複製失敗'); });
+    } else if (act === 'bookmark') {
+      toggleBookmark();
+    } else if (act === 'nums') {
+      var on = !document.documentElement.classList.contains('show-nums');
+      document.documentElement.classList.toggle('show-nums', on);
+      writeStr(NUMS_KEY, on ? '1' : '0');
+      toastMsg(on ? '已顯示段落編號' : '已隱藏段落編號');
+    } else if (act === 'help') {
+      toggleHelp(true);
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (!segMenu.hidden && !segMenu.contains(e.target) &&
+        !(segBtn && segBtn.contains(e.target))) toggleSegMenu(false);
+    if (!helpBox.hidden && !helpBox.contains(e.target) &&
+        !(helpBtn && helpBtn.contains(e.target))) toggleHelp(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '?' && !/input|textarea|select/i.test((e.target.tagName || '')) &&
+        !e.target.isContentEditable) {
+      e.preventDefault();
+      toggleHelp();
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (!segMenu.hidden) toggleSegMenu(false);
+      if (!helpBox.hidden) toggleHelp(false);
+    }
+  });
+
+  if (readStr(NUMS_KEY) === '1') document.documentElement.classList.add('show-nums');
+  numberPairs();
+  window.addEventListener('load', numberPairs);
 
 })();

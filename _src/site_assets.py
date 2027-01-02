@@ -178,6 +178,27 @@ def volnav_html(prev_url=None, next_url=None, prev_label=None,
     return ''.join(parts)
 
 
+def pian_nav_html(prv=None, cur=None, nxt=None):
+    """全站共用頂部列篇導覽：← 上一篇／目前篇／下一篇 →（首末篇單邊隱藏）。"""
+    e = html.escape
+    parts = ['<nav class="tb-volnav tb-piannav" aria-label="篇導覽">']
+    if prv:
+        parts.append('<a class="tb-vol tb-volprev" rel="prev" href="%s.html" '
+                     'title="上一篇：%s">'
+                     '<span class="tb-vol-arrow" aria-hidden="true">←</span>'
+                     '<span class="tb-vol-name">上一篇</span></a>'
+                     % (prv[1], e(prv[0])))
+    parts.append('<span class="tb-volcur" aria-current="page">%s</span>' % e(cur or ''))
+    if nxt:
+        parts.append('<a class="tb-vol tb-volnext" rel="next" href="%s.html" '
+                     'title="下一篇：%s">'
+                     '<span class="tb-vol-name">下一篇</span>'
+                     '<span class="tb-vol-arrow" aria-hidden="true">→</span></a>'
+                     % (nxt[1], e(nxt[0])))
+    parts.append('</nav>')
+    return ''.join(parts)
+
+
 def topbar_html(prefix='', current_label=None, book_label=None, book_short=None,
                 tools=False, prev_url=None, next_url=None,
                 prev_label=None, next_label=None, simple=False):

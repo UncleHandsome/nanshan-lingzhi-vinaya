@@ -237,14 +237,16 @@ def dedupe_pair_blocks(main, seen):
 
 
 def fix_volnav(book):
-    """卷頁已退役：篇頁頂部分卷導覽只顯示本篇所屬卷名，不殘留失效的卷頁連結。
+    """全站共用篇導覽：← 上一篇／目前篇／下一篇 →（依 nav.json.chapters 順序）。
 
-    split_by_section.py 會把最後一卷的 tb-volnav 複製到所有篇頁，
-    造成尼鈔 p011–p014 等篇誤顯示「卷下」。此函式依 pian_volume_map.json 校正。
+    split_by_section.py 會把最後一卷的 tb-volnav 複製到所有篇頁；此函式依
+    全書章節順序重寫為與合編一致的篇導覽，不再殘留失效的卷頁連結。
     """
-    pv = json.load(io.open(os.path.join(DOCS, 'pian_volume_map.json'),
-                           encoding='utf-8')).get(book, [])
-    vol_of = {e['stem']: (e.get('vols') or [''])[0] for e in pv}
+    nav = json.load(io.open(os.path.join(DOCS, 'nav.json'), encoding='utf-8'))
+    chs = next((b.get('chapters') or [] for b in nav.get('books', [])
+                if b.get('out') == book), [])
+    order = [(c[1], c[2]) for c in chs if len(c) >= 3]
+    idx = {stem: i for i, (_lab, stem) in enumerate(order)}
     d = os.path.join(DOCS, book)
     if not os.path.isdir(d):
         return 0
@@ -253,15 +255,15 @@ def fix_volnav(book):
         m = re.match(r'^(p\d{3})\.html$', f)
         if not m:
             continue
-        vol = vol_of.get(m.group(1))
-        if not vol:
+        stem = m.group(1)
+        if stem not in idx:
             continue
+        i = idx[stem]
+        prv = order[i - 1] if i > 0 else None
+        nxt = order[i + 1] if i + 1 < len(order) else None
         p = os.path.join(d, f)
         t = read(p)
-        new = VOLNAV_RE.sub(
-            '<nav class="tb-volnav" aria-label="分卷導覽">'
-            '<span class="tb-volcur" aria-current="page">%s</span></nav>' % esc(vol),
-            t, count=1)
+        new = VOLNAV_RE.sub(lambda _m: SA.pian_nav_html(prv, order[i][0], nxt), t, count=1)
         if new != t:
             write(p, new)
             n += 1

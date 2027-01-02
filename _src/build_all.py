@@ -132,6 +132,8 @@ def main():
         for bk in ('yichao', 'nicao', 'yeshu', 'jieshu', 'xingshichao'):
             run('%s 科判嵌入正文與總表（極簡樹）' % bk,
                 [PY, '-X', 'utf8', os.path.join(B, 'scripts', 'apply_kepan_tree.py'), '--book', bk])
+        run('全站篇導覽（共用規則）',
+            [PY, '-X', 'utf8', os.path.join(S, 'site_chapters.py'), '--fix-volnav'])
         # 科判資料層守門：對位單調（以 pair id 重算 ord）、子科數、(第X) 節次、未錨定；
         # 任何新引入的錯都擋 build（既有遺留列列於 LEGACY_* 白名單，見腳本說明）。
         run('科判資料稽核', [PY, '-X', 'utf8', os.path.join(S, 'audit_kepan.py'), '--strict'])

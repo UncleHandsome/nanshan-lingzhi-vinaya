@@ -34,24 +34,7 @@ VOLNAV_RE = re.compile(r'<nav class="tb-volnav"[^>]*>.*?</nav>', re.S)
 NUM = '一二三四五六七八九十'
 
 
-def pian_nav_html(prv, cur, nxt):
-    """工具列篇導覽：← 上一篇／目前篇名／下一篇 →（取代原本的分卷導覽）。"""
-    parts = ['<nav class="tb-volnav tb-piannav" aria-label="篇導覽">']
-    if prv:
-        parts.append('<a class="tb-vol tb-volprev" rel="prev" href="%s.html" '
-                     'title="上一篇：%s">'
-                     '<span class="tb-vol-arrow" aria-hidden="true">←</span>'
-                     '<span class="tb-vol-name">上一篇</span></a>'
-                     % (prv[1], esc(prv[0])))
-    parts.append('<span class="tb-volcur" aria-current="page">%s</span>' % esc(cur))
-    if nxt:
-        parts.append('<a class="tb-vol tb-volnext" rel="next" href="%s.html" '
-                     'title="下一篇：%s">'
-                     '<span class="tb-vol-name">下一篇</span>'
-                     '<span class="tb-vol-arrow" aria-hidden="true">→</span></a>'
-                     % (nxt[1], esc(nxt[0])))
-    parts.append('</nav>')
-    return ''.join(parts)
+from site_assets import pian_nav_html  # noqa: E402  （全站共用篇導覽）
 
 
 def read(p):

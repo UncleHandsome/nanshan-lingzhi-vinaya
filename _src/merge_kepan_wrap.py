@@ -86,14 +86,15 @@ def main():
     for r in d['roots']:
         index(r['c'], r['id'])
 
+    # 配對鍵納入卷根：同卷才接、跨卷不接（跨卷的 ○ 存根與 ○ 展開各自留原位）。
     stub_by_key = collections.defaultdict(list)
     for p, n in stubs:
-        stub_by_key[(ordinal(n['t']), norm_key(n['t']))].append((p, n))
+        stub_by_key[(p.split('/')[0], ordinal(n['t']), norm_key(n['t']))].append((p, n))
     replacements = {}   # stub_path -> (exp_path, deepcopy(exp_node))
     removed = set()
     unmatched, ambiguous = [], []
     for p, n in exps:
-        key = (ordinal(n['t']), norm_key(n['t']))
+        key = (p.split('/')[0], ordinal(n['t']), norm_key(n['t']))
         cands = stub_by_key.get(key, [])
         if not cands:
             unmatched.append({'path': p, 't': n['t']})

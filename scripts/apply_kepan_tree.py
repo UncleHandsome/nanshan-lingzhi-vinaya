@@ -59,7 +59,8 @@ VARIANTS = {'佗': '他', '祗': '祇', '𣑽': '梵', '它': '他',
             '緜': '綿', '呪': '咒', '竪': '豎', '歛': '斂',
             '巳': '己', '覔': '覓', '悞': '誤', '𨳝': '閏',
             '汙': '污', '徧': '遍', '䖍': '虔', '閙': '鬧',
-            '㭊': '析', '牓': '榜', '准': '準'}
+            '㭊': '析', '牓': '榜', '准': '準', '艸': '草', '蚕': '蠶',
+            '牀': '床', '鉢': '缽', '闘': '鬥', '𩰖': '鬥', '咀': '詛'}
 
 
 def read(p):
@@ -99,6 +100,12 @@ def count(nodes):
     return sum(1 + count(n.get('c', ())) for n in nodes)
 
 
+def iter_nodes(nodes):
+    for n in nodes:
+        yield n
+        yield from iter_nodes(n.get('c', ()))
+
+
 def note_sort_key(item):
     k = item[0]
     prefix = re.sub(r'\d+', '', k)
@@ -106,10 +113,15 @@ def note_sort_key(item):
     return (prefix, int(m.group(0)) if m else 0, k)
 
 
+def display_label(t):
+    """唯一的顯示用科名：去掉轉檔遺留且無對應 CBETA 校注的 [N] 標記（不改底本）。"""
+    return re.sub(r'\[\d+\]', '', t or '')
+
+
 def label_html(t):
     """原典科名照原樣渲染：只標 ○ 記號與底本異體字，不解析序號／起字／科數。"""
     out = []
-    for c in (t or ''):
+    for c in display_label(t):
         if c in '○〇▲':
             out.append('<span class="kp-circle">%s</span>' % esc(c))
         elif c in VARIANTS:
@@ -130,7 +142,7 @@ def head_html(nd, elem_id, back_id, depth):
     cb_attr = (' data-cbeta="%s"' % esc(cb)) if cb else ''
     crumb = esc(nd['_crumb'])
     crumb_ids = esc(nd['_crumb_ids'])
-    tip = '%s：%s' % (nd['_src_label'], nd['t'])
+    tip = '%s：%s' % (nd['_src_label'], display_label(nd['t']))
     return ('<div class="kp-head %s" data-depth="%d" id="%s"%s style="--d:%d" '
             'data-crumb="%s" data-crumb-ids="%s" title="%s" role="heading" aria-level="%d">'
             '%s<button type="button" class="kp-locate" data-aid="%s" data-tn="%s" '
@@ -210,10 +222,10 @@ def drawer_items_html(nodes, depth=0):
     out = []
     for e in nodes:
         kids = e['children']
-        cls = ' class="%shas-ch"' % ('is-struct ' if e['struct'] else '')
+        cls = ' class="%s%s"' % ('is-struct ' if e['struct'] else '', 'has-ch' if kids else '')
+        if not cls.strip():
+            cls = ''
         sub = ('<ul class="kp-sub" hidden>%s</ul>' % drawer_items_html(kids, depth + 1)) if kids else ''
-        if not kids and e['struct']:
-            cls = ' class="is-struct"'
         out.append('<li id="d-%s" data-aid="%s"%s data-dl="%d" style="--dl:%d">'
                    '<a href="#%s">%s</a>%s</li>'
                    % (e['nid'], e['nid'], cls, depth, min(depth, 24),
@@ -480,7 +492,6 @@ def body_page_script():
     if(e.altKey){window.open('kepan.html#'+tn,'_blank');return;}
     openDrawer(aid); jumpTo(aid);
   });
-  function headTitle(h){ var t=h.querySelector('.kp-title'); return t?t.textContent.trim():''; }
   function renderCrumb(trail){
     var shown=trail.slice(); if(shown.length>4) shown=shown.slice(shown.length-4);
     var html=''; if(shown.length<trail.length) html+='<span class="kp-crumb-sep">… › </span>';
@@ -515,7 +526,6 @@ def body_page_script():
     var ids=(cur.getAttribute('data-crumb-ids')||'').split(' › ');
     var trail=[];
     for(var s=0;s<labels.length;s++){ if(labels[s]) trail.push({id:ids[s]||'',label:labels[s]}); }
-    trail.push({id:cur.id,label:headTitle(cur)});
     renderCrumb(trail); lastAid=cur.id; if(!drawer.hidden) markOn(cur.id);
   }
   var ticking=false;
@@ -655,7 +665,7 @@ def main():
             nid = 'kp-%s-%d' % (book, seq)
         nd['_nid'] = nid
         used_ids.add(nid)
-        nd['_short'] = re.sub(r'[○〇▲\s]', '', nd['t'])
+        nd['_short'] = re.sub(r'[○〇▲\s]', '', display_label(nd['t']))
         chain_l = labels + (nd['_short'],)
         chain_i = ids + (nid,)
         nd['_crumb'] = ' › '.join(chain_l[-4:])
@@ -679,12 +689,11 @@ def main():
     first_target = {}
     total_ins = 0
 
-    def add_drawer(nodes, lookup, nd, struct):
-        nid = nd['_nid']
-        if nid in lookup:
+    def add_drawer(nodes, lookup, nd, elem_id, struct):
+        if elem_id in lookup:
             return
-        node = {'nid': nid, 'label': nd['t'], 'struct': struct, 'children': []}
-        lookup[nid] = node
+        node = {'nid': elem_id, 'label': nd['t'], 'struct': struct, 'children': []}
+        lookup[elem_id] = node
         parent = next((lookup[a['_nid']] for a in reversed(nd['_anc']) if a['_nid'] in lookup), None)
         (parent['children'] if parent else nodes).append(node)
 
@@ -717,7 +726,7 @@ def main():
                     anid = a_nd['_nid']
                     if anid in rendered_on_page:
                         continue
-                    sid = 's-' + anid
+                    sid = anid
                     while sid in seen_elem_ids:
                         sid += '-2'
                     seen_elem_ids.add(sid)
@@ -725,14 +734,14 @@ def main():
                     rendered_dom.setdefault(anid, (stem, sid))
                     first_anchor.setdefault(stem, sid)
                     head_parts.append(head_html(a_nd, sid, anid, len(a_nd['_anc']) + 1))
-                    add_drawer(drawer_roots, drawer_lookup, a_nd, True)
+                    add_drawer(drawer_roots, drawer_lookup, a_nd, sid, True)
                 seen_elem_ids.add(nid)
                 rendered_on_page.add(nid)
                 rendered_dom.setdefault(nid, (stem, nid))
                 first_anchor.setdefault(stem, nid)
                 first_target.setdefault(nd['_root'], '%s.html#%s' % (stem, nid))
                 head_parts.append(head_html(nd, nid, nid, len(nd['_anc']) + 1))
-                add_drawer(drawer_roots, drawer_lookup, nd, False)
+                add_drawer(drawer_roots, drawer_lookup, nd, nid, False)
                 total_ins += 1
             if head_parts:
                 new.append('<div class="kp-group" role="region" aria-label="科判階層">%s</div>' % ''.join(head_parts))
@@ -780,11 +789,15 @@ def main():
             chaps_by_vol[mv] = []
         chaps_by_vol[mv].append(e)
 
+    # 單一科數口徑：每篇科數一律數 at 落在該篇的科節點（不依根所屬首篇）
+    stem_count = collections.Counter(
+        st for n in iter_nodes(roots) for st, _pid in [parse_at(n.get('at'))] if st)
+
     vol_tabs, vol_tocs, vol_trees = [], [], []
     for vi, vn in enumerate(vol_order, 1):
         v_chaps = chaps_by_vol[vn]
         v_roots = [r for e in v_chaps for r in roots_by_stem.get(e['stem'], ())]
-        v_items = sum(count(r.get('c', ())) for r in v_roots)
+        v_items = sum(stem_count.get(e['stem'], 0) for e in v_chaps)
         vol_tabs.append('<a href="#vol-%d"><b>%s</b><span>%d %s · %s 科</span></a>'
                         % (vi, esc(vn), len(v_chaps), cfg.get('page_unit', '篇'), fmt(v_items)))
         toc_lis, chap_htmls = [], []
@@ -797,7 +810,7 @@ def main():
             target_u = '#chap-%s' % st0 if croots else '#kp-tree'
             toc_lis.append('<li><a href="%s">%s</a><span class="kp-tm">%s 科</span>'
                            '<a class="kp-ch" href="%s">正文 ↗</a></li>'
-                           % (target_u, lab, fmt(sum(count(r.get('c', ())) for r in croots)), bu))
+                           % (target_u, lab, fmt(stem_count.get(st0, 0)), bu))
             if not croots:
                 continue
             pills = ''
@@ -810,7 +823,7 @@ def main():
                           cfg['item_unit'], r['id'] in ('k01', 'k02', 'n00', 'x001'))
                 for r in croots)
             c_meta = '%d %s · %s %s' % (len(croots), cfg['unit'],
-                                        fmt(sum(count(r.get('c', ())) for r in croots)), cfg['item_unit'])
+                                        fmt(stem_count.get(st0, 0)), cfg['item_unit'])
             chap_htmls.append(
                 '<details class="kp-chap-group" id="chap-%s"%s>'
                 '<summary class="kp-chap-sum"><span class="kp-chap-title">%s</span>'
